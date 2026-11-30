@@ -119,13 +119,14 @@ The folder must exist when the job runs. If the share is not mounted, the comman
 
 **To a machine you reach over ssh**, with no share: `sitrep backup - | ssh nas 'cat > /backups/sitrep-mbp-$(date -u +%Y%m%dT%H%M%SZ).tar.gz'`.
 
-**Keeping the newest thirty** (and the signatures that go with them). Counting archives and not days means that a month in which the job failed does not leave you with none. Tried on a folder of thirty-five archives with signatures:
+**Keeping the newest thirty of this machine's archives** (and the signatures that go with them). Counting archives and not days means that a month in which the job failed does not leave you with none, and counting them per host means that several machines can share one folder without the busy one pushing the others' out: the host is in every file name. Tried on a folder with two hosts' archives and signatures:
 
 ```
-ls -1t /Volumes/nas/sitrep/sitrep-*.tar.gz | tail -n +31 | while IFS= read -r f; do rm -- "$f" "$f.sig"; done
+h=$(hostname | tr -d '\n' | tr -c 'A-Za-z0-9_-' '_')    # the host name as it is in the file names
+ls -1t /Volumes/nas/sitrep/sitrep-"$h"-2*.tar.gz | tail -n +31 | while IFS= read -r f; do rm -- "$f" "$f.sig"; done
 ```
 
-sitrep never deletes in your folder.
+Run it on each machine, after its backup. sitrep never deletes in your folder.
 
 **Knowing that the nightly job still runs.** `sitrep backup` keeps the time of the last archive that reached a folder (`last-backup` in the state folder). The status line says `Backup: the last one was 3 days ago (sitrep backup)` and the dashboard's status bar says `backup 3d old` once it is more than `SITREP_BACKUP_WARN` days old (2 by default, 0 never), but only to someone who has made a backup, so nobody is nagged who does not. `sitrep backup --last` prints it and exits 1 when there is none or it is that old, which is a health check for a script: `sitrep backup --last || osascript -e 'display notification "sitrep backup is late"'`. A backup that leaves something out (a link, a file that is too large) exits 1 as well and is not recorded as the last one; one that goes to `-` has no folder and is not recorded either. The record says that an archive was made, not that it is good: `sitrep restore --summary <archive>` reads and checks one, and prints what it holds, without a plan.
 
