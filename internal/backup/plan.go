@@ -64,6 +64,9 @@ type ConfChange struct {
 	Old, New string
 }
 
+// WhyNotHere is the reason given for a name that is not set because its session is not on this machine.
+const WhyNotHere = "that session is not here"
+
 // AliasPlan is a name that the archive has, and whether a restore would set it.
 type AliasPlan struct {
 	ID   state.ID
@@ -424,7 +427,7 @@ func planAliases(st state.Store, a *Archive, here map[state.ID]bool) []AliasPlan
 		case !state.ValidAlias(name):
 			ap.Name, ap.Why = "", "its name is not a valid one"
 		case !here[id]:
-			ap.Why = "that session is not here"
+			ap.Why = WhyNotHere
 		case st.Alias(id) != "":
 			ap.Why = "that session is called " + st.Alias(id) + " already"
 		case taken[name] != "":

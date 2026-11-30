@@ -1146,3 +1146,31 @@ func TestBackupSaysWhetherTheLogAndTheConfAreIn(t *testing.T) {
 		t.Errorf("%q", out)
 	}
 }
+
+func TestTheNamesOfSessionsThatAreNotHereAreOneLine(t *testing.T) {
+	_, arch := twoSessions(t)
+	_, out, _ := run(t, t.TempDir(), "restore", "--dry-run", arch)
+	if strings.Count(out, "Name: skip") != 0 || !strings.Contains(out, "Names: 1 name skipped, as those sessions are not here") {
+		t.Errorf("%q", out)
+	}
+}
+
+func TestAReplaceThatOnlyChangesTheLogAsksAboutTheLog(t *testing.T) {
+	src := t.TempDir()
+	os.MkdirAll(filepath.Join(src, ".claude", "sitrep"), 0o700)
+	os.WriteFile(filepath.Join(src, ".claude", "sitrep", "sitrep.conf"), []byte("SITREP_LOG=on\n"), 0o600)
+	run(t, src, "add", "inbox", "x")
+	dest := t.TempDir()
+	if code, _, errs := run(t, src, "backup", dest); code != 0 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	arch := filepath.Join(dest, ents[0].Name())
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "x") // the inbox is the archive's already
+	ask := Env{Home: home, TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("n\n")), nil }}
+	_, _, errs := runEnv(t, ask, "restore", "--replace", arch)
+	if !strings.Contains(errs, "No queue changes. Replace the history log with the archive's 1 entry? The present state is saved first. [y/N]") || strings.Contains(errs, "0 queues") {
+		t.Errorf("%q", errs)
+	}
+}

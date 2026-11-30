@@ -156,6 +156,12 @@ func question(p backup.Plan) string {
 	if len(p.Conf) > 0 {
 		also = append(also, "change "+countOf(len(p.Conf), "setting")+" in sitrep.conf")
 	}
+	if p.Options.Replace && p.Changed() == 0 { // only the log, the names or the settings change: no queue is replaced
+		if p.Log != nil {
+			also = append([]string{"replace the history log with the archive's " + plural(p.Log.Kept, "entry", "entries")}, also...)
+		}
+		return "No queue changes. " + capital(strings.Join(also, ", ")) + "? The present state is saved first. [y/N] "
+	}
 	if p.Options.Replace {
 		if p.Log != nil {
 			also = append(also, "replace the history log")
@@ -241,12 +247,19 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 			}
 		}
 	}
+	gone := 0
 	for _, ap := range p.Aliases {
-		if ap.Set {
+		switch {
+		case ap.Set:
 			fmt.Fprintf(e.Stdout, "Name: set %s on %s\n", ap.Name, backup.Label8(ap.ID))
-		} else {
+		case ap.Why == backup.WhyNotHere: // one line for all of them, as it is the same reason for each
+			gone++
+		default:
 			fmt.Fprintf(e.Stdout, "Name: skip %s (%s)\n", backup.Label8(ap.ID), ap.Why)
 		}
+	}
+	if gone > 0 {
+		fmt.Fprintf(e.Stdout, "Names: %s skipped, as those sessions are not here\n", countOf(gone, "name"))
 	}
 	for _, c := range p.Conf {
 		fmt.Fprintf(e.Stdout, "Setting: %s\n      was %s\n", textsafe.Strip(c.New), textsafe.Strip(emptyAs(c.Old, "(not set)")))
@@ -300,4 +313,11 @@ func yesNo(b bool) string {
 		return "yes"
 	}
 	return "no"
+}
+
+func capital(s string) string {
+	if s == "" {
+		return s
+	}
+	return strings.ToUpper(s[:1]) + s[1:]
 }
