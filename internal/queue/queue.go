@@ -310,6 +310,51 @@ func (q Queue) hasFolder(id state.ID) bool {
 	return err == nil && fi.IsDir()
 }
 
+// Missing says which of items a queue that holds have lacks, in the order given, and how many were there already. Items are compared by text
+// with the rule of the JSON (trailing spaces do not count), and by number: when have holds "x" once and items holds it twice, one is missing.
+// Blank items are in neither count. Merge adds exactly these, and a plan that shows what a merge would add uses the same function.
+func Missing(have []string, items []textsafe.Text) (add []textsafe.Text, skipped int) {
+	idx, skipped := MissingAt(have, items)
+	for _, i := range idx {
+		add = append(add, items[i])
+	}
+	return add, skipped
+}
+
+// MissingAt is Missing, giving the positions in items of the ones that are missing, for a caller that knows where each came from.
+func MissingAt(have []string, items []textsafe.Text) (idx []int, skipped int) {
+	count := map[string]int{}
+	for _, l := range have {
+		if l != "" {
+			count[strings.TrimRight(l, " ")]++
+		}
+	}
+	for i, it := range items {
+		text := it.String()
+		switch key := strings.TrimRight(text, " "); {
+		case strings.TrimSpace(text) == "":
+		case count[key] > 0:
+			count[key]--
+			skipped++
+		default:
+			idx = append(idx, i)
+		}
+	}
+	return idx, skipped
+}
+
+// Texts is the items a queue holds now, as the file has them, without the empty lines. Nothing is locked, so it is a view and not a promise.
+func (q Queue) Texts(id state.ID) []string {
+	lines, _ := q.lines(id)
+	var out []string
+	for _, l := range lines {
+		if l != "" {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
 // Merge adds the items that the queue lacks to its end, in the order given, and removes and reorders nothing. Items are compared by text
 // with the rule of the JSON (trailing spaces do not count), and by number: when the queue holds "x" once and items holds it twice, one is
 // added. It does the comparison and the appends in one hold of the lock, so that nothing added meanwhile is lost or counted twice, and it
@@ -332,23 +377,11 @@ func (q Queue) Merge(id state.ID, items []textsafe.Text) (MergeResult, error) {
 	if err != nil {
 		return r, err
 	}
-	have := map[string]int{}
-	for _, l := range lines {
-		if l != "" {
-			have[strings.TrimRight(l, " ")]++
-		}
-	}
-	var add []string
-	for _, it := range items {
-		text := it.String()
-		switch key := strings.TrimRight(text, " "); {
-		case strings.TrimSpace(text) == "":
-		case have[key] > 0:
-			have[key]--
-			r.Skipped++
-		default:
-			add = append(add, text)
-		}
+	missing, skipped := Missing(lines, items)
+	r.Skipped = skipped
+	add := make([]string, len(missing))
+	for i, it := range missing {
+		add[i] = it.String()
 	}
 	if len(add) == 0 {
 		return r, nil

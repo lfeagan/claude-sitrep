@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -608,5 +609,127 @@ func TestBackupRefusesAnOldLayoutAndSaysWhatToDo(t *testing.T) {
 	os.WriteFile(filepath.Join(st.Dir, "abcd1234.txt"), []byte("Objective: old\n"), 0o600)
 	if code, _, errs := run(t, home, "backup", t.TempDir()); code != 1 || !strings.Contains(errs, "sitrep migrate") {
 		t.Errorf("%d %q", code, errs)
+	}
+}
+
+// backupOf makes an archive of a fresh home that holds the given inbox items, and returns its path.
+func backupOf(t *testing.T, inbox ...string) string {
+	t.Helper()
+	home := t.TempDir()
+	for _, it := range inbox {
+		if code, _, errs := run(t, home, "add", "inbox", it); code != 0 {
+			t.Fatalf("add: %d %q", code, errs)
+		}
+	}
+	dest := t.TempDir()
+	if code, _, errs := run(t, home, "backup", dest); code != 0 {
+		t.Fatalf("backup: %d %q", code, errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	return filepath.Join(dest, ents[0].Name())
+}
+
+func runEnv(t *testing.T, e Env, args ...string) (int, string, string) {
+	t.Helper()
+	var out, errb bytes.Buffer
+	e.Getenv, e.Stdout, e.Stderr, e.Clock = func(string) string { return "" }, &out, &errb, clock.Real{}
+	code := Run(args, e)
+	return code, out.String(), errb.String()
+}
+
+func TestRestoreShowsThePlanAndAsksBeforeItAdds(t *testing.T) {
+	arch := backupOf(t, "look at the nightly job", "fix the flaky test")
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "fix the flaky test")
+
+	code, out, _ := run(t, home, "restore", "--dry-run", arch)
+	if code != 0 || !strings.Contains(out, "Inbox: add 1 item, 1 there already") || !strings.Contains(out, "  + look at the nightly job") {
+		t.Fatalf("the plan shows the item: %d %q", code, out)
+	}
+	if _, out, _ := run(t, home, "ls", "inbox"); strings.Contains(out, "nightly") {
+		t.Errorf("--dry-run wrote: %q", out)
+	}
+	// no terminal and no -y: nothing happens, and it says why
+	if code, _, errs := run(t, home, "restore", arch); code != 1 || !strings.Contains(errs, "nothing was changed") || !strings.Contains(errs, "-y") {
+		t.Errorf("without a terminal: %d %q", code, errs)
+	}
+	if _, out, _ := run(t, home, "ls", "inbox"); strings.Contains(out, "nightly") {
+		t.Errorf("it added without being asked: %q", out)
+	}
+	// a terminal that says n, and one that says y
+	ask := func(answer string) Env {
+		return Env{Home: home, TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(answer)), nil }}
+	}
+	if code, out, errs := runEnv(t, ask("n\n"), "restore", arch); code != 0 || !strings.Contains(out, "nothing was changed") || !strings.Contains(errs, "[y/N]") {
+		t.Errorf("n: %d %q %q", code, out, errs)
+	}
+	if _, out, _ := run(t, home, "ls", "inbox"); strings.Contains(out, "nightly") {
+		t.Errorf("n added: %q", out)
+	}
+	if code, out, _ := runEnv(t, ask("y\n"), "restore", arch); code != 0 || !strings.Contains(out, "inbox: added 1, already there 1") {
+		t.Errorf("y: %d %q", code, out)
+	}
+	if _, out, _ := run(t, home, "ls", "inbox"); !strings.Contains(out, "look at the nightly job") {
+		t.Errorf("y did not add: %q", out)
+	}
+	// again: everything is there, and nothing is asked
+	if code, out, _ := run(t, home, "restore", arch); code != 0 || !strings.Contains(out, "nothing to restore") {
+		t.Errorf("again: %d %q", code, out)
+	}
+}
+
+func TestRestoreWithYesAndFromStandardInput(t *testing.T) {
+	arch := backupOf(t, "one", "two")
+	raw, err := os.ReadFile(arch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	home := t.TempDir()
+	code, out, errs := runEnv(t, Env{Home: home, Stdin: bytes.NewReader(raw)}, "restore", "-y", "-")
+	if code != 0 || !strings.Contains(out, "inbox: added 2") {
+		t.Fatalf("%d %q %q", code, out, errs)
+	}
+	if _, out, _ := run(t, home, "ls", "inbox"); !strings.Contains(out, "one") || !strings.Contains(out, "two") {
+		t.Errorf("%q", out)
+	}
+}
+
+func TestRestoreListsTheFirstFiftyItemsAndDryRunListsAll(t *testing.T) {
+	var items []string
+	for i := 0; i < 60; i++ {
+		items = append(items, fmt.Sprintf("item number %d", i))
+	}
+	arch := backupOf(t, items...)
+	home := t.TempDir()
+	if _, out, _ := run(t, home, "restore", "-y", arch); !strings.Contains(out, "added 60") {
+		t.Fatalf("%q", out)
+	}
+	home2 := t.TempDir()
+	_, cut, _ := runEnv(t, Env{Home: home2, TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("n\n")), nil }}, "restore", arch)
+	if strings.Count(cut, "\n  + ") != 50 || !strings.Contains(cut, "and 10 more") {
+		t.Errorf("the plan lists 50 and says how many more: %d, %q", strings.Count(cut, "\n  + "), cut[len(cut)-200:])
+	}
+	_, all, _ := run(t, home2, "restore", "--dry-run", arch)
+	if strings.Count(all, "\n  + ") != 60 || strings.Contains(all, "more (--dry-run") {
+		t.Errorf("--dry-run lists them all: %d", strings.Count(all, "\n  + "))
+	}
+}
+
+func TestRestoreRefusesWhatIsNotAnArchiveAndChangesNothing(t *testing.T) {
+	home := t.TempDir()
+	junk := filepath.Join(t.TempDir(), "junk.tar.gz")
+	os.WriteFile(junk, []byte("not an archive"), 0o600)
+	for _, args := range [][]string{{"restore", junk}, {"restore", "-y", junk}, {"restore", filepath.Join(t.TempDir(), "missing")}, {"restore", t.TempDir()}} {
+		if code, _, errs := run(t, home, args...); code != 1 || errs == "" {
+			t.Errorf("%v: %d %q", args, code, errs)
+		}
+	}
+	for _, args := range [][]string{{"restore"}, {"restore", "a", "b"}, {"restore", "--bogus", "x"}, {"restore", "--dry-run", "-y", junk}} {
+		if code, _, errs := run(t, home, args...); code != 1 || !strings.Contains(errs, "usage: sitrep restore") {
+			t.Errorf("%v: %d %q", args, code, errs)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(home, ".claude", "sitrep", "inbox.queue")); !os.IsNotExist(err) {
+		t.Errorf("something was written: %v", err)
 	}
 }

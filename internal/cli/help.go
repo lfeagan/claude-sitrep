@@ -247,6 +247,21 @@ work in, so keep it where only you can read it, and see docs/BACKUP.md for how t
   sitrep backup /Volumes/nas/sitrep
   sitrep backup --no-log ~/backups
 `,
+	"restore": `usage: sitrep restore <archive | -> [--dry-run] [-y]
+
+Put what sitrep backup saved back: the queue items that a queue lacks are added at its end, in
+the order of the archive, and a session's name is set when the session is here, has no name,
+and the name is free. Nothing is removed, reordered or overwritten, so running it again adds
+nothing. The queue of a session that is not here is added to the inbox, and no session is made.
+
+The archive is not trusted: the checksums in it only catch damage, and whoever makes an
+archive can make its checksums. So the plan shows the text of every item it would add (the
+first 50, or all of them with --dry-run) and asks [y/N] on the terminal. -y answers yes, for a
+program with no one to ask; --dry-run only shows the plan. Restore only archives you made.
+
+  sitrep restore --dry-run /Volumes/nas/sitrep/sitrep-mbp-20261130T180000Z-ab12.tar.gz
+  sitrep restore sitrep-mbp-20261130T180000Z-ab12.tar.gz
+`,
 	"migrate": `usage: sitrep migrate [--dry-run]
 
 Move the state of sitrep 0.4 and before, which kept every file of every session in ~/.claude/sitrep
@@ -283,6 +298,7 @@ const helpAll = `usage: sitrep <command> [args]
   status                     print one frame of the dashboard as text
   setup [--remove]           put sitrep on the status line, or take it off
   backup [--no-log] <dir|->  save the queues, inbox, names and notes to an archive
+  restore <archive|-> [-y]   add what an archive has and the queues lack (--dry-run shows the plan)
   migrate [--dry-run]        move state of version 0.4 and before into a folder per session
   version                    print the version of this program
   completion bash            print a bash completion script
