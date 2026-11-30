@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 )
@@ -109,5 +110,65 @@ func TestWriteFileGivesUpOnAStalledWrite(t *testing.T) {
 	}
 	if got := listing(t, dir); len(got) != 0 {
 		t.Errorf("the temporary file stayed: %v", got)
+	}
+}
+
+func TestAnArchiveThatFinishesAfterTheTimeoutIsNotPublished(t *testing.T) {
+	dir := t.TempDir()
+	release := make(chan struct{})
+	_, err := WriteFile(dir, "late.tar.gz", 50*time.Millisecond, func(w io.Writer) error {
+		<-release
+		_, err := w.Write([]byte("late"))
+		return err
+	})
+	if !errors.Is(err, ErrTimeout) {
+		t.Fatalf("%v", err)
+	}
+	close(release)
+	time.Sleep(300 * time.Millisecond)
+	for _, n := range listing(t, dir) {
+		if n == "late.tar.gz" {
+			t.Errorf("the caller was told it failed, and the archive appeared anyway")
+		}
+	}
+}
+
+func TestPublishNeverReplacesAFile(t *testing.T) {
+	dir := t.TempDir()
+	tmp, final := filepath.Join(dir, "tmp"), filepath.Join(dir, "final")
+	os.WriteFile(tmp, []byte("new"), 0o600)
+	os.WriteFile(final, []byte("old"), 0o600)
+	if err := publish(tmp, final); !errors.Is(err, os.ErrExist) {
+		t.Errorf("%v", err)
+	}
+	if b, _ := os.ReadFile(final); string(b) != "old" {
+		t.Errorf("replaced: %q", b)
+	}
+	os.Remove(final)
+	if err := publish(tmp, final); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(final); string(b) != "new" {
+		t.Errorf("%q", b)
+	}
+	if _, err := os.Lstat(tmp); !os.IsNotExist(err) {
+		t.Errorf("the temporary name is still there: %v", err)
+	}
+}
+
+func TestWriteFileSaysWhyAFolderCannotBeUsed(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("root can use any folder")
+	}
+	base := t.TempDir()
+	locked := filepath.Join(base, "locked")
+	os.Mkdir(locked, 0o700)
+	inner := filepath.Join(locked, "inner")
+	os.Mkdir(inner, 0o700)
+	os.Chmod(locked, 0)
+	defer os.Chmod(locked, 0o700)
+	_, err := WriteFile(inner, "a", time.Second, func(io.Writer) error { return nil })
+	if err == nil || strings.Contains(err.Error(), "never made") {
+		t.Errorf("a permission error is not 'does not exist': %v", err)
 	}
 }

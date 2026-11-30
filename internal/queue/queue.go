@@ -326,7 +326,7 @@ func MissingAt(have []string, items []textsafe.Text) (idx []int, skipped int) {
 	count := map[string]int{}
 	for _, l := range have {
 		if l != "" {
-			count[strings.TrimRight(l, " ")]++
+			count[strings.TrimRight(l, " \r")]++ // a hand-edited file may have CRLF line ends
 		}
 	}
 	for i, it := range items {
@@ -373,6 +373,9 @@ func (q Queue) Merge(id state.ID, items []textsafe.Text) (MergeResult, error) {
 		return r, err
 	}
 	defer unlock()
+	if !q.hasFolder(id) { // looked at again under the lock: a folder that went in between is not made again
+		return r, ErrNoSession
+	}
 	lines, err := q.lines(id)
 	if err != nil {
 		return r, err
@@ -396,6 +399,17 @@ func (q Queue) Merge(id state.ID, items []textsafe.Text) (MergeResult, error) {
 	size := int64(0)
 	if fi, err := f.Stat(); err == nil {
 		size = fi.Size()
+		if size > 0 { // a file that does not end in a newline would have the first item glued to its last line
+			var last [1]byte
+			if rf, err := os.Open(q.file(id)); err == nil {
+				if _, err := rf.ReadAt(last[:], size-1); err == nil && last[0] != '\n' {
+					if _, err := f.WriteString("\n"); err == nil {
+						size++
+					}
+				}
+				rf.Close()
+			}
+		}
 	}
 	for i, text := range add {
 		if size >= MaxFileBytes { // the same rule as append: the file may pass the limit by its last item, never more
@@ -427,6 +441,9 @@ func (q Queue) Replace(id state.ID, items []textsafe.Text) (before, after int, e
 		return 0, 0, err
 	}
 	defer unlock()
+	if !q.hasFolder(id) {
+		return 0, 0, ErrNoSession
+	}
 	before = q.Count(id)
 	var lines []string
 	size := 0

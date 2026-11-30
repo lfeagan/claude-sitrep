@@ -239,3 +239,35 @@ func TestSetAliasFromTakesAName(t *testing.T) {
 		t.Errorf("a free name takes from nobody: %v %v %q", changed, err, from)
 	}
 }
+
+func TestGiveAliasNamesOnlyAnUnnamedSessionThatIsThere(t *testing.T) {
+	s := Store{Dir: t.TempDir()}
+	for _, id := range []string{"c5d05701", "dfc08fd7", "abc12345"} {
+		if err := s.WriteFile(s.Path(ID(id), "notes"), []byte("Objective: x\n")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.GiveAlias("c5d05701", "deck"); err != nil || s.Alias("c5d05701") != "deck" {
+		t.Fatalf("%v", err)
+	}
+	if err := s.GiveAlias("c5d05701", "other"); !errors.Is(err, ErrHasAlias) || s.Alias("c5d05701") != "deck" {
+		t.Errorf("a session with a name keeps it: %v", err)
+	}
+	var taken *AliasTakenError
+	if err := s.GiveAlias("dfc08fd7", "deck"); !errors.As(err, &taken) {
+		t.Errorf("a name held by another: %v", err)
+	}
+	var prefix *AliasPrefixError
+	if err := s.GiveAlias("dfc08fd7", "abc1"); !errors.As(err, &prefix) {
+		t.Errorf("the start of an id: %v", err)
+	}
+	if err := s.GiveAlias("ghost001", "ghost"); err == nil {
+		t.Error("a session that is not there")
+	}
+	if _, err := os.Lstat(s.SessionDir("ghost001")); !os.IsNotExist(err) {
+		t.Errorf("a folder was made: %v", err)
+	}
+	if err := s.GiveAlias(Inbox, "inbox2"); err == nil {
+		t.Error("the inbox has no alias")
+	}
+}

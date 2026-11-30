@@ -93,6 +93,17 @@ func countItems(b []byte) int {
 	return n
 }
 
+// longestSessionFile is the longest name of a file of a session that is saved, which sets how long a session id may be.
+func longestSessionFile() string {
+	longest := ""
+	for _, n := range SessionFiles {
+		if len(n) > len(longest) {
+			longest = n
+		}
+	}
+	return longest
+}
+
 // Collect reads the files to be saved. The queues, the inbox and the names of the sessions are read under the folder's lock, which is
 // released before it returns, so that a move between two queues is in the copy once and never twice or not at all. The history log is
 // read under its own lock, which keeps it from rolling to its second file between the two reads. withLog says whether to save the log.
@@ -131,11 +142,18 @@ func Collect(st state.Store, withLog bool) ([]File, Stats, error) {
 	for _, f := range files {
 		s.InboxItems = countItems(f.Data)
 	}
-	for _, id := range st.Sessions() {
-		if len("sessions/"+string(id)+"/notes") > MaxName {
+	seen := map[string]state.ID{}
+	for _, id := range st.SessionFolders() {
+		if len("sessions/"+string(id)+"/"+longestSessionFile()) > MaxName {
 			skip("sessions/"+string(id), errors.New("the name is too long"))
 			continue
 		}
+		// two ids that differ only in case are two folders here and one on a disk that ignores case, so a restore refuses them
+		if other, dup := seen[strings.ToLower(string(id))]; dup {
+			skip("sessions/"+string(id), fmt.Errorf("it differs from %s only in case", other))
+			continue
+		}
+		seen[strings.ToLower(string(id))] = id
 		before := len(files)
 		for _, name := range SessionFiles {
 			max := int64(maxSmallFile)
@@ -153,8 +171,8 @@ func Collect(st state.Store, withLog bool) ([]File, Stats, error) {
 			}
 		}
 	}
-	read(filepath.Join(st.Dir, "sitrep.conf"), "sitrep.conf", maxSmallFile, true) // it may be a link on purpose
 	unlock()
+	read(filepath.Join(st.Dir, "sitrep.conf"), "sitrep.conf", maxSmallFile, true) // a link on purpose, maybe on a slow disk: not under the lock
 
 	if withLog {
 		logDir := filepath.Join(st.Dir, "log")

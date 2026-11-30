@@ -255,9 +255,10 @@ and the name is free. Nothing is removed, reordered or overwritten, so running i
 nothing. The queue of a session that is not here is added to the inbox, and no session is made.
 
 The archive is not trusted: the checksums in it only catch damage, and whoever makes an
-archive can make its checksums. So the plan shows the text of every item it would add (the
-first 50, or all of them with --dry-run) and asks [y/N] on the terminal. -y answers yes, for a
-program with no one to ask; --dry-run only shows the plan. Restore only archives you made.
+archive can make its checksums. So the plan shows the text of every item it would add, all of
+them, and asks [y/N] on the terminal. -y answers yes, for a program with no one to ask, and
+then the plan lists only the first 50 items; --dry-run only shows the plan. Restore only
+archives you made.
 
   sitrep restore --dry-run /Volumes/nas/sitrep/sitrep-mbp-20261130T180000Z-ab12.tar.gz
   sitrep restore sitrep-mbp-20261130T180000Z-ab12.tar.gz

@@ -220,3 +220,86 @@ func TestApplyStopsAtABusyLockAndSaysWhatWasNotDone(t *testing.T) {
 		t.Error("the second try did not finish")
 	}
 }
+
+func TestAQueueFileOfMillionsOfLinesIsRefusedWithoutBuildingThem(t *testing.T) {
+	data := []byte(strings.Repeat("a\n", 2<<20)) // 4 MiB, 2 million items
+	if _, err := parseItems(data, MaxQueueItems); err == nil || !strings.Contains(err.Error(), "more than") {
+		t.Errorf("%v", err)
+	}
+	blank := []byte(strings.Repeat("\n", 4<<20))
+	if items, err := parseItems(blank, MaxQueueItems); err != nil || len(items) != 0 {
+		t.Errorf("blank lines are no items: %d, %v", len(items), err)
+	}
+}
+
+func TestAFolderWithNoNotesIsAPlaceForItsQueue(t *testing.T) {
+	src := newStore(t)
+	put(t, src, "early01", "queue", "queued before any hook ran\n")
+	a := archiveOf(t, src)
+	dst := newStore(t)
+	put(t, dst, "early01", "queue", "")
+	p, err := MakePlan(dst, a)
+	if err != nil || len(p.Queues) != 1 || p.Queues[0].Dest != "early01" {
+		t.Fatalf("%+v, %v", p.Queues, err)
+	}
+	for _, o := range Apply(dst, p) {
+		if o.Err != nil {
+			t.Fatal(o.Err)
+		}
+	}
+	if got := texts(queue.Queue{Store: dst}, "early01"); got != "queued before any hook ran" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestApplyDoesNotRenameASessionThatWasNamedInTheMeantime(t *testing.T) {
+	src := newStore(t)
+	put(t, src, "abc123", "notes", "Objective: x\n")
+	put(t, src, "abc123", "alias", "deck\n")
+	a := archiveOf(t, src)
+	dst := newStore(t)
+	put(t, dst, "abc123", "notes", "Objective: x\n")
+	p, err := MakePlan(dst, a)
+	if err != nil || p.Names() != 1 {
+		t.Fatalf("%v", err)
+	}
+	if _, err := dst.SetAlias("abc123", "mine"); err != nil { // between the plan and the write
+		t.Fatal(err)
+	}
+	for _, o := range Apply(dst, p) {
+		if o.Err != nil {
+			t.Errorf("%+v", o)
+		}
+	}
+	if dst.Alias("abc123") != "mine" {
+		t.Errorf("a name the user gave was overwritten: %q", dst.Alias("abc123"))
+	}
+}
+
+func TestApplyMakesNoFolderForASessionThatWentAwayAfterThePlan(t *testing.T) {
+	src := newStore(t)
+	put(t, src, "abc123", "notes", "Objective: x\n")
+	put(t, src, "abc123", "queue", "a\n")
+	put(t, src, "abc123", "alias", "deck\n")
+	a := archiveOf(t, src)
+	dst := newStore(t)
+	put(t, dst, "abc123", "notes", "Objective: x\n")
+	p, err := MakePlan(dst, a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.RemoveAll(dst.SessionDir("abc123")) // gone between the plan and the write
+	out := Apply(dst, p)
+	failed := 0
+	for _, o := range out {
+		if o.Err != nil {
+			failed++
+		}
+	}
+	if failed == 0 {
+		t.Errorf("%+v", out)
+	}
+	if _, err := os.Lstat(dst.SessionDir("abc123")); !os.IsNotExist(err) {
+		t.Errorf("a folder was made: %v", err)
+	}
+}

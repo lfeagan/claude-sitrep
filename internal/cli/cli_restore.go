@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"syscall"
 
 	"github.com/lfeagan/claude-sitrep/internal/backup"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
@@ -14,7 +15,7 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
-// maxPlanLines is how many items the plan lists before it says how many more there are. --dry-run lists them all.
+// maxPlanLines is how many items the plan lists before it says how many more there are, when nobody is going to be asked about them.
 const maxPlanLines = 50
 
 // cmdRestore puts the contents of an archive made by sitrep backup back: the items that the queues lack, added at their ends, and the names
@@ -40,7 +41,7 @@ func cmdRestore(e Env, args []string) error {
 	}
 	var r io.Reader = e.Stdin
 	if path != "-" {
-		f, err := os.Open(path)
+		f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0) // a named pipe with no writer would block an open
 		if err != nil {
 			return fmt.Errorf("cannot open %s", textsafe.Strip(path))
 		}
@@ -59,12 +60,18 @@ func cmdRestore(e Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	printPlan(e, st, plan, dry)
+	// the plan lists every item when it is for someone to read before saying yes, and for --dry-run: a question is only worth answering about
+	// what was shown. -y is for a program that has chosen not to look, and its log gets the first lines and the count.
+	printPlan(e, st, plan, !yes)
 	if dry {
 		return nil
 	}
 	if plan.Adds() == 0 && plan.Names() == 0 {
-		fmt.Fprintln(e.Stdout, "nothing to restore: everything in the archive is here already")
+		if len(plan.Queues) == 0 && len(plan.Aliases) == 0 {
+			fmt.Fprintln(e.Stdout, "the archive holds no queues or names to restore")
+		} else {
+			fmt.Fprintln(e.Stdout, "nothing to restore: everything in the archive is here already")
+		}
 		return nil
 	}
 	if !yes {
@@ -78,7 +85,7 @@ func cmdRestore(e Env, args []string) error {
 		if tty == nil {
 			return errors.New("nothing was changed: there is no terminal to ask on, so use -y to say yes, or --dry-run to read the plan")
 		}
-		fmt.Fprintf(e.Stderr, "Add %s to %s and set %s? [y/N] ", countOf(plan.Adds(), "item"), countOf(len(plan.Queues), "queue"), countOf(plan.Names(), "name"))
+		fmt.Fprintf(e.Stderr, "Add %s to %s and set %s? [y/N] ", countOf(plan.Adds(), "item"), countOf(plan.Changed(), "queue"), countOf(plan.Names(), "name"))
 		line, err := tty.ReadString('\n')
 		if err != nil {
 			line = "n" // end of input before the end of the line is no answer
@@ -103,7 +110,7 @@ func cmdRestore(e Env, args []string) error {
 	return nil
 }
 
-// printPlan says what a restore would do, with the text of every item it would add (to the limit, unless full).
+// printPlan says what a restore would do, with the text of every item it would add (to maxPlanLines, unless full).
 func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 	m := p.Manifest
 	fmt.Fprintf(e.Stdout, "Archive made on %s at %s by sitrep %s\n", textsafe.Clean(m.Host, 64), textsafe.Clean(m.Time, 40), textsafe.Clean(m.Sitrep, 20))
@@ -116,7 +123,7 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 		fmt.Fprintf(e.Stdout, "%s: add %s, %d there already\n", label, countOf(len(qp.Add), "item"), qp.Skipped)
 		for i, ad := range qp.Add {
 			if !full && lines >= maxPlanLines {
-				fmt.Fprintf(e.Stdout, "  … and %d more (--dry-run lists them all)\n", len(qp.Add)-i)
+				fmt.Fprintf(e.Stdout, "  … and %d more (drop -y, or use --dry-run, to read them all)\n", len(qp.Add)-i)
 				break
 			}
 			lines++

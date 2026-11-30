@@ -8,9 +8,25 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
+
+// publish gives the finished file its name without replacing a file that has it: a hard link fails when the name exists. Where the file
+// system cannot link (some network shares), it looks and renames, which leaves a very small gap.
+func publish(tmp, final string) error {
+	if err := os.Link(tmp, final); err == nil {
+		_ = os.Remove(tmp)
+		return nil
+	} else if errors.Is(err, os.ErrExist) {
+		return err
+	}
+	if _, err := os.Lstat(final); err == nil {
+		return os.ErrExist
+	}
+	return os.Rename(tmp, final)
+}
 
 // ErrTimeout says the archive was not written in time. A stalled network mount cannot be interrupted from inside a program, so the
 // temporary file may be left behind: its name begins with TempPrefix.
@@ -42,7 +58,10 @@ type Written struct {
 func WriteFile(dir, name string, timeout time.Duration, write func(io.Writer) error) (Written, error) {
 	real, err := filepath.EvalSymlinks(dir)
 	if err != nil {
-		return Written{}, fmt.Errorf("%s is not a folder that exists (it is never made)", dir)
+		if os.IsNotExist(err) {
+			return Written{}, fmt.Errorf("%s is not a folder that exists (it is never made)", dir)
+		}
+		return Written{}, fmt.Errorf("cannot use %s: %w", dir, err)
 	}
 	if fi, err := os.Stat(real); err != nil || !fi.IsDir() {
 		return Written{}, fmt.Errorf("%s is not a folder", dir)
@@ -57,6 +76,7 @@ func WriteFile(dir, name string, timeout time.Duration, write func(io.Writer) er
 	if err != nil {
 		return Written{}, fmt.Errorf("cannot write in %s: %w", dir, err)
 	}
+	var abandoned atomic.Bool // set when the caller has given up: a late finish must not publish an archive that was reported as failed
 	type outcome struct {
 		w   Written
 		err error
@@ -89,15 +109,16 @@ func WriteFile(dir, name string, timeout time.Duration, write func(io.Writer) er
 			done <- o
 			return
 		}
-		if _, err := os.Lstat(final); err == nil {
+		if abandoned.Load() {
 			os.Remove(tmp)
-			o.err = fmt.Errorf("%s exists already", name)
-			done <- o
 			return
 		}
-		if err := os.Rename(tmp, final); err != nil {
+		if err := publish(tmp, final); err != nil {
 			os.Remove(tmp)
 			o.err = err
+			if errors.Is(err, os.ErrExist) {
+				o.err = fmt.Errorf("%s exists already", name)
+			}
 			done <- o
 			return
 		}
@@ -108,6 +129,7 @@ func WriteFile(dir, name string, timeout time.Duration, write func(io.Writer) er
 	case o := <-done:
 		return o.w, o.err
 	case <-time.After(timeout):
+		abandoned.Store(true)
 		go os.Remove(tmp) // it may stall as well; the process is about to end
 		return Written{}, ErrTimeout
 	}

@@ -535,3 +535,21 @@ func TestReplaceStopsAtTheSizeCap(t *testing.T) {
 		t.Errorf("size %d", fi.Size())
 	}
 }
+
+func TestMergeKeepsAFileWithNoFinalNewlineWellFormed(t *testing.T) {
+	q := newQueue(t, "abc123", "a\nb")
+	if r, err := q.Merge("abc123", texts("c")); err != nil || r.Added != 1 {
+		t.Fatalf("%+v, %v", r, err)
+	}
+	if got := read(t, q, "abc123"); got != "a\nb\nc\n" {
+		t.Errorf("the new item is on a line of its own: %q", got)
+	}
+}
+
+func TestMergeSeesThroughCRLFLineEnds(t *testing.T) {
+	q := newQueue(t, "abc123", "a\r\nb\r\n")
+	r, err := q.Merge("abc123", texts("a", "b", "c"))
+	if err != nil || r.Added != 1 || r.Skipped != 2 {
+		t.Errorf("a hand-edited file with CRLF has the items already: %+v, %v", r, err)
+	}
+}

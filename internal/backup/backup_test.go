@@ -58,7 +58,7 @@ func TestCollectSavesTheFixedNamesOnly(t *testing.T) {
 	for _, name := range []string{"notes", "queue", "alias", "cwd", "pinned", "state", "count", "stamp", "context", "nudge", "snooze", "blocked"} {
 		put(t, st, "abc123", name, "x\n")
 	}
-	put(t, st, "orphan1", "queue", "no notes, so no session\n") // a folder without notes is not a session
+	put(t, st, "orphan1", "queue", "no notes yet\n") // a queue can be added to a session that no hook has seen: its items are saved
 	os.WriteFile(filepath.Join(st.Dir, "sitrep.conf"), []byte("SITREP_THEME=pastel\n"), 0o600)
 	os.WriteFile(filepath.Join(st.Dir, "sitrep.conf.bak.20261121"), []byte("old"), 0o600)
 	os.WriteFile(filepath.Join(st.Dir, "update"), []byte("1 1.0.0\n"), 0o600)
@@ -66,11 +66,11 @@ func TestCollectSavesTheFixedNamesOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"inbox.queue", "sessions/abc123/alias", "sessions/abc123/cwd", "sessions/abc123/notes", "sessions/abc123/pinned", "sessions/abc123/queue", "sitrep.conf"}
+	want := []string{"inbox.queue", "sessions/abc123/alias", "sessions/abc123/cwd", "sessions/abc123/notes", "sessions/abc123/pinned", "sessions/abc123/queue", "sessions/orphan1/queue", "sitrep.conf"}
 	if got := names(files); strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Errorf("saved %v, want %v", got, want)
 	}
-	if stats.Sessions != 1 || stats.InboxItems != 2 || stats.QueueItems != 1 || stats.Files != len(want) {
+	if stats.Sessions != 2 || stats.InboxItems != 2 || stats.QueueItems != 2 || stats.Files != len(want) {
 		t.Errorf("stats %+v", stats)
 	}
 }
@@ -254,5 +254,50 @@ func TestTheLockIsFreeOnceCollectReturns(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("an add waits for a backup that has read its files")
+	}
+}
+
+func TestTheLongestIdThatARestoreAcceptsIsSavedAndOneMoreIsNot(t *testing.T) {
+	st := newStore(t)
+	fits := state.ID(strings.Repeat("a", MaxName-len("sessions//pinned")))
+	tooLong := state.ID(strings.Repeat("b", len(fits)+1))
+	for _, id := range []state.ID{fits, tooLong} {
+		put(t, st, id, "notes", "Objective: x\n")
+		put(t, st, id, "pinned", "")
+		put(t, st, id, "queue", "item\n")
+	}
+	files, stats, err := Collect(st, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stats.Skipped) != 1 || !strings.Contains(stats.Skipped[0], string(tooLong)) {
+		t.Errorf("skipped %v", stats.Skipped)
+	}
+	data, err := Bytes(NewManifest(files, "1", "h", at), files, at)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Read(bytes.NewReader(data)); err != nil {
+		t.Errorf("an archive that Collect makes is one that Read accepts: %v", err)
+	}
+}
+
+func TestIdsThatDifferOnlyInCaseAreSavedOnce(t *testing.T) {
+	st := newStore(t)
+	put(t, st, "AbC123", "notes", "Objective: x\n")
+	if _, err := os.Lstat(st.SessionDir("abc123")); err == nil {
+		t.Skip("this file system ignores case")
+	}
+	put(t, st, "abc123", "notes", "Objective: y\n")
+	files, stats, err := Collect(st, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(stats.Skipped) != 1 || !strings.Contains(stats.Skipped[0], "only in case") {
+		t.Errorf("skipped %v", stats.Skipped)
+	}
+	data, _ := Bytes(NewManifest(files, "1", "h", at), files, at)
+	if _, err := Read(bytes.NewReader(data)); err != nil {
+		t.Errorf("a restore refuses two ids that differ only in case, so the backup must not make that: %v", err)
 	}
 }

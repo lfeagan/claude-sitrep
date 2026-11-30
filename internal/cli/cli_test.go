@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -694,24 +695,72 @@ func TestRestoreWithYesAndFromStandardInput(t *testing.T) {
 	}
 }
 
-func TestRestoreListsTheFirstFiftyItemsAndDryRunListsAll(t *testing.T) {
+func TestRestoreListsEveryItemBeforeAskingAndTheFirstFiftyWithYes(t *testing.T) {
 	var items []string
 	for i := 0; i < 60; i++ {
 		items = append(items, fmt.Sprintf("item number %d", i))
 	}
 	arch := backupOf(t, items...)
-	home := t.TempDir()
-	if _, out, _ := run(t, home, "restore", "-y", arch); !strings.Contains(out, "added 60") {
-		t.Fatalf("%q", out)
+	tty := func(answer string) Env {
+		return Env{Home: t.TempDir(), TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(answer)), nil }}
 	}
-	home2 := t.TempDir()
-	_, cut, _ := runEnv(t, Env{Home: home2, TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("n\n")), nil }}, "restore", arch)
-	if strings.Count(cut, "\n  + ") != 50 || !strings.Contains(cut, "and 10 more") {
-		t.Errorf("the plan lists 50 and says how many more: %d, %q", strings.Count(cut, "\n  + "), cut[len(cut)-200:])
+	// before a question, every item is on the screen: a yes covers only what was shown
+	_, asked, errs := runEnv(t, tty("n\n"), "restore", arch)
+	if strings.Count(asked, "\n  + ") != 60 || strings.Contains(asked, "more (") || !strings.Contains(errs, "Add 60 items to 1 queue and set 0 names? [y/N]") {
+		t.Errorf("the plan before a question lists 60 items: %d, %q", strings.Count(asked, "\n  + "), errs)
 	}
-	_, all, _ := run(t, home2, "restore", "--dry-run", arch)
-	if strings.Count(all, "\n  + ") != 60 || strings.Contains(all, "more (--dry-run") {
+	_, all, _ := run(t, t.TempDir(), "restore", "--dry-run", arch)
+	if strings.Count(all, "\n  + ") != 60 {
 		t.Errorf("--dry-run lists them all: %d", strings.Count(all, "\n  + "))
+	}
+	// with -y nobody reads the plan, so its log gets the first fifty and the count
+	_, cut, _ := run(t, t.TempDir(), "restore", "-y", arch)
+	if strings.Count(cut, "\n  + ") != 50 || !strings.Contains(cut, "and 10 more") || !strings.Contains(cut, "added 60") {
+		t.Errorf("-y: %d listed, %q", strings.Count(cut, "\n  + "), cut)
+	}
+}
+
+func TestRestoreSaysWhatThereIsToDoAndAsksAboutOnlyThat(t *testing.T) {
+	arch := backupOf(t, "one", "two")
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "one")
+	run(t, home, "add", "inbox", "two") // everything is here: the queue has nothing to add
+	if code, out, _ := run(t, home, "restore", arch); code != 0 || !strings.Contains(out, "nothing to restore") {
+		t.Errorf("%d %q", code, out)
+	}
+	// an archive with no queues and no names in it
+	st := state.Open(t.TempDir())
+	st.Ensure()
+	only := filepath.Join(t.TempDir(), "conf-only")
+	src := t.TempDir()
+	os.MkdirAll(filepath.Join(src, ".claude", "sitrep"), 0o700)
+	os.WriteFile(filepath.Join(src, ".claude", "sitrep", "sitrep.conf"), []byte("SITREP_THEME=pastel\n"), 0o600)
+	os.MkdirAll(only, 0o700)
+	if code, _, errs := run(t, src, "backup", only); code != 0 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	ents, _ := os.ReadDir(only)
+	if code, out, _ := run(t, home, "restore", filepath.Join(only, ents[0].Name())); code != 0 || !strings.Contains(out, "no queues or names") {
+		t.Errorf("an archive with nothing to put back says so: %d %q", code, out)
+	}
+}
+
+func TestRestoreDoesNotHangOnANamedPipe(t *testing.T) {
+	fifo := filepath.Join(t.TempDir(), "pipe")
+	if err := syscall.Mkfifo(fifo, 0o600); err != nil {
+		t.Skip("no named pipes here")
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		if code, _, errs := run(t, t.TempDir(), "restore", fifo); code != 1 || !strings.Contains(errs, "is not a file") {
+			t.Errorf("%d %q", code, errs)
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("restore blocks opening a pipe that nobody writes to")
 	}
 }
 

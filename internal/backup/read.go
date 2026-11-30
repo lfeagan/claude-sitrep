@@ -7,7 +7,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -20,11 +19,13 @@ import (
 const (
 	MaxCompressed = 16 << 20
 	MaxExpanded   = 48 << 20
-	MaxEntries    = 2000
+	MaxEntries    = 2600 // 500 sessions of five files, the inbox, the conf, two log files and the manifest make 2,505
 	MaxSessions   = 500
 	MaxQueueItems = 5000
 	MaxAddedItems = 20000
 	maxManifest   = 1 << 20
+	tarSlack      = 2 << 20 // the headers and the padding of 2,000 entries, which the sizes of the files do not count
+	maxPadding    = 1 << 20
 )
 
 // Archive is an archive that has been read and checked: every name is one that a backup makes, every file matches the manifest.
@@ -117,7 +118,7 @@ func Read(r io.Reader) (*Archive, error) {
 		return nil, refuse("it is not gzip")
 	}
 	gz.Multistream(false) // a second member is a place to hide data
-	tr := tar.NewReader(io.LimitReader(gz, MaxExpanded+maxManifest))
+	tr := tar.NewReader(io.LimitReader(gz, MaxExpanded+tarSlack))
 
 	files := map[string][]byte{}
 	lower := map[string]bool{}
@@ -171,9 +172,12 @@ func Read(r io.Reader) (*Archive, error) {
 		lower[strings.ToLower(h.Name)] = true
 	}
 	// nothing but the zeros that some tar programs pad with may follow the end of the tar, and nothing may follow the gzip member
-	rest, err := io.ReadAll(io.LimitReader(gz, maxManifest))
+	rest, err := io.ReadAll(io.LimitReader(gz, maxPadding+1))
 	if err != nil {
 		return nil, refuse("%v", err)
+	}
+	if len(rest) > maxPadding {
+		return nil, refuse("there is too much after the end of the archive")
 	}
 	for _, b := range rest {
 		if b != 0 {
@@ -263,6 +267,3 @@ func checkAgainst(m Manifest, files map[string][]byte) error {
 	}
 	return nil
 }
-
-// ErrNothing says an archive holds nothing to restore.
-var ErrNothing = errors.New("the archive holds no queues")

@@ -1,6 +1,7 @@
 package state
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -126,6 +127,41 @@ func (s Store) SetAliasFrom(id ID, name string, mayTake func(holder ID) bool) (c
 		return false, from, nil
 	}
 	return true, from, s.WriteFile(s.Path(id, "alias"), []byte(name+"\n"))
+}
+
+// ErrHasAlias says a session has a name already, and a caller that only names the unnamed would not change it.
+var ErrHasAlias = errors.New("the session has a name already")
+
+// GiveAlias names a session that has no name, and changes nothing otherwise: the session's folder must be there, it must have no alias, and
+// the name must be free, all looked at under the folder's lock, so that what a plan saw before the lock cannot have changed unnoticed. It
+// never makes a folder.
+func (s Store) GiveAlias(id ID, name string) error {
+	if id == Inbox {
+		return fmt.Errorf("the inbox has no alias")
+	}
+	if !ValidAlias(name) {
+		return fmt.Errorf("an alias is 1 to %d lowercase letters, digits and hyphens, starting with a letter, and not 'inbox'", MaxAlias)
+	}
+	unlock, err := s.Lock()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	if fi, err := os.Lstat(s.SessionDir(id)); err != nil || !fi.IsDir() {
+		return errors.New("no such session")
+	}
+	if s.Alias(id) != "" {
+		return ErrHasAlias
+	}
+	for _, o := range s.SessionFolders() {
+		if s.Alias(o) == name {
+			return &AliasTakenError{Name: name, Holder: o}
+		}
+		if strings.HasPrefix(string(o), name) {
+			return &AliasPrefixError{Name: name, ID: o}
+		}
+	}
+	return s.WriteFile(s.Path(id, "alias"), []byte(name+"\n"))
 }
 
 // ClearAlias removes a session's alias and returns the name it had ("" when there was none).

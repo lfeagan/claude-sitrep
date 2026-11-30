@@ -41,6 +41,17 @@ type Plan struct {
 	Aliases  []AliasPlan
 }
 
+// Changed is how many queues the plan would add something to.
+func (p Plan) Changed() int {
+	n := 0
+	for _, q := range p.Queues {
+		if len(q.Add) > 0 {
+			n++
+		}
+	}
+	return n
+}
+
 // Adds is how many items the plan would add, and Names how many names it would set.
 func (p Plan) Adds() int {
 	n := 0
@@ -60,15 +71,26 @@ func (p Plan) Names() int {
 	return n
 }
 
-// parseItems turns a queue file of the archive into items, cleaned and cut as the commands clean what they queue.
-func parseItems(data []byte) []textsafe.Text {
+// parseItems turns a queue file of the archive into items, cleaned and cut as the commands clean what they queue. It stops, with an error, as
+// soon as there are more than max of them, so that a file of millions of short lines is never turned into millions of items.
+func parseItems(data []byte, max int) ([]textsafe.Text, error) {
 	var out []textsafe.Text
-	for _, l := range strings.Split(string(data), "\n") {
-		if t := textsafe.Clean(l, queue.MaxItem); strings.TrimSpace(t.String()) != "" {
+	rest := string(data)
+	for len(rest) > 0 {
+		line := rest
+		if i := strings.IndexByte(rest, '\n'); i >= 0 {
+			line, rest = rest[:i], rest[i+1:]
+		} else {
+			rest = ""
+		}
+		if t := textsafe.Clean(line, queue.MaxItem); strings.TrimSpace(t.String()) != "" {
+			if len(out) >= max {
+				return nil, refuse("more than %d items", max)
+			}
 			out = append(out, t)
 		}
 	}
-	return out
+	return out, nil
 }
 
 func firstLine(data []byte) string {
@@ -100,8 +122,8 @@ func describe(a *Archive, id state.ID) string {
 // the queue of any other session, and the archive's inbox, into the inbox. No session folder is ever made.
 func MakePlan(st state.Store, a *Archive) (Plan, error) {
 	p := Plan{Manifest: a.Manifest}
-	here := map[state.ID]bool{}
-	for _, id := range st.Sessions() {
+	here := map[state.ID]bool{} // a folder is a place for a queue whether or not a hook has written notes in it
+	for _, id := range st.SessionFolders() {
 		here[id] = true
 	}
 	var ids []state.ID
@@ -118,23 +140,30 @@ func MakePlan(st state.Store, a *Archive) (Plan, error) {
 		from  string
 	}
 	var sources []source
+	total := 0
+	add := func(id state.ID, data []byte, from string) error {
+		items, err := parseItems(data, min(MaxQueueItems, MaxAddedItems-total))
+		if err != nil {
+			return err
+		}
+		total += len(items)
+		sources = append(sources, source{id, items, from})
+		return nil
+	}
 	if data, ok := a.Files["inbox.queue"]; ok {
-		sources = append(sources, source{state.Inbox, parseItems(data), ""})
+		if err := add(state.Inbox, data, ""); err != nil {
+			return p, err
+		}
 	}
 	for _, id := range ids {
-		sources = append(sources, source{id, parseItems(a.Files["sessions/"+string(id)+"/queue"]), describe(a, id)})
+		if err := add(id, a.Files["sessions/"+string(id)+"/queue"], describe(a, id)); err != nil {
+			return p, err
+		}
 	}
 	byDest := map[state.ID]*QueuePlan{}
 	var order []state.ID
 	froms := map[state.ID][]string{}
-	total := 0
 	for _, s := range sources {
-		if len(s.items) > MaxQueueItems {
-			return p, refuse("a queue holds more than %d items", MaxQueueItems)
-		}
-		if total += len(s.items); total > MaxAddedItems {
-			return p, refuse("it holds more than %d items", MaxAddedItems)
-		}
 		dest := s.id
 		from := ""
 		if !here[s.id] {
@@ -175,7 +204,7 @@ func planAliases(st state.Store, a *Archive, here map[state.ID]bool) []AliasPlan
 	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 	var out []AliasPlan
 	taken := map[string]state.ID{}
-	for _, id := range st.Sessions() {
+	for _, id := range st.SessionFolders() {
 		if n := st.Alias(id); n != "" {
 			taken[n] = id
 		}
@@ -223,6 +252,9 @@ func Apply(st state.Store, p Plan) []Outcome {
 	for i, qp := range p.Queues {
 		r, err := q.Merge(qp.Dest, qp.Items)
 		label := queue.Label(qp.Dest)
+		if errors.Is(err, queue.ErrNoSession) { // the folder went between the plan and now
+			err = errors.New("the session is gone since the plan was made: run the restore again, which sends its items to the inbox")
+		}
 		if err != nil {
 			out = append(out, Outcome{What: label, Err: err})
 			if errors.Is(err, state.ErrBusy) {
@@ -244,12 +276,13 @@ func Apply(st state.Store, p Plan) []Outcome {
 		if !ap.Set {
 			continue
 		}
-		changed, _, err := st.SetAliasFrom(ap.ID, ap.Name, nil)
-		switch {
-		case err != nil:
-			out = append(out, Outcome{What: "name " + ap.Name + " on " + queue.Label(ap.ID), Err: err})
-		case changed:
+		switch err := st.GiveAlias(ap.ID, ap.Name); {
+		case err == nil:
 			out = append(out, Outcome{What: "named " + queue.Label(ap.ID) + " " + ap.Name})
+		case errors.Is(err, state.ErrHasAlias):
+			// it was named between the plan and now: what it was called is kept
+		default:
+			out = append(out, Outcome{What: "name " + ap.Name + " on " + queue.Label(ap.ID), Err: err})
 		}
 	}
 	return out

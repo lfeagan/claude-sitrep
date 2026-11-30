@@ -192,6 +192,19 @@ func (s Store) Sessions() []ID {
 	return out
 }
 
+// SessionFolders lists the folders of the sessions folder that have a valid id, with or without notes: a queue can be added to a session
+// that no hook has seen yet, and the folder then holds items that a backup must not miss. A link is not a folder here.
+func (s Store) SessionFolders() []ID {
+	entries, _ := os.ReadDir(s.SessionsDir())
+	var out []ID
+	for _, e := range entries {
+		if e.Type().IsDir() && SessionID(e.Name()) {
+			out = append(out, ID(e.Name()))
+		}
+	}
+	return out
+}
+
 // WriteFile replaces path with data in one step: a reader sees the old file or the new one, never a half. The path must be in the state folder
 // or in the folder of a session (made if need be). The temporary file has a unique name in the same folder and is removed if anything fails.
 func (s Store) WriteFile(path string, data []byte) error {
