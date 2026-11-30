@@ -1,0 +1,136 @@
+# Backup and restore
+
+Status: a design, not built, reviewed twice (against the code, and against the invariants). The user has chosen: restore merges by default, the logs are saved with the state and put back only by `--replace`, the commands are called `backup` and `restore`, `-y` is allowed for a merge, since the plan is printed first and the documents say how to keep an archive safe, and restore never recreates sessions.
+
+## Claim
+
+The queues and the inbox are the user's own list of work, and sitrep keeps them as plain files in `~/.claude/sitrep`. Today the only protection is whatever backs up that folder (Time Machine, a synced home folder). A user should be able to copy the state to a place of their own, such as a NAS, in one command that takes the queue lock so that the queues in the copy are consistent, and to put it back with another command that checks what it reads, shows what it would add, adds what is missing, and never removes anything unless it is asked to.
+
+## What is worth saving
+
+The state folder on the author's machine is 8.7 MB, of which 8.2 MB is `bin/` (the built program) and about 0.5 MB is `sessions/` (38 session folders). What a person would mourn is small.
+
+| Saved | What restore does with it |
+| --- | --- |
+| `inbox.queue` | Merged into the inbox. |
+| `sessions/<id>/queue` | Merged into the queue of the same session when its folder exists here, and into the inbox when it does not. |
+| `sessions/<id>/alias` | Restored only for a session whose folder exists here, that has no name, when the name is free. |
+| `sessions/<id>/notes`, `cwd`, `pinned` | Never restored. They are saved so that the plan can say what a queue was for (the Objective and the directory), and for a person who opens the archive. |
+| `sitrep.conf` | Never restored, except `SITREP_THEME` and `SITREP_COLORS`, and only with `--with-conf`. |
+| `log/current.jsonl`, `log/previous.jsonl` | Saved when the log folder exists, unless `--no-log`. Never merged. Put back only by `--replace`, line by line through the log's own reader (see below). |
+
+Not saved: `bin/`, `update`, `sitrep.conf.bak.*`, and the files that describe a moment that has passed: `state`, `count`, `stamp`, `pending`, `lock`, `nudge`, `context`, `blocked` and `snooze`.
+
+A folder that `Store.Sessions` does not list (it has no regular `notes` file) is not a session and is not saved. A backup of a state folder that is still in the old flat layout is refused, with a pointer to `sitrep migrate`.
+
+## Why a built-in command
+
+Every write goes through a temporary file and a rename, so a copy of one file is always whole. What is not true is that the whole folder is consistent. Only queue changes and alias changes take the folder's lock (`.queue.lock`, invariants 2 and 8): the hooks write `notes`, `cwd` and the rest as plain atomic renames, with no lock. So what the lock gives is a consistent **set of queues, inbox and aliases**: a `move` changes two queues in one locked step, and a copy that read one before it and the other after it would hold the item twice or not at all. The other saved files are each whole and not synchronised with one another, which does not matter, since restore does not use them.
+
+A shell `tar` cannot take the lock (`flock` is not on macOS by default). A built-in command can, and it can check an archive when it comes back.
+
+Time Machine already gives a usable copy of the folder, with a very small window around a `move`. This is for a copy that is consistent, that sits where the user chose, that can be carried to another machine, and whose restore adds items without clobbering the current state.
+
+## The commands
+
+### `sitrep backup [--no-log] <folder | ->`
+
+1. It writes `sitrep-<host>-<UTC time>-<4 random hex>.tar.gz` into the folder. The folder must already exist: it is never created, so an unmounted NAS does not turn into a folder on the local disk by mistake (see the risks). It is resolved with `EvalSymlinks` once, since a NAS path is often a link, and everything after uses the resolved path. `<host>` is the host name with characters other than letters, digits, `_` and `-` replaced by `_`, as the history log does it. The state folder is found with `Locate`, so `SITREP_STATE_DIR` works.
+2. With `-` the archive goes to standard output, so `sitrep backup - | ssh nas 'cat > …'` and `… | age -r … > file` work. It refuses to write to a terminal. sitrep has no network code and will not get any (invariant 10).
+3. It takes the folder's lock (`state.Lock`, which waits about two seconds and then says busy), reads every file to be saved into memory, and releases the lock. About half a megabyte is read. The compression and the write, which may be slow, happen after the lock is released.
+4. The history log is saved with the rest, as `log/current.jsonl` and `log/previous.jsonl`, when the `log/` folder exists (it exists only if the user has turned `SITREP_LOG=on`), because the user wants the audit trail kept with the state. `--no-log` leaves it out. The log is read under its own lock (the one `sitrep log` and the appends take), separately from the queue lock, and a log file is up to 10 MiB, so it is compressed and written after both locks are released, like the rest. Each file is read through `state.ReadFile` (a regular file, never a link, never blocking on a pipe). A session folder is found through `Store.Sessions`, and the files in it by their known names, never by walking the folder (invariant 5).
+5. The archive holds `manifest.json` first, then the files, under the same relative names as in the state folder. The manifest has the format version (1), the sitrep version, the host, the time, and for each file its name, size and SHA-256.
+6. It writes a temporary file in the destination (`O_EXCL`, mode `0600`, a random name beginning `.sitrep-backup-`), syncs it, and renames it to its final name. A half-written archive never has the name of a finished one. The write runs in a goroutine, and if it has not finished in 60 seconds the command removes its temporary file as well as it can, says so, and exits with an error. A stalled network mount cannot be interrupted from inside a program, so the temporary file may stay behind in that case, and the documents say how to recognise it.
+7. On a NAS share the mode of a file may not be honoured, so the command prints a warning when the destination is not a local file system it can recognise. The archive holds the text of the user's queue items, the Objectives of their sessions, the directories they work in, and, with the log, the history of every change to them, so the documents say to put it where only the user can read it, or to pipe it through `age`.
+8. It prints the path, the number of sessions, the items in the inbox and in all queues, and the size.
+
+It changes nothing in the state folder, so it is safe to run from `cron` or `launchd` (the documents give both). It is not run from a hook: a hook must never hang (invariant 4), and an unreachable NAS can stall for minutes.
+
+### `sitrep restore <archive> [--dry-run] [--replace] [--with-conf] [-y]`
+
+**The archive is untrusted and unauthenticated.** The checksums in the manifest only catch a truncated or damaged file: an archive built by someone else has a manifest that matches. What such an archive can do is plant queue items, and a queued item is text that a user later sends to Claude as a prompt. Cleaning removes control characters, and cannot remove intent. So the plan shows the text of every item it would add, and the documents say to restore only archives you made.
+
+1. **Reading and checking, all before any lock or write.** The whole archive is read and checked first, with the limits below, and the plan is made from what survived. Nothing is locked while the archive is read, so a slow NAS or a stalled pipe cannot hold the folder's lock.
+   - Compressed size at most 16 MiB; expanded size at most 48 MiB, through a limited reader (a gzip bomb stops there); at most 2,000 entries, 500 sessions, 4 MiB for one file (10 MiB for a log file), 5,000 items for one queue and 20,000 items added by one restore.
+   - A single gzip member only, with nothing after the tar's end marker or after the gzip trailer.
+   - Every entry's type must be a regular file. A link, a hard link, a device, a sparse file, a pax or GNU extension that changes a name or a size, a directory entry that carries data, an absolute name, a `..`, an empty name, a name over 128 bytes or one that is not printable ASCII is refused.
+   - The first entry is `manifest.json` (at most 1 MiB, strict JSON: unknown fields refused). Every other entry must be in it, with the size and SHA-256 that it says, checked as the entry streams in. A format version above 1 is refused.
+   - Each name must be exactly `inbox.queue`, `sitrep.conf`, or `log/current.jsonl`, `log/previous.jsonl`, or `sessions/<id>/<name>` where `<id>` passes `state.ParseID` and `<name>` is one of the saved names above. Names that differ only in case are refused (`sessions/ABC` and `sessions/abc` are two folders on Linux and one on macOS), and so is a repeated name.
+   - Any refusal refuses the whole archive and changes nothing.
+2. **Writing never copies bytes.** Every write goes through the same writer as the commands, so everything that the commands check is checked here (invariants 1 to 3): a queue item through the queue's writers, cleaned of control and format characters, one line, `queue.MaxItem` characters (the caller cuts, as the commands do), under the queue file limit (4 MiB); an alias through `Store.SetAliasFrom`. Paths are made by `Store.Path(id, name)`, never from the archive's name. Files are `0600` and folders `0700`.
+3. **A plan first, with the text in it.** The plan lists, for each queue, the items it would add, cleaned and cut, in order (a long list is shown in full with `--dry-run`, and cut after 50 lines otherwise, with the count), the sessions they come from (alias or id, and the Objective and directory read from the archive's `notes` and `cwd` when they are in it), the aliases it would set or skip and why, and what `--replace` would remove. It writes nothing until the user has said yes. `-y` answers yes for a program with no one to ask, and `--dry-run` stops after the plan.
+4. **Merge, the default.** For each queue in the archive, the items that the current queue lacks are added at its end, in the archive's order. Items are compared by text, with multiplicity: an archive that has "x" twice and a queue that has it once adds one. Nothing is removed or reordered. The merge of one queue is one new queue writer, `Queue.Merge`, which takes the folder's lock once and does the comparison and the appends in that hold. The lock is taken per queue and only then, so a restore that finds it busy for a second queue stops with the first merged and says which were not. Running it again finishes the job, since a merge adds nothing twice.
+5. **Where an item goes.** A queue whose session folder exists here, running or ended, is merged into that queue. A queue whose session folder is missing is merged into the **inbox**: after a disk loss or on another machine those sessions are gone, and a restored queue of a dead session would be stranded, and, once its folder is older than a day, not shown at all (the listing leaves out an ended session that has been quiet for 24 hours, and so does the count of stranded items). The inbox is always read. Restore never creates a session folder, so it cannot fill the dashboard with dead cards or plant a session that a user would jump to.
+6. **Aliases.** An alias is set only for a session whose folder exists here, which has no alias, and when the name is free. Anything else is skipped and reported. Every alias that is set is listed in the result.
+7. **`--with-conf`** restores `SITREP_THEME` and `SITREP_COLORS` only, through `conf.Edit` with its checks (`ValidTheme`, `ValidColors`), the old and new lines shown and the backup that `conf` always makes. Nothing else in `sitrep.conf` is restored: not `SITREP_HUD_CMD` (a command that runs every time the status line draws), not the log settings, not the update check, not the highlight codes (written raw into terminal output). This needs no change to invariant 9.
+8. **`--replace`** makes each queue in the archive (and the inbox) equal to the archive's, for a user who wants the state as it was, through a new `Queue.Replace` under the lock. It is also the only way to put the history log back: the two log files in the archive replace the current ones, and a merge never touches the log. The archive's log is untrusted like the rest, so each line goes through the log's own reader and is written out again in the log's own form: a line that is not valid JSON, that has an op the log does not know, that is longer than the log's line limit, or that is a repeat of an earlier `e` is dropped, and the text fields are cleaned and capped. The files are written through a temporary file under the log's lock, `0600`, and the plan says how many lines it keeps and drops. The plan also says that the replace loses the entries made since the backup, and the pre-restore archive (which holds the current log) is what undoes it. It writes a backup of the current state first, to `<state>/backups/pre-restore-<UTC time>.tar.gz` (the folder `0700`, the file `0600`, never over an earlier file), and keeps the newest three, removing the older ones by their own names. The plan says how many items each queue would lose, and **`--replace` always asks**, even with `-y`, unless `--yes-replace` is given as well, so that a script that was told to merge cannot be turned into one that wipes queues.
+9. **History log.** A restore writes one entry (a new op `restore`, with counts and no item text), not one per item, so that a large restore does not push the real history out of a 10 MB log. `sitrep log --op` help and completion list it.
+10. It prints what it did and exits 0 only when every part of the plan was done.
+
+### Not built, on purpose
+
+- **Retention.** Deleting old archives from a NAS folder is the user's: the documents give a `find … -mtime +30 -delete` recipe. sitrep removes only files it made, by their own names.
+- **Encryption and signing.** The archive is `0600` at best. A user who needs more pipes it through `age`. A later `--verify <key>` could check a detached signature, which would be what makes `-y` safe for an archive from elsewhere. Not in this design.
+- **A schedule inside sitrep.** The documents give a `launchd` plist and a `cron` line.
+- **Network copy.** Invariant 10.
+- **Restoring sessions.** Notes, `cwd` and `pinned` are saved and not restored. A restore that creates sessions is a larger decision (what makes a restored session look alive, and what a user might jump to), and nothing in the use cases needs it.
+
+## Keeping an archive from being tampered with
+
+sitrep cannot tell who made an archive, so the protection is where the archive lives and what is checked before it is restored. The documents will say this, with commands that were tried:
+
+1. **Control who can write.** Give the backups their own folder or share, writable only by the account that runs the backup, and read-only for everyone else. Nobody who cannot write there can plant an archive.
+2. **Use snapshots.** A NAS that keeps read-only snapshots (ZFS, Btrfs, Synology) keeps an archive from being changed after the fact.
+3. **Know what encryption proves.** `age -r <public key>` keeps the contents private, and anyone who knows the public key can make a valid file, so it says nothing about who made it. For tamper resistance, encrypt with a passphrase (`age -p`), or sign.
+4. **Sign the archive.** `ssh-keygen -Y sign` makes a detached signature with an SSH key, and `ssh-keygen -Y verify` checks it before the restore. A built-in `--verify <key>` is a later option and is not in this design.
+5. **Read the plan.** `sitrep restore --dry-run` prints the text of every item it would add. For an archive that the user did not make, that is the check that matters, and the documents say: restore only archives you made or trust.
+
+## The log
+
+With `SITREP_LOG=on` sitrep appends each queue change to `log/current.jsonl`. It is off by default, keeps 10 MB or 30 days, does not record the Progress and Now lines, and knows an item only by its text. It is an audit trail, not a copy of the state, so it cannot replace a backup: it is saved beside the state because the user wants the history kept. Merging a log is not supported: two logs from two moments interleave and fall under the same size and age limits, and a merge that is wrong loses real history. A replace is simple to say and to undo. It helps with one thing on its own: an item removed by mistake an hour ago is in `sitrep log --op queue.rm`, and `sitrep add` puts it back. A later `restore --from-log`, which would rebuild queues from the log, is possible and is not in this design.
+
+## What it touches
+
+| Place | Change |
+| --- | --- |
+| `internal/backup` (new) | Build the archive; read and check an archive; make the plan; apply it through the writers. |
+| `internal/queue` | `Merge(id, []textsafe.Text)`, which adds what is missing under one lock hold and says how many it added and skipped, and `Replace`. Neither changes a format. |
+| `internal/cli` | `backup` and `restore`, their help and completion (`help.go`, `completion.go`). |
+| `internal/histlog` | The op `restore`, in the fixed set of ops, with help and completion for `sitrep log --op`. |
+| `internal/conf` | Nothing: `--with-conf` uses `Edit` as it is. |
+| `AGENTS.md` | A new invariant 11 (below). |
+| Docs | This page becomes the reference; `README.md` gets a line under For Programs; recipes for `launchd`, `cron`, an ssh pipe and `age`; `docs/LOG.md` and `docs/SETTINGS.md` as they need. |
+
+No new dependency: `archive/tar`, `compress/gzip` and `crypto/sha256` are in the standard library.
+
+### Invariant 11, as it would be written
+
+An archive that `sitrep restore` reads is untrusted and unauthenticated: its manifest checks integrity and nothing else. Restore reads and checks the whole archive, within hard limits on entries, bytes, sessions and items, before it takes a lock or writes anything. It accepts a single-member gzip of regular files with printable ASCII names from a fixed set, refuses case-fold duplicates, and writes only through the writers of the commands, with paths made by `Store.Path`, never from the archive. It never creates a session folder. It shows the text of every item it would add before it asks. It restores `SITREP_THEME` and `SITREP_COLORS` from `sitrep.conf`, through `conf.Edit`, and nothing else from it. `--replace` always asks, backs up the current state first, and keeps the three newest such backups. A restore logs one summary entry. `sitrep backup` changes nothing in the state folder, resolves its destination once, never creates it, writes a temporary file with `O_EXCL` and renames it, and refuses to write an archive to a terminal.
+
+## Tests
+
+1. A backup of a fixture holds exactly the saved names, with matching checksums, in a `0600` file, and `-` writes the same bytes to standard output, and is refused on a terminal. The log files are in it when the `log/` folder exists, left out with `--no-log`, and no error when there is no `log/` folder.
+2. A backup taken while another process moves an item between two queues in a loop never holds the item in both or in neither (run with `-race`, many rounds). The same backup does not hold the lock while it writes (a held destination does not block `sitrep add`).
+3. A destination that does not exist, that is a file, or that resolves through a link to a file is refused. A temporary file is never left behind after a failure, apart from a write that times out. An old-layout state folder is refused.
+4. A hostile-archive set, written with a small tar builder in the test helpers, each refused with no change to the state: a link, a hard link, a device, a sparse entry, a pax name, `../x`, an absolute name, a name with a control character or over 128 bytes, a repeated name, `sessions/ABC` with `sessions/abc`, an entry not in the manifest, a wrong checksum, a wrong size, a manifest that is not first, an unknown manifest field, a manifest of version 2, a gzip bomb, a second gzip member, bytes after the end marker, 2,001 entries, 501 sessions, an oversized entry, 5,001 items in a queue, an invalid session id, `inbox` as a session, and a session file with a name that is not saved.
+5. Hostile content in a good archive (escape sequences, bidi, a 20,000 character item, an alias with a space) comes out cleaned and capped, in the plan as well as in the files.
+6. The plan prints the text of every item it would add, and writes nothing without a yes. `-y` skips the question and not the plan. `--replace -y` still asks, and `--replace -y --yes-replace` does not.
+7. Merge: items added at the end in order, duplicates by multiplicity, nothing removed, idempotent (a second restore adds nothing), the queue file limit respected (`ErrFull` reported, the rest listed, nothing lost), the lock taken per queue and never while the archive is being read (a stalled reader does not block `sitrep add`), and a busy lock on the second queue leaves the first merged and the failure named.
+8. Sessions: a queue of an existing session merges into it, a queue of a missing one goes to the inbox with no folder made, an alias is set only for an existing session with no name and a free name, and each is reported.
+9. `--with-conf`: only `SITREP_THEME` and `SITREP_COLORS`, never `SITREP_HUD_CMD`, the log settings, the update check or the highlight codes, with the old and new lines shown and a backup made.
+10. `--replace`: the pre-restore archive exists and is owner-only, only the newest three are kept, and the plan counts what would be lost.
+11. One log entry per restore, with counts and no text. A merge leaves the log files as they are. `--replace` puts the log back through the log's reader: invalid lines, unknown ops, over-long lines and repeated `e` values are dropped and counted in the plan, escape sequences in text are cleaned, and the pre-restore archive holds the log that was replaced.
+12. A round trip on a second throwaway `HOME`: backup there, restore here, and `sitrep ls --json` shows the items.
+
+## Risks
+
+- **An unmounted NAS.** A mount point that is a plain folder on the local disk would receive the archive. `backup` refuses a folder that does not exist, and the documents say to use the mount's own path (`/Volumes/nas/…` on macOS, which goes away when unmounted). sitrep can tell no more than that.
+- **An archive from someone else.** Planted queue items are the attack, and the defence is that the plan shows them and the user says yes. `-y` is for the user's own scripts. A signature check is the proper answer and is left for later.
+- **Merge by text.** Two items with the same text are one item to the merge, up to their count. Someone who edited an item between the backup and the restore gets the old text back as a new item. That is what a merge that never removes does, and `--replace` is the answer.
+- **The archive format.** A fixed set of names and a version in the manifest keep it small; a later version may add names, and an older restore refuses what it does not know and says which version it needs.
+- **The share's file modes.** SMB and NFS may ignore `0600`. The command warns, and the documents say what to do.
+- **Size of the queue merge** is bounded by the queue file limit (4 MiB). A restore that would pass it adds what fits and reports the rest.
+
+## Open questions
+
+None. The decisions were: restore merges by default; the logs are saved and put back only by `--replace`; the commands are `backup` and `restore`; `-y` is allowed for a merge; restore never recreates sessions.
