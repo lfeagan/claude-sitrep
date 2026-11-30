@@ -734,7 +734,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if !m.detail && !m.help {
 				m.filtering = true
 			}
-		case "a":
+		case "n":
 			return m.aliasOpen()
 		case "i":
 			return m.queueOpen(qInbox)

@@ -31,7 +31,7 @@
                                  the other one
   o, enter, dd, K J T            add, edit, remove (asks), move up, down, top
   t, P, U, m                     take an inbox item; pin, unpin; m sends it on
-  a                              name the selected session (an alias); empty
+  n                              name the selected session (an alias); empty
                                  clears it
   z                              snooze it until it changes; z again ends it
   C                              choose the colours: a preview, a picker, and a

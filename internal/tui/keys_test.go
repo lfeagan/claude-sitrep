@@ -701,13 +701,13 @@ func TestEAndIOpenQueuesFromTheDetailView(t *testing.T) {
 func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
 	for _, tab := range []int{tabCards, tabTable, tabWall} {
 		m := loaded(t, tab)
-		for _, k := range []string{"x", "u", "n", "H", "0", ":"} { // n was the name key, and now only a names
+		for _, k := range []string{"x", "u", "a", "H", "0", ":"} { // a adds in a queue and does nothing on a tab
 			m2, _ := press(t, m, k)
 			if want := k + " is not bound, ? for help"; m2.statusText() != want {
 				t.Errorf("tab %d, %s: %q", tab, k, m2.statusText())
 			}
 		}
-		for _, k := range []string{"esc", "ctrl+f", "left", "?", "a", "E", "s"} { // bound, or not a character
+		for _, k := range []string{"esc", "ctrl+f", "left", "?", "n", "E", "s"} { // bound, or not a character
 			if m2, _ := press(t, m, k); strings.Contains(m2.statusText(), "not bound") {
 				t.Errorf("tab %d, %s is said to be unbound: %q", tab, k, m2.statusText())
 			}
