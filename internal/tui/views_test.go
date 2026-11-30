@@ -401,10 +401,13 @@ func TestStatusBarHints(t *testing.T) {
 		lines := strings.Split(render(loadFixture(t), tabCards, "", opts(w, 20)), "\n")
 		return lines[len(lines)-1]
 	}
-	if got := last(80); !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") || !strings.Contains(got, "● 1 need you") || !strings.Contains(got, "s sort") {
-		t.Errorf("at 80 columns the Cards bar keeps who needs you and the key hints, with the sort: %q", got)
+	if got := last(80); !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") || !strings.Contains(got, "● 1 need you") || !strings.Contains(got, "4 stranded (p)") {
+		t.Errorf("at 80 columns the Cards bar keeps who needs you, the stranded items and the first key hints: %q", got)
 	}
-	top := strings.Split(render(loadFixture(t), tabTable, "", opts(80, 20)), "\n")
+	if got := last(100); !strings.Contains(got, "s sort") {
+		t.Errorf("with room, the Cards bar has the sort: %q", got)
+	}
+	top := strings.Split(render(loadFixture(t), tabTable, "", opts(100, 20)), "\n")
 	if got := top[len(top)-1]; !strings.Contains(got, "s sort") || !strings.Contains(got, "? help") {
 		t.Errorf("the Table bar has the sort: %q", got)
 	}

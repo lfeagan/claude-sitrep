@@ -822,11 +822,44 @@ func fitSummary(s Snapshot, w int) string {
 }
 
 // shortSummary is the status bar's version: short enough to leave room for the key hints.
+// strandedItems is the queue items that ended sessions still hold, the listed ones and those that the listing leaves out.
+func strandedItems(s Snapshot) int {
+	n := s.Hidden.StrandedItems
+	for _, x := range s.Sessions {
+		if !x.Running {
+			n += x.Queue.Count
+		}
+	}
+	return n
+}
+
+// newlyEndedWithItems says which sessions ended between two snapshots with items still in their queues: how many sessions, how many items
+// in all, and the first session.
+func newlyEndedWithItems(prev, next Snapshot) (sessions, items int, first Session) {
+	was := map[string]bool{}
+	for _, x := range prev.Sessions {
+		was[x.ID] = x.Running
+	}
+	for _, x := range next.Sessions {
+		if !x.Running && was[x.ID] && x.Queue.Count > 0 {
+			if sessions == 0 {
+				first = x
+			}
+			sessions++
+			items += x.Queue.Count
+		}
+	}
+	return sessions, items, first
+}
+
 func shortSummary(s Snapshot) string {
 	r, _, _, _, e := counts(s)
 	out := fmt.Sprintf("%d running", r)
 	if e > 0 {
 		out += fmt.Sprintf(", %d ended", e)
+	}
+	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
+		out += fmt.Sprintf("   %d stranded (p)", n)
 	}
 	if n := needYou(s); n > 0 {
 		out = fmt.Sprintf("● %d need you   ", n) + out

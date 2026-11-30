@@ -47,7 +47,7 @@ func TestCtrlUAndCtrlWEditAPrompt(t *testing.T) {
 
 func TestFilterFooterListsTheKeysThatWork(t *testing.T) {
 	m := loaded(t, tabCards)
-	m.width, m.height = 110, 30
+	m.width, m.height = 130, 30 // wide enough for the count of stranded items and all the keys
 	if v := m.View().Content; !strings.Contains(v, "n name") || strings.Contains(v, "enter keep") {
 		t.Error("the normal footer lists the normal keys")
 	}

@@ -542,6 +542,13 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		ring := m.bell && m.haveSnap && newlyNeedYou(m.snap, msg.snap) // never on the first load
+		if n, items, first := newlyEndedWithItems(m.snap, msg.snap); m.haveSnap && n > 0 {
+			who := first.Label()
+			if n > 1 {
+				who = fmt.Sprintf("%d sessions", n)
+			}
+			m.say(fmt.Sprintf("%s ended with %s: p moves them to the inbox", who, queueWord(items)))
+		}
 		m.snap, m.haveSnap, m.err, m.lastOK = msg.snap, true, nil, m.now()
 		m.fixSel()
 		m.clampScroll()
