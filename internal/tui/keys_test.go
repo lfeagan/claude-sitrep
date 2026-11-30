@@ -747,3 +747,24 @@ func TestAKeyOfTheOtherQueueSaysWhatItWorksOn(t *testing.T) {
 		}
 	}
 }
+
+func TestTheUnboundKeyMessageGoesWithTheNextKey(t *testing.T) {
+	m := loaded(t, tabCards)
+	m, _ = press(t, m, "x")
+	if m.statusText() == "" {
+		t.Fatal("no message")
+	}
+	if m2, _ := press(t, m, "j"); m2.statusText() != "" {
+		t.Errorf("the next key clears it: %q", m2.statusText())
+	}
+	if m2, _ := press(t, m, "u"); m2.statusText() != "u is not bound, ? for help" {
+		t.Errorf("another unbound key says its own: %q", m2.statusText())
+	}
+	// a message about an action is not cleared by a key: it keeps its five seconds
+	n, _ := queueModel(t, qSession)
+	n, _ = press(t, n, "x")
+	n.say("edited")
+	if n2, _ := press(t, n, "j"); n2.statusText() != "edited" {
+		t.Errorf("an ordinary message stays for its time: %q", n2.statusText())
+	}
+}

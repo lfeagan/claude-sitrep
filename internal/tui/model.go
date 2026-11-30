@@ -40,7 +40,7 @@ const (
 
 // say puts a message on the status bar for a few seconds.
 func (m *model) say(text string) {
-	m.msg, m.msgAt, m.msgErr = text, m.now(), false
+	m.msg, m.msgAt, m.msgErr, m.msgUntilKey = text, m.now(), false, false
 }
 
 // sayErr is say for an action that was refused or failed: the status bar draws it in the error colour.
@@ -61,61 +61,63 @@ func (m model) statusIsError() bool {
 }
 
 type model struct {
-	msgErr     bool // the message is an error
-	bin        string
-	interval   time.Duration
-	snap       Snapshot
-	haveSnap   bool
-	err        error
-	lastOK     time.Time
-	fetching   bool
-	started    int // fetches started, so tests can check that none overlap
-	width      int
-	height     int
-	tab        int
-	showEnded  bool
-	selID      string                                      // the selected session, by id, so a refresh or a re-sort does not move it
-	filter     string                                      // only sessions that contain this text are listed
-	filtering  bool                                        // keys type into the filter
-	run        runner                                      // runs tmux, ps, cmux and sitrep; tests replace it
-	fetcher    func(ctx context.Context) (Snapshot, error) // reads the sessions
-	readOnly   bool                                        // no key changes any state
-	bell       bool                                        // ring the terminal bell when a session starts needing the user
-	prune      int                                         // the phase of the prune screen
-	pruneText  []string
-	acting     bool   // a jump is running, so another is ignored
-	quitJump   bool   // leave the dashboard after a good jump, for a popup
-	msg        string // the last thing an action said
-	msgAt      time.Time
-	detail     bool         // the detail pane is open for the selected session
-	queue      bool         // the queue view is open
-	qKind      int          // qInbox or qSession
-	qTo        string       // the session it shows, or for the inbox the one `t` hands items to
-	qSel       int          // the selected item, by position,
-	qText      string       // and by text, so it stays on the same item when the list changes
-	pendSel    int          // the item to select when the running change worked, or -1
-	refetch    bool         // a change finished while a fetch was running: that fetch is stale
-	settling   bool         // a change finished and its snapshot has not arrived, so the list may be old
-	ask        *askState    // the open question, if any
-	prompt     *promptState // the open line of typing, if any
-	mover      *moverState  // the open list of places to send an item to, if any
-	scroll     int          // the top line of the detail pane
-	sortBy     int          // the Table's sort
-	cardsBy    int          // the Cards tab's sort, an index into cardsOrder
-	help       bool
-	helpAt     int    // the first line of the key list that is shown
-	pending    string // the first key of a two-key command that waits for its second: g (gg, the first row) or d (dd, remove an item)
-	isDark     bool
-	noColour   bool // the terminal shows no colour (NO_COLOR, or a terminal that has none): marks carry what colour would
-	now        func() time.Time
-	wallSize   int // the tile size of the Wall tab, once s has chosen one
-	wallSet    bool
-	demo       bool           // the sessions are made up
-	colorsOpts *ColorsOptions // what C opens, or nil
-	colors     *colorsModel   // the colour tool, while it is open over the dashboard
-	mouse      bool           // clicks select a row or open a tab, and a double click jumps
-	clickID    string         // the session of the last click, and when it came,
-	clickAt    time.Time      // for the double click
+	msgErr bool // the message is an error
+	// msgUntilKey is true for a message that the next key press clears, as it only says the last key did nothing
+	msgUntilKey bool
+	bin         string
+	interval    time.Duration
+	snap        Snapshot
+	haveSnap    bool
+	err         error
+	lastOK      time.Time
+	fetching    bool
+	started     int // fetches started, so tests can check that none overlap
+	width       int
+	height      int
+	tab         int
+	showEnded   bool
+	selID       string                                      // the selected session, by id, so a refresh or a re-sort does not move it
+	filter      string                                      // only sessions that contain this text are listed
+	filtering   bool                                        // keys type into the filter
+	run         runner                                      // runs tmux, ps, cmux and sitrep; tests replace it
+	fetcher     func(ctx context.Context) (Snapshot, error) // reads the sessions
+	readOnly    bool                                        // no key changes any state
+	bell        bool                                        // ring the terminal bell when a session starts needing the user
+	prune       int                                         // the phase of the prune screen
+	pruneText   []string
+	acting      bool   // a jump is running, so another is ignored
+	quitJump    bool   // leave the dashboard after a good jump, for a popup
+	msg         string // the last thing an action said
+	msgAt       time.Time
+	detail      bool         // the detail pane is open for the selected session
+	queue       bool         // the queue view is open
+	qKind       int          // qInbox or qSession
+	qTo         string       // the session it shows, or for the inbox the one `t` hands items to
+	qSel        int          // the selected item, by position,
+	qText       string       // and by text, so it stays on the same item when the list changes
+	pendSel     int          // the item to select when the running change worked, or -1
+	refetch     bool         // a change finished while a fetch was running: that fetch is stale
+	settling    bool         // a change finished and its snapshot has not arrived, so the list may be old
+	ask         *askState    // the open question, if any
+	prompt      *promptState // the open line of typing, if any
+	mover       *moverState  // the open list of places to send an item to, if any
+	scroll      int          // the top line of the detail pane
+	sortBy      int          // the Table's sort
+	cardsBy     int          // the Cards tab's sort, an index into cardsOrder
+	help        bool
+	helpAt      int    // the first line of the key list that is shown
+	pending     string // the first key of a two-key command that waits for its second: g (gg, the first row) or d (dd, remove an item)
+	isDark      bool
+	noColour    bool // the terminal shows no colour (NO_COLOR, or a terminal that has none): marks carry what colour would
+	now         func() time.Time
+	wallSize    int // the tile size of the Wall tab, once s has chosen one
+	wallSet     bool
+	demo        bool           // the sessions are made up
+	colorsOpts  *ColorsOptions // what C opens, or nil
+	colors      *colorsModel   // the colour tool, while it is open over the dashboard
+	mouse       bool           // clicks select a row or open a tab, and a double click jumps
+	clickID     string         // the session of the last click, and when it came,
+	clickAt     time.Time      // for the double click
 }
 
 // doubleClick is the longest gap between two clicks on one row that counts as a double click.
@@ -416,6 +418,7 @@ func (m *model) unbound(msg tea.KeyPressMsg) {
 		return
 	}
 	m.say(fmt.Sprintf("%c is not bound, ? for help", r[0]))
+	m.msgUntilKey = true
 }
 
 // goTop is gg: the first row of the list on screen, or the top of the detail view.
@@ -635,6 +638,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.MouseClickMsg:
 		return m.click(msg.Mouse())
 	case tea.KeyPressMsg:
+		if m.msgUntilKey {
+			m.msg, m.msgUntilKey = "", false
+		}
 		if m.filtering {
 			return m.filterKey(msg)
 		}
