@@ -707,7 +707,7 @@ func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
 				t.Errorf("tab %d, %s: %q", tab, k, m2.statusText())
 			}
 		}
-		for _, k := range []string{"esc", "ctrl+f", "left", "?", "n", "E", "s"} { // bound, or not a character
+		for _, k := range []string{"esc", "ctrl+f", "left", "?", "n", ".", "s"} { // bound, or not a character
 			if m2, _ := press(t, m, k); strings.Contains(m2.statusText(), "not bound") {
 				t.Errorf("tab %d, %s is said to be unbound: %q", tab, k, m2.statusText())
 			}
@@ -732,5 +732,18 @@ func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
 	f, _ = press(t, f, "/")
 	if f, _ = press(t, f, "x"); strings.Contains(f.statusText(), "not bound") {
 		t.Errorf("a filter takes text: %q", f.statusText())
+	}
+}
+
+func TestAKeyOfTheOtherQueueSaysWhatItWorksOn(t *testing.T) {
+	s, _ := queueModel(t, qSession)
+	if s, _ = press(t, s, "t"); !strings.Contains(s.statusText(), "inbox") {
+		t.Errorf("t in a session's queue: %q", s.statusText())
+	}
+	in, _ := queueModel(t, qInbox)
+	for _, k := range []string{"P", "U"} {
+		if m, _ := press(t, in, k); !strings.Contains(m.statusText(), "session's queue") || m.prompt != nil {
+			t.Errorf("%s in the inbox: %q", k, m.statusText())
+		}
 	}
 }

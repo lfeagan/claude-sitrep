@@ -221,7 +221,7 @@ func wallBody(s Snapshot, o viewOpts) []string {
 		out = append(out, fmt.Sprintf("+%d more", below))
 	}
 	if ended > 0 {
-		out = append(out, fmt.Sprintf("+%d ended (E)", ended))
+		out = append(out, fmt.Sprintf("+%d ended, . unhides them", ended))
 	}
 	if s.Hidden.StrandedItems > 0 {
 		out = append(out, fmt.Sprintf("%d items stranded in ended sessions (sitrep prune)", s.Hidden.StrandedItems))

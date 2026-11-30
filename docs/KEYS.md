@@ -18,7 +18,7 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 
 | Screen | Keys |
 |---|---|
-| Cards, Table and Wall | `q` quit, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `E` show ended, `i` inbox, `e` queue, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
+| Cards, Table and Wall | `q` quit, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `e` queue, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
 | Detail | `q` `esc` `backspace` back, `enter` `y` `Y` `z`, `j` `k` `↑` `↓` previous or next session, `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `e` `i` the queues |
 | Queue | `q` `esc` `backspace` back, `i` `e` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `x` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
 | Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `q` on a question; the footer of a filter lists these and not the keys of the tab |
@@ -26,7 +26,7 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 
 ## What Was Wrong With Them In 0.7.0
 
-1. `a` adds an item in a queue and does nothing on the tabs. Showing the ended sessions is `E`, which edits an item in a queue (the keys of a screen are its own); it was `a` before.
+1. `a` adds an item in a queue and does nothing on the tabs. Showing the ended sessions is `.`, which nothing else uses (it was `a` before, and `a` in a queue adds). In a queue, `t` outside the inbox and `P` and `U` in the inbox say what they work on, and do nothing else.
 2. `t` takes an inbox item and `T` moves an item to the top, one shift apart, and only `t` asks.
 3. Only the detail view pages. The tabs and the queue have `home` and `end` and nothing between.
 4. The tab footer lists five keys, of which `s sort` does nothing on Cards, and leaves out `enter`, `/`, `n`, `z`, `i` and `e`.

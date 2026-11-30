@@ -31,7 +31,7 @@ Inbox: 3 items
 ┃   Now:       exited
 ┃   Queue:     1. left over one
 ┗              2. left over two
-+1 ended (E)
++1 ended, . unhides them
 2 items stranded in ended sessions (sitrep prune)
 
 

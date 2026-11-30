@@ -753,7 +753,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.selected() != nil {
 				m.detail, m.scroll = true, 0
 			}
-		case "E":
+		case ".":
 			m.showEnded = !m.showEnded
 			m.fixSel()
 		case "s":

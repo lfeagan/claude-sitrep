@@ -265,6 +265,7 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.qKind == qInbox {
 			return m.takeStart()
 		}
+		m.say("t takes an item out of the inbox: i opens it")
 	case "a", "o": // o is vi's open a line; a stays, so what was learned still works
 		return m.promptOpen("add")
 	case "E":
@@ -275,10 +276,12 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.qKind == qSession {
 			return m.promptOpen("pin")
 		}
+		m.say("the inbox has no pinned items: P works in a session's queue")
 	case "U":
 		if m.qKind == qSession {
 			return m.unpinRun()
 		}
+		m.say("the inbox has no pinned items: U works in a session's queue")
 	case "x", "delete": // dd is the way to remove an item; x and the delete key still work
 		return m.removeStart()
 	case "K", "J", "T":

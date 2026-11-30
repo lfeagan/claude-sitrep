@@ -55,7 +55,7 @@ Under each prompt in Claude Code, sitrep draws a short report of the session, in
 
 ![The Table tab: one line per session, with state, queue, context left and what it is doing now](docs/img/table.png)
 
-Wall shows the sessions as tiles, many to a screen, with those that need you first. Text is cut to the width of a tile, `+2 more` counts the tiles that do not fit this window, and `E` shows the ended sessions:
+Wall shows the sessions as tiles, many to a screen, with those that need you first. Text is cut to the width of a tile, `+2 more` counts the tiles that do not fit this window, and `.` shows the ended sessions:
 
 ![The Wall tab: tiles of one size, the sessions that need you first](docs/img/wall.png)
 

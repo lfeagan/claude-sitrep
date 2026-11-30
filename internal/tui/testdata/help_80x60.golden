@@ -21,7 +21,7 @@
                                  (left of the first and right of the last: the
                                  tab)
   1-9                            take that inbox item into the selected session
-  E                              show or hide ended sessions
+  .                              show or hide ended sessions
   s                              cycle the sort of the Cards or the Table, or
                                  the Wall's tile size
   /                              filter the sessions; enter keeps it, esc clears

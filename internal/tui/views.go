@@ -755,7 +755,7 @@ func fitBlocks(head []string, blocks [][]string, ids []string, sel, ended, stran
 		add([]string{fmt.Sprintf("+%d more", len(blocks)-count)}, "")
 	}
 	if ended > 0 {
-		add([]string{fmt.Sprintf("+%d ended (E)", ended)}, "")
+		add([]string{fmt.Sprintf("+%d ended, . unhides them", ended)}, "")
 	}
 	if stranded > 0 {
 		add([]string{fmt.Sprintf("%d items stranded in ended sessions (sitrep prune)", stranded)}, "")
@@ -965,12 +965,12 @@ func statusBar(s Snapshot, width int, errText string, isErr bool, tab int, typin
 	if errText != "" {
 		left = " " + errText
 	}
-	hints := []string{"q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", "E ended", "? help"}
+	hints := []string{"q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	switch tab {
 	case tabTable, tabCards:
-		hints = []string{"q quit", "enter jump", "s sort", "tab switch", "/ filter", "n name", "1-9 take", "E ended", "? help"}
+		hints = []string{"q quit", "enter jump", "s sort", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	case tabWall:
-		hints = []string{"q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "n name", "1-9 take", "E ended", "? help"}
+		hints = []string{"q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	}
 	if filtered && !typing { // a filter is on: say how to end it, ahead of the keys a narrow screen drops
 		hints = append([]string{hints[0], "esc clear filter"}, hints[1:]...)
@@ -1083,7 +1083,7 @@ func helpLines(width int, readOnly bool) []string {
 		"  h, l, j, k, arrows             on the Wall: the tile left, right, above, below",
 		"                                 (left of the first and right of the last: the tab)",
 		"  1-9                            take that inbox item into the selected session",
-		"  E                              show or hide ended sessions",
+		"  .                              show or hide ended sessions",
 		"  s                              cycle the sort of the Cards or the Table, or the Wall's tile size",
 		"  /                              filter the sessions; enter keeps it, esc clears it",
 		"  ctrl+u, ctrl+w                 in a line you type: clear it, or its last word",
