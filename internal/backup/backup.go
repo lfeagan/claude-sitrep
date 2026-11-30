@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/lfeagan/claude-sitrep/internal/migrate"
+	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
@@ -38,7 +39,7 @@ var LogFiles = []string{"log/current.jsonl", "log/previous.jsonl"}
 
 // Per-file limits: a queue is at most 4 MiB, a log file 10 MiB.
 const (
-	maxQueueFile = 4 << 20
+	maxQueueFile = queue.MaxFileBytes + 4096 // a queue file may pass its limit by its last item
 	maxLogFile   = 10 << 20
 	maxSmallFile = 1 << 20
 )
@@ -61,6 +62,8 @@ type Stats struct {
 	InboxItems int      // items in the inbox
 	QueueItems int      // items in the queues of the sessions
 	Files      int      // files, the manifest apart
+	HasLog     bool     // the history log is in the archive
+	HasConf    bool     // sitrep.conf is in the archive
 	Bytes      int      // their size together
 	Skipped    []string // what could not be saved, and why: a link, a file that is not regular, a name that is too long
 }
@@ -191,6 +194,8 @@ func Collect(st state.Store, withLog bool) ([]File, Stats, error) {
 	for _, f := range files {
 		s.Files++
 		s.Bytes += len(f.Data)
+		s.HasLog = s.HasLog || strings.HasPrefix(f.Name, "log/")
+		s.HasConf = s.HasConf || f.Name == "sitrep.conf"
 	}
 	return files, s, nil
 }

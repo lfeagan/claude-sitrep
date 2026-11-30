@@ -15,6 +15,18 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
+// label8 is the first eight characters of an id, which tell sessions apart better than the four that the listings show (the ids of a
+// machine can share their first four).
+func label8(id state.ID) string {
+	if len(id) > 8 {
+		return string(id[:8])
+	}
+	return string(id)
+}
+
+// Label8 is label8 for the command that prints the plan.
+func Label8(id state.ID) string { return label8(id) }
+
 // Addition is one item that a merge would add, and where in the archive it came from.
 type Addition struct {
 	Text textsafe.Text
@@ -23,8 +35,9 @@ type Addition struct {
 
 // Options say what a restore may do beyond the merge.
 type Options struct {
-	Replace  bool // make the queues, and the log, what the archive has, and not only add to them
-	WithConf bool // set the theme and the colours that the archive has
+	Replace  bool   // make the queues, and the log, what the archive has, and not only add to them
+	WithConf bool   // set the theme and the colours that the archive has
+	Only     string // restore only the queue of this session of the archive: an id or a prefix of one, its name, or "inbox"; "" for all of them
 }
 
 // QueuePlan is what a restore would do to one queue.
@@ -33,6 +46,7 @@ type QueuePlan struct {
 	Add     []Addition      // what is missing from the queue, in the order it would be added; with Replace, everything the queue will hold
 	Skipped int             // what the queue holds already
 	Lost    []textsafe.Text // with Replace: what the queue holds now and the archive does not
+	Running bool            // the session is running now, as far as the caller could tell (see Plan.MarkRunning)
 	Same    bool            // with Replace: the queue is the archive's already, in the same order, and a replace would change nothing
 	NoRoom  int             // with Replace: how many of the archive's items would not be written, as the queue file would be full
 	Items   []textsafe.Text // everything the archive has for this queue, in order: what Merge or Replace is given
@@ -66,7 +80,29 @@ type Plan struct {
 	Aliases  []AliasPlan
 	Log      *LogPlan     // with Replace, when the archive holds the log
 	Conf     []ConfChange // with WithConf
-	changes  []conf.Change
+	Vanished int          // sessions of the archive that are not here, and whose items go to the inbox
+	// RegistryOK says that Running was filled in from the list of running sessions; when it was not, the plan cannot say which are running.
+	RegistryOK bool
+	changes    []conf.Change
+}
+
+// MarkRunning says which queues belong to running sessions now, from the registry (ok is false when it could not be read).
+func (p *Plan) MarkRunning(running func(state.ID) bool, ok bool) {
+	p.RegistryOK = ok
+	for i := range p.Queues {
+		p.Queues[i].Running = ok && p.Queues[i].Dest != state.Inbox && running(p.Queues[i].Dest)
+	}
+}
+
+// RunningQueues is how many of the queues that the plan changes belong to running sessions.
+func (p Plan) RunningQueues() int {
+	n := 0
+	for _, q := range p.Queues {
+		if q.Running && (p.Options.Replace && !q.Same || !p.Options.Replace && len(q.Add) > 0) {
+			n++
+		}
+	}
+	return n
 }
 
 // Any says whether the plan would change anything. A replace changes a queue that is not the archive's already, and the log, a name or a
@@ -125,6 +161,8 @@ func (p Plan) Names() int {
 	return n
 }
 
+var errTooMany = errors.New("too many items")
+
 // parseItems turns a queue file of the archive into items, cleaned and cut as the commands clean what they queue. It stops, with an error, as
 // soon as there are more than max of them, so that a file of millions of short lines is never turned into millions of items.
 func parseItems(data []byte, max int) ([]textsafe.Text, error) {
@@ -139,7 +177,7 @@ func parseItems(data []byte, max int) ([]textsafe.Text, error) {
 		}
 		if t := textsafe.Clean(line, queue.MaxItem); strings.TrimSpace(t.String()) != "" {
 			if len(out) >= max {
-				return nil, refuse("more than %d items", max)
+				return nil, errTooMany
 			}
 			out = append(out, t)
 		}
@@ -154,7 +192,7 @@ func firstLine(data []byte) string {
 
 // describe says what a session of the archive was: its name or short id, the folder it worked in, and its Objective.
 func describe(a *Archive, id state.ID) string {
-	who := queue.Label(id)
+	who := label8(id)
 	if name := firstLine(a.Files["sessions/"+string(id)+"/alias"]); state.ValidAlias(name) {
 		who = name
 	}
@@ -198,21 +236,32 @@ func MakePlanWith(st state.Store, a *Archive, o Options) (Plan, error) {
 	}
 	var sources []source
 	total := 0
+	only, err := resolveOnly(a, o.Only)
+	if err != nil {
+		return p, err
+	}
 	add := func(id state.ID, data []byte, from string) error {
-		items, err := parseItems(data, min(MaxQueueItems, MaxAddedItems-total))
+		budget := min(MaxQueueItems, MaxAddedItems-total)
+		items, err := parseItems(data, budget)
 		if err != nil {
-			return err
+			if budget < MaxQueueItems {
+				return refuse("it holds more than %d items", MaxAddedItems)
+			}
+			return refuse("a queue holds more than %d items", MaxQueueItems)
 		}
 		total += len(items)
 		sources = append(sources, source{id, items, from})
 		return nil
 	}
-	if data, ok := a.Files["inbox.queue"]; ok {
+	if data, ok := a.Files["inbox.queue"]; ok && (o.Only == "" || only == state.Inbox) {
 		if err := add(state.Inbox, data, ""); err != nil {
 			return p, err
 		}
 	}
 	for _, id := range ids {
+		if o.Only != "" && id != only {
+			continue
+		}
 		if err := add(id, a.Files["sessions/"+string(id)+"/queue"], describe(a, id)); err != nil {
 			return p, err
 		}
@@ -225,6 +274,9 @@ func MakePlanWith(st state.Store, a *Archive, o Options) (Plan, error) {
 		from := ""
 		if !here[s.id] {
 			dest, from = state.Inbox, s.from
+			if s.id != state.Inbox {
+				p.Vanished++
+			}
 		}
 		qp := byDest[dest]
 		if qp == nil {
@@ -271,7 +323,16 @@ func MakePlanWith(st state.Store, a *Archive, o Options) (Plan, error) {
 		p.Queues = append(p.Queues, *qp)
 	}
 	p.Aliases = planAliases(st, a, here)
-	if o.Replace {
+	if o.Only != "" { // one queue: its name only, and not the log
+		var one []AliasPlan
+		for _, ap := range p.Aliases {
+			if ap.ID == only {
+				one = append(one, ap)
+			}
+		}
+		p.Aliases = one
+	}
+	if o.Replace && o.Only == "" {
 		p.Log = planLog(a)
 	}
 	if o.WithConf {
@@ -367,11 +428,11 @@ func planAliases(st state.Store, a *Archive, here map[state.ID]bool) []AliasPlan
 		case st.Alias(id) != "":
 			ap.Why = "that session is called " + st.Alias(id) + " already"
 		case taken[name] != "":
-			ap.Why = "the name is held by " + queue.Label(taken[name])
+			ap.Why = "the name is held by " + label8(taken[name])
 		default:
 			for o := range here {
 				if strings.HasPrefix(string(o), name) {
-					ap.Why = "the name is the start of the id of " + queue.Label(o)
+					ap.Why = "the name is the start of the id of " + label8(o)
 					break
 				}
 			}
@@ -407,17 +468,22 @@ func Apply(st state.Store, p Plan) []Outcome { return ApplyWith(st, p, ApplyOpti
 func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 	var out []Outcome
 	if p.Options.Replace && p.Any() {
+		if p.Log != nil { // before anything is saved or changed: a log folder that cannot be used would fail after the queues were replaced
+			if err := (histlog.Log{Dir: st.Dir}).Check(); err != nil {
+				return []Outcome{{What: "the history log folder, so nothing was changed", Err: err}}
+			}
+		}
 		path, err := PreRestore(st, o)
 		if err != nil {
 			return []Outcome{{What: "saving the present state before the replace, so nothing was changed", Err: err}}
 		}
 		if path != "" {
-			out = append(out, Outcome{What: "saved the present state in " + path})
+			out = append(out, Outcome{What: "saved the present state in " + path + "\n  to undo this: sitrep restore --replace " + path})
 		}
 	}
 	q := queue.Queue{Store: st}
 	for i, qp := range p.Queues {
-		label := queue.Label(qp.Dest)
+		label := label8(qp.Dest)
 		var what string
 		var err error
 		if p.Options.Replace {
@@ -445,7 +511,7 @@ func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 			out = append(out, Outcome{What: label, Err: err})
 			if errors.Is(err, state.ErrBusy) {
 				for _, rest := range p.Queues[i+1:] {
-					out = append(out, Outcome{What: queue.Label(rest.Dest), Err: errors.New("not done: stopped at a busy lock; run the restore again")})
+					out = append(out, Outcome{What: label8(rest.Dest), Err: errors.New("not done: stopped at a busy lock; run the restore again")})
 				}
 				// the names, the settings and the log are left too, so that what is done is whole queues and not a mixture of the two states
 				return out
@@ -460,11 +526,11 @@ func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 		}
 		switch err := st.GiveAlias(ap.ID, ap.Name); {
 		case err == nil:
-			out = append(out, Outcome{What: "named " + queue.Label(ap.ID) + " " + ap.Name})
+			out = append(out, Outcome{What: "named " + label8(ap.ID) + " " + ap.Name})
 		case errors.Is(err, state.ErrHasAlias):
 			// it was named between the plan and now: what it was called is kept
 		default:
-			out = append(out, Outcome{What: "name " + ap.Name + " on " + queue.Label(ap.ID), Err: err})
+			out = append(out, Outcome{What: "name " + ap.Name + " on " + label8(ap.ID), Err: err})
 		}
 	}
 	if len(p.changes) > 0 {
@@ -508,3 +574,55 @@ func applyConf(st state.Store, p Plan, o ApplyOptions) Outcome {
 	}
 	return Outcome{What: fmt.Sprintf("sitrep.conf: set %s (the old file is in %s)", strings.Join(names, " and "), filepath.Base(bak))}
 }
+
+// resolveOnly finds the session of the archive that --only names: its id or the start of one, its name in the archive, or "inbox". It must
+// be exactly one.
+func resolveOnly(a *Archive, want string) (state.ID, error) {
+	if want == "" {
+		return "", nil
+	}
+	if want == string(state.Inbox) {
+		return state.Inbox, nil
+	}
+	var hits []state.ID
+	for name := range a.Files {
+		k, id, f := classify(name)
+		if k != kindSession || f != "queue" {
+			continue
+		}
+		if strings.HasPrefix(string(id), want) || firstLine(a.Files["sessions/"+string(id)+"/alias"]) == want {
+			hits = append(hits, id)
+		}
+	}
+	sort.Slice(hits, func(i, j int) bool { return hits[i] < hits[j] })
+	switch len(hits) {
+	case 0:
+		return "", fmt.Errorf("the archive has no queue for %q: use --summary to see which sessions it has", textsafe.Clean(want, 40))
+	case 1:
+		return hits[0], nil
+	}
+	var names []string
+	for _, id := range hits {
+		names = append(names, label8(id))
+	}
+	return "", fmt.Errorf("%q is the start of more than one session in the archive (%s): give more of it", textsafe.Clean(want, 40), strings.Join(names, ", "))
+}
+
+// CountItems is the number of items in a queue file of an archive: its non-blank lines.
+func CountItems(data []byte) int { return countItems(data) }
+
+// SessionIDs are the sessions that the archive has a queue for, sorted.
+func SessionIDs(a *Archive) []state.ID {
+	var ids []state.ID
+	for name := range a.Files {
+		if k, id, f := classify(name); k == kindSession && f == "queue" {
+			ids = append(ids, id)
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	return ids
+}
+
+// Describe says what a session of the archive was: its name or the start of its id, the folder it worked in, and its Objective, all text
+// from the archive, cleaned.
+func Describe(a *Archive, id state.ID) string { return describe(a, id) }

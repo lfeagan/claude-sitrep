@@ -375,6 +375,9 @@ func CanonicalAll(files ...[]byte) (outs [][]byte, kept, dropped int) {
 	return outs, kept, dropped
 }
 
+// Check says whether the log folder can be used: it is made when it is not there, and a link or a file where it belongs is an error.
+func (l Log) Check() error { return l.ensure() }
+
 // Replace makes the two log files of this folder what the arguments are, under the log's lock: each is written to a temporary file in the
 // log folder first, and only then are the two renamed, one after the other, so that a failure while writing leaves the log as it was. A nil
 // argument removes that file. The caller has made the bytes with Canonical. An entry that another process appends while this runs may be lost,

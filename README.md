@@ -186,7 +186,17 @@ The rest (single colours, how long a session that needs you keeps its colour, re
 
 ## Backing Up
 
-`sitrep backup <folder>` saves the queues, the inbox, the names and notes of sessions and the history log in one archive, `sitrep-<host>-<time>-<hex>.tar.gz`, in a folder that already exists (a mounted NAS share, say). It takes the lock that queue changes take for as long as it takes to read the files, so that an item being moved between two queues is in the archive once, and it changes nothing in the state folder. `sitrep backup -` writes the archive to standard output for a pipe. Run it from `cron` or `launchd`, not from a hook. The archive holds your queue text and the folders you work in, so keep it where only you can read it. `sitrep restore <archive>` puts it back: it adds the queue items that a queue lacks at its end (those of sessions that are not here go to the inbox), sets the names of sessions that have none, and never removes or overwrites anything. `--replace` makes the queues and the history log exactly the archive's instead, after saving the present state, and always asks; `--with-conf` also sets the theme and the colours. The archive is not trusted, so the plan shows the text of every item it would add before it asks. Restore only archives you made. [docs/BACKUP.md](docs/BACKUP.md) has recipes for `cron`, `launchd`, an ssh pipe, signing and `age`.
+```
+sitrep backup /Volumes/nas/sitrep          # save the queues, the inbox, the names and the history log
+sitrep restore --dry-run <that archive>    # read what it would put back, item by item
+sitrep restore <that archive>              # put it back, after asking
+```
+
+On a machine where the sessions are gone, the items of their queues arrive in the inbox, with a note of where each came from, and `+take` or `1-9` in the dashboard moves them to the sessions you start.
+
+`sitrep backup <folder>` writes one archive, `sitrep-<host>-<time>-<hex>.tar.gz`, in a folder that already exists (a mounted NAS share, say). It takes the lock that queue changes take for as long as it takes to read the files, so that an item being moved between two queues is in the archive once, and it changes nothing in the state folder but the time of the last backup. `sitrep backup -` writes the archive to standard output for a pipe. The status line and the dashboard tell you when the last backup is more than `SITREP_BACKUP_WARN` days old (2 by default), but only if you have made one, and `sitrep backup --last` is the same check for a script. Run it from `cron` or `launchd`, not from a hook. The archive holds your queue text and the folders you work in, so keep it where only you can read it.
+
+`sitrep restore <archive>` adds the queue items that a queue lacks at its end, sets the names of sessions that have none, and never removes or overwrites anything, so it is safe to run twice. `--only <session>` restores one queue, `--summary` says what an archive holds, `--with-conf` also sets the theme and the colours, and `--replace` makes the queues and the history log exactly the archive's instead: it saves the present state first, prints how to undo it, marks the queues of running sessions, and always asks, even with `-y`, which is why a program that means it says `--yes-replace` as well. The archive is not trusted, so the plan shows the text of every item it would add before it asks. Restore only archives you made. Backup is one-way, not a way to keep two machines the same. [docs/BACKUP.md](docs/BACKUP.md) has recipes for `cron`, `launchd`, an ssh pipe, keeping the newest thirty, signing and `age`.
 
 ## Privacy And Safety
 

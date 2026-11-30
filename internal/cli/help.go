@@ -254,7 +254,8 @@ old, as a health check for a script.
   sitrep backup --no-log ~/backups
   sitrep backup --last
 `,
-	"restore": `usage: sitrep restore <archive | -> [--dry-run] [-y] [--with-conf] [--replace [--yes-replace]]
+	"restore": `usage: sitrep restore <archive | -> [--dry-run] [-y] [--only <session>] [--with-conf] [--replace [--yes-replace]]
+       sitrep restore --summary <archive | ->
 
 Put what sitrep backup saved back. By default it merges: the queue items that a queue lacks are
 added at its end, in the order of the archive, and a session's name is set when the session is
@@ -268,15 +269,25 @@ them, and asks [y/N] on the terminal. -y answers yes, for a program with no one 
 then the plan lists only the first 50 items; --dry-run only shows the plan. Restore only
 archives you made.
 
+  --only <s>      restore only the queue of one session of the archive: its id or the start of
+                  one, the name the archive has for it, or inbox. A merge cannot tell an item
+                  that you removed by mistake from one that you finished, so this is the way
+                  to get one queue back and not the rest of the day's work.
+  --summary       check the archive and say what it holds (the inbox, each session with its
+                  name, folder and Objective, and its items), with no plan and no question.
   --with-conf     also set SITREP_THEME and SITREP_COLORS from the archive's sitrep.conf, as
                   sitrep colors does, after saving the old file. Nothing else in the file is
                   read: a line such as SITREP_HUD_CMD is a command, and is never restored.
   --replace       make the queues in the archive, and the inbox, exactly what the archive
                   has, and put the history log back (each line checked and written again).
                   What the queues hold now and the archive lacks is lost, so the plan says
-                  how much, the present state is first saved in the backups folder of the
-                  state folder (the newest three are kept), and it ALWAYS asks, even with -y.
-  --yes-replace   with --replace, answer yes: for a program that means it.
+                  how much, and marks the queues of sessions that are running now (an item
+                  that one of them adds meanwhile is lost). The present state is first saved
+                  in the backups folder of the state folder (the newest three are kept) and
+                  the command to undo the replace is printed. It ALWAYS asks, even with -y.
+  --yes-replace   with --replace, answer yes: for a program that means it. -y says yes to a
+                  merge, and a replace needs this second word so that a script written for
+                  one cannot turn into the other.
 
   sitrep restore --dry-run /Volumes/nas/sitrep/sitrep-mbp-20261130T180000Z-ab12.tar.gz
   sitrep restore sitrep-mbp-20261130T180000Z-ab12.tar.gz

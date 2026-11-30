@@ -1001,3 +1001,148 @@ func TestLastBackupIsAHealthCheck(t *testing.T) {
 		}
 	}
 }
+
+// twoSessions makes a home with two sessions, abcdef12 (named deck) and abcdef34, each with an item, and an item in the inbox, and backs it up.
+func twoSessions(t *testing.T) (home, archive string) {
+	t.Helper()
+	home = t.TempDir()
+	st := state.Open(home)
+	for _, id := range []state.ID{"abcdef12-0001", "abcdef34-0002"} {
+		if err := st.WriteFile(st.Path(id, "notes"), []byte("Objective: work on "+string(id)+"\n")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run(t, home, "alias", "abcdef12", "deck")
+	run(t, home, "add", "abcdef12", "item of deck")
+	run(t, home, "add", "abcdef34", "item of the other")
+	run(t, home, "add", "inbox", "in the inbox")
+	dest := t.TempDir()
+	if code, _, errs := run(t, home, "backup", dest); code != 0 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	return home, filepath.Join(dest, ents[0].Name())
+}
+
+func TestRestoreSummaryTellsWhatIsInAnArchiveWithoutAPlan(t *testing.T) {
+	_, arch := twoSessions(t)
+	code, out, _ := run(t, t.TempDir(), "restore", "--summary", arch)
+	if code != 0 || !strings.Contains(out, "The archive is whole") || !strings.Contains(out, "inbox: 1 item") || !strings.Contains(out, `deck work on "work on abcdef12-0001"`) && !strings.Contains(out, "deck") || !strings.Contains(out, "history log: no") || !strings.Contains(out, "sitrep.conf: no") {
+		t.Fatalf("%d %q", code, out)
+	}
+	if strings.Contains(out, "+ ") || strings.Contains(out, "[y/N]") {
+		t.Errorf("a summary is no plan: %q", out)
+	}
+	junk := filepath.Join(t.TempDir(), "junk")
+	os.WriteFile(junk, []byte("junk"), 0o600)
+	if code, _, errs := run(t, t.TempDir(), "restore", "--summary", junk); code != 1 || errs == "" {
+		t.Errorf("a bad archive is a failure: %d %q", code, errs)
+	}
+	if code, _, errs := run(t, t.TempDir(), "restore", "--summary", "--replace", arch); code != 1 || !strings.Contains(errs, "usage: sitrep restore") {
+		t.Errorf("%d %q", code, errs)
+	}
+}
+
+func TestRestoreOnlyTakesOneQueue(t *testing.T) {
+	_, arch := twoSessions(t)
+	fresh := t.TempDir()
+	_, out, _ := run(t, fresh, "restore", "--dry-run", "--only", "deck", arch)
+	if !strings.Contains(out, "item of deck") || strings.Contains(out, "item of the other") || strings.Contains(out, "in the inbox") {
+		t.Errorf("%q", out)
+	}
+	if code, _, errs := run(t, fresh, "restore", "--only", "abcdef", "-y", arch); code != 1 || !strings.Contains(errs, "more than one session") {
+		t.Errorf("%d %q", code, errs)
+	}
+	if code, _, _ := run(t, fresh, "restore", "--only", "-y", arch); code != 1 {
+		t.Error("--only needs a session")
+	}
+	if code, out, _ := run(t, fresh, "restore", "-y", "--only", "abcdef34", arch); code != 0 || !strings.Contains(out, "inbox: added 1") {
+		t.Errorf("%d %q", code, out)
+	}
+	if _, out, _ := run(t, fresh, "ls", "inbox"); !strings.Contains(out, "item of the other") || strings.Contains(out, "item of deck") {
+		t.Errorf("%q", out)
+	}
+}
+
+func TestThePlanSaysWhatItIsAboutInWordsThatAreNotTheArchivesOwn(t *testing.T) {
+	_, arch := twoSessions(t)
+	_, out, _ := run(t, t.TempDir(), "restore", "--dry-run", arch)
+	for _, want := range []string{"The archive says it was made on \"", "2 sessions of the archive are not here, so their items go to the inbox", "(the archive says it was on deck", "abcdef34"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %q", want, out)
+		}
+	}
+	if strings.Contains(out, "(from ") {
+		t.Errorf("the old wording: %q", out)
+	}
+}
+
+func TestThePlanMarksQueuesOfRunningSessionsAndTheReplaceQuestionSaysSo(t *testing.T) {
+	home, arch := twoSessions(t)
+	// session abcdef12 runs: a registry entry whose process exists
+	os.MkdirAll(filepath.Join(home, ".claude", "sessions"), 0o755)
+	os.WriteFile(filepath.Join(home, ".claude", "sessions", "abcdef12-0001.json"), []byte(`{"pid":4242,"sessionId":"abcdef12-0001"}`), 0o600)
+	run(t, home, "add", "abcdef12", "added since the backup")
+	live := func(tty string) Env {
+		return Env{Home: home, Runner: &runner.Fake{}, Alive: func(int) bool { return true },
+			TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(tty)), nil }}
+	}
+	_, out, _ := runEnv(t, live("n\n"), "restore", "--dry-run", "--replace", arch)
+	if !strings.Contains(out, "Queue deck (abcdef12) (running now)") || strings.Contains(out, "abcdef34 (running now)") {
+		t.Errorf("%q", out)
+	}
+	if _, _, errs := runEnv(t, live("n\n"), "restore", "--replace", arch); !strings.Contains(errs, "1 queue of them belong to running sessions") {
+		t.Errorf("%q", errs)
+	}
+	// a merge marks them as well, and does not warn
+	if _, out, errs := runEnv(t, live("n\n"), "restore", arch); strings.Contains(errs, "running sessions") || !strings.Contains(out, "(running now)") && !strings.Contains(out, "is the archive's") && !strings.Contains(out, "add 0 items") {
+		t.Errorf("%q %q", out, errs)
+	}
+}
+
+func TestWithNoListOfRunningSessionsTheReplaceQuestionSaysItCannotTell(t *testing.T) {
+	_, arch := twoSessions(t)
+	home := t.TempDir()
+	env := Env{Home: home, Runner: &runner.Fake{}, TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("n\n")), nil }}
+	_, _, errs := runEnv(t, env, "restore", "--replace", arch)
+	if !strings.Contains(errs, "REPLACE") || !strings.Contains(errs, "could not be read") {
+		t.Errorf("%q", errs)
+	}
+}
+
+func TestBackupThatLeftSomethingOutFailsAndIsNotTheLastBackup(t *testing.T) {
+	home := t.TempDir()
+	st := state.Open(home)
+	st.WriteFile(st.Path("abcdef12", "notes"), []byte("Objective: x\n"))
+	st.WriteFile(st.Path("abcdef12", "queue"), []byte("x\n"))
+	os.Remove(st.Path("abcdef12", "queue"))
+	target := filepath.Join(t.TempDir(), "t")
+	os.WriteFile(target, []byte("y\n"), 0o600)
+	os.Symlink(target, st.Path("abcdef12", "queue"))
+	dest := t.TempDir()
+	code, out, errs := run(t, home, "backup", dest)
+	if code != 1 || !strings.Contains(errs, "not saved") || !strings.Contains(errs, "could not be saved") || !strings.Contains(out, "backed up") {
+		t.Errorf("%d %q %q", code, out, errs)
+	}
+	if ents, _ := os.ReadDir(dest); len(ents) != 1 {
+		t.Errorf("the archive was still made: %v", ents)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".claude", "sitrep", "last-backup")); !os.IsNotExist(err) {
+		t.Errorf("an archive that is missing something is not the last good backup: %v", err)
+	}
+}
+
+func TestBackupSaysWhetherTheLogAndTheConfAreIn(t *testing.T) {
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "x")
+	_, out, _ := run(t, home, "backup", t.TempDir())
+	if !strings.Contains(out, "history log: no, sitrep.conf: no") {
+		t.Errorf("%q", out)
+	}
+	os.WriteFile(filepath.Join(home, ".claude", "sitrep", "sitrep.conf"), []byte("SITREP_LOG=on\n"), 0o600)
+	run(t, home, "add", "inbox", "y") // the log is on now
+	_, out, _ = run(t, home, "backup", t.TempDir())
+	if !strings.Contains(out, "history log: yes, sitrep.conf: yes") {
+		t.Errorf("%q", out)
+	}
+}

@@ -58,24 +58,35 @@ func cmdBackup(e Env, args []string) error {
 	now := e.Clock.Now()
 	m := backup.NewManifest(files, version.Version, e.host(), now)
 	write := func(w io.Writer) error { return backup.Write(w, m, files, now) }
-	summary := fmt.Sprintf("%s, %s in the inbox, %s in the queues of %s", countOf(stats.Files, "file"), countOf(stats.InboxItems, "item"), countOf(stats.QueueItems, "item"), countOf(stats.Sessions, "session"))
+	summary := fmt.Sprintf("%s: %s in the inbox, %s in the queues of %s; history log: %s, sitrep.conf: %s", countOf(stats.Files, "file"), countOf(stats.InboxItems, "item"), countOf(stats.QueueItems, "item"), countOf(stats.Sessions, "session"), yesNo(stats.HasLog), yesNo(stats.HasConf))
 	if toStdout {
 		if err := write(e.Stdout); err != nil {
 			return err
 		}
 		fmt.Fprintf(e.Stderr, "backed up %s\n", summary)
-		return nil
+		return skipped(stats)
 	}
 	res, err := backup.WriteFile(dest, backup.FileName(e.host(), now), backupTimeout, write)
 	if err != nil {
 		return err
 	}
 	fmt.Fprintf(e.Stdout, "backed up %s\n%s (%d bytes)\n", summary, textsafe.Strip(res.Path), res.Size)
-	if err := backup.RecordLast(e.store(), now, filepath.Base(res.Path)); err != nil { // the archive is made: only the warning that it is old is at stake
-		fmt.Fprintf(e.Stderr, "sitrep: the backup is made, but its time could not be recorded: %v\n", err)
+	if len(stats.Skipped) == 0 { // an archive that is missing something is not the last backup to be trusted
+		if err := backup.RecordLast(e.store(), now, filepath.Base(res.Path)); err != nil { // the archive is made: only the warning that it is old is at stake
+			fmt.Fprintf(e.Stderr, "sitrep: the backup is made, but its time could not be recorded: %v\n", err)
+		}
 	}
 	if !res.ModeKept {
 		fmt.Fprintln(e.Stderr, "sitrep: warning: the destination did not keep the mode 0600, so others may be able to read the archive; the queues and the Objectives in it are private")
+	}
+	return skipped(stats)
+}
+
+// skipped is the end of a backup that left something out: the archive was made, and the exit status says it is not whole, for a job that
+// has no one to read the lines above.
+func skipped(stats backup.Stats) error {
+	if n := len(stats.Skipped); n > 0 {
+		return fmt.Errorf("the archive is made, but %s could not be saved (see above), so it is not whole", countOf(n, "file"))
 	}
 	return nil
 }

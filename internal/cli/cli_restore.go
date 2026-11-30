@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -11,7 +12,6 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/backup"
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
-	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 	"github.com/lfeagan/claude-sitrep/internal/version"
@@ -24,11 +24,19 @@ const maxPlanLines = 50
 // of sessions that have none. With --replace the queues, and the history log, become what the archive has, after the present state has been
 // saved. The archive is untrusted, so the plan shows the text of every item before it asks.
 func cmdRestore(e Env, args []string) error {
-	const usage = "usage: sitrep restore <archive | -> [--dry-run] [-y] [--with-conf] [--replace [--yes-replace]]"
-	var path string
-	dry, yes, replace, yesReplace, withConf := false, false, false, false, false
-	for _, a := range args {
+	const usage = "usage: sitrep restore <archive | -> [--dry-run] [-y] [--only <session>] [--with-conf] [--replace [--yes-replace]]  or  sitrep restore --summary <archive | ->"
+	var path, only string
+	dry, yes, replace, yesReplace, withConf, summary := false, false, false, false, false, false
+	for i := 0; i < len(args); i++ {
+		a := args[i]
 		switch {
+		case a == "--only":
+			if i++; i >= len(args) || args[i] == "" || strings.HasPrefix(args[i], "-") {
+				return usageError(usage)
+			}
+			only = args[i]
+		case a == "--summary":
+			summary = true
 		case a == "--dry-run":
 			dry = true
 		case a == "-y" || a == "--yes":
@@ -45,7 +53,7 @@ func cmdRestore(e Env, args []string) error {
 			return usageError(usage)
 		}
 	}
-	if path == "" || dry && (yes || yesReplace) || yesReplace && !replace {
+	if path == "" || dry && (yes || yesReplace) || yesReplace && !replace || summary && (dry || yes || yesReplace || replace || withConf || only != "") {
 		return usageError(usage)
 	}
 	var r io.Reader = e.Stdin
@@ -64,11 +72,18 @@ func cmdRestore(e Env, args []string) error {
 	if err != nil {
 		return err
 	}
+	if summary {
+		printSummary(e, a)
+		return nil
+	}
 	st := e.store()
-	plan, err := backup.MakePlanWith(st, a, backup.Options{Replace: replace, WithConf: withConf})
+	plan, err := backup.MakePlanWith(st, a, backup.Options{Replace: replace, WithConf: withConf, Only: only})
 	if err != nil {
 		return err
 	}
+	// which sessions run now: a restore that changes the queue of one competes with the hooks of that session
+	set := e.registry().Read(context.Background())
+	plan.MarkRunning(func(id state.ID) bool { return set.Has(string(id)) }, set.OK)
 	// A replace asks even with -y, so that a script told to merge cannot be turned into one that clears queues; --yes-replace says that it
 	// means it. The plan lists every item when it is for someone to read before saying yes, and for --dry-run: a question is only worth
 	// answering about what was shown. For a program that has chosen not to look, its log gets the first lines and the count.
@@ -149,8 +164,14 @@ func question(p backup.Plan) string {
 		if len(also) > 0 {
 			rest = ", " + strings.Join(also, ", ")
 		}
-		return fmt.Sprintf("REPLACE %s with %s from the archive, which loses %s%s? The present state is saved first, and what is added to a queue since this was shown is lost with it. [y/N] ",
-			countOf(p.Changed(), "queue"), countOf(p.Adds(), "item"), countOf(p.Lost(), "item"), rest)
+		running := ""
+		if n := p.RunningQueues(); n > 0 {
+			running = fmt.Sprintf(" %s of them belong to running sessions, and an item that one of those adds while this runs is lost.", countOf(n, "queue"))
+		} else if !p.RegistryOK {
+			running = " The list of running sessions could not be read, so any of them may be running, and an item that one adds while this runs is lost."
+		}
+		return fmt.Sprintf("REPLACE %s with %s from the archive, which loses %s%s?%s The present state is saved first, and what is added to a queue since this was shown is lost with it. [y/N] ",
+			countOf(p.Changed(), "queue"), countOf(p.Adds(), "item"), countOf(p.Lost(), "item"), rest, running)
 	}
 	s := fmt.Sprintf("Add %s to %s", countOf(p.Adds(), "item"), countOf(p.Changed(), "queue"))
 	if len(also) > 0 {
@@ -162,7 +183,15 @@ func question(p backup.Plan) string {
 // printPlan says what a restore would do, with the text of every item it would add (to maxPlanLines, unless full).
 func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 	m := p.Manifest
-	fmt.Fprintf(e.Stdout, "Archive made on %s at %s by sitrep %s\n", textsafe.Clean(m.Host, 64), textsafe.Clean(m.Time, 40), textsafe.Clean(m.Sitrep, 20))
+	// what the archive says of itself is quoted: it is text that the archive chose
+	fmt.Fprintf(e.Stdout, "The archive says it was made on %q at %q by sitrep %q\n", textsafe.Clean(m.Host, 40).String(), textsafe.Clean(m.Time, 30).String(), textsafe.Clean(m.Sitrep, 12).String())
+	if p.Vanished > 0 {
+		verb, their := "are", "their"
+		if p.Vanished == 1 {
+			verb, their = "is", "its"
+		}
+		fmt.Fprintf(e.Stdout, "%s of the archive %s not here, so %s items go to the inbox, with where each came from\n", countOf(p.Vanished, "session"), verb, their)
+	}
 	if p.Options.Replace {
 		fmt.Fprintln(e.Stdout, "REPLACE: the queues below become exactly what the archive has. The state as it is now is saved first, in the backups folder of the state folder.")
 	}
@@ -173,7 +202,7 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 		}
 		lines++
 		if from != "" {
-			fmt.Fprintf(e.Stdout, "  %s %s   (from %s)\n", sign, t, from)
+			fmt.Fprintf(e.Stdout, "  %s %s   (the archive says it was on %s)\n", sign, t, from)
 		} else {
 			fmt.Fprintf(e.Stdout, "  %s %s\n", sign, t)
 		}
@@ -182,7 +211,10 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 	for _, qp := range p.Queues {
 		label := "Inbox"
 		if qp.Dest != state.Inbox {
-			label = "Queue " + queue.LabelFor(st, qp.Dest)
+			label = "Queue " + planLabel(st, qp.Dest)
+			if qp.Running {
+				label += " (running now)"
+			}
 		}
 		if p.Options.Replace {
 			if qp.Same {
@@ -211,16 +243,16 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 	}
 	for _, ap := range p.Aliases {
 		if ap.Set {
-			fmt.Fprintf(e.Stdout, "Name: set %s on %s\n", ap.Name, queue.Label(ap.ID))
+			fmt.Fprintf(e.Stdout, "Name: set %s on %s\n", ap.Name, backup.Label8(ap.ID))
 		} else {
-			fmt.Fprintf(e.Stdout, "Name: skip %s (%s)\n", queue.Label(ap.ID), ap.Why)
+			fmt.Fprintf(e.Stdout, "Name: skip %s (%s)\n", backup.Label8(ap.ID), ap.Why)
 		}
 	}
 	for _, c := range p.Conf {
 		fmt.Fprintf(e.Stdout, "Setting: %s\n      was %s\n", textsafe.Strip(c.New), textsafe.Strip(emptyAs(c.Old, "(not set)")))
 	}
 	if p.Log != nil {
-		fmt.Fprintf(e.Stdout, "History log: replaced with %s (%d lines were not valid, or repeats, and are left out); the entries made since the backup are replaced too, and the present log is in the saved state\n", countOf(p.Log.Kept, "entry"), p.Log.Dropped)
+		fmt.Fprintf(e.Stdout, "History log: replaced with %s (%d lines were not valid, or repeats, and are left out); the entries made since the backup are replaced too, and the present log is in the saved state\n", plural(p.Log.Kept, "entry", "entries"), p.Log.Dropped)
 	}
 }
 
@@ -229,4 +261,43 @@ func emptyAs(s, instead string) string {
 		return instead
 	}
 	return s
+}
+
+// planLabel is how the plan names a queue: the name of the session if it has one, or the first eight characters of its id (four are
+// often the same for several sessions).
+func planLabel(st state.Store, id state.ID) string {
+	if a := st.Alias(id); a != "" {
+		return a + " (" + backup.Label8(id) + ")"
+	}
+	return backup.Label8(id)
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return fmt.Sprintf("1 %s", one)
+	}
+	return fmt.Sprintf("%d %s", n, many)
+}
+
+// printSummary says what an archive holds, after it has been read and checked, without a plan: the date and the host, the inbox, and each
+// session by its id, name, folder and Objective, with the number of items it holds.
+func printSummary(e Env, a *backup.Archive) {
+	m := a.Manifest
+	fmt.Fprintf(e.Stdout, "The archive is whole: its %d files match its manifest.\n", len(a.Files))
+	fmt.Fprintf(e.Stdout, "It says it was made on %q at %q by sitrep %q.\n", textsafe.Clean(m.Host, 40).String(), textsafe.Clean(m.Time, 30).String(), textsafe.Clean(m.Sitrep, 12).String())
+	if data, ok := a.Files["inbox.queue"]; ok {
+		fmt.Fprintf(e.Stdout, "inbox: %s\n", countOf(backup.CountItems(data), "item"))
+	}
+	for _, id := range backup.SessionIDs(a) {
+		fmt.Fprintf(e.Stdout, "%s: %s\n", backup.Describe(a, id), countOf(backup.CountItems(a.Files["sessions/"+string(id)+"/queue"]), "item"))
+	}
+	fmt.Fprintf(e.Stdout, "history log: %s\n", yesNo(a.Files["log/current.jsonl"] != nil || a.Files["log/previous.jsonl"] != nil))
+	fmt.Fprintf(e.Stdout, "sitrep.conf: %s\n", yesNo(a.Files["sitrep.conf"] != nil))
+}
+
+func yesNo(b bool) string {
+	if b {
+		return "yes"
+	}
+	return "no"
 }

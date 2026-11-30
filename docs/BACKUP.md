@@ -119,7 +119,15 @@ The folder must exist when the job runs. If the share is not mounted, the comman
 
 **To a machine you reach over ssh**, with no share: `sitrep backup - | ssh nas 'cat > /backups/sitrep-mbp-$(date -u +%Y%m%dT%H%M%SZ).tar.gz'`.
 
-**Keeping the last month**: `find /Volumes/nas/sitrep -name 'sitrep-*.tar.gz' -mtime +30 -delete`. sitrep never deletes in your folder.
+**Keeping the newest thirty** (and the signatures that go with them). Counting archives and not days means that a month in which the job failed does not leave you with none. Tried on a folder of thirty-five archives with signatures:
+
+```
+ls -1t /Volumes/nas/sitrep/sitrep-*.tar.gz | tail -n +31 | while IFS= read -r f; do rm -- "$f" "$f.sig"; done
+```
+
+sitrep never deletes in your folder.
+
+**Knowing that the nightly job still runs.** `sitrep backup` keeps the time of the last archive that reached a folder (`last-backup` in the state folder). The status line says `Backup: the last one was 3 days ago (sitrep backup)` and the dashboard's status bar says `backup 3d old` once it is more than `SITREP_BACKUP_WARN` days old (2 by default, 0 never), but only to someone who has made a backup, so nobody is nagged who does not. `sitrep backup --last` prints it and exits 1 when there is none or it is that old, which is a health check for a script: `sitrep backup --last || osascript -e 'display notification "sitrep backup is late"'`. A backup that leaves something out (a link, a file that is too large) exits 1 as well and is not recorded as the last one; one that goes to `-` has no folder and is not recorded either. The record says that an archive was made, not that it is good: `sitrep restore --summary <archive>` reads and checks one, and prints what it holds, without a plan.
 
 **Signing an archive, and checking it before you restore** (the only protection against an archive that someone else made, since the checksums in it are made by whoever makes it). Once: `ssh-keygen -t ed25519 -f ~/.ssh/sitrep-backup -N ''` and `echo "me $(cat ~/.ssh/sitrep-backup.pub)" > ~/.ssh/sitrep-allowed`. After a backup, `ssh-keygen -Y sign -f ~/.ssh/sitrep-backup -n sitrep sitrep-mbp-….tar.gz` writes `….tar.gz.sig`. Before a restore:
 
@@ -131,9 +139,19 @@ A changed archive prints `Signature verification failed` and exits 255.
 
 **Encrypting an archive** with a passphrase, which also stops anyone without it from making one that you will accept: `sitrep backup - | age -p > sitrep.tar.gz.age`, and later `age -d sitrep.tar.gz.age | sitrep restore --dry-run -` (the archive comes from standard input and the question is asked on the terminal). `age -r <public key>` keeps the contents private only: anyone who knows the public key can make a file that decrypts.
 
+**Looking into an archive** without a plan: `sitrep restore --summary <archive>` checks it against its manifest and lists the inbox and each session (its name, its folder, its Objective, how many items). **One queue only**: `sitrep restore --only <session> <archive>` restores the queue of one session of the archive, named by its id or the start of it, by the name the archive has for it, or `inbox`. That is the way to get back an item that you removed by mistake without also getting back the ones you finished on purpose: a merge adds what a queue lacks, and cannot tell a mistake from a job done.
+
+**Backup is one-way.** It is a copy and a way to put items back, not a way to keep two machines the same. Restoring each machine's archive on the other adds the items of every session that is not there to the inbox, again each time, and brings back items that were finished on the other side. For two machines, `ssh other sitrep add inbox 'text'` (see [REMOTE.md](REMOTE.md)) moves an item on purpose.
+
+**Keeping where an item came from.** A queue of a session that is not here goes to the inbox as plain items, and the inbox does not remember the session. The plan says which each item came from; to keep that, save it: `sitrep restore --dry-run <archive> > restore-plan.txt`.
+
+**Running sessions.** A merge only adds, so it is safe while sessions run. A `--replace` rewrites queues, and the plan marks the ones that belong to sessions that are running (`Queue deck (abcdef12) (running now)`) and says so in its question: an item that such a session adds while the replace runs is lost, so do a replace when nothing runs. If the list of running sessions cannot be read, the question says that it cannot tell.
+
 **After a dead disk**: install sitrep, then `sitrep restore --dry-run <archive>`, read the plan, and `sitrep restore <archive>`. The sessions are gone, so the items of every queue arrive in the inbox, and `+take` or `1-9` in the dashboard moves them to the sessions you start. `--with-conf` brings back the theme and the colours.
 
-**To undo a replace**: the state as it was is in `~/.claude/sitrep/backups/pre-restore-<time>-<hex>.tar.gz` (the newest three are kept), and `sitrep restore --replace` of that file puts it back.
+**To undo a replace**: the state as it was is in `~/.claude/sitrep/backups/pre-restore-<time>-<hex>.tar.gz` (the newest three are kept, the one just made among them), and `sitrep restore --replace` of that file puts it back. The replace prints the command: `to undo this: sitrep restore --replace <that file>`.
+
+**Signatures that someone else made.** An archive that you signed is checked by the recipe above. The history log in an archive is not evidence: a `--replace` puts back its entries as the archive has them, with its hosts, times and ids, cleaned and in the log's own form, so an archive that you do not trust can plant history that looks real.
 
 ## What it touches
 

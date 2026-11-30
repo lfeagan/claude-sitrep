@@ -301,3 +301,34 @@ func TestIdsThatDifferOnlyInCaseAreSavedOnce(t *testing.T) {
 		t.Errorf("a restore refuses two ids that differ only in case, so the backup must not make that: %v", err)
 	}
 }
+
+func TestAQueueFileThatPassedItsLimitByItsLastItemIsSaved(t *testing.T) {
+	st := newStore(t)
+	put(t, st, "abc123", "notes", "Objective: x\n")
+	put(t, st, "abc123", "queue", strings.Repeat("y", queue.MaxFileBytes+300)+"\n") // the file may pass the limit by one item
+	files, stats, err := Collect(st, false)
+	if err != nil || len(stats.Skipped) != 0 {
+		t.Fatalf("%v %v", err, stats.Skipped)
+	}
+	data, _ := Bytes(NewManifest(files, "1", "h", at), files, at)
+	if _, err := Read(bytes.NewReader(data)); err != nil {
+		t.Errorf("a restore reads what a backup of such a queue holds: %v", err)
+	}
+}
+
+func TestTheStatsSayWhetherTheLogAndTheConfAreIn(t *testing.T) {
+	st := newStore(t)
+	put(t, st, "abc123", "notes", "Objective: x\n")
+	if _, s, _ := Collect(st, true); s.HasLog || s.HasConf {
+		t.Errorf("%+v", s)
+	}
+	os.MkdirAll(filepath.Join(st.Dir, "log"), 0o700)
+	os.WriteFile(filepath.Join(st.Dir, "log", "current.jsonl"), []byte("{}\n"), 0o600)
+	os.WriteFile(filepath.Join(st.Dir, "sitrep.conf"), []byte("SITREP_THEME=nord\n"), 0o600)
+	if _, s, _ := Collect(st, true); !s.HasLog || !s.HasConf {
+		t.Errorf("%+v", s)
+	}
+	if _, s, _ := Collect(st, false); s.HasLog || !s.HasConf {
+		t.Errorf("--no-log: %+v", s)
+	}
+}
