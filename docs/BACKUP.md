@@ -117,6 +117,40 @@ Tried on macOS: the `ssh-keygen` signing and the `plutil -lint` of the plist, an
 
 The folder must exist when the job runs. If the share is not mounted, the command fails and says so, and makes nothing: it never creates the folder.
 
+**A Mac and a share that is not always mounted** (several machines may back up into the same folder). The job should mount the share, make the folder, back up, and keep the newest archives of this machine only. Save this as a script, call it from the `launchd` plist above in place of `sitrep backup …`, and keep the password in the keychain (Finder, Go, Connect to Server, tick "Remember this password"). Tried against a folder that held another host's archives, with the mount stubbed out:
+
+```bash
+#!/bin/bash
+# Nightly sitrep backup to an SMB share on macOS: mount it if needed, back up, keep the newest KEEP archives of this machine.
+set -u
+SHARE=smb://nas.local/home          # the share, with its password saved in the keychain (Finder, Go, Connect to Server)
+MOUNT=/Volumes/home                 # where it appears
+DEST=$MOUNT/sitrep-backups          # a folder in it, made if it is missing
+KEEP=30
+SITREP="$HOME/.claude/sitrep/bin/sitrep"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
+mounted() { mount | grep -q " on $MOUNT (smbfs"; }
+
+mounted || osascript -e "mount volume \"$SHARE\"" >/dev/null 2>&1
+mounted || { log "share not available, giving up"; exit 1; }
+mkdir -p "$DEST" || { log "cannot create $DEST"; exit 1; }
+"$SITREP" backup "$DEST" || { log "backup failed"; exit 1; }
+log "backup ok"
+
+# sitrep names an archive sitrep-<host>-<time>-<hex>.tar.gz, the host being this machine's host name with every character outside
+# A-Za-z0-9_- replaced by _ and cut to 64. Prune only this machine's, and only if one was just written under that name.
+host="$(hostname | tr -d '\n' | tr -c 'A-Za-z0-9_-' '_' | cut -c1-64)"
+prefix="sitrep-$host"
+if ! find "$DEST" -maxdepth 1 -name "$prefix-????????T??????Z-????.tar.gz" -mmin -10 | grep -q .; then
+  log "no archive of $prefix was just written, so nothing is pruned"
+  exit 0
+fi
+ls -1t "$DEST/$prefix"-????????T??????Z-????.tar.gz | tail -n +$((KEEP + 1)) | while IFS= read -r f; do rm -- "$f"; done
+```
+
+The prune takes the host name from the machine and not from sitrep's output, and does nothing unless an archive of that host was just written, so a wrong host name cannot delete another machine's files.
+
 **To a machine you reach over ssh**, with no share: `sitrep backup - | ssh nas 'cat > /backups/sitrep-mbp-$(date -u +%Y%m%dT%H%M%SZ).tar.gz'`.
 
 **Keeping the newest thirty of this machine's archives** (and the signatures that go with them). Counting archives and not days means that a month in which the job failed does not leave you with none, and counting them per host means that several machines can share one folder without the busy one pushing the others' out: the host is in every file name. Tried on a folder with two hosts' archives and signatures:
