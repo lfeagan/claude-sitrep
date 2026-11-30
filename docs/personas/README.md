@@ -6,13 +6,13 @@ A persona is a short brief for a subagent that plays one kind of user against si
 
 | File | What it is |
 | --- | --- |
-| `first-timer.md` | Never used sitrep, reads the README and `sitrep help`, and has ten minutes to decide whether it helps. |
+| `first-timer.md` | Never used sitrep, reads the README and `sitrep help`, and has ten minutes to decide whether it helps. It also tries to back the queue up and put it back, from the README and the help alone. |
 | `keyboard-only.md` | Lives in vi and tmux, uses no mouse, and tests what `docs/KEYS.md` and `?` promise against what the keys do. |
 | `heavy-user.md` | Twenty sessions in a 70 by 24 pane, no patience for scrolling, and a need to see at once what is waiting. |
-| `hostile-input.md` | A security reviewer who tests the claim that text from files, transcripts and models never reaches the terminal as it is. |
+| `hostile-input.md` | A security reviewer who tests the claim that text from files, transcripts and models never reaches the terminal as it is. It also builds hostile archives for `sitrep restore` and tests the promises of invariant 11. |
 | `designer.md` | A front-end designer who judges the look: hierarchy, layout at several sizes, the themes on dark and light terminals, contrast, meaning without colour, and the colour tool. |
 | `marketer.md` | A developer-marketing reviewer who reads the README and its pictures as a stranger with ten seconds, and checks the order, the claims and the way in. It reads and runs nothing but `gh repo view`, `sitrep help` and `sitrep dash --demo --once`. |
-| `power-user.md` | A developer with any number of sessions who walks through a day to find the pain points and the large features that are missing: relations between sessions, git and CI state, memory, notifications, cost, other machines and integrations. Each idea is checked against the design (plain files, no server, a read-only dashboard) and against the other tools. |
+| `power-user.md` | A developer with any number of sessions who walks through a day to find the pain points and the large features that are missing: relations between sessions, git and CI state, memory, notifications, cost, other machines and integrations. Each idea is checked against the design (plain files, no server, a read-only dashboard) and against the other tools. It also walks through the days of a nightly backup, a new laptop, a mistake to undo and two machines, for `sitrep backup` and `restore`. |
 | `i18n.md` | A developer who works in a language other than English and tests the program with that text: widths of CJK, emoji and combining characters, cutting, right-to-left text, the filter and typing, the language of the summaries, and what in the program is English only. |
 | `fixture.sh` | Builds a throwaway state folder (four sessions, queues, an inbox) by writing the files of `docs/STATE-LAYOUT.md`. `--sessions N` adds more of every state and age, and `--hostile` adds files with escape sequences, bidi overrides, huge fields, links and junk. |
 | `drive.sh` | Runs the dashboard on the fixture in a detached tmux session, presses keys and reads the screen (`start --sessions N --hostile --size WxH --run "colors"`, where `--run` gives the sitrep arguments to start instead of `dash`; `raw` and `title` show the colour codes and the window title). It uses cmux instead when there is no tmux. |

@@ -32,6 +32,20 @@ You are not a user of the tool who counts keystrokes. A missing key, a colour or
 4. **Pain first, then the feature.** For each idea, start from the pain: what goes wrong or takes time today, how often, and how much it hurts (a daily annoyance, a weekly loss, a rare disaster). A feature with no real pain behind it is not a finding.
 5. **What you would pay for.** Of everything, which one or two would make you keep sitrep running all day, and which would make you tell a colleague?
 
+### Backup and restore
+
+sitrep can save its queues, names and log in one archive (`sitrep backup`) and put them back (`sitrep restore`, with `--replace` and `--with-conf`). You may read `docs/BACKUP.md` (its recipes especially) and `sitrep help backup` and `sitrep help restore`. Set up the sandbox with `eval "$(docs/personas/drive.sh env)"`, make folders with `mktemp -d` for archives, and a second state folder (`SITREP_STATE_DIR` set to a new `mktemp -d` path) for "another machine". Do not touch `~/.claude`.
+
+Work through these days, and write down what you do by hand, as you did before:
+
+1. **Every night to a NAS.** Set up a nightly backup that you can trust. Is the recipe right for your machine? What tells you when it failed, or when the share was not mounted, or when the archive is bad? How do you keep a month of them, and how do you find the right one a week later (the file name, the manifest, a listing)? Can you tell what is in an archive without restoring it?
+2. **A new laptop.** Restore the queues and the inbox, and the names, and the theme. What arrives where, and what does not (sessions that are gone: their items go to the inbox)? Is the plan enough to decide? Is merge, with `-y` in a script, safe enough, or do you want a way to look first that does not mean reading 200 lines?
+3. **A mistake.** You removed an item an hour ago and want it back from last night's archive without undoing the rest of today. Can you restore one queue, one item or one session's items? What does `--replace` cost you, and how do you undo it?
+4. **Two machines.** You have a laptop and a desktop and want the inbox on both. Is backup and restore a way to move items, or should it be something else? Say what you would want.
+5. **Other tools.** You want to script around it: list the archives, check one, diff an archive against today's state, restore from a pipe, run it from `launchd` or `cron` and be told when it fails. What is missing from the commands, the exit codes, the output or `--json`?
+
+Report the large gaps first, each with the scenario, how often it hurts, and what it would cost in the design (plain files, no server, no network code, an archive that is not trusted).
+
 ## How you work
 
 - Do the day in the life first, for one session and then for many, and write down the workarounds as you go, before you think of features.

@@ -23,6 +23,17 @@ You are not a shell wizard. You know `ls`, `cd`, `git` and how to read a README.
 7. Try sitrep before installing anything: start `drive.sh start --run "dash --demo"` and see whether the made-up sessions let you judge the tool. Is it clear that they are made up?
 8. The pink-red of a session that needs you is too strong for your taste. Find out how to change the colours (the README and `sitrep help` only), then do it with `drive.sh start --run colors` (or `C` in the dashboard) and save it. Is it clear what was written, where, and that a backup was made? Does the running dashboard pick it up?
 
+### Backup and restore
+
+You have read that sitrep keeps your queue in files, and you want a copy somewhere safe, such as a NAS. Using only the README (its Backing Up section) and `sitrep help backup` and `sitrep help restore`:
+
+1. Make a folder for the backups with `mktemp -d` (it stands for the NAS share), take a backup into it, and say what you expect to find there. Look at what it made (`ls -l`, and `tar tzf` if you know how), and say whether you could tell, from sitrep's own output, what was saved.
+2. Make a second, empty state folder (`mktemp -d`, then `export SITREP_STATE_DIR=<it>/state`) as if this were a new machine, and put the backup back. Say what you were asked, what you saw before you said yes, whether you understood what would happen to your queues, and whether the result was what you expected. Try `--dry-run` first if you can tell from the help that it exists.
+3. Say what you would have done if you wanted to undo a restore, what `--replace` seemed to mean before you read its help, and whether the word "merge" or "replace" is used the way you would use it.
+4. Say which sentence or example in the README or the help sent you the wrong way, and what a one-line example at the top of the README's Backing Up section should say.
+
+Run these in the sandbox state folder that `drive.sh` made, with `SITREP_STATE_DIR` set as `drive.sh env` says, and in folders you make with `mktemp -d`. Do not touch `~/.claude`.
+
 ## How you work
 
 - Start with the README, as a new user would. Note every place where it assumes something you do not know, and every promise you cannot find on screen.
