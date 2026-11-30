@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"io"
 	"os"
@@ -530,5 +532,81 @@ func TestAliasOfAnEndedSessionCanBeTaken(t *testing.T) {
 	}
 	if code, _, errs := run(t, home, "alias", "dfc0", "x", "--bogus"); code != 1 || !strings.Contains(errs, "usage: sitrep alias") {
 		t.Errorf("usage: %d %q", code, errs)
+	}
+}
+
+func TestBackupWritesAnArchiveInAFolder(t *testing.T) {
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "first")
+	st := state.Open(home)
+	st.WriteFile(st.Path("c5d05701", "notes"), []byte("Objective: x\n"))
+	run(t, home, "add", "c5d0", "an item")
+	dest := t.TempDir()
+	code, out, errs := run(t, home, "backup", dest)
+	if code != 0 || !strings.HasPrefix(out, "backed up ") || !strings.Contains(out, "1 item in the inbox") || !strings.Contains(out, "1 item in the queues of 1 session") || errs != "" {
+		t.Fatalf("%d %q %q", code, out, errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	if len(ents) != 1 || !strings.HasPrefix(ents[0].Name(), "sitrep-host-") || !strings.HasSuffix(ents[0].Name(), ".tar.gz") {
+		t.Fatalf("the folder holds %v", ents)
+	}
+	if fi, _ := ents[0].Info(); fi.Mode().Perm() != 0o600 {
+		t.Errorf("mode %v", fi.Mode())
+	}
+	if code, _, errs := run(t, home, "backup", filepath.Join(dest, "missing")); code != 1 || !strings.Contains(errs, "never made") {
+		t.Errorf("a folder that is not there: %d %q", code, errs)
+	}
+	if _, err := os.Stat(filepath.Join(dest, "missing")); !os.IsNotExist(err) {
+		t.Errorf("the folder was made: %v", err)
+	}
+	// nothing in the state folder changed: the same queues, and no file made by the backup
+	if code, out, _ := run(t, home, "ls", "inbox"); code != 0 || !strings.Contains(out, "first") {
+		t.Errorf("%d %q", code, out)
+	}
+}
+
+func TestBackupToStandardOutputIsTheArchiveItself(t *testing.T) {
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "first")
+	var out, errb bytes.Buffer
+	e := Env{Home: home, Getenv: func(string) string { return "" }, Stdout: &out, Stderr: &errb, Clock: clock.Real{}}
+	if code := Run([]string{"backup", "-"}, e); code != 0 {
+		t.Fatalf("%d %q", code, errb.String())
+	}
+	gz, err := gzip.NewReader(&out)
+	if err != nil {
+		t.Fatalf("not gzip: %v", err)
+	}
+	h, err := tar.NewReader(gz).Next()
+	if err != nil || h.Name != "manifest.json" {
+		t.Errorf("the first entry %v, %v", h, err)
+	}
+	if !strings.HasPrefix(errb.String(), "backed up ") {
+		t.Errorf("the summary goes to standard error: %q", errb.String())
+	}
+	// a terminal gets nothing
+	out.Reset()
+	errb.Reset()
+	e.TermSize = func() (int, int, bool) { return 24, 80, true }
+	if code := Run([]string{"backup", "-"}, e); code != 1 || out.Len() != 0 || !strings.Contains(errb.String(), "is a terminal") {
+		t.Errorf("%d, %d bytes, %q", code, out.Len(), errb.String())
+	}
+}
+
+func TestBackupUsage(t *testing.T) {
+	for _, args := range [][]string{{"backup"}, {"backup", "a", "b"}, {"backup", "--bogus", "x"}, {"backup", "--no-log"}} {
+		if code, _, errs := run(t, t.TempDir(), args...); code != 1 || !strings.Contains(errs, "usage: sitrep backup") {
+			t.Errorf("%v: %d %q", args, code, errs)
+		}
+	}
+}
+
+func TestBackupRefusesAnOldLayoutAndSaysWhatToDo(t *testing.T) {
+	home := t.TempDir()
+	st := state.Open(home)
+	st.Ensure()
+	os.WriteFile(filepath.Join(st.Dir, "abcd1234.txt"), []byte("Objective: old\n"), 0o600)
+	if code, _, errs := run(t, home, "backup", t.TempDir()); code != 1 || !strings.Contains(errs, "sitrep migrate") {
+		t.Errorf("%d %q", code, errs)
 	}
 }

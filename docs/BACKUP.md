@@ -1,6 +1,6 @@
 # Backup and restore
 
-Status: a design, not built, reviewed twice (against the code, and against the invariants). The user has chosen: restore merges by default, the logs are saved with the state and put back only by `--replace`, the commands are called `backup` and `restore`, `-y` is allowed for a merge, since the plan is printed first and the documents say how to keep an archive safe, and restore never recreates sessions.
+Status: `sitrep backup` is built; `restore` is not. The design was reviewed twice (against the code, and against the invariants). The user has chosen: restore merges by default, the logs are saved with the state and put back only by `--replace`, the commands are called `backup` and `restore`, `-y` is allowed for a merge, since the plan is printed first and the documents say how to keep an archive safe, and restore never recreates sessions.
 
 ## Claim
 

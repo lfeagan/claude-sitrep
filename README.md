@@ -39,7 +39,7 @@ Limits: Claude Code only, one machine (other machines can be reached over ssh, s
 
 ## Contents
 
-[Why sitrep](#why-sitrep) · [What It Looks Like](#what-it-looks-like) · [Install](#install) · [How To Use It](#how-to-use-it) · [The Queue](#the-queue) · [Listing Sessions](#listing-sessions) · [The Dashboard](#the-dashboard) · [Settings](#settings) · [For Programs](#for-programs) · [Privacy And Safety](#privacy-and-safety)
+[Why sitrep](#why-sitrep) · [What It Looks Like](#what-it-looks-like) · [Install](#install) · [How To Use It](#how-to-use-it) · [The Queue](#the-queue) · [Listing Sessions](#listing-sessions) · [The Dashboard](#the-dashboard) · [Settings](#settings) · [For Programs](#for-programs) · [Backing Up](#backing-up) · [Privacy And Safety](#privacy-and-safety)
 
 More detail is in `docs/`: [Install and update](docs/INSTALL.md), [the queue](docs/QUEUE.md), [listing and pruning](docs/LISTING.md), [the dashboard](docs/DASHBOARD.md), [the themes](docs/THEMES.md), [what is not built yet](docs/ROADMAP.md), [all settings](docs/SETTINGS.md), [the history log](docs/LOG.md), [the JSON format](docs/JSON.md), [how it works](docs/HOW-IT-WORKS.md), [remote machines](docs/REMOTE.md) and [changing the code](CONTRIBUTING.md).
 
@@ -183,6 +183,10 @@ The rest (single colours, how long a session that needs you keeps its colour, re
 ## For Programs
 
 `sitrep ls --json` prints one JSON document that describes the running sessions, for a program that draws its own view. It always prints a valid document, every text field is a single line with no control characters, and `version` changes only when a field is removed or changes meaning, so a program should ignore fields it does not know. `needs_input` is the field that says a session waits for you. The fields are in [docs/JSON.md](docs/JSON.md), and the history log, `sitrep log --json`, is in [docs/LOG.md](docs/LOG.md).
+
+## Backing Up
+
+`sitrep backup <folder>` saves the queues, the inbox, the names and notes of sessions and the history log in one archive, `sitrep-<host>-<time>-<hex>.tar.gz`, in a folder that already exists (a mounted NAS share, say). It takes the lock that queue changes take for as long as it takes to read the files, so that an item being moved between two queues is in the archive once, and it changes nothing in the state folder. `sitrep backup -` writes the archive to standard output for a pipe. Run it from `cron` or `launchd`, not from a hook. The archive holds your queue text and the folders you work in, so keep it where only you can read it. The restore command is not built yet; the design is in [docs/BACKUP.md](docs/BACKUP.md).
 
 ## Privacy And Safety
 

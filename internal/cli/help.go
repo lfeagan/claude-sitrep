@@ -228,6 +228,25 @@ Print a bash completion script. Add this to ~/.bashrc:
 It completes command names, flags, the values of --tab, and session ids (the shortest unique prefix
 of at least four characters, and inbox where the command takes it).
 `,
+	"backup": `usage: sitrep backup [--no-log] <folder | ->
+
+Save the state that matters in one archive: the queues and the inbox, the names and notes of
+sessions, sitrep.conf (to read, not to restore) and, unless --no-log, the history log. It is
+a gzipped tar file with a manifest of checksums, named sitrep-<host>-<time>-<hex>.tar.gz and
+made in the folder, which must exist (it is never made, so that a share that is not mounted
+does not turn into a folder on this disk). With - the archive goes to standard output instead,
+for a pipe (sitrep backup - | ssh nas 'cat > sitrep.tar.gz'), and is refused on a terminal.
+
+It takes the lock that queue changes take, for as long as it takes to read the files, so that
+a move between two queues is in the archive once. It changes nothing in the state folder. It
+gives up after 60 seconds, as a share that is not answering would hold it for ever.
+
+The archive holds the text of your queue items, your sessions' Objectives and the folders you
+work in, so keep it where only you can read it, and see docs/BACKUP.md for how to keep it safe.
+
+  sitrep backup /Volumes/nas/sitrep
+  sitrep backup --no-log ~/backups
+`,
 	"migrate": `usage: sitrep migrate [--dry-run]
 
 Move the state of sitrep 0.4 and before, which kept every file of every session in ~/.claude/sitrep
@@ -263,6 +282,7 @@ const helpAll = `usage: sitrep <command> [args]
   colors                     choose the dashboard colours, with a preview
   status                     print one frame of the dashboard as text
   setup [--remove]           put sitrep on the status line, or take it off
+  backup [--no-log] <dir|->  save the queues, inbox, names and notes to an archive
   migrate [--dry-run]        move state of version 0.4 and before into a folder per session
   version                    print the version of this program
   completion bash            print a bash completion script

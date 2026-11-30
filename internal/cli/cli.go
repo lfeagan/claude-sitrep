@@ -72,17 +72,21 @@ func (e Env) queue() queue.Queue { return queue.Queue{Store: e.store(), Log: e.l
 // log is the history log of this host. It writes only when SITREP_LOG turns it on, but it can always be read and cleared.
 func (e Env) log() histlog.Log {
 	c := e.conf()
-	host := "host"
-	if e.Hostname != nil {
-		if h, err := e.Hostname(); err == nil {
-			host = histlog.Host(h)
-		}
-	}
-	l := histlog.Log{Dir: e.store().Dir, Host: host, On: c.LogOn(), MaxMB: c.LogMaxMB(), Days: c.LogDays()}
+	l := histlog.Log{Dir: e.store().Dir, Host: e.host(), On: c.LogOn(), MaxMB: c.LogMaxMB(), Days: c.LogDays()}
 	if e.Clock != nil {
 		l.Now = e.Clock.Now
 	}
 	return l
+}
+
+// host is the name of this machine as the history log and the backups write it: letters, digits, underscore and hyphen.
+func (e Env) host() string {
+	if e.Hostname != nil {
+		if h, err := e.Hostname(); err == nil {
+			return histlog.Host(h)
+		}
+	}
+	return "host"
 }
 
 func (e Env) notes() notes.Notes { return notes.Notes{Store: e.store()} }
@@ -105,7 +109,7 @@ var commands map[string]command
 func init() {
 	commands = map[string]command{
 		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
-		"setup": cmdSetup, "migrate": cmdMigrate, "version": cmdVersion, "completion": cmdCompletion, "__complete": cmdComplete, "dash": cmdDash, "colors": cmdColors, "status": cmdStatus, "hook": cmdHook, "statusline": cmdStatusline, "hook-summarize": cmdHookSummarize, "update-check": cmdUpdateCheck, "help": cmdHelp, "-h": cmdHelp, "--help": cmdHelp,
+		"backup": cmdBackup, "setup": cmdSetup, "migrate": cmdMigrate, "version": cmdVersion, "completion": cmdCompletion, "__complete": cmdComplete, "dash": cmdDash, "colors": cmdColors, "status": cmdStatus, "hook": cmdHook, "statusline": cmdStatusline, "hook-summarize": cmdHookSummarize, "update-check": cmdUpdateCheck, "help": cmdHelp, "-h": cmdHelp, "--help": cmdHelp,
 	}
 }
 
