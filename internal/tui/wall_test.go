@@ -184,7 +184,7 @@ func TestWallKeysMoveAcrossAndDownTheGrid(t *testing.T) {
 	for _, step := range []struct {
 		key  string
 		want int
-	}{{"l", 1}, {"right", 2}, {"j", 5}, {"down", 6}, {"h", 5}, {"left", 4}, {"k", 1}, {"up", 0}} {
+	}{{"l", 1}, {"right", 2}, {"j", 5}, {"down", 6}, {"h", 5}, {"left", 4}, {"k", 1}, {"up", 1}, {"h", 0}} {
 		m, _ = press(t, m, step.key)
 		if idx() != step.want {
 			t.Fatalf("%s: tile %d, want %d", step.key, idx(), step.want)
@@ -347,5 +347,17 @@ func TestWallPicksCompactWhenTheTilesDoNotFit(t *testing.T) {
 	}
 	if m, _ = press(t, m, "s"); !m.wallSet || m.wallSize != wallStandard {
 		t.Errorf("s moves on from the size shown: set %v size %d", m.wallSet, m.wallSize)
+	}
+}
+
+func TestWallUpAndDownStayPutWhenThereIsNoRowThere(t *testing.T) {
+	m := wallModel(t, 3) // one row of three
+	m, _ = press(t, m, "l")
+	mid := m.selID
+	for _, k := range []string{"j", "k", "down", "up"} {
+		m, _ = press(t, m, k)
+		if m.selID != mid {
+			t.Fatalf("%s moved the selection off the middle tile of the only row", k)
+		}
 	}
 }

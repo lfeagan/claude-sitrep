@@ -545,7 +545,7 @@ func TestBackupWritesAnArchiveInAFolder(t *testing.T) {
 	run(t, home, "add", "c5d0", "an item")
 	dest := t.TempDir()
 	code, out, errs := run(t, home, "backup", dest)
-	if code != 0 || !strings.HasPrefix(out, "backed up ") || !strings.Contains(out, "1 item in the inbox") || !strings.Contains(out, "1 item in the queues of 1 session") || errs != "" {
+	if code != 0 || !strings.HasPrefix(out, "backed up ") || !strings.Contains(out, "1 item in the inbox") || !strings.Contains(out, "1 item in session queues, 1 session") || errs != "" {
 		t.Fatalf("%d %q %q", code, out, errs)
 	}
 	ents, _ := os.ReadDir(dest)
@@ -1150,7 +1150,7 @@ func TestBackupSaysWhetherTheLogAndTheConfAreIn(t *testing.T) {
 func TestTheNamesOfSessionsThatAreNotHereAreOneLine(t *testing.T) {
 	_, arch := twoSessions(t)
 	_, out, _ := run(t, t.TempDir(), "restore", "--dry-run", arch)
-	if strings.Count(out, "Name: skip") != 0 || !strings.Contains(out, "Names: 1 name skipped, as those sessions are not here") {
+	if strings.Count(out, "Name: skip") != 0 || !strings.Contains(out, "Names: 1 name skipped (deck), as those sessions are not here") {
 		t.Errorf("%q", out)
 	}
 }

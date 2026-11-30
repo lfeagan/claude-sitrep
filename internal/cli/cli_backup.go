@@ -58,7 +58,7 @@ func cmdBackup(e Env, args []string) error {
 	now := e.Clock.Now()
 	m := backup.NewManifest(files, version.Version, e.host(), now)
 	write := func(w io.Writer) error { return backup.Write(w, m, files, now) }
-	summary := fmt.Sprintf("%s: %s in the inbox, %s in the queues of %s; history log: %s, sitrep.conf: %s", countOf(stats.Files, "file"), countOf(stats.InboxItems, "item"), countOf(stats.QueueItems, "item"), countOf(stats.Sessions, "session"), yesNo(stats.HasLog), yesNo(stats.HasConf))
+	summary := fmt.Sprintf("%s: %s in the inbox, %s in session queues, %s; history log: %s, sitrep.conf: %s", countOf(stats.Files, "file"), countOf(stats.InboxItems, "item"), countOf(stats.QueueItems, "item"), countOf(stats.Sessions, "session"), yesNo(stats.HasLog), yesNo(stats.HasConf))
 	if toStdout {
 		if err := write(e.Stdout); err != nil {
 			return err

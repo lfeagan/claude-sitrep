@@ -59,7 +59,7 @@ Wall shows the sessions as tiles, many to a screen, with those that need you fir
 
 ![The Wall tab: tiles of one size, the sessions that need you first](docs/img/wall.png)
 
-There are 38 colour themes, most with a dark and a light form, and `sitrep colors` is a tool for choosing one or making your own. [The themes page](docs/THEMES.md) shows some of them, and the colour-blind view of `cvd-safe`.
+There are more than 25 colour themes, most with a dark and a light form, and `sitrep colors` is a tool for choosing one or making your own. [The themes page](docs/THEMES.md) shows some of them, and the colour-blind view of `cvd-safe`.
 
 ## Install
 

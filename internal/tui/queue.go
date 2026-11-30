@@ -679,7 +679,11 @@ func (m model) queueResult(msg queueMsg) (tea.Model, tea.Cmd) {
 		m.sayErr(msg.verb + ": " + clean(msg.err.Error()))
 	} else {
 		if lines := pruneLines(msg.text); len(lines) > 0 {
-			m.say(lines[len(lines)-1])
+			if msg.verb == "remove" { // the command prints the item it removed, which alone reads as an edit
+				m.say("removed: " + lines[len(lines)-1])
+			} else {
+				m.say(lines[len(lines)-1])
+			}
 		}
 		if m.pendSel >= 0 {
 			m.qSel, m.qText = m.pendSel, ""

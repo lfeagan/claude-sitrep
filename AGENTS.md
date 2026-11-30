@@ -6,6 +6,8 @@ Guidance for agents working in this repository. The commit and comment rules are
 
 sitrep is one Go program. After any change, run `make test`, which CI also runs: `gofmt`, `go mod tidy -diff`, `go vet` and `go test -race`. Add a test for every behavior or bug fix. The plugin cache is keyed by `version` in `.claude-plugin/plugin.json`, so bump it for every change users should receive. `claude plugin validate .` checks the manifests.
 
+When a change adds, removes or rebinds a key in the dashboard or the colour tool, update `docs/KEYS.md` (its tables and numbered rules), the `?` help in `internal/tui/views.go` and the footers together: a persona run found them drifting apart.
+
 The scenario tests in `internal/cli` (with the harness in `internal/clitest`) run the built program in a throwaway `$HOME` through scenarios of commands and hook events, and compare what it printed and left in the state folder with the golden files in `internal/cli/testdata`. `go test ./internal/cli -update-golden` rewrites them: review the diff as carefully as a change of code. They began as differential tests against the last bash version, the git tag `bash-final`, which nothing uses now.
 
 ## Invariants

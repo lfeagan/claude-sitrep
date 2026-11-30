@@ -1,6 +1,6 @@
 # The themes
 
-There are 38 themes, most with a dark and a light form, and sitrep picks the side your terminal is on. A theme never repaints the terminal's background, only the rows, the bars and the marks. `SITREP_THEME=<name>` in `sitrep.conf` chooses one, and `sitrep colors` shows every theme in its own colours, lets you pick one, and lets you change single colours (see [the colour tool](COLORS.md)). Every theme and its mood is listed in [the settings](SETTINGS.md#the-themes).
+There are more than 25 themes, most with a dark and a light form, and sitrep picks the side your terminal is on. A theme never repaints the terminal's background, only the rows, the bars and the marks. `SITREP_THEME=<name>` in `sitrep.conf` chooses one, and `sitrep colors` shows every theme in its own colours, lets you pick one, and lets you change single colours (see [the colour tool](COLORS.md)). Every theme and its mood is listed in [the settings](SETTINGS.md#the-themes).
 
 Ten of them are shown here, each on the same four sessions: one needs you, one has recent activity, one is working and one is snoozed.
 

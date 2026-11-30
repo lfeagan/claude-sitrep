@@ -18,7 +18,7 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 
 | Screen | Keys |
 |---|---|
-| Cards, Table and Wall | `q` quit, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `i` inbox, `e` queue, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
+| Cards, Table and Wall | `q` quit, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `i` inbox, `e` queue, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
 | Detail | `q` `esc` `backspace` back, `enter` `y` `Y` `z`, `j` `k` `↑` `↓` previous or next session, `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `e` `i` the queues |
 | Queue | `q` `esc` `backspace` back, `i` `e` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `x` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
 | Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `q` on a question; the footer of a filter lists these and not the keys of the tab |
@@ -48,6 +48,7 @@ The review cut the first round to what can be built without a new help state or 
 8. `i` and `e` inside a queue switch to the other queue, and the key of the open queue closes it (0.16.1). Before, the other key did nothing, which the help and this document did not say.
 9. `ctrl+u` and `ctrl+w` edit a line of typing, in the filter and in the name and queue prompts (0.16.1). The footer of the filter lists the keys that work while typing, and the detail footer lists `enter`, `z` and `y` (0.16.1).
 10. In the name prompt, the first character typed replaces the current name, and backspace, `ctrl+u` and `ctrl+w` edit it (0.16.3). The help says that `1-9` takes an inbox item, as the footer does, and explains the fade of the `●` colour and `idle?`.
+11. In the colour tool's field, a typed `#` or digit as the first key replaces the colour, as in the name prompt; `h` `j` `k` `l` step the colour, so other letters cannot start a value. On the Wall, `j` and `k` move only when there is a row of tiles in that direction.
 
 ## Later
 

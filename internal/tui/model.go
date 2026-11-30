@@ -503,6 +503,26 @@ func (m *model) moveSel(d int) {
 	m.fixSel()
 }
 
+// moveRow moves one row up or down. On the Wall that is a row of tiles, and when there is no row in that direction the selection stays,
+// as it must not jump to the first or last tile of the row it is in.
+func (m *model) moveRow(dir int) {
+	cols := m.rowStep()
+	if m.tab != tabWall {
+		m.moveSel(dir * cols)
+		return
+	}
+	ids := m.visible()
+	for i, id := range ids {
+		if id == m.selID {
+			if row := i/cols + dir; row >= 0 && row <= (len(ids)-1)/cols {
+				m.selID = ids[min(i+dir*cols, len(ids)-1)]
+			}
+			return
+		}
+	}
+	m.fixSel()
+}
+
 func (m *model) moveSelTo(i int) { // 0 for the first, -1 for the last
 	if ids := m.visible(); len(ids) > 0 {
 		m.selID = ids[0]
@@ -679,9 +699,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "1", "2", "3", "4", "5", "6", "7", "8", "9":
 			return m.takeDigit(int(msg.String()[0] - '0'))
 		case "up", "k":
-			m.moveSel(-m.rowStep())
+			m.moveRow(-1)
 		case "down", "j":
-			m.moveSel(m.rowStep())
+			m.moveRow(1)
 		case "home":
 			m.moveSelTo(0)
 		case "end", "G":

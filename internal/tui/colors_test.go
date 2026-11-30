@@ -747,3 +747,29 @@ func TestColorsTabSwitchesThePreview(t *testing.T) {
 		t.Errorf("then the Cards:\n%s", got)
 	}
 }
+
+func TestTypingAColourInTheFieldReplacesWhatItHolds(t *testing.T) {
+	m, _ := newColors(t, "")
+	m = ckey(t, m, "j", "enter")
+	for _, r := range "#00ff00" {
+		m = ckey(t, m, string(r))
+	}
+	if m.edit == nil || m.edit.text != "#00ff00" {
+		t.Fatalf("a typed colour takes the place of the one in the field, with no ctrl+u: %+v", m.edit)
+	}
+	// once typing has begun, h and the other letters are text again, and steps only when the field holds a colour
+	m = ckey(t, m, "ctrl+u", "1", "9", "6")
+	if m.edit.text != "196" {
+		t.Errorf("a number: %q", m.edit.text)
+	}
+}
+
+func TestColorsWriteQuestionDoesNotPromiseABackupOfAnEmptyFile(t *testing.T) {
+	m, _ := newColors(t, "")
+	m = ckey(t, m, "j", "j", "j", "j")
+	m = typeColor(t, m, "#445566")
+	m = ckey(t, m, "w")
+	if q := ansi.Strip(m.body()); strings.Contains(q, "A backup is made first") || !strings.Contains(q, "nothing to back up") {
+		t.Errorf("an empty file has no backup:\n%s", q)
+	}
+}

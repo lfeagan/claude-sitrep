@@ -247,19 +247,23 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 			}
 		}
 	}
-	gone := 0
+	var gone []string
 	for _, ap := range p.Aliases {
 		switch {
 		case ap.Set:
 			fmt.Fprintf(e.Stdout, "Name: set %s on %s\n", ap.Name, backup.Label8(ap.ID))
 		case ap.Why == backup.WhyNotHere: // one line for all of them, as it is the same reason for each
-			gone++
+			gone = append(gone, textsafe.Strip(ap.Name).String())
 		default:
 			fmt.Fprintf(e.Stdout, "Name: skip %s (%s)\n", backup.Label8(ap.ID), ap.Why)
 		}
 	}
-	if gone > 0 {
-		fmt.Fprintf(e.Stdout, "Names: %s skipped, as those sessions are not here\n", countOf(gone, "name"))
+	if len(gone) > 0 {
+		list := strings.Join(gone, ", ")
+		if len(gone) > 8 {
+			list = strings.Join(gone[:8], ", ") + fmt.Sprintf(", and %d more", len(gone)-8)
+		}
+		fmt.Fprintf(e.Stdout, "Names: %s skipped (%s), as those sessions are not here\n", countOf(len(gone), "name"), list)
 	}
 	for _, c := range p.Conf {
 		fmt.Fprintf(e.Stdout, "Setting: %s\n      was %s\n", textsafe.Strip(c.New), textsafe.Strip(emptyAs(c.Old, "(not set)")))

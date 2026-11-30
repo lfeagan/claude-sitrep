@@ -598,3 +598,14 @@ func TestLeavingAQueueDropsItsMessage(t *testing.T) {
 		}
 	}
 }
+
+func TestQueueRemoveSaysRemoved(t *testing.T) {
+	m, f := queueModel(t, qSession)
+	f.answer = map[string]string{"/x/sitrep rm": sq1 + "\n"}
+	m, _ = press(t, m, "x")
+	m, cmd := press(t, m, "y")
+	m = feed(t, m, cmd)
+	if got := m.statusText(); got != "removed: "+sq1 {
+		t.Errorf("a removal is not mistaken for an edit: %q", got)
+	}
+}

@@ -43,6 +43,9 @@ type colorEdit struct {
 	text string
 	lch  oklch  // where the steps have taken the colour, which may be more than the screen can show
 	from string // the text lch was made for: when the text is not this, it was typed, and lch is made again
+	// fresh is true while the text is the one the field opened with, which a typed # or digit replaces; h, j, k and l are steps, so
+	// without this a typed colour would need ctrl+u first.
+	fresh bool
 }
 
 // colorGallery is the list of themes, each drawn in its own colours.
@@ -295,7 +298,7 @@ func (m colorsModel) open() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	name := colorRows[m.sel]
-	m.edit = &colorEdit{name: name, text: m.value(name)[m.side()]}
+	m.edit = &colorEdit{name: name, text: m.value(name)[m.side()], fresh: true}
 	return m, nil
 }
 
@@ -327,6 +330,10 @@ func (m colorsModel) galleryKey(k string) (tea.Model, tea.Cmd) {
 func (m colorsModel) editKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	e := *m.edit
 	m.msg = ""
+	if e.fresh && (msg.Text == "#" || len(msg.Text) == 1 && msg.Text[0] >= '0' && msg.Text[0] <= '9') {
+		e.text = ""
+	}
+	e.fresh = false
 	switch k := msg.String(); k {
 	case "esc":
 		m.edit = nil
@@ -700,12 +707,16 @@ func (m colorsModel) writeQuestion(room, w int) []string {
 		}
 	}
 	if slash {
-		out = append(out, " In a/b: a is for a light terminal, b for a dark one.")
+		out = append(out, " In a/b: a is for a light terminal, b for a dark one.", " A side you did not set is the theme's own colour.")
 	}
 	if a.dropped > 0 {
 		out = append(out, fmt.Sprintf(" %d later line(s) of the same setting are removed: the first one counts", a.dropped))
 	}
-	out = append(out, " Everything else stays as it is. A backup is made first.")
+	if strings.TrimSpace(a.body) == "" {
+		out = append(out, " Everything else stays as it is. The file is empty, so there is nothing to back up.")
+	} else {
+		out = append(out, " Everything else stays as it is. A backup is made first.")
+	}
 	if len(out) > room && room > 0 {
 		out = append(out[:room-1], " … make the window taller to see all of it")
 	}
