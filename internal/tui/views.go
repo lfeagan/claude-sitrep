@@ -861,6 +861,9 @@ func shortSummary(s Snapshot) string {
 	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
 		out += fmt.Sprintf("   %d stranded (p)", n)
 	}
+	if b := s.Backup; b != nil && b.Stale { // the nightly job may have stopped
+		out += fmt.Sprintf("   backup %dd old", b.Age/86400)
+	}
 	if n := needYou(s); n > 0 {
 		out = fmt.Sprintf("● %d need you   ", n) + out
 	}

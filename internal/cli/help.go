@@ -229,6 +229,7 @@ It completes command names, flags, the values of --tab, and session ids (the sho
 of at least four characters, and inbox where the command takes it).
 `,
 	"backup": `usage: sitrep backup [--no-log] <folder | ->
+       sitrep backup --last
 
 Save the state that matters in one archive: the queues and the inbox, the names and notes of
 sessions, sitrep.conf (to read, not to restore) and, unless --no-log, the history log. It is
@@ -244,8 +245,14 @@ gives up after 60 seconds, as a share that is not answering would hold it for ev
 The archive holds the text of your queue items, your sessions' Objectives and the folders you
 work in, so keep it where only you can read it, and see docs/BACKUP.md for how to keep it safe.
 
+When an archive has reached a folder, the time is kept in the state folder (last-backup). The status line
+and the dashboard say so when the last backup is more than SITREP_BACKUP_WARN days old (2 by default, 0
+never), but only to someone who has made one. --last prints it, and exits 1 when there is none or it is that
+old, as a health check for a script.
+
   sitrep backup /Volumes/nas/sitrep
   sitrep backup --no-log ~/backups
+  sitrep backup --last
 `,
 	"restore": `usage: sitrep restore <archive | -> [--dry-run] [-y] [--with-conf] [--replace [--yes-replace]]
 

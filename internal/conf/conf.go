@@ -146,6 +146,10 @@ func (c Conf) LogOn() bool {
 // LogMaxMB is the most megabytes the two files of the log hold together (SITREP_LOG_MAX); 0 or a bad value is the default.
 func (c Conf) LogMaxMB() int { return c.positive("SITREP_LOG_MAX", DefaultLogMaxMB, 128) }
 
+// BackupWarnDays is how many days old the last backup may be before the status line and the dashboard say so (SITREP_BACKUP_WARN): 2 when
+// it is not set, 0 for never, and at most 3650.
+func (c Conf) BackupWarnDays() int { return min(c.number("SITREP_BACKUP_WARN", 2), 3650) }
+
 // LogDays is the age in days after which an entry is dropped (SITREP_LOG_DAYS); 0 or a bad value is the default.
 func (c Conf) LogDays() int { return c.positive("SITREP_LOG_DAYS", DefaultLogDays, 3650) }
 

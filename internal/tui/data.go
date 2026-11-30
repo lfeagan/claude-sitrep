@@ -29,9 +29,17 @@ type Snapshot struct {
 	Generated int64     `json:"generated"`
 	Registry  string    `json:"registry"`
 	Settings  Settings  `json:"settings"`
+	Backup    *Backup   `json:"backup"` // the last backup, or nil when none has been made
 	Inbox     Queue     `json:"inbox"`
 	Hidden    Hidden    `json:"hidden"`
 	Sessions  []Session `json:"sessions"`
+}
+
+// Backup is when the last backup was made, and whether that is longer ago than the limit.
+type Backup struct {
+	At    int64 `json:"at"`
+	Age   int64 `json:"age"`
+	Stale bool  `json:"stale"`
 }
 
 type Settings struct {
@@ -129,6 +137,9 @@ func (s *Snapshot) sanitize() {
 	s.Settings.HighlightSGR = clean(s.Settings.HighlightSGR)
 	s.Settings.Theme, s.Settings.Colors = clean(s.Settings.Theme), clean(s.Settings.Colors)
 	s.Hidden.Ended, s.Hidden.StrandedItems = max(s.Hidden.Ended, 0), max(s.Hidden.StrandedItems, 0)
+	if s.Backup != nil {
+		s.Backup.Age = max(s.Backup.Age, 0)
+	}
 	s.Inbox.sanitize()
 	if len(s.Sessions) > maxSessions {
 		s.Sessions = s.Sessions[:maxSessions]

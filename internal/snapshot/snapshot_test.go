@@ -583,3 +583,26 @@ func TestALongNoteEndsInAnEllipsis(t *testing.T) {
 		t.Errorf("a short one is as it was: %q", got)
 	}
 }
+
+func TestTheSnapshotCarriesTheLastBackup(t *testing.T) {
+	w := newWorld(t)
+	w.session("a0000001", "working", time.Minute)
+	w.register("a0000001", 1)
+	if s := w.build(Options{Cap: 5}); s.Backup != nil {
+		t.Errorf("no backup was ever made: %+v", s.Backup)
+	}
+	day := 24 * time.Hour
+	os.WriteFile(filepath.Join(w.s.Dir, "last-backup"), []byte(strconv.FormatInt(now.Add(-3*day).Unix(), 10)+" a.tar.gz\n"), 0o600)
+	b := w.build(Options{Cap: 5}).Backup
+	if b == nil || b.At != now.Add(-3*day).Unix() || b.Age != int64(3*day/time.Second) || !b.Stale || b.Name.String() != "a.tar.gz" {
+		t.Errorf("%+v", b)
+	}
+	os.WriteFile(filepath.Join(w.s.Dir, "last-backup"), []byte(strconv.FormatInt(now.Add(-time.Hour).Unix(), 10)+" a.tar.gz\n"), 0o600)
+	if b := w.build(Options{Cap: 5}).Backup; b == nil || b.Stale {
+		t.Errorf("a backup of an hour ago is not stale: %+v", b)
+	}
+	var out bytes.Buffer
+	if err := json.NewEncoder(&out).Encode(w.build(Options{Cap: 5})); err != nil || !strings.Contains(out.String(), `"backup":{"at":`) {
+		t.Errorf("%v %s", err, out.String())
+	}
+}

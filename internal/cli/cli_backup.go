@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -18,10 +19,12 @@ var backupTimeout = 60 * time.Second
 // cmdBackup writes the queues, the inbox, the names and notes of sessions and the history log to an archive in a folder, or to standard
 // output. It changes nothing in the state folder.
 func cmdBackup(e Env, args []string) error {
-	const usage = "usage: sitrep backup [--no-log] <folder | ->"
-	withLog, dest := true, ""
+	const usage = "usage: sitrep backup [--no-log] <folder | ->  or  sitrep backup --last"
+	withLog, dest, last := true, "", false
 	for _, a := range args {
 		switch {
+		case a == "--last":
+			last = true
 		case a == "--no-log":
 			withLog = false
 		case dest == "" && (a == "-" || !strings.HasPrefix(a, "-")):
@@ -29,6 +32,12 @@ func cmdBackup(e Env, args []string) error {
 		default:
 			return usageError(usage)
 		}
+	}
+	if last {
+		if dest != "" || !withLog {
+			return usageError(usage)
+		}
+		return lastBackup(e)
 	}
 	if dest == "" {
 		return usageError(usage)
@@ -62,6 +71,9 @@ func cmdBackup(e Env, args []string) error {
 		return err
 	}
 	fmt.Fprintf(e.Stdout, "backed up %s\n%s (%d bytes)\n", summary, textsafe.Strip(res.Path), res.Size)
+	if err := backup.RecordLast(e.store(), now, filepath.Base(res.Path)); err != nil { // the archive is made: only the warning that it is old is at stake
+		fmt.Fprintf(e.Stderr, "sitrep: the backup is made, but its time could not be recorded: %v\n", err)
+	}
 	if !res.ModeKept {
 		fmt.Fprintln(e.Stderr, "sitrep: warning: the destination did not keep the mode 0600, so others may be able to read the archive; the queues and the Objectives in it are private")
 	}
@@ -73,4 +85,26 @@ func countOf(n int, word string) string {
 		return fmt.Sprintf("1 %s", word)
 	}
 	return fmt.Sprintf("%d %ss", n, word)
+}
+
+// lastBackup says when the last backup was made. Its exit status is a health check for a script: 0 when there is a backup that is not older
+// than SITREP_BACKUP_WARN days, 1 when there is none or it is.
+func lastBackup(e Env) error {
+	l, ok := backup.ReadLast(e.store())
+	if !ok {
+		fmt.Fprintln(e.Stdout, "no backup has been made on this machine")
+		return exitError(1)
+	}
+	now := e.Clock.Now()
+	days := e.conf().BackupWarnDays()
+	age := "less than a day"
+	if d := l.Days(now); d >= 1 {
+		age = countOf(d, "day")
+	}
+	fmt.Fprintf(e.Stdout, "last backup: %s, %s ago, %s\n", l.At.Format(time.RFC3339), age, l.Name)
+	if l.Stale(now, days) {
+		fmt.Fprintf(e.Stdout, "that is more than %s: make another\n", countOf(days, "day"))
+		return exitError(1)
+	}
+	return nil
 }

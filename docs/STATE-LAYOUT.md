@@ -12,6 +12,7 @@ The state folder `~/.claude/sitrep` holds eight or more files per session in one
 ~/.claude/sitrep/
   bin/sitrep
   sitrep.conf
+  last-backup            when and where the last `sitrep backup` reached a folder: one line, epoch seconds and the archive's name (see BACKUP.md)
   inbox.queue            the inbox is no session, so it stays here
   .queue.lock            the lock every queue change takes (one for the folder)
   sessions/

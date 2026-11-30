@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lfeagan/claude-sitrep/internal/backup"
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
@@ -110,6 +111,9 @@ func (l Line) Render(ctx context.Context, in io.Reader, out io.Writer) {
 			fmt.Fprintln(out, n)
 		}
 	}
+	if n := backup.Notice(l.Store, l.Conf.BackupWarnDays(), l.clock()); n != "" {
+		fmt.Fprintln(out, n)
+	}
 	l.recordContext(id, input) // last, and best effort: the line is already written
 }
 
@@ -184,12 +188,16 @@ func ContextOf(input []byte, now time.Time) (state.Context, bool) {
 	return c, c.Valid()
 }
 
-func (l Line) recordContext(id state.ID, input []byte) {
-	now := time.Now
+// clock is the time of this line: Now, or the real time.
+func (l Line) clock() time.Time {
 	if l.Now != nil {
-		now = l.Now
+		return l.Now()
 	}
-	if c, ok := ContextOf(input, now()); ok {
+	return time.Now()
+}
+
+func (l Line) recordContext(id state.ID, input []byte) {
+	if c, ok := ContextOf(input, l.clock()); ok {
 		_ = l.Store.RecordContext(id, c) // a failed write is not the line's concern
 	}
 }

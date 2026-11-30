@@ -10,7 +10,9 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/lfeagan/claude-sitrep/internal/backup"
 	"github.com/lfeagan/claude-sitrep/internal/clock"
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/live"
@@ -33,6 +35,7 @@ type Snapshot struct {
 	Generated int64     `json:"generated"`
 	Registry  string    `json:"registry"` // "ok", or "unavailable" when no live session could be read
 	Settings  Settings  `json:"settings"`
+	Backup    *Backup   `json:"backup,omitempty"` // the last backup that reached a folder; absent when none has
 	Hidden    Hidden    `json:"hidden"`
 	Inbox     Queue     `json:"inbox"`
 	Sessions  []Session `json:"sessions"`
@@ -45,6 +48,14 @@ type Settings struct {
 	HighlightSGR     string `json:"highlight_sgr"`
 	Theme            string `json:"theme"`  // SITREP_THEME, for the dashboard
 	Colors           string `json:"colors"` // SITREP_COLORS, for the dashboard
+}
+
+// Backup says when the last backup was made, and whether that is longer ago than SITREP_BACKUP_WARN days.
+type Backup struct {
+	At    int64         `json:"at"`    // when, in epoch seconds
+	Age   int64         `json:"age"`   // how long ago, in seconds
+	Stale bool          `json:"stale"` // older than the limit; never true when the limit is 0
+	Name  textsafe.Text `json:"name"`  // the file name of the archive
 }
 
 // Hidden counts what a listing without ended sessions left out.
@@ -136,6 +147,9 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 	}
 	if set.OK {
 		snap.Registry = "ok"
+	}
+	if l, ok := backup.ReadLast(b.Store); ok {
+		snap.Backup = &Backup{At: l.At.Unix(), Age: int64(l.Age(b.Clock.Now())) / int64(time.Second), Stale: l.Stale(b.Clock.Now(), b.Conf.BackupWarnDays()), Name: l.Name}
 	}
 	snap.Inbox = readQueue(b.Store.Path(state.Inbox, "queue"), opt.Cap)
 

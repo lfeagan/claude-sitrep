@@ -326,3 +326,40 @@ func TestALongLineOfTheNotesIsCut(t *testing.T) {
 		t.Errorf("the other lines stay: %q", got[:min(len(got), 200)])
 	}
 }
+
+func TestTheStatusLineSaysWhenTheLastBackupIsOld(t *testing.T) {
+	now := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
+	draw := func(record string, conf string) string {
+		s := state.Open(t.TempDir())
+		s.Ensure()
+		statetest.Put(t, s, "s1.txt", "Objective: x\n", 0)
+		if record != "" {
+			os.WriteFile(filepath.Join(s.Dir, "last-backup"), []byte(record), 0o600)
+		}
+		os.WriteFile(filepath.Join(s.Dir, "sitrep.conf"), []byte(conf), 0o600)
+		l := Line{Store: s, Conf: conf0(s), Run: &runner.Fake{}, Now: func() time.Time { return now }}
+		var out bytes.Buffer
+		l.Render(context.Background(), strings.NewReader(`{"session_id":"s1"}`), &out)
+		return out.String()
+	}
+	stale := "1796126400 a.tar.gz\n" // 2026-12-01T12:00:00Z, four days before now
+	if got := draw(stale, ""); !strings.Contains(got, "Backup: the last one was 4 days ago (sitrep backup)\n") {
+		t.Errorf("%q", got)
+	}
+	if got := draw("", ""); strings.Contains(got, "Backup") {
+		t.Errorf("no backup was ever made, and nothing is said: %q", got)
+	}
+	if got := draw("1796385600 a.tar.gz\n", ""); strings.Contains(got, "Backup") { // 2026-12-04T12:00:00Z: a day old
+		t.Errorf("a recent backup: %q", got)
+	}
+	if got := draw(stale, "SITREP_BACKUP_WARN=0\n"); strings.Contains(got, "Backup") {
+		t.Errorf("turned off: %q", got)
+	}
+	if got := draw(stale, "SITREP_BACKUP_WARN=5\n"); strings.Contains(got, "Backup") {
+		t.Errorf("four days is not more than five: %q", got)
+	}
+}
+
+func conf0(s state.Store) conf.Conf {
+	return conf.Conf{File: filepath.Join(s.Dir, "sitrep.conf"), Getenv: func(string) string { return "" }}
+}

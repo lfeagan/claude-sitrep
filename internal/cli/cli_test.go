@@ -945,3 +945,59 @@ func TestAReplaceEntryInTheLogSaysHowMuchWasLost(t *testing.T) {
 		t.Errorf("%q", out)
 	}
 }
+
+func TestBackupRecordsItsTimeOnlyWhenTheArchiveIsInAFolder(t *testing.T) {
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "x")
+	last := filepath.Join(home, ".claude", "sitrep", "last-backup")
+	if code, out, _ := run(t, home, "backup", "--last"); code != 1 || !strings.Contains(out, "no backup has been made") {
+		t.Errorf("none yet: %d %q", code, out)
+	}
+	if code, _, _ := run(t, home, "backup", t.TempDir()+"/missing"); code != 1 {
+		t.Fatal("a missing folder")
+	}
+	if _, err := os.Stat(last); !os.IsNotExist(err) {
+		t.Errorf("a backup that failed left a record: %v", err)
+	}
+	var out, errb bytes.Buffer
+	if code := Run([]string{"backup", "-"}, Env{Home: home, Getenv: func(string) string { return "" }, Stdout: &out, Stderr: &errb, Clock: clock.Real{}}); code != 0 {
+		t.Fatalf("%q", errb.String())
+	}
+	if _, err := os.Stat(last); !os.IsNotExist(err) {
+		t.Errorf("an archive on standard output has no folder to record: %v", err)
+	}
+	dest := t.TempDir()
+	if code, _, errs := run(t, home, "backup", dest); code != 0 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	b, err := os.ReadFile(last)
+	if err != nil || !strings.HasSuffix(strings.TrimSpace(string(b)), " "+ents[0].Name()) {
+		t.Errorf("%q, %v", b, err)
+	}
+	if fi, _ := os.Stat(last); fi.Mode().Perm() != 0o600 {
+		t.Errorf("mode %v", fi.Mode())
+	}
+	if code, out, _ := run(t, home, "backup", "--last"); code != 0 || !strings.Contains(out, "last backup: ") || !strings.Contains(out, "less than a day ago") || !strings.Contains(out, ents[0].Name()) {
+		t.Errorf("%d %q", code, out)
+	}
+}
+
+func TestLastBackupIsAHealthCheck(t *testing.T) {
+	home := t.TempDir()
+	os.MkdirAll(filepath.Join(home, ".claude", "sitrep"), 0o700)
+	old := time.Now().Add(-5 * 24 * time.Hour).Unix()
+	os.WriteFile(filepath.Join(home, ".claude", "sitrep", "last-backup"), []byte(fmt.Sprintf("%d old.tar.gz\n", old)), 0o600)
+	if code, out, _ := run(t, home, "backup", "--last"); code != 1 || !strings.Contains(out, "5 days ago") || !strings.Contains(out, "more than 2 days") {
+		t.Errorf("stale: %d %q", code, out)
+	}
+	os.WriteFile(filepath.Join(home, ".claude", "sitrep", "sitrep.conf"), []byte("SITREP_BACKUP_WARN=0\n"), 0o600)
+	if code, _, _ := run(t, home, "backup", "--last"); code != 0 {
+		t.Errorf("with the warning off an old backup is not a failure: %d", code)
+	}
+	for _, args := range [][]string{{"backup", "--last", "folder"}, {"backup", "--last", "--no-log"}} {
+		if code, _, errs := run(t, home, args...); code != 1 || !strings.Contains(errs, "usage: sitrep backup") {
+			t.Errorf("%v: %d %q", args, code, errs)
+		}
+	}
+}

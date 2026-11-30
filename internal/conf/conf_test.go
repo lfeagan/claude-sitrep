@@ -398,3 +398,17 @@ func TestFromFileReadsALineOfAFileWithCRLF(t *testing.T) {
 		t.Errorf("theme %q colours %q", c.Theme(), c.Colors())
 	}
 }
+
+func TestBackupWarnDays(t *testing.T) {
+	for in, want := range map[string]int{"": 2, "5": 5, "0": 0, "x": 2, "-1": 2, "99999": 3650} {
+		c := Conf{Getenv: func(n string) string {
+			if n == "SITREP_BACKUP_WARN" {
+				return in
+			}
+			return ""
+		}}
+		if got := c.BackupWarnDays(); got != want {
+			t.Errorf("%q: %d, want %d", in, got, want)
+		}
+	}
+}

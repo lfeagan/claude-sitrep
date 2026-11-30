@@ -74,6 +74,10 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # The most megabytes it may hold, and the most days an entry is kept. Whichever is reached first wins.
 # SITREP_LOG_MAX=10
 # SITREP_LOG_DAYS=30
+#
+# Say so, in the status line and the dashboard, when the last 'sitrep backup' is more than this many
+# days old. Only for someone who has made one. 0 never says so.
+# SITREP_BACKUP_WARN=2
 `
 
 // block is Examples with its two marker lines.

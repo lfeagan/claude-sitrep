@@ -73,3 +73,24 @@ func TestTheDashboardSaysOnceWhenASessionEndsWithItems(t *testing.T) {
 		t.Errorf("said again: %q", m.statusText())
 	}
 }
+
+func TestTheStatusBarSaysWhenTheLastBackupIsOld(t *testing.T) {
+	s := Snapshot{Sessions: []Session{{ID: "a", Running: true}}}
+	if got := shortSummary(s); strings.Contains(got, "backup") {
+		t.Errorf("no backup was ever made: %q", got)
+	}
+	s.Backup = &Backup{At: 1, Age: 3*86400 + 100, Stale: false}
+	if got := shortSummary(s); strings.Contains(got, "backup") {
+		t.Errorf("a recent backup: %q", got)
+	}
+	s.Backup.Stale = true
+	if got := shortSummary(s); !strings.HasSuffix(got, "backup 3d old") {
+		t.Errorf("%q", got)
+	}
+	var d Snapshot
+	d.Backup = &Backup{Age: -7, Stale: true}
+	d.sanitize()
+	if d.Backup.Age != 0 {
+		t.Errorf("a negative age from a document: %d", d.Backup.Age)
+	}
+}
