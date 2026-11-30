@@ -6,7 +6,10 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
+	"github.com/lfeagan/claude-sitrep/internal/conf"
+	"github.com/lfeagan/claude-sitrep/internal/histlog"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
@@ -18,12 +21,31 @@ type Addition struct {
 	From string // empty for the archive's own inbox; otherwise the session it was queued on, with what it was doing, cleaned
 }
 
+// Options say what a restore may do beyond the merge.
+type Options struct {
+	Replace  bool // make the queues, and the log, what the archive has, and not only add to them
+	WithConf bool // set the theme and the colours that the archive has
+}
+
 // QueuePlan is what a restore would do to one queue.
 type QueuePlan struct {
 	Dest    state.ID
-	Add     []Addition      // what is missing from the queue, in the order it would be added
+	Add     []Addition      // what is missing from the queue, in the order it would be added; with Replace, everything the queue will hold
 	Skipped int             // what the queue holds already
-	Items   []textsafe.Text // everything the archive has for this queue, in order: what Merge is given
+	Lost    []textsafe.Text // with Replace: what the queue holds now and the archive does not
+	Items   []textsafe.Text // everything the archive has for this queue, in order: what Merge or Replace is given
+}
+
+// LogPlan is the history log that a replace would put in place of the present one.
+type LogPlan struct {
+	Current, Previous []byte // the log's own form of the archive's files; nil for a file the archive does not have
+	Kept, Dropped     int    // the lines that were kept, and those that were not valid, or were repeats
+}
+
+// ConfChange is one setting of sitrep.conf that a restore would change, as the lines read.
+type ConfChange struct {
+	Name     string
+	Old, New string
 }
 
 // AliasPlan is a name that the archive has, and whether a restore would set it.
@@ -37,15 +59,35 @@ type AliasPlan struct {
 // Plan is what restoring an archive would do. It is made from the archive and the state as they are, and nothing is written.
 type Plan struct {
 	Manifest Manifest
+	Options  Options
 	Queues   []QueuePlan
 	Aliases  []AliasPlan
+	Log      *LogPlan     // with Replace, when the archive holds the log
+	Conf     []ConfChange // with WithConf
+	changes  []conf.Change
+}
+
+// Any says whether the plan would change anything. A replace changes the queues it names, and the log, whatever they hold now.
+func (p Plan) Any() bool {
+	if p.Options.Replace {
+		return len(p.Queues) > 0 || p.Log != nil || p.Names() > 0 || len(p.Conf) > 0
+	}
+	return p.Adds() > 0 || p.Names() > 0 || len(p.Conf) > 0
+}
+
+// Verb is the word for the kind of restore, for the log.
+func (p Plan) Verb() string {
+	if p.Options.Replace {
+		return "replace"
+	}
+	return "merge"
 }
 
 // Changed is how many queues the plan would add something to.
 func (p Plan) Changed() int {
 	n := 0
 	for _, q := range p.Queues {
-		if len(q.Add) > 0 {
+		if len(q.Add) > 0 || len(q.Lost) > 0 {
 			n++
 		}
 	}
@@ -120,8 +162,11 @@ func describe(a *Archive, id state.ID) string {
 
 // MakePlan works out what a merge of the archive would do. A queue of a session that exists here is merged into that session's queue;
 // the queue of any other session, and the archive's inbox, into the inbox. No session folder is ever made.
-func MakePlan(st state.Store, a *Archive) (Plan, error) {
-	p := Plan{Manifest: a.Manifest}
+func MakePlan(st state.Store, a *Archive) (Plan, error) { return MakePlanWith(st, a, Options{}) }
+
+// MakePlanWith is MakePlan with the options of a restore that does more than add.
+func MakePlanWith(st state.Store, a *Archive, o Options) (Plan, error) {
+	p := Plan{Manifest: a.Manifest, Options: o}
 	here := map[state.ID]bool{} // a folder is a place for a queue whether or not a hook has written notes in it
 	for _, id := range st.SessionFolders() {
 		here[id] = true
@@ -183,15 +228,99 @@ func MakePlan(st state.Store, a *Archive) (Plan, error) {
 	q := queue.Queue{Store: st}
 	for _, dest := range order {
 		qp := byDest[dest]
-		idx, skipped := queue.MissingAt(q.Texts(dest), qp.Items)
-		qp.Skipped = skipped
-		for _, i := range idx {
-			qp.Add = append(qp.Add, Addition{Text: qp.Items[i], From: froms[dest][i]})
+		have := q.Texts(dest)
+		if o.Replace {
+			// the queue becomes the archive's, so everything is "added", and what the queue holds that the archive lacks is lost
+			for i, it := range qp.Items {
+				qp.Add = append(qp.Add, Addition{Text: it, From: froms[dest][i]})
+			}
+			current := make([]textsafe.Text, len(have))
+			for i, l := range have {
+				current[i] = textsafe.Clean(l, queue.MaxItem)
+			}
+			archive := make([]string, len(qp.Items))
+			for i, it := range qp.Items {
+				archive[i] = it.String()
+			}
+			lost, _ := queue.Missing(archive, current)
+			qp.Lost = lost
+		} else {
+			idx, skipped := queue.MissingAt(have, qp.Items)
+			qp.Skipped = skipped
+			for _, i := range idx {
+				qp.Add = append(qp.Add, Addition{Text: qp.Items[i], From: froms[dest][i]})
+			}
 		}
 		p.Queues = append(p.Queues, *qp)
 	}
 	p.Aliases = planAliases(st, a, here)
+	if o.Replace {
+		p.Log = planLog(a)
+	}
+	if o.WithConf {
+		if err := p.planConf(st, a); err != nil {
+			return p, err
+		}
+	}
 	return p, nil
+}
+
+// planLog makes the history log that a replace would put in place, from the archive's files, in the log's own form. When the archive has no
+// log file (a backup made with --no-log), the log is left as it is.
+func planLog(a *Archive) *LogPlan {
+	cur, hasCur := a.Files["log/current.jsonl"]
+	prev, hasPrev := a.Files["log/previous.jsonl"]
+	if !hasCur && !hasPrev {
+		return nil
+	}
+	lp := &LogPlan{}
+	if hasCur {
+		out, kept, dropped := histlog.Canonical(cur)
+		lp.Current, lp.Kept, lp.Dropped = append([]byte{}, out...), lp.Kept+kept, lp.Dropped+dropped
+	}
+	if hasPrev {
+		out, kept, dropped := histlog.Canonical(prev)
+		lp.Previous, lp.Kept, lp.Dropped = append([]byte{}, out...), lp.Kept+kept, lp.Dropped+dropped
+	}
+	return lp
+}
+
+// planConf works out which of the two settings that the colour tool owns, the theme and the colours, the archive's sitrep.conf would change.
+// Nothing else in the file is read, let alone restored: a line such as SITREP_HUD_CMD is a command that runs.
+func (p *Plan) planConf(st state.Store, a *Archive) error {
+	raw, ok := a.Files["sitrep.conf"]
+	if !ok {
+		return nil
+	}
+	c := conf.Open(st.Dir)
+	body, err := c.ReadBody()
+	if err != nil {
+		return err
+	}
+	var changes []conf.Change
+	for _, name := range conf.Editable {
+		l := conf.Line(string(raw), name)
+		if l == "" {
+			continue
+		}
+		v := conf.Unquote(strings.TrimPrefix(l, name+"="))
+		changes = append(changes, conf.Change{Name: name, Value: &v})
+	}
+	if len(changes) == 0 {
+		return nil
+	}
+	out, _, err := conf.Edit(body, changes)
+	if err != nil {
+		return refuse("the settings in sitrep.conf are not ones sitrep reads: %v", err)
+	}
+	for _, ch := range changes {
+		old, now := conf.Line(body, ch.Name), conf.Line(out, ch.Name)
+		if old != now {
+			p.Conf = append(p.Conf, ConfChange{Name: ch.Name, Old: textsafe.Clean(old, 300).String(), New: textsafe.Clean(now, 300).String()})
+			p.changes = append(p.changes, ch)
+		}
+	}
+	return nil
 }
 
 func planAliases(st state.Store, a *Archive, here map[state.ID]bool) []AliasPlan {
@@ -244,14 +373,47 @@ type Outcome struct {
 	Err  error
 }
 
-// Apply does the plan, through the same writers as the commands: a merge for each queue, and the alias writer for each name. It stops at a
-// busy lock, and says which parts were not done, since running the restore again finishes the job and adds nothing twice.
-func Apply(st state.Store, p Plan) []Outcome {
+// ApplyOptions are what Apply needs besides the plan: the time, and what the backup of the present state says about this machine.
+type ApplyOptions struct {
+	Now           time.Time
+	Host, Version string
+}
+
+// Apply does the plan with the time of now.
+func Apply(st state.Store, p Plan) []Outcome { return ApplyWith(st, p, ApplyOptions{Now: time.Now()}) }
+
+// ApplyWith does the plan, through the same writers as the commands: a merge or a replace for each queue, the alias writer for each name,
+// conf.Edit for the settings, and the log's own writer for the log. A replace first saves the state as it is, and does nothing at all if it
+// cannot. A busy lock stops the queues, and says which were not done, since running the restore again finishes the job and adds nothing
+// twice.
+func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 	var out []Outcome
+	if p.Options.Replace {
+		path, err := PreRestore(st, o)
+		if err != nil {
+			return []Outcome{{What: "saving the present state before the replace, so nothing was changed", Err: err}}
+		}
+		if path != "" {
+			out = append(out, Outcome{What: "saved the present state in " + path})
+		}
+	}
 	q := queue.Queue{Store: st}
 	for i, qp := range p.Queues {
-		r, err := q.Merge(qp.Dest, qp.Items)
 		label := queue.Label(qp.Dest)
+		var what string
+		var err error
+		if p.Options.Replace {
+			var before, after int
+			before, after, err = q.Replace(qp.Dest, qp.Items)
+			what = fmt.Sprintf("%s: replaced, %d items before, %d now", label, before, after)
+		} else {
+			var r queue.MergeResult
+			r, err = q.Merge(qp.Dest, qp.Items)
+			what = fmt.Sprintf("%s: added %d, already there %d", label, r.Added, r.Skipped)
+			if err == nil && r.NotAdded > 0 {
+				err = fmt.Errorf("%d items did not fit: the queue file is full", r.NotAdded)
+			}
+		}
 		if errors.Is(err, queue.ErrNoSession) { // the folder went between the plan and now
 			err = errors.New("the session is gone since the plan was made: run the restore again, which sends its items to the inbox")
 		}
@@ -261,13 +423,8 @@ func Apply(st state.Store, p Plan) []Outcome {
 				for _, rest := range p.Queues[i+1:] {
 					out = append(out, Outcome{What: queue.Label(rest.Dest), Err: errors.New("not done: stopped at a busy lock; run the restore again")})
 				}
-				return out
+				break
 			}
-			continue
-		}
-		what := fmt.Sprintf("%s: added %d, already there %d", label, r.Added, r.Skipped)
-		if r.NotAdded > 0 {
-			out = append(out, Outcome{What: what, Err: fmt.Errorf("%d items did not fit: the queue file is full", r.NotAdded)})
 			continue
 		}
 		out = append(out, Outcome{What: what})
@@ -285,5 +442,44 @@ func Apply(st state.Store, p Plan) []Outcome {
 			out = append(out, Outcome{What: "name " + ap.Name + " on " + queue.Label(ap.ID), Err: err})
 		}
 	}
+	if len(p.changes) > 0 {
+		out = append(out, applyConf(st, p, o))
+	}
+	if p.Log != nil {
+		err := histlog.Log{Dir: st.Dir}.Replace(p.Log.Current, p.Log.Previous)
+		out = append(out, Outcome{What: fmt.Sprintf("history log: replaced with %d entries", p.Log.Kept), Err: err})
+	}
 	return out
+}
+
+// applyConf changes the theme and the colours in sitrep.conf the way the colour tool does: only those lines, a backup of the file as it was,
+// and no write if the file changed since it was read.
+func applyConf(st state.Store, p Plan, o ApplyOptions) Outcome {
+	c := conf.Open(st.Dir)
+	body, err := c.ReadBody()
+	if err != nil {
+		return Outcome{What: "sitrep.conf", Err: err}
+	}
+	out, _, err := conf.Edit(body, p.changes)
+	if err != nil {
+		return Outcome{What: "sitrep.conf", Err: err}
+	}
+	if conf.OtherLines(body) != conf.OtherLines(out) {
+		return Outcome{What: "sitrep.conf", Err: errors.New("the change would touch more than the theme and the colours, so it was not made")}
+	}
+	if out == body {
+		return Outcome{What: "sitrep.conf: the settings are the same"}
+	}
+	bak, err := c.Backup(body, o.Now)
+	if err != nil {
+		return Outcome{What: "sitrep.conf", Err: fmt.Errorf("could not save the file before changing it: %w", err)}
+	}
+	if err := c.WriteBody(out, body); err != nil {
+		return Outcome{What: "sitrep.conf", Err: err}
+	}
+	var names []string
+	for _, ch := range p.changes {
+		names = append(names, ch.Name)
+	}
+	return Outcome{What: fmt.Sprintf("sitrep.conf: set %s (the old file is in %s)", strings.Join(names, " and "), filepath.Base(bak))}
 }

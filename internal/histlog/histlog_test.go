@@ -1,6 +1,7 @@
 package histlog
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -308,5 +309,77 @@ func TestRollWhenFirstLineIsNoEntry(t *testing.T) {
 	l.Record(Entry{Op: QueueAdd, ID: "inbox", Text: txt("x")})
 	if _, err := os.Stat(l.previous()); err != nil {
 		t.Fatal("a file with no readable first entry was not rolled")
+	}
+}
+
+func TestCanonicalKeepsOnlyWhatTheLogWouldWrite(t *testing.T) {
+	good := `{"e":"0123456789abcdef","t":"2026-11-30T18:00:00Z","host":"mbp","id":"abc123","op":"queue.add","text":"fix the test"}`
+	cases := map[string]string{
+		"not json":        "this is not json",
+		"an unknown op":   `{"e":"1","t":"2026-11-30T18:00:00Z","host":"mbp","id":"abc123","op":"rm -rf"}`,
+		"a bad id":        `{"e":"2","t":"2026-11-30T18:00:00Z","host":"mbp","id":"../x","op":"queue.add"}`,
+		"a bad host":      `{"e":"3","t":"2026-11-30T18:00:00Z","host":"a b","id":"abc123","op":"queue.add"}`,
+		"a bad time":      `{"e":"4","t":"yesterday","host":"mbp","id":"abc123","op":"queue.add"}`,
+		"no entry id":     `{"t":"2026-11-30T18:00:00Z","host":"mbp","id":"abc123","op":"queue.add"}`,
+		"a line too long": `{"e":"5","t":"2026-11-30T18:00:00Z","host":"mbp","id":"abc123","op":"queue.add","text":"` + strings.Repeat("x", 5000) + `"}`,
+		"a repeat":        good,
+	}
+	var in strings.Builder
+	in.WriteString(good + "\n\n")
+	for _, l := range cases {
+		in.WriteString(l + "\n")
+	}
+	in.WriteString(`{"e":"6","t":"2026-11-30T18:00:01Z","host":"mbp","id":"abc123","op":"queue.add","text":"red\u001b[31m ‮bidi","extra":"unknown field","old":"` + strings.Repeat("y", 300) + `"}` + "\n")
+	out, kept, dropped := Canonical([]byte(in.String()))
+	if kept != 2 || dropped != len(cases) {
+		t.Fatalf("kept %d, dropped %d, want 2 and %d\n%s", kept, dropped, len(cases), out)
+	}
+	if bytes.ContainsAny(out, "\x1b‮") || strings.Contains(string(out), "unknown field") || strings.Contains(string(out), "extra") {
+		t.Errorf("what is not the log's own got through: %q", out)
+	}
+	// what it writes is what the reader reads, entry for entry
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "log"), 0o700)
+	os.WriteFile(filepath.Join(dir, "log", "current.jsonl"), out, 0o600)
+	items := Read(dir, Query{})
+	if len(items) != 2 || items[0].E != "0123456789abcdef" || items[1].Text.String() != "red[31m bidi" || len([]rune(items[1].Old.String())) != 200 {
+		t.Errorf("%+v", items)
+	}
+	if again, k, d := Canonical(out); !bytes.Equal(again, out) || k != 2 || d != 0 {
+		t.Errorf("canonical form is stable: %d, %d", k, d)
+	}
+}
+
+func TestReplaceWritesTheTwoFilesAndRemovesWhatIsNil(t *testing.T) {
+	dir := t.TempDir()
+	l := Log{Dir: dir, Host: "mbp", On: true}
+	l.Record(Entry{Op: QueueAdd, ID: "abc123", Text: textsafe.Clean("old", 200)})
+	if err := l.Replace([]byte("{\"new\":1}\n"), nil); err != nil {
+		t.Fatal(err)
+	}
+	cur, err := os.ReadFile(filepath.Join(dir, "log", "current.jsonl"))
+	if err != nil || string(cur) != "{\"new\":1}\n" {
+		t.Errorf("%q, %v", cur, err)
+	}
+	if fi, _ := os.Stat(filepath.Join(dir, "log", "current.jsonl")); fi.Mode().Perm() != 0o600 {
+		t.Errorf("mode %v", fi.Mode())
+	}
+	if _, err := os.Stat(filepath.Join(dir, "log", "previous.jsonl")); !os.IsNotExist(err) {
+		t.Errorf("a nil file is removed: %v", err)
+	}
+	ents, _ := os.ReadDir(filepath.Join(dir, "log"))
+	for _, e := range ents {
+		if strings.HasPrefix(e.Name(), ".replace-") {
+			t.Errorf("a temporary file stayed: %s", e.Name())
+		}
+	}
+}
+
+func TestRestoreIsAKnownOp(t *testing.T) {
+	dir := t.TempDir()
+	Log{Dir: dir, Host: "mbp", On: true}.Record(Entry{Op: Restore, ID: state.Inbox, Text: textsafe.Clean("merge: 3 items in 1 queues, 0 names", 200)})
+	items := Read(dir, Query{Op: Restore})
+	if len(items) != 1 || !KnownOp("restore") {
+		t.Errorf("%+v", items)
 	}
 }

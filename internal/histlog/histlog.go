@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"sort"
@@ -33,9 +34,10 @@ const (
 	Prune        = "prune"
 	SessionStart = "session.start"
 	SessionEnd   = "session.end"
+	Restore      = "restore" // one entry for a whole restore: counts, and no item text
 )
 
-var ops = map[string]bool{QueueAdd: true, QueueRm: true, QueueEdit: true, QueueMove: true, QueueReorder: true, Pin: true, Unpin: true, Snooze: true, Unsnooze: true, Alias: true, Prune: true, SessionStart: true, SessionEnd: true}
+var ops = map[string]bool{QueueAdd: true, QueueRm: true, QueueEdit: true, QueueMove: true, QueueReorder: true, Pin: true, Unpin: true, Snooze: true, Unsnooze: true, Alias: true, Prune: true, SessionStart: true, SessionEnd: true, Restore: true}
 
 // KnownOp says whether op is one of the operations a log records.
 func KnownOp(op string) bool { return ops[op] }
@@ -319,4 +321,81 @@ func (l Log) Clear() error {
 	}
 	_ = os.Remove(l.logDir())
 	return first
+}
+
+// Canonical reads the bytes of a log file that came from somewhere else, and writes them again the way this package writes a log: a line
+// that is not valid JSON, that is too long, that has an operation or a host or an id this package does not know, or that repeats the id of an
+// entry already kept, is dropped, and the text fields are cleaned and cut. What remains is made only from fields that this package has parsed,
+// so nothing else of the original gets through. It says how many lines it kept and how many it dropped; an empty line is neither.
+func Canonical(data []byte) (out []byte, kept, dropped int) {
+	var buf bytes.Buffer
+	seen := map[string]bool{}
+	for _, raw := range bytes.Split(data, []byte("\n")) {
+		if len(bytes.TrimSpace(raw)) == 0 {
+			continue
+		}
+		if len(raw) > maxLine {
+			dropped++
+			continue
+		}
+		it, ok := parse(raw)
+		if !ok || seen[it.E] {
+			dropped++
+			continue
+		}
+		ln := line{E: it.E, T: it.Time.UTC().Format(time.RFC3339), Host: it.Host, ID: string(it.ID), Op: it.Op,
+			Text: it.Text.String(), Old: it.Old.String(), From: it.From, To: it.To, Dest: string(it.Dest)}
+		b := encode(ln)
+		if b == nil || len(b) > maxLine {
+			dropped++
+			continue
+		}
+		seen[it.E] = true
+		buf.Write(b)
+		kept++
+	}
+	return buf.Bytes(), kept, dropped
+}
+
+// Replace makes the two log files of this folder what the arguments are, under the log's lock: each is written to a temporary file in the
+// log folder and renamed over the old one, and a nil argument removes that file. The caller has made the bytes with Canonical.
+func (l Log) Replace(current, previous []byte) error {
+	if err := l.ensure(); err != nil {
+		return err
+	}
+	unlock, err := state.Lock(filepath.Join(l.logDir(), "lock"))
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	for _, f := range []struct {
+		path string
+		data []byte
+	}{{l.previous(), previous}, {l.current(), current}} {
+		if f.data == nil {
+			if err := os.Remove(f.path); err != nil && !os.IsNotExist(err) {
+				return err
+			}
+			continue
+		}
+		tmp, err := os.CreateTemp(l.logDir(), ".replace-*")
+		if err != nil {
+			return err
+		}
+		_, werr := tmp.Write(f.data)
+		cerr := tmp.Close()
+		if werr != nil || cerr != nil {
+			os.Remove(tmp.Name())
+			return errors.Join(werr, cerr)
+		}
+		if err := os.Chmod(tmp.Name(), state.FileMode); err != nil {
+			os.Remove(tmp.Name())
+			return err
+		}
+		if err := os.Rename(tmp.Name(), f.path); err != nil {
+			os.Remove(tmp.Name())
+			return err
+		}
+	}
+	return nil
 }

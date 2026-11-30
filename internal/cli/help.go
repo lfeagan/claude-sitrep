@@ -105,7 +105,7 @@ read on that machine (over ssh for a remote one).
   --session   only this session or queue (id, prefix, alias or inbox); a move shows for both
   --op        only this operation: queue.add, queue.rm, queue.edit, queue.move,
               queue.reorder, pin, unpin, snooze, unsnooze, alias, prune, session.start,
-              session.end
+              session.end, restore
   --host      only entries of this host
   --since     only entries newer than this: 90m, 36h, 2d, or a date such as 2026-11-21
   -n          show the latest this many (default 50; 0 shows all)
@@ -247,12 +247,13 @@ work in, so keep it where only you can read it, and see docs/BACKUP.md for how t
   sitrep backup /Volumes/nas/sitrep
   sitrep backup --no-log ~/backups
 `,
-	"restore": `usage: sitrep restore <archive | -> [--dry-run] [-y]
+	"restore": `usage: sitrep restore <archive | -> [--dry-run] [-y] [--with-conf] [--replace [--yes-replace]]
 
-Put what sitrep backup saved back: the queue items that a queue lacks are added at its end, in
-the order of the archive, and a session's name is set when the session is here, has no name,
-and the name is free. Nothing is removed, reordered or overwritten, so running it again adds
-nothing. The queue of a session that is not here is added to the inbox, and no session is made.
+Put what sitrep backup saved back. By default it merges: the queue items that a queue lacks are
+added at its end, in the order of the archive, and a session's name is set when the session is
+here, has no name, and the name is free. Nothing is removed, reordered or overwritten, so
+running it again adds nothing. The queue of a session that is not here is added to the inbox,
+and no session is made.
 
 The archive is not trusted: the checksums in it only catch damage, and whoever makes an
 archive can make its checksums. So the plan shows the text of every item it would add, all of
@@ -260,8 +261,19 @@ them, and asks [y/N] on the terminal. -y answers yes, for a program with no one 
 then the plan lists only the first 50 items; --dry-run only shows the plan. Restore only
 archives you made.
 
+  --with-conf     also set SITREP_THEME and SITREP_COLORS from the archive's sitrep.conf, as
+                  sitrep colors does, after saving the old file. Nothing else in the file is
+                  read: a line such as SITREP_HUD_CMD is a command, and is never restored.
+  --replace       make the queues in the archive, and the inbox, exactly what the archive
+                  has, and put the history log back (each line checked and written again).
+                  What the queues hold now and the archive lacks is lost, so the plan says
+                  how much, the present state is first saved in the backups folder of the
+                  state folder (the newest three are kept), and it ALWAYS asks, even with -y.
+  --yes-replace   with --replace, answer yes: for a program that means it.
+
   sitrep restore --dry-run /Volumes/nas/sitrep/sitrep-mbp-20261130T180000Z-ab12.tar.gz
   sitrep restore sitrep-mbp-20261130T180000Z-ab12.tar.gz
+  sitrep restore --replace --with-conf sitrep-mbp-20261130T180000Z-ab12.tar.gz
 `,
 	"migrate": `usage: sitrep migrate [--dry-run]
 
@@ -299,7 +311,7 @@ const helpAll = `usage: sitrep <command> [args]
   status                     print one frame of the dashboard as text
   setup [--remove]           put sitrep on the status line, or take it off
   backup [--no-log] <dir|->  save the queues, inbox, names and notes to an archive
-  restore <archive|-> [-y]   add what an archive has and the queues lack (--dry-run shows the plan)
+  restore <archive|-> [-y]   add what an archive has and the queues lack, or --replace (--dry-run shows the plan)
   migrate [--dry-run]        move state of version 0.4 and before into a folder per session
   version                    print the version of this program
   completion bash            print a bash completion script

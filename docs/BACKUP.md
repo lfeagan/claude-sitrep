@@ -1,6 +1,6 @@
 # Backup and restore
 
-Status: `sitrep backup` and the merge of `sitrep restore` are built; `--replace`, `--with-conf`, the log entry and invariant 11 are not. The design was reviewed twice (against the code, and against the invariants). The user has chosen: restore merges by default, the logs are saved with the state and put back only by `--replace`, the commands are called `backup` and `restore`, `-y` is allowed for a merge, since the plan is printed first and the documents say how to keep an archive safe, and restore never recreates sessions.
+Status: built (1.0.7): `sitrep backup`, and `sitrep restore` with its merge, `--replace`, `--with-conf` and the log entry. Invariant 11 of `AGENTS.md` states the rules. The sections up to "What it touches" are the design, as it was reviewed and then built; the commands are `sitrep help backup` and `sitrep help restore`. The recipes at the end say which commands were tried. The design was reviewed twice (against the code, and against the invariants). The user has chosen: restore merges by default, the logs are saved with the state and put back only by `--replace`, the commands are called `backup` and `restore`, `-y` is allowed for a merge, since the plan is printed first and the documents say how to keep an archive safe, and restore never recreates sessions.
 
 ## Claim
 
@@ -88,6 +88,52 @@ sitrep cannot tell who made an archive, so the protection is where the archive l
 ## The log
 
 With `SITREP_LOG=on` sitrep appends each queue change to `log/current.jsonl`. It is off by default, keeps 10 MB or 30 days, does not record the Progress and Now lines, and knows an item only by its text. It is an audit trail, not a copy of the state, so it cannot replace a backup: it is saved beside the state because the user wants the history kept. Merging a log is not supported: two logs from two moments interleave and fall under the same size and age limits, and a merge that is wrong loses real history. A replace is simple to say and to undo. It helps with one thing on its own: an item removed by mistake an hour ago is in `sitrep log --op queue.rm`, and `sitrep add` puts it back. A later `restore --from-log`, which would rebuild queues from the log, is possible and is not in this design.
+
+## Recipes
+
+Tried on macOS: the `ssh-keygen` signing and the `plutil -lint` of the plist, and the `-` output and input in the tests. Not tried: `age` (it was not installed), `launchctl` loading, `cron` and a real NAS, which are the user's machine.
+
+**Every night, from `cron`** (`crontab -e`; give `cron` access to the disk under System Settings, Privacy and Security, Full Disk Access, or use `launchd`). The program is at `~/.claude/sitrep/bin/sitrep`, and `cron` has no `PATH` to speak of:
+
+```
+15 3 * * * "$HOME/.claude/sitrep/bin/sitrep" backup /Volumes/nas/sitrep 2>> "$HOME/sitrep-backup.log"
+```
+
+**Every night, from `launchd`.** Save as `~/Library/LaunchAgents/com.example.sitrep-backup.plist` (the paths are yours to change), then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.sitrep-backup.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.example.sitrep-backup</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/me/.claude/sitrep/bin/sitrep</string><string>backup</string><string>/Volumes/nas/sitrep</string></array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>15</integer></dict>
+  <key>StandardErrorPath</key><string>/tmp/sitrep-backup.log</string>
+</dict>
+</plist>
+```
+
+The folder must exist when the job runs. If the share is not mounted, the command fails and says so, and makes nothing: it never creates the folder.
+
+**To a machine you reach over ssh**, with no share: `sitrep backup - | ssh nas 'cat > /backups/sitrep-mbp-$(date -u +%Y%m%dT%H%M%SZ).tar.gz'`.
+
+**Keeping the last month**: `find /Volumes/nas/sitrep -name 'sitrep-*.tar.gz' -mtime +30 -delete`. sitrep never deletes in your folder.
+
+**Signing an archive, and checking it before you restore** (the only protection against an archive that someone else made, since the checksums in it are made by whoever makes it). Once: `ssh-keygen -t ed25519 -f ~/.ssh/sitrep-backup -N ''` and `echo "me $(cat ~/.ssh/sitrep-backup.pub)" > ~/.ssh/sitrep-allowed`. After a backup, `ssh-keygen -Y sign -f ~/.ssh/sitrep-backup -n sitrep sitrep-mbp-….tar.gz` writes `….tar.gz.sig`. Before a restore:
+
+```
+ssh-keygen -Y verify -f ~/.ssh/sitrep-allowed -I me -n sitrep -s sitrep-mbp-….tar.gz.sig < sitrep-mbp-….tar.gz && sitrep restore --dry-run sitrep-mbp-….tar.gz
+```
+
+A changed archive prints `Signature verification failed` and exits 255.
+
+**Encrypting an archive** with a passphrase, which also stops anyone without it from making one that you will accept: `sitrep backup - | age -p > sitrep.tar.gz.age`, and later `age -d sitrep.tar.gz.age | sitrep restore --dry-run -` (the archive comes from standard input and the question is asked on the terminal). `age -r <public key>` keeps the contents private only: anyone who knows the public key can make a file that decrypts.
+
+**After a dead disk**: install sitrep, then `sitrep restore --dry-run <archive>`, read the plan, and `sitrep restore <archive>`. The sessions are gone, so the items of every queue arrive in the inbox, and `+take` or `1-9` in the dashboard moves them to the sessions you start. `--with-conf` brings back the theme and the colours.
+
+**To undo a replace**: the state as it was is in `~/.claude/sitrep/backups/pre-restore-<time>-<hex>.tar.gz` (the newest three are kept), and `sitrep restore --replace` of that file puts it back.
 
 ## What it touches
 
