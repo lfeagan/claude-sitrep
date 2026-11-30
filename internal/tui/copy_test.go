@@ -250,7 +250,7 @@ func aliasModel(t *testing.T) (model, *fake) {
 func TestNKeyNamesTheSelectedSession(t *testing.T) {
 	m, f := aliasModel(t)
 	id := m.selID
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	if m.prompt == nil || m.prompt.verb != "alias" || m.prompt.qid != id || m.prompt.text != "" {
 		t.Fatalf("n opens a prompt for the session: %+v", m.prompt)
 	}
@@ -277,7 +277,7 @@ func TestNKeyEditsAndClearsAnExistingName(t *testing.T) {
 	snap.Sessions[2].Alias = "old"
 	next, _ := m.Update(snapMsg{snap: snap})
 	m = next.(model)
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	if m.prompt == nil || m.prompt.text != "old" {
 		t.Fatalf("the prompt starts with the name it has: %+v", m.prompt)
 	}
@@ -294,14 +294,14 @@ func TestNKeyEditsAndClearsAnExistingName(t *testing.T) {
 func TestNKeyRefusals(t *testing.T) {
 	// nothing to clear
 	m, f := aliasModel(t)
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	m, cmd := press(t, m, "enter")
 	if cmd != nil || len(f.calls) != 0 || !strings.Contains(m.statusText(), "nothing to set") {
 		t.Errorf("empty with no name: %v %q", f.calls, m.statusText())
 	}
 	// a name that the grammar refuses is refused here, with the whole rule, and no command runs
 	for _, bad := range []string{"two words", "Frontend", "bad!", "9lives", "inbox", strings.Repeat("a", 33)} {
-		m, _ = press(t, m, "n")
+		m, _ = press(t, m, "a")
 		m = typed(t, m, bad)
 		m, cmd = press(t, m, "enter")
 		if cmd != nil || len(f.calls) != 0 || !strings.Contains(m.statusText(), "lowercase letters, digits and hyphens") {
@@ -309,7 +309,7 @@ func TestNKeyRefusals(t *testing.T) {
 		}
 	}
 	// esc cancels
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	m = typed(t, m, "abc")
 	m, cmd = press(t, m, "esc")
 	if m.prompt != nil || cmd != nil || len(f.calls) != 0 {
@@ -318,7 +318,7 @@ func TestNKeyRefusals(t *testing.T) {
 	// read-only
 	m, f = aliasModel(t)
 	m.readOnly = true
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	if m.prompt != nil || !strings.Contains(m.statusText(), "read-only") || len(f.calls) != 0 {
 		t.Errorf("read-only: %+v %q", m.prompt, m.statusText())
 	}
@@ -338,7 +338,7 @@ func TestNKeyWorksOnAnEndedSession(t *testing.T) {
 		t.Skip("the fixture has no ended session")
 	}
 	m.selID = ended
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	m = typed(t, m, "old-one")
 	m, cmd := press(t, m, "enter")
 	m = feed(t, m, cmd)
@@ -379,7 +379,7 @@ func TestNamingASessionWithTheNameOfAnEndedOneAsksFirst(t *testing.T) {
 	next, _ := m.Update(snapMsg{snap: snap})
 	m = next.(model)
 	id := m.selID
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	m = typed(t, m, "deck")
 	m, cmd := press(t, m, "enter")
 	if cmd != nil || m.ask == nil || m.ask.verb != "alias" || m.ask.target != ended.ID || len(f.calls) != 0 {
@@ -414,7 +414,7 @@ func TestAnAliasOfARunningSessionIsRefusedWithoutAsking(t *testing.T) {
 	snap.Sessions[other].Alias = "deck"
 	next, _ := m.Update(snapMsg{snap: snap})
 	m = next.(model)
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	m = typed(t, m, "deck")
 	m, cmd := press(t, m, "enter")
 	if cmd != nil || m.ask != nil || len(f.calls) != 0 || !strings.Contains(m.statusText(), "which is running") {

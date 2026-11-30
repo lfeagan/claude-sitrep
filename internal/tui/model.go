@@ -402,8 +402,20 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.queueOpen(qInbox) // closing the queue comes back to the detail view
 	case "e":
 		return m.queueOpen(qSession)
+	default:
+		m.unbound(msg)
 	}
 	return m, nil
+}
+
+// unbound says a key does nothing. Only a printable character is named: a modifier, the escape key and the keys that are bound on another
+// screen only (esc, tab, the arrows) are said nothing about, and the second key of gg and dd never gets here.
+func (m *model) unbound(msg tea.KeyPressMsg) {
+	r := []rune(msg.Text)
+	if len(r) != 1 || r[0] <= ' ' || r[0] > '~' || msg.Mod&(tea.ModCtrl|tea.ModAlt) != 0 {
+		return
+	}
+	m.say(fmt.Sprintf("%c is not bound, ? for help", r[0]))
 }
 
 // goTop is gg: the first row of the list on screen, or the top of the detail view.
@@ -722,7 +734,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if !m.detail && !m.help {
 				m.filtering = true
 			}
-		case "n":
+		case "a":
 			return m.aliasOpen()
 		case "i":
 			return m.queueOpen(qInbox)
@@ -741,7 +753,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.selected() != nil {
 				m.detail, m.scroll = true, 0
 			}
-		case "a":
+		case "E":
 			m.showEnded = !m.showEnded
 			m.fixSel()
 		case "s":
@@ -762,6 +774,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.fetching, m.started = true, m.started+1
 				return m, m.fetchCmd()
 			}
+		default:
+			m.unbound(msg)
 		}
 		m.fixSel() // a tab switch, a sort or the ended toggle may change what is shown
 	}

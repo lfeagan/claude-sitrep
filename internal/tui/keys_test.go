@@ -697,3 +697,40 @@ func TestEAndIOpenQueuesFromTheDetailView(t *testing.T) {
 		t.Errorf("the detail bar names e:\n%s", v)
 	}
 }
+
+func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
+	for _, tab := range []int{tabCards, tabTable, tabWall} {
+		m := loaded(t, tab)
+		for _, k := range []string{"x", "u", "n", "H", "0", ":"} { // n was the name key, and now only a names
+			m2, _ := press(t, m, k)
+			if want := k + " is not bound, ? for help"; m2.statusText() != want {
+				t.Errorf("tab %d, %s: %q", tab, k, m2.statusText())
+			}
+		}
+		for _, k := range []string{"esc", "ctrl+f", "left", "?", "a", "E", "s"} { // bound, or not a character
+			if m2, _ := press(t, m, k); strings.Contains(m2.statusText(), "not bound") {
+				t.Errorf("tab %d, %s is said to be unbound: %q", tab, k, m2.statusText())
+			}
+		}
+	}
+	m := loaded(t, tabCards)
+	m, _ = press(t, m, "g")
+	m, _ = press(t, m, "x")
+	if strings.Contains(m.statusText(), "not bound") {
+		t.Errorf("the key after g is swallowed, as in vim: %q", m.statusText())
+	}
+	d, _ := press(t, loaded(t, tabCards), "v")
+	if d, _ = press(t, d, "u"); d.statusText() != "u is not bound, ? for help" {
+		t.Errorf("detail: %q", d.statusText())
+	}
+	q, _ := queueModel(t, qSession)
+	if q, _ = press(t, q, "u"); q.statusText() != "u is not bound, ? for help" {
+		t.Errorf("queue: %q", q.statusText())
+	}
+	// text in a prompt or a filter is never a key
+	f := loaded(t, tabCards)
+	f, _ = press(t, f, "/")
+	if f, _ = press(t, f, "x"); strings.Contains(f.statusText(), "not bound") {
+		t.Errorf("a filter takes text: %q", f.statusText())
+	}
+}

@@ -32,7 +32,7 @@ func TestCtrlUAndCtrlWEditTheFilter(t *testing.T) {
 
 func TestCtrlUAndCtrlWEditAPrompt(t *testing.T) {
 	m := loaded(t, tabCards)
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	if m.prompt == nil {
 		t.Fatal("n opens the name prompt")
 	}
@@ -48,7 +48,7 @@ func TestCtrlUAndCtrlWEditAPrompt(t *testing.T) {
 func TestFilterFooterListsTheKeysThatWork(t *testing.T) {
 	m := loaded(t, tabCards)
 	m.width, m.height = 130, 30 // wide enough for the count of stranded items and all the keys
-	if v := m.View().Content; !strings.Contains(v, "n name") || strings.Contains(v, "enter keep") {
+	if v := m.View().Content; !strings.Contains(v, "a name") || strings.Contains(v, "enter keep") {
 		t.Error("the normal footer lists the normal keys")
 	}
 	m, _ = press(t, m, "/")
@@ -117,7 +117,7 @@ func namedModel(t *testing.T, name string) model {
 			m.snap.Sessions[i].Alias = name
 		}
 	}
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	if m.prompt == nil || m.prompt.text != name {
 		t.Fatalf("the prompt opens with the current name %q: %+v", name, m.prompt)
 	}
@@ -165,7 +165,7 @@ func TestEditingKeysKeepTheCurrentNameToEdit(t *testing.T) {
 
 func TestNoCurrentNameMeansTypingAppends(t *testing.T) {
 	m, _ := aliasModel(t)
-	m, _ = press(t, m, "n")
+	m, _ = press(t, m, "a")
 	m = typed(t, m, "ab")
 	if m.prompt.text != "ab" {
 		t.Errorf("%q", m.prompt.text)

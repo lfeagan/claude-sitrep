@@ -85,13 +85,13 @@ func TestKeysSwitchTabs(t *testing.T) {
 	}
 }
 
-func TestKeyAShowsEnded(t *testing.T) {
+func TestKeyEShowsEnded(t *testing.T) {
 	m := newModel("x", time.Second, tabCards)
-	m, _ = press(t, m, "a")
+	m, _ = press(t, m, "E")
 	if !m.showEnded {
-		t.Errorf("a should show ended sessions")
+		t.Errorf("E should show ended sessions")
 	}
-	m, _ = press(t, m, "a")
+	m, _ = press(t, m, "E")
 	if m.showEnded {
 		t.Errorf("a again should hide them")
 	}
@@ -380,12 +380,12 @@ func TestSelectionFallsBackWhenTheSessionLeaves(t *testing.T) {
 
 func TestEndedToggleKeepsOrMovesTheSelection(t *testing.T) {
 	m := loaded(t, tabCards)
-	m, _ = press(t, m, "a")
+	m, _ = press(t, m, "E")
 	m, _ = press(t, m, "end") // the ended session, now shown
 	if m.selID != m.snap.Sessions[3].ID {
 		t.Fatalf("the ended session is selectable once shown: %q", m.selID)
 	}
-	m, _ = press(t, m, "a") // hidden again: the selection cannot stay on it
+	m, _ = press(t, m, "E") // hidden again: the selection cannot stay on it
 	if first := visibleIDs(m.snap, tabCards, false, 0, "")[0]; m.selID != first {
 		t.Errorf("hiding the selected session selects the first: %q", m.selID)
 	}

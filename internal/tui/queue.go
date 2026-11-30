@@ -54,7 +54,7 @@ type moveDest struct {
 	label string // what is drawn
 }
 
-// promptState is a line being typed for `a` (add), `P` (pin), `E` (edit) or `n` (name). An edit also holds the item it is for and the text
+// promptState is a line being typed for `a` (add), `P` (pin), `E` (edit) or `a` (name). An edit also holds the item it is for and the text
 // that item had, which the command checks, so that a queue that changed meanwhile is never edited at the wrong place.
 type promptState struct {
 	verb string
@@ -283,6 +283,8 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.removeStart()
 	case "K", "J", "T":
 		return m.moveStart(key)
+	default:
+		m.unbound(msg)
 	}
 	return m, nil
 }

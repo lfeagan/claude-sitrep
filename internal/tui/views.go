@@ -755,7 +755,7 @@ func fitBlocks(head []string, blocks [][]string, ids []string, sel, ended, stran
 		add([]string{fmt.Sprintf("+%d more", len(blocks)-count)}, "")
 	}
 	if ended > 0 {
-		add([]string{fmt.Sprintf("+%d ended (a)", ended)}, "")
+		add([]string{fmt.Sprintf("+%d ended (E)", ended)}, "")
 	}
 	if stranded > 0 {
 		add([]string{fmt.Sprintf("%d items stranded in ended sessions (sitrep prune)", stranded)}, "")
@@ -965,12 +965,12 @@ func statusBar(s Snapshot, width int, errText string, isErr bool, tab int, typin
 	if errText != "" {
 		left = " " + errText
 	}
-	hints := []string{"q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", "a ended", "? help"}
+	hints := []string{"q quit", "enter jump", "tab switch", "/ filter", "a name", "1-9 take", "E ended", "? help"}
 	switch tab {
 	case tabTable, tabCards:
-		hints = []string{"q quit", "enter jump", "s sort", "tab switch", "/ filter", "n name", "1-9 take", "a ended", "? help"}
+		hints = []string{"q quit", "enter jump", "s sort", "tab switch", "/ filter", "a name", "1-9 take", "E ended", "? help"}
 	case tabWall:
-		hints = []string{"q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "n name", "1-9 take", "a ended", "? help"}
+		hints = []string{"q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "a name", "1-9 take", "E ended", "? help"}
 	}
 	if filtered && !typing { // a filter is on: say how to end it, ahead of the keys a narrow screen drops
 		hints = append([]string{hints[0], "esc clear filter"}, hints[1:]...)
@@ -1083,14 +1083,14 @@ func helpLines(width int, readOnly bool) []string {
 		"  h, l, j, k, arrows             on the Wall: the tile left, right, above, below",
 		"                                 (left of the first and right of the last: the tab)",
 		"  1-9                            take that inbox item into the selected session",
-		"  a                              show or hide ended sessions",
+		"  E                              show or hide ended sessions",
 		"  s                              cycle the sort of the Cards or the Table, or the Wall's tile size",
 		"  /                              filter the sessions; enter keeps it, esc clears it",
 		"  ctrl+u, ctrl+w                 in a line you type: clear it, or its last word",
 		"  i, e                           the inbox, or the session's queue; in a queue, the other one",
 		"  o, enter, dd, K J T            add, edit, remove (asks), move up, down, top",
 		"  t, P, U, m                     take an inbox item; pin, unpin; m sends it on",
-		"  n                              name the selected session (an alias); empty clears it",
+		"  a                              name the selected session (an alias); empty clears it",
 		"  z                              snooze it until it changes; z again ends it",
 		"  C                              choose the colours: a preview, a picker, and a write to sitrep.conf",
 		"  p                              prune the sessions that are gone (asks first)",

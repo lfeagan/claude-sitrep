@@ -21,7 +21,7 @@
                                  (left of the first and right of the last: the
                                  tab)
   1-9                            take that inbox item into the selected session
-  a                              show or hide ended sessions
+  E                              show or hide ended sessions
   s                              cycle the sort of the Cards or the Table, or
                                  the Wall's tile size
   /                              filter the sessions; enter keeps it, esc clears
@@ -31,7 +31,7 @@
                                  the other one
   o, enter, dd, K J T            add, edit, remove (asks), move up, down, top
   t, P, U, m                     take an inbox item; pin, unpin; m sends it on
-  n                              name the selected session (an alias); empty
+  a                              name the selected session (an alias); empty
                                  clears it
   z                              snooze it until it changes; z again ends it
   C                              choose the colours: a preview, a picker, and a
