@@ -168,6 +168,13 @@ An archive that `sitrep restore` reads is untrusted and unauthenticated: its man
 11. One log entry per restore, with counts and no text. A merge leaves the log files as they are. `--replace` puts the log back through the log's reader: invalid lines, unknown ops, over-long lines and repeated `e` values are dropped and counted in the plan, escape sequences in text are cleaned, and the pre-restore archive holds the log that was replaced.
 12. A round trip on a second throwaway `HOME`: backup there, restore here, and `sitrep ls --json` shows the items.
 
+## What a replace does and does not promise
+
+- **The state as it was is saved whole, or nothing is replaced.** A queue or a log file that a backup cannot read (a link, a file that is not regular, one over its size limit), a state with more than 500 sessions or more than a restore would read, and a disk that cannot be written, each refuse the replace and change nothing. A replace of what is the archive's already says so and saves nothing.
+- **It is whole queues, and in order.** A busy lock stops the queues, and the names, the settings and the log are not touched either, so that what is done is not a mixture of two states. Run it again: a replace is repeatable. Each run saves the state as it then is, so repeated runs push the first saved state out of the newest three; the one just written is never the one that is removed.
+- **A queue file holds 4 MiB.** A replace that would write more says how many items did not fit, in the plan and in the result.
+- **Entries that arrive meanwhile can be lost.** The plan's list of what is lost was made before the question, and an item added to a queue since is lost too (it is in the saved state if it was added before the replace began). An entry that the history log appends while the log is replaced may be lost, since appends do not take the log's lock, and a crash between the two renames of the log's files leaves the new previous file with the old current one. Both are narrow, and the saved state has the log as it was.
+
 ## Risks
 
 - **An unmounted NAS.** A mount point that is a plain folder on the local disk would receive the archive. `backup` refuses a folder that does not exist, and the documents say to use the mount's own path (`/Volumes/nas/…` on macOS, which goes away when unmounted). sitrep can tell no more than that.

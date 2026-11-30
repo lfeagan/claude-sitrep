@@ -383,3 +383,48 @@ func TestRestoreIsAKnownOp(t *testing.T) {
 		t.Errorf("%+v", items)
 	}
 }
+
+func TestCanonicalAllKeepsAnEntryThatBothFilesHaveOnce(t *testing.T) {
+	a := `{"e":"aaaa","t":"2026-11-30T18:00:00Z","host":"mbp","id":"abc123","op":"queue.add","text":"one"}` + "\n"
+	b := `{"e":"bbbb","t":"2026-11-30T18:00:01Z","host":"mbp","id":"abc123","op":"queue.add","text":"two"}` + "\n"
+	outs, kept, dropped := CanonicalAll([]byte(a), []byte(a+b))
+	if kept != 2 || dropped != 1 || strings.Contains(string(outs[1]), "aaaa") || !strings.Contains(string(outs[1]), "bbbb") {
+		t.Errorf("%d %d %q", kept, dropped, outs)
+	}
+	bom := append([]byte("\xef\xbb\xbf"), a...)
+	if _, kept, _ := Canonical(bom); kept != 1 {
+		t.Errorf("a byte order mark on the first line: %d", kept)
+	}
+}
+
+func TestReplaceLeavesTheLogAsItWasWhenAFileCannotBeWritten(t *testing.T) {
+	dir := t.TempDir()
+	l := Log{Dir: dir, Host: "mbp", On: true}
+	l.Record(Entry{Op: QueueAdd, ID: "abc123", Text: textsafe.Clean("old", 200)})
+	before, _ := os.ReadFile(filepath.Join(dir, "log", "current.jsonl"))
+	os.Chmod(filepath.Join(dir, "log"), 0o500) // no new file can be made in it
+	defer os.Chmod(filepath.Join(dir, "log"), 0o700)
+	if os.Getuid() == 0 {
+		t.Skip("root writes anywhere")
+	}
+	if err := l.Replace([]byte("new\n"), []byte("newer\n")); err == nil {
+		t.Fatal("a replace in a folder that cannot be written succeeded")
+	}
+	after, _ := os.ReadFile(filepath.Join(dir, "log", "current.jsonl"))
+	if !bytes.Equal(before, after) {
+		t.Errorf("the log changed: %q", after)
+	}
+}
+
+func TestClearRemovesWhatACutShortReplaceLeft(t *testing.T) {
+	dir := t.TempDir()
+	l := Log{Dir: dir, Host: "mbp", On: true}
+	l.Record(Entry{Op: QueueAdd, ID: "abc123", Text: textsafe.Clean("x", 200)})
+	os.WriteFile(filepath.Join(dir, "log", ".replace-123456"), []byte("left"), 0o600)
+	if err := l.Clear(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "log")); !os.IsNotExist(err) {
+		t.Errorf("the log folder stayed: %v", err)
+	}
+}

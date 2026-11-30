@@ -11,6 +11,7 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/state"
+	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
 // archiveOf backs up a state folder and reads the archive back, as a restore on another machine would.
@@ -573,5 +574,162 @@ func TestWithConfRefusesAThemeThatIsNotOne(t *testing.T) {
 	a := archiveOf(t, src)
 	if _, err := MakePlanWith(newStore(t), a, Options{WithConf: true}); err == nil {
 		t.Error("a value that the dashboard would not read was planned")
+	}
+}
+
+func TestAReplaceOfWhatIsTheArchivesAlreadyChangesNothingAndSavesNothing(t *testing.T) {
+	src := newStore(t)
+	os.WriteFile(filepath.Join(src.Dir, "inbox.queue"), []byte("one\ntwo\n"), 0o600)
+	put(t, src, "abc123", "notes", "Objective: x\n")
+	put(t, src, "abc123", "queue", "a\n")
+	a := archiveOf(t, src)
+	same := newStore(t)
+	os.WriteFile(filepath.Join(same.Dir, "inbox.queue"), []byte("one\ntwo\n"), 0o600)
+	put(t, same, "abc123", "notes", "Objective: x\n")
+	put(t, same, "abc123", "queue", "a\n")
+	p, err := MakePlanWith(same, a, Options{Replace: true})
+	if err != nil || p.Any() || p.Changed() != 0 || p.Adds() != 0 {
+		t.Fatalf("%+v, %v", p, err)
+	}
+	if out := ApplyWith(same, p, ApplyOptions{Now: at}); len(out) != 0 {
+		t.Errorf("a replace of nothing did something: %+v", out)
+	}
+	if _, err := os.Stat(filepath.Join(same.Dir, "backups")); !os.IsNotExist(err) {
+		t.Errorf("a replace of nothing saved the state: %v", err)
+	}
+	// the same items in another order are a change
+	other := newStore(t)
+	os.WriteFile(filepath.Join(other.Dir, "inbox.queue"), []byte("two\none\n"), 0o600)
+	put(t, other, "abc123", "notes", "Objective: x\n")
+	put(t, other, "abc123", "queue", "a\n")
+	p2, _ := MakePlanWith(other, a, Options{Replace: true})
+	if !p2.Any() || p2.Changed() != 1 || len(p2.Queues[0].Lost) != 0 {
+		t.Errorf("order is part of a queue: %+v", p2)
+	}
+}
+
+func TestAReplaceSaysWhenItemsDoNotFitAndReportsIt(t *testing.T) {
+	src := newStore(t)
+	put(t, src, "abc123", "notes", "Objective: x\n")
+	var big strings.Builder
+	line := strings.Repeat("x", 199) + "\n"
+	for big.Len() < 3*1024*1024 { // 3 MiB: the most that a queue file the size of the limit holds, with room
+		big.WriteString(line)
+	}
+	put(t, src, "abc123", "queue", big.String())
+	a := archiveOf(t, src)
+	// 22,000 items cannot be in an archive that a restore accepts, so the cap is tried on a queue that is within the limits
+	if _, err := MakePlanWith(newStore(t), a, Options{Replace: true}); err == nil {
+		t.Fatal("5,001 or more items in a queue are refused")
+	}
+	items := make([]textsafe.Text, 3000)
+	for i := range items {
+		items[i] = textsafe.Clean(strings.Repeat("y", 200), 0)
+	}
+	if n := queue.Fits(items); n != 3000 {
+		t.Fatalf("3,000 items of 200 bytes fit: %d", n)
+	}
+	huge := make([]textsafe.Text, 30000)
+	for i := range huge {
+		huge[i] = textsafe.Clean(strings.Repeat("z", 200), 0)
+	}
+	if n := queue.Fits(huge); n >= len(huge) || n < 20000 {
+		t.Errorf("the cap is 4 MiB: %d of %d fit", n, len(huge))
+	}
+}
+
+func TestAReplaceIsRefusedWhenAQueueCannotBeSavedFirst(t *testing.T) {
+	a, dst := replaceFixture(t)
+	// a queue that is a link is not saved by a backup, and a replace would overwrite what it leads to
+	target := filepath.Join(t.TempDir(), "elsewhere")
+	os.WriteFile(target, []byte("precious\n"), 0o600)
+	os.Remove(dst.Path("abc123", "queue"))
+	if err := os.Symlink(target, dst.Path("abc123", "queue")); err != nil {
+		t.Fatal(err)
+	}
+	p, err := MakePlanWith(dst, a, Options{Replace: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := ApplyWith(dst, p, ApplyOptions{Now: at})
+	if len(out) != 1 || out[0].Err == nil || !strings.Contains(out[0].Err.Error(), "cannot be saved whole") {
+		t.Fatalf("%+v", out)
+	}
+	if b, _ := os.ReadFile(target); string(b) != "precious\n" {
+		t.Errorf("the file the link leads to changed: %q", b)
+	}
+	if got := texts(queue.Queue{Store: dst}, state.Inbox); got != "mine1|mine2|i1" {
+		t.Errorf("nothing else changed: %q", got)
+	}
+}
+
+func TestABusyLockStopsTheRestoreBeforeTheNamesAndTheSettings(t *testing.T) {
+	src := newStore(t)
+	put(t, src, "abc123", "notes", "Objective: x\n")
+	put(t, src, "abc123", "queue", "a\n")
+	put(t, src, "abc123", "alias", "deck\n")
+	os.WriteFile(filepath.Join(src.Dir, "sitrep.conf"), []byte("SITREP_THEME=pastel\n"), 0o600)
+	a := archiveOf(t, src)
+	dst := newStore(t)
+	put(t, dst, "abc123", "notes", "Objective: x\n")
+	os.WriteFile(filepath.Join(dst.Dir, "sitrep.conf"), []byte("SITREP_THEME=nord\n"), 0o600)
+	p, err := MakePlanWith(dst, a, Options{WithConf: true})
+	if err != nil || p.Names() != 1 || len(p.Conf) != 1 {
+		t.Fatalf("%+v, %v", p, err)
+	}
+	unlock, err := dst.Lock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := ApplyWith(dst, p, ApplyOptions{Now: at})
+	unlock()
+	if len(out) == 0 || !errors.Is(out[0].Err, state.ErrBusy) {
+		t.Fatalf("%+v", out)
+	}
+	if dst.Alias("abc123") != "" {
+		t.Error("a name was set though the queues were not done")
+	}
+	if b, _ := os.ReadFile(filepath.Join(dst.Dir, "sitrep.conf")); string(b) != "SITREP_THEME=nord\n" {
+		t.Errorf("the settings changed though the queues were not done: %q", b)
+	}
+	// the second try does it all
+	for _, o := range ApplyWith(dst, p, ApplyOptions{Now: at}) {
+		if o.Err != nil {
+			t.Fatal(o.Err)
+		}
+	}
+	if dst.Alias("abc123") != "deck" {
+		t.Error("the second try did not finish")
+	}
+}
+
+func TestTheLogPlanKeepsAnEntryThatIsInBothFilesOnce(t *testing.T) {
+	src := newStore(t)
+	put(t, src, "abc123", "notes", "Objective: x\n")
+	os.MkdirAll(filepath.Join(src.Dir, "log"), 0o700)
+	l := `{"e":"aaaa","t":"2026-11-30T18:00:00Z","host":"mbp","id":"abc123","op":"queue.add","text":"one"}` + "\n"
+	os.WriteFile(filepath.Join(src.Dir, "log", "previous.jsonl"), []byte(l), 0o600)
+	os.WriteFile(filepath.Join(src.Dir, "log", "current.jsonl"), []byte(l+strings.Replace(l, "aaaa", "bbbb", 1)), 0o600)
+	a := archiveOf(t, src)
+	p, err := MakePlanWith(newStore(t), a, Options{Replace: true})
+	if err != nil || p.Log == nil || p.Log.Kept != 2 || p.Log.Dropped != 1 {
+		t.Fatalf("%+v, %v", p.Log, err)
+	}
+}
+
+func TestTheSavedStateJustMadeIsNeverPruned(t *testing.T) {
+	dir := t.TempDir()
+	for _, n := range []string{"pre-restore-20261201T090000Z-aaaa.tar.gz", "pre-restore-20261201T090100Z-bbbb.tar.gz", "pre-restore-20261201T090200Z-cccc.tar.gz", "pre-restore-20260101T000000Z-dddd.tar.gz"} {
+		os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o600)
+	}
+	os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("not ours"), 0o600)
+	prunePreRestore(dir, "pre-restore-20260101T000000Z-dddd.tar.gz") // a clock that was wrong: the new archive sorts first
+	var left []string
+	ents, _ := os.ReadDir(dir)
+	for _, e := range ents {
+		left = append(left, e.Name())
+	}
+	if strings.Join(left, " ") != "notes.txt pre-restore-20260101T000000Z-dddd.tar.gz pre-restore-20261201T090100Z-bbbb.tar.gz pre-restore-20261201T090200Z-cccc.tar.gz" {
+		t.Errorf("%v: the new one stays, the oldest of the others goes, and a file that is not ours is not touched", left)
 	}
 }

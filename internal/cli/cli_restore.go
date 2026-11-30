@@ -78,9 +78,12 @@ func cmdRestore(e Env, args []string) error {
 		return nil
 	}
 	if !plan.Any() {
-		if len(plan.Queues) == 0 && len(plan.Aliases) == 0 && plan.Log == nil {
+		switch {
+		case withConf && len(plan.Conf) == 0 && len(plan.Queues) == 0 && len(plan.Aliases) == 0 && plan.Log == nil:
+			fmt.Fprintln(e.Stdout, "the archive holds no queues or names, and no theme or colours that differ from yours")
+		case len(plan.Queues) == 0 && len(plan.Aliases) == 0 && plan.Log == nil:
 			fmt.Fprintln(e.Stdout, "the archive holds no queues or names to restore")
-		} else {
+		default:
 			fmt.Fprintln(e.Stdout, "nothing to restore: everything in the archive is here already")
 		}
 		return nil
@@ -121,7 +124,7 @@ func cmdRestore(e Env, args []string) error {
 	}
 	if done > 0 { // one entry for the whole restore, with counts and no item text
 		e.log().Record(histlog.Entry{Op: histlog.Restore, ID: state.Inbox,
-			Text: textsafe.Clean(fmt.Sprintf("%s: %d items in %d queues, %d names", plan.Verb(), plan.Adds(), plan.Changed(), plan.Names()), 200)})
+			Text: textsafe.Clean(fmt.Sprintf("%s: %d items in %d queues, %d lost, %d names", plan.Verb(), plan.Adds(), plan.Changed(), plan.Lost(), plan.Names()), 200)})
 	}
 	if failed > 0 {
 		return fmt.Errorf("%s not done: run the restore again, which adds nothing twice", countOf(failed, "part"))
@@ -129,24 +132,31 @@ func cmdRestore(e Env, args []string) error {
 	return nil
 }
 
-// question is what the terminal is asked.
+// question is what the terminal is asked: all of what the plan above it would do.
 func question(p backup.Plan) string {
-	if p.Options.Replace {
-		lost := 0
-		for _, q := range p.Queues {
-			lost += len(q.Lost)
-		}
-		log := ""
-		if p.Log != nil {
-			log = " and the history log"
-		}
-		return fmt.Sprintf("REPLACE %s%s with the archive's, which loses %s? The present state is saved first. [y/N] ", countOf(len(p.Queues), "queue"), log, countOf(lost, "item"))
+	var also []string
+	if p.Names() > 0 {
+		also = append(also, "set "+countOf(p.Names(), "name"))
 	}
-	conf := ""
 	if len(p.Conf) > 0 {
-		conf = fmt.Sprintf(" and change %s in sitrep.conf", countOf(len(p.Conf), "setting"))
+		also = append(also, "change "+countOf(len(p.Conf), "setting")+" in sitrep.conf")
 	}
-	return fmt.Sprintf("Add %s to %s and set %s%s? [y/N] ", countOf(p.Adds(), "item"), countOf(p.Changed(), "queue"), countOf(p.Names(), "name"), conf)
+	if p.Options.Replace {
+		if p.Log != nil {
+			also = append(also, "replace the history log")
+		}
+		rest := ""
+		if len(also) > 0 {
+			rest = ", " + strings.Join(also, ", ")
+		}
+		return fmt.Sprintf("REPLACE %s with %s from the archive, which loses %s%s? The present state is saved first, and what is added to a queue since this was shown is lost with it. [y/N] ",
+			countOf(p.Changed(), "queue"), countOf(p.Adds(), "item"), countOf(p.Lost(), "item"), rest)
+	}
+	s := fmt.Sprintf("Add %s to %s", countOf(p.Adds(), "item"), countOf(p.Changed(), "queue"))
+	if len(also) > 0 {
+		s += ", " + strings.Join(also, ", ")
+	}
+	return s + "? [y/N] "
 }
 
 // printPlan says what a restore would do, with the text of every item it would add (to maxPlanLines, unless full).
@@ -175,7 +185,14 @@ func printPlan(e Env, st state.Store, p backup.Plan, full bool) {
 			label = "Queue " + queue.LabelFor(st, qp.Dest)
 		}
 		if p.Options.Replace {
+			if qp.Same {
+				fmt.Fprintf(e.Stdout, "%s: is the archive's already\n", label)
+				continue
+			}
 			fmt.Fprintf(e.Stdout, "%s: becomes %s, loses %s\n", label, countOf(len(qp.Add), "item"), countOf(len(qp.Lost), "item"))
+			if qp.NoRoom > 0 {
+				fmt.Fprintf(e.Stdout, "  WARNING: %s would not fit in the queue file, and would not be written\n", countOf(qp.NoRoom, "item"))
+			}
 		} else {
 			fmt.Fprintf(e.Stdout, "%s: add %s, %d there already\n", label, countOf(len(qp.Add), "item"), qp.Skipped)
 		}

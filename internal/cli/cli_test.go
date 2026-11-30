@@ -706,7 +706,7 @@ func TestRestoreListsEveryItemBeforeAskingAndTheFirstFiftyWithYes(t *testing.T) 
 	}
 	// before a question, every item is on the screen: a yes covers only what was shown
 	_, asked, errs := runEnv(t, tty("n\n"), "restore", arch)
-	if strings.Count(asked, "\n  + ") != 60 || strings.Contains(asked, "more (") || !strings.Contains(errs, "Add 60 items to 1 queue and set 0 names? [y/N]") {
+	if strings.Count(asked, "\n  + ") != 60 || strings.Contains(asked, "more (") || !strings.Contains(errs, "Add 60 items to 1 queue? [y/N]") {
 		t.Errorf("the plan before a question lists 60 items: %d, %q", strings.Count(asked, "\n  + "), errs)
 	}
 	_, all, _ := run(t, t.TempDir(), "restore", "--dry-run", arch)
@@ -868,10 +868,80 @@ func TestARestoreIsOneEntryInTheLog(t *testing.T) {
 		t.Fatalf("%d %q", code, errs)
 	}
 	_, out, _ := run(t, home, "log", "--json", "--op", "restore")
-	if strings.Count(out, `"op":"restore"`) != 1 || !strings.Contains(out, "merge: 2 items in 1 queues, 0 names") || strings.Contains(out, "secret") {
+	if strings.Count(out, `"op":"restore"`) != 1 || !strings.Contains(out, "merge: 2 items in 1 queues, 0 lost, 0 names") || strings.Contains(out, "secret") {
 		t.Errorf("one entry, with counts and no item text: %q", out)
 	}
 	if _, all, _ := run(t, home, "log", "--json"); strings.Contains(all, "queue.add") {
 		t.Errorf("the items were logged one by one: %q", all)
+	}
+}
+
+func TestTheQuestionSaysAllThatItWillDo(t *testing.T) {
+	src := t.TempDir()
+	run(t, src, "add", "inbox", "x")
+	os.MkdirAll(filepath.Join(src, ".claude", "sitrep", "sessions", "c5d05701"), 0o700)
+	st := state.Open(src)
+	st.WriteFile(st.Path("c5d05701", "notes"), []byte("Objective: x\n"))
+	run(t, src, "alias", "c5d0", "deck")
+	os.WriteFile(filepath.Join(src, ".claude", "sitrep", "sitrep.conf"), []byte("SITREP_THEME=pastel\n"), 0o600)
+	dest := t.TempDir()
+	run(t, src, "backup", dest)
+	ents, _ := os.ReadDir(dest)
+	arch := filepath.Join(dest, ents[0].Name())
+	home := t.TempDir()
+	h := state.Open(home)
+	h.WriteFile(h.Path("c5d05701", "notes"), []byte("Objective: x\n"))
+	run(t, home, "add", "inbox", "mine")
+	ask := Env{Home: home, TTY: func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("n\n")), nil }}
+	_, _, errs := runEnv(t, ask, "restore", "--with-conf", arch)
+	if !strings.Contains(errs, "set 1 name") || !strings.Contains(errs, "change 1 setting in sitrep.conf") {
+		t.Errorf("a merge: %q", errs)
+	}
+	_, _, errs = runEnv(t, ask, "restore", "--replace", "--with-conf", arch)
+	if !strings.Contains(errs, "set 1 name") || !strings.Contains(errs, "change 1 setting") || !strings.Contains(errs, "loses 1 item") || !strings.Contains(errs, "lost with it") {
+		t.Errorf("a replace: %q", errs)
+	}
+}
+
+func TestAReplaceOfWhatIsHereAlreadySaysSoAndSavesNothing(t *testing.T) {
+	arch := backupOf(t, "one", "two")
+	home := t.TempDir()
+	run(t, home, "add", "inbox", "one")
+	run(t, home, "add", "inbox", "two")
+	code, out, _ := run(t, home, "restore", "--replace", "--yes-replace", arch)
+	if code != 0 || !strings.Contains(out, "is the archive's already") || !strings.Contains(out, "nothing to restore") {
+		t.Errorf("%d %q", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".claude", "sitrep", "backups")); !os.IsNotExist(err) {
+		t.Errorf("the state was saved for nothing: %v", err)
+	}
+}
+
+func TestWithConfSaysWhyWhenThereIsNothingToSet(t *testing.T) {
+	src := t.TempDir() // a session with notes, and no queues and no conf
+	state.Open(src).WriteFile(state.Open(src).Path("c5d05701", "notes"), []byte("Objective: x\n"))
+	dest := t.TempDir()
+	if code, _, errs := run(t, src, "backup", dest); code != 0 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	arch := filepath.Join(dest, ents[0].Name())
+	if code, out, _ := run(t, t.TempDir(), "restore", "-y", "--with-conf", arch); code != 0 || !strings.Contains(out, "no theme or colours that differ") {
+		t.Errorf("%d %q", code, out)
+	}
+}
+
+func TestAReplaceEntryInTheLogSaysHowMuchWasLost(t *testing.T) {
+	arch := backupOf(t, "from the archive")
+	home := t.TempDir()
+	os.MkdirAll(filepath.Join(home, ".claude", "sitrep"), 0o700)
+	os.WriteFile(filepath.Join(home, ".claude", "sitrep", "sitrep.conf"), []byte("SITREP_LOG=on\n"), 0o600)
+	run(t, home, "add", "inbox", "mine")
+	if code, _, errs := run(t, home, "restore", "--replace", "--yes-replace", arch); code != 0 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	_, out, _ := run(t, home, "log", "--json", "--op", "restore")
+	if !strings.Contains(out, "replace: 1 items in 1 queues, 1 lost, 0 names") {
+		t.Errorf("%q", out)
 	}
 }

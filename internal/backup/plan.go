@@ -33,6 +33,8 @@ type QueuePlan struct {
 	Add     []Addition      // what is missing from the queue, in the order it would be added; with Replace, everything the queue will hold
 	Skipped int             // what the queue holds already
 	Lost    []textsafe.Text // with Replace: what the queue holds now and the archive does not
+	Same    bool            // with Replace: the queue is the archive's already, in the same order, and a replace would change nothing
+	NoRoom  int             // with Replace: how many of the archive's items would not be written, as the queue file would be full
 	Items   []textsafe.Text // everything the archive has for this queue, in order: what Merge or Replace is given
 }
 
@@ -67,12 +69,10 @@ type Plan struct {
 	changes  []conf.Change
 }
 
-// Any says whether the plan would change anything. A replace changes the queues it names, and the log, whatever they hold now.
+// Any says whether the plan would change anything. A replace changes a queue that is not the archive's already, and the log, a name or a
+// setting.
 func (p Plan) Any() bool {
-	if p.Options.Replace {
-		return len(p.Queues) > 0 || p.Log != nil || p.Names() > 0 || len(p.Conf) > 0
-	}
-	return p.Adds() > 0 || p.Names() > 0 || len(p.Conf) > 0
+	return p.Changed() > 0 || p.Log != nil || p.Names() > 0 || len(p.Conf) > 0
 }
 
 // Verb is the word for the kind of restore, for the log.
@@ -83,26 +83,38 @@ func (p Plan) Verb() string {
 	return "merge"
 }
 
-// Changed is how many queues the plan would add something to.
+// Changed is how many queues the plan would change.
 func (p Plan) Changed() int {
 	n := 0
 	for _, q := range p.Queues {
-		if len(q.Add) > 0 || len(q.Lost) > 0 {
+		if p.Options.Replace && !q.Same || !p.Options.Replace && len(q.Add) > 0 {
 			n++
 		}
 	}
 	return n
 }
 
-// Adds is how many items the plan would add, and Names how many names it would set.
+// Adds is how many items the plan would add, or with Replace how many the queues it changes will hold.
 func (p Plan) Adds() int {
 	n := 0
 	for _, q := range p.Queues {
-		n += len(q.Add)
+		if !q.Same {
+			n += len(q.Add)
+		}
 	}
 	return n
 }
 
+// Lost is how many items a replace would take out of the queues.
+func (p Plan) Lost() int {
+	n := 0
+	for _, q := range p.Queues {
+		n += len(q.Lost)
+	}
+	return n
+}
+
+// Names is how many names the plan would set.
 func (p Plan) Names() int {
 	n := 0
 	for _, a := range p.Aliases {
@@ -244,6 +256,11 @@ func MakePlanWith(st state.Store, a *Archive, o Options) (Plan, error) {
 			}
 			lost, _ := queue.Missing(archive, current)
 			qp.Lost = lost
+			qp.Same = len(lost) == 0 && len(have) == len(qp.Items)
+			for i := 0; qp.Same && i < len(have); i++ {
+				qp.Same = strings.TrimRight(have[i], " \r") == strings.TrimRight(archive[i], " ")
+			}
+			qp.NoRoom = len(qp.Items) - queue.Fits(qp.Items)
 		} else {
 			idx, skipped := queue.MissingAt(have, qp.Items)
 			qp.Skipped = skipped
@@ -274,13 +291,14 @@ func planLog(a *Archive) *LogPlan {
 		return nil
 	}
 	lp := &LogPlan{}
-	if hasCur {
-		out, kept, dropped := histlog.Canonical(cur)
-		lp.Current, lp.Kept, lp.Dropped = append([]byte{}, out...), lp.Kept+kept, lp.Dropped+dropped
-	}
+	// the two files make one log, so an entry that is in both is kept once: the older file first
+	outs, kept, dropped := histlog.CanonicalAll(prev, cur)
+	lp.Kept, lp.Dropped = kept, dropped
 	if hasPrev {
-		out, kept, dropped := histlog.Canonical(prev)
-		lp.Previous, lp.Kept, lp.Dropped = append([]byte{}, out...), lp.Kept+kept, lp.Dropped+dropped
+		lp.Previous = outs[0]
+	}
+	if hasCur {
+		lp.Current = outs[1]
 	}
 	return lp
 }
@@ -388,7 +406,7 @@ func Apply(st state.Store, p Plan) []Outcome { return ApplyWith(st, p, ApplyOpti
 // twice.
 func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 	var out []Outcome
-	if p.Options.Replace {
+	if p.Options.Replace && p.Any() {
 		path, err := PreRestore(st, o)
 		if err != nil {
 			return []Outcome{{What: "saving the present state before the replace, so nothing was changed", Err: err}}
@@ -403,9 +421,15 @@ func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 		var what string
 		var err error
 		if p.Options.Replace {
+			if qp.Same {
+				continue
+			}
 			var before, after int
 			before, after, err = q.Replace(qp.Dest, qp.Items)
 			what = fmt.Sprintf("%s: replaced, %d items before, %d now", label, before, after)
+			if err == nil && after < len(qp.Items) {
+				err = fmt.Errorf("%d items did not fit: the queue file is full", len(qp.Items)-after)
+			}
 		} else {
 			var r queue.MergeResult
 			r, err = q.Merge(qp.Dest, qp.Items)
@@ -423,7 +447,8 @@ func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 				for _, rest := range p.Queues[i+1:] {
 					out = append(out, Outcome{What: queue.Label(rest.Dest), Err: errors.New("not done: stopped at a busy lock; run the restore again")})
 				}
-				break
+				// the names, the settings and the log are left too, so that what is done is whole queues and not a mixture of the two states
+				return out
 			}
 			continue
 		}

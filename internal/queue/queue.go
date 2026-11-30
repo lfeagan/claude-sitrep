@@ -445,6 +445,18 @@ func (q Queue) Replace(id state.ID, items []textsafe.Text) (before, after int, e
 		return 0, 0, ErrNoSession
 	}
 	before = q.Count(id)
+	lines := fit(items)
+	if err := q.Store.EnsureSession(id); err != nil {
+		return before, 0, err
+	}
+	if err := q.write(id, lines); err != nil {
+		return before, 0, err
+	}
+	return before, len(lines), nil
+}
+
+// fit is the lines of the items that Replace writes, blanks left out: the file may pass MaxFileBytes by its last item and by no more.
+func fit(items []textsafe.Text) []string {
 	var lines []string
 	size := 0
 	for _, it := range items {
@@ -458,11 +470,8 @@ func (q Queue) Replace(id state.ID, items []textsafe.Text) (before, after int, e
 		lines = append(lines, text)
 		size += len(text) + 1
 	}
-	if err := q.Store.EnsureSession(id); err != nil {
-		return before, 0, err
-	}
-	if err := q.write(id, lines); err != nil {
-		return before, 0, err
-	}
-	return before, len(lines), nil
+	return lines
 }
+
+// Fits is how many of the items Replace would write. A plan that says how many items a queue will hold uses the same count.
+func Fits(items []textsafe.Text) int { return len(fit(items)) }

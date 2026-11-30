@@ -314,6 +314,13 @@ func parse(b []byte) (Item, bool) {
 // Clear removes the log files, each by its own path, and then the folder if that is now empty.
 func (l Log) Clear() error {
 	var first error
+	if left, err := filepath.Glob(filepath.Join(l.logDir(), ".replace-*")); err == nil { // what a replace that was cut short left behind
+		for _, p := range left {
+			if fi, err := os.Lstat(p); err == nil && fi.Mode().IsRegular() {
+				_ = os.Remove(p)
+			}
+		}
+	}
 	for _, p := range []string{l.current(), l.previous(), filepath.Join(l.logDir(), "lock")} {
 		if err := os.Remove(p); err != nil && !os.IsNotExist(err) && first == nil {
 			first = err
@@ -328,37 +335,50 @@ func (l Log) Clear() error {
 // entry already kept, is dropped, and the text fields are cleaned and cut. What remains is made only from fields that this package has parsed,
 // so nothing else of the original gets through. It says how many lines it kept and how many it dropped; an empty line is neither.
 func Canonical(data []byte) (out []byte, kept, dropped int) {
-	var buf bytes.Buffer
+	outs, kept, dropped := CanonicalAll(data)
+	return outs[0], kept, dropped
+}
+
+// CanonicalAll is Canonical for several files that make one log (the previous and the current), in the order given: an entry id that one file
+// has kept is dropped from the next, as the reader reads the two files as one.
+func CanonicalAll(files ...[]byte) (outs [][]byte, kept, dropped int) {
 	seen := map[string]bool{}
-	for _, raw := range bytes.Split(data, []byte("\n")) {
-		if len(bytes.TrimSpace(raw)) == 0 {
-			continue
+	for _, data := range files {
+		var buf bytes.Buffer
+		for _, raw := range bytes.Split(data, []byte("\n")) {
+			raw = bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf")) // a byte order mark at the start of a line is not part of the JSON
+			if len(bytes.TrimSpace(raw)) == 0 {
+				continue
+			}
+			if len(raw) > maxLine {
+				dropped++
+				continue
+			}
+			it, ok := parse(raw)
+			if !ok || seen[it.E] {
+				dropped++
+				continue
+			}
+			ln := line{E: it.E, T: it.Time.UTC().Format(time.RFC3339), Host: it.Host, ID: string(it.ID), Op: it.Op,
+				Text: it.Text.String(), Old: it.Old.String(), From: it.From, To: it.To, Dest: string(it.Dest)}
+			b := encode(ln)
+			if b == nil || len(b) > maxLine {
+				dropped++
+				continue
+			}
+			seen[it.E] = true
+			buf.Write(b)
+			kept++
 		}
-		if len(raw) > maxLine {
-			dropped++
-			continue
-		}
-		it, ok := parse(raw)
-		if !ok || seen[it.E] {
-			dropped++
-			continue
-		}
-		ln := line{E: it.E, T: it.Time.UTC().Format(time.RFC3339), Host: it.Host, ID: string(it.ID), Op: it.Op,
-			Text: it.Text.String(), Old: it.Old.String(), From: it.From, To: it.To, Dest: string(it.Dest)}
-		b := encode(ln)
-		if b == nil || len(b) > maxLine {
-			dropped++
-			continue
-		}
-		seen[it.E] = true
-		buf.Write(b)
-		kept++
+		outs = append(outs, buf.Bytes())
 	}
-	return buf.Bytes(), kept, dropped
+	return outs, kept, dropped
 }
 
 // Replace makes the two log files of this folder what the arguments are, under the log's lock: each is written to a temporary file in the
-// log folder and renamed over the old one, and a nil argument removes that file. The caller has made the bytes with Canonical.
+// log folder first, and only then are the two renamed, one after the other, so that a failure while writing leaves the log as it was. A nil
+// argument removes that file. The caller has made the bytes with Canonical. An entry that another process appends while this runs may be lost,
+// since appends do not take the lock.
 func (l Log) Replace(current, previous []byte) error {
 	if err := l.ensure(); err != nil {
 		return err
@@ -368,32 +388,53 @@ func (l Log) Replace(current, previous []byte) error {
 		return err
 	}
 	defer unlock()
+	type step struct{ path, tmp string }
+	var steps []step
+	cleanup := func(from int) {
+		for _, s := range steps[from:] {
+			if s.tmp != "" {
+				os.Remove(s.tmp)
+			}
+		}
+	}
 	for _, f := range []struct {
 		path string
 		data []byte
 	}{{l.previous(), previous}, {l.current(), current}} {
-		if f.data == nil {
-			if err := os.Remove(f.path); err != nil && !os.IsNotExist(err) {
+		st := step{path: f.path}
+		if f.data != nil {
+			tmp, err := os.CreateTemp(l.logDir(), ".replace-*")
+			if err != nil {
+				cleanup(0)
+				return err
+			}
+			st.tmp = tmp.Name()
+			_, werr := tmp.Write(f.data)
+			cerr := tmp.Close()
+			steps = append(steps, st)
+			if werr != nil || cerr != nil {
+				cleanup(0)
+				return errors.Join(werr, cerr)
+			}
+			if err := os.Chmod(st.tmp, state.FileMode); err != nil {
+				cleanup(0)
 				return err
 			}
 			continue
 		}
-		tmp, err := os.CreateTemp(l.logDir(), ".replace-*")
+		steps = append(steps, st)
+	}
+	for i, s := range steps {
+		var err error
+		if s.tmp == "" {
+			if err = os.Remove(s.path); os.IsNotExist(err) {
+				err = nil
+			}
+		} else {
+			err = os.Rename(s.tmp, s.path)
+		}
 		if err != nil {
-			return err
-		}
-		_, werr := tmp.Write(f.data)
-		cerr := tmp.Close()
-		if werr != nil || cerr != nil {
-			os.Remove(tmp.Name())
-			return errors.Join(werr, cerr)
-		}
-		if err := os.Chmod(tmp.Name(), state.FileMode); err != nil {
-			os.Remove(tmp.Name())
-			return err
-		}
-		if err := os.Rename(tmp.Name(), f.path); err != nil {
-			os.Remove(tmp.Name())
+			cleanup(i)
 			return err
 		}
 	}
