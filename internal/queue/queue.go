@@ -289,3 +289,130 @@ func (q Queue) Move(from, to state.ID, n int, guard *string) (textsafe.Text, err
 	q.Log.Record(histlog.Entry{Op: histlog.QueueMove, ID: from, Dest: to, Text: textsafe.Strip(it)})
 	return textsafe.Strip(it), nil
 }
+
+// ErrNoSession says a bulk change was asked for a session that has no folder here. Merge and Replace never make one: a session exists
+// because a hook saw it, and a restore must not invent one.
+var ErrNoSession = errors.New("no such session")
+
+// MergeResult says what a merge did. Items that were blank are in none of the counts.
+type MergeResult struct {
+	Added    int // appended to the queue
+	Skipped  int // already in the queue, by text and by number
+	NotAdded int // left out because the queue file reached MaxFileBytes
+}
+
+// hasFolder says whether the queue's folder is there: the state folder for the inbox, a real folder for a session. A link is no folder.
+func (q Queue) hasFolder(id state.ID) bool {
+	if id == state.Inbox {
+		return true
+	}
+	fi, err := os.Lstat(q.Store.SessionDir(id))
+	return err == nil && fi.IsDir()
+}
+
+// Merge adds the items that the queue lacks to its end, in the order given, and removes and reorders nothing. Items are compared by text
+// with the rule of the JSON (trailing spaces do not count), and by number: when the queue holds "x" once and items holds it twice, one is
+// added. It does the comparison and the appends in one hold of the lock, so that nothing added meanwhile is lost or counted twice, and it
+// adds what fits under MaxFileBytes and says how many did not. The caller has cleaned and cut the items (MaxItem), and the change is not
+// logged here: a bulk change is one entry, which the caller writes.
+func (q Queue) Merge(id state.ID, items []textsafe.Text) (MergeResult, error) {
+	var r MergeResult
+	if err := q.Store.Ensure(); err != nil {
+		return r, err
+	}
+	if !q.hasFolder(id) {
+		return r, ErrNoSession
+	}
+	unlock, err := q.lock()
+	if err != nil {
+		return r, err
+	}
+	defer unlock()
+	lines, err := q.lines(id)
+	if err != nil {
+		return r, err
+	}
+	have := map[string]int{}
+	for _, l := range lines {
+		if l != "" {
+			have[strings.TrimRight(l, " ")]++
+		}
+	}
+	var add []string
+	for _, it := range items {
+		text := it.String()
+		switch key := strings.TrimRight(text, " "); {
+		case strings.TrimSpace(text) == "":
+		case have[key] > 0:
+			have[key]--
+			r.Skipped++
+		default:
+			add = append(add, text)
+		}
+	}
+	if len(add) == 0 {
+		return r, nil
+	}
+	if err := q.Store.EnsureSession(id); err != nil {
+		return r, err
+	}
+	f, err := state.OpenRegular(q.file(id), os.O_WRONLY|os.O_APPEND|os.O_CREATE, state.FileMode)
+	if err != nil {
+		return r, err
+	}
+	size := int64(0)
+	if fi, err := f.Stat(); err == nil {
+		size = fi.Size()
+	}
+	for i, text := range add {
+		if size >= MaxFileBytes { // the same rule as append: the file may pass the limit by its last item, never more
+			r.NotAdded = len(add) - i
+			break
+		}
+		if _, err := f.WriteString(text + "\n"); err != nil {
+			f.Close()
+			return r, err
+		}
+		size += int64(len(text)) + 1
+		r.Added++
+	}
+	return r, f.Close()
+}
+
+// Replace makes the queue hold exactly these items, in this order, and says how many it held and how many it holds. Blank items are left
+// out, and items past MaxFileBytes are not written (the count tells). The change is one write of the whole file under the lock. The caller
+// has cleaned and cut the items, and the change is not logged here.
+func (q Queue) Replace(id state.ID, items []textsafe.Text) (before, after int, err error) {
+	if err := q.Store.Ensure(); err != nil {
+		return 0, 0, err
+	}
+	if !q.hasFolder(id) {
+		return 0, 0, ErrNoSession
+	}
+	unlock, err := q.lock()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer unlock()
+	before = q.Count(id)
+	var lines []string
+	size := 0
+	for _, it := range items {
+		text := it.String()
+		if strings.TrimSpace(text) == "" {
+			continue
+		}
+		if size >= MaxFileBytes {
+			break
+		}
+		lines = append(lines, text)
+		size += len(text) + 1
+	}
+	if err := q.Store.EnsureSession(id); err != nil {
+		return before, 0, err
+	}
+	if err := q.write(id, lines); err != nil {
+		return before, 0, err
+	}
+	return before, len(lines), nil
+}

@@ -379,3 +379,159 @@ func TestAddStopsAtTheSizeCap(t *testing.T) {
 		t.Errorf("a full queue file takes no more: %v", err)
 	}
 }
+
+func texts(s ...string) []textsafe.Text {
+	out := make([]textsafe.Text, len(s))
+	for i, x := range s {
+		out[i] = textsafe.Clean(x, 0)
+	}
+	return out
+}
+
+func TestMergeAddsWhatIsMissingAtTheEnd(t *testing.T) {
+	q := newQueue(t, "abc123", "b\na\n")
+	r, err := q.Merge("abc123", texts("a", "c", "b", "d"))
+	if err != nil || r != (MergeResult{Added: 2, Skipped: 2}) {
+		t.Fatalf("%+v, %v", r, err)
+	}
+	if got := read(t, q, "abc123"); got != "b\na\nc\nd\n" {
+		t.Errorf("the missing items go to the end, in the order given, and nothing moves: %q", got)
+	}
+	if r, err := q.Merge("abc123", texts("a", "c", "b", "d")); err != nil || r != (MergeResult{Skipped: 4}) {
+		t.Errorf("a second merge adds nothing: %+v, %v", r, err)
+	}
+}
+
+func TestMergeCountsDuplicates(t *testing.T) {
+	q := newQueue(t, "abc123", "x\n")
+	r, err := q.Merge("abc123", texts("x", "x", "x"))
+	if err != nil || r.Added != 2 || r.Skipped != 1 || read(t, q, "abc123") != "x\nx\nx\n" {
+		t.Errorf("the queue holds one and the archive three, so two are added: %+v, %v, %q", r, err, read(t, q, "abc123"))
+	}
+}
+
+func TestMergeIgnoresTrailingSpacesAndBlanks(t *testing.T) {
+	q := newQueue(t, "abc123", "a  \n")
+	r, err := q.Merge("abc123", texts("a", "", "   ", "b  "))
+	if err != nil || r != (MergeResult{Added: 1, Skipped: 1}) || read(t, q, "abc123") != "a  \nb\n" {
+		t.Errorf("%+v, %v, %q", r, err, read(t, q, "abc123"))
+	}
+}
+
+func TestMergeIntoTheInboxAndANewQueueFile(t *testing.T) {
+	s := state.Open(t.TempDir())
+	q := Queue{Store: s}
+	if r, err := q.Merge(state.Inbox, texts("one", "two")); err != nil || r.Added != 2 {
+		t.Fatalf("the inbox, with no state folder yet: %+v, %v", r, err)
+	}
+	if got := q.Count(state.Inbox); got != 2 {
+		t.Errorf("inbox has %d", got)
+	}
+	q2 := newQueue(t, "abc123", "")
+	if r, err := q2.Merge("abc123", texts("first")); err != nil || r.Added != 1 || read(t, q2, "abc123") != "first\n" {
+		t.Errorf("a session with no queue file yet: %+v, %v", r, err)
+	}
+}
+
+func TestMergeAndReplaceNeverMakeASessionFolder(t *testing.T) {
+	s := state.Open(t.TempDir())
+	if err := s.Ensure(); err != nil {
+		t.Fatal(err)
+	}
+	q := Queue{Store: s}
+	if _, err := q.Merge("ghost1", texts("x")); !errors.Is(err, ErrNoSession) {
+		t.Errorf("merge: %v", err)
+	}
+	if _, _, err := q.Replace("ghost1", texts("x")); !errors.Is(err, ErrNoSession) {
+		t.Errorf("replace: %v", err)
+	}
+	if _, err := os.Lstat(s.SessionDir("ghost1")); !os.IsNotExist(err) {
+		t.Errorf("a folder was made: %v", err)
+	}
+	// a link in place of the folder is no folder
+	other := t.TempDir()
+	os.MkdirAll(s.SessionsDir(), 0o700)
+	if err := os.Symlink(other, s.SessionDir("linked")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := q.Merge("linked", texts("x")); !errors.Is(err, ErrNoSession) {
+		t.Errorf("a link: %v", err)
+	}
+	if _, err := os.Stat(other + "/queue"); !os.IsNotExist(err) {
+		t.Errorf("written through a link: %v", err)
+	}
+}
+
+func TestMergeStopsAtTheSizeCapAndSaysHowMany(t *testing.T) {
+	q := newQueue(t, "abc123", "")
+	if err := os.WriteFile(q.file("abc123"), make([]byte, MaxFileBytes-3), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// the file is 3 bytes under the limit: the first item fits (it may pass the limit, as an append may), the rest do not
+	r, err := q.Merge("abc123", texts("one", "two", "three"))
+	if err != nil || r.Added != 1 || r.NotAdded != 2 {
+		t.Errorf("%+v, %v", r, err)
+	}
+	if fi, _ := os.Stat(q.file("abc123")); fi.Size() > MaxFileBytes+16 {
+		t.Errorf("size %d", fi.Size())
+	}
+}
+
+func TestMergeDoesNotLogAndLosesNoConcurrentAdd(t *testing.T) {
+	q := newQueue(t, "abc123", "")
+	q.Log = histlog.Log{Dir: q.Store.Dir, Host: "h", On: true}
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			if _, err := q.Add("abc123", textsafe.Clean(fmt.Sprintf("added %d", i), 0)); err != nil {
+				t.Error(err)
+			}
+		}(i)
+	}
+	var merged []string
+	for i := 0; i < 20; i++ {
+		merged = append(merged, fmt.Sprintf("merged %d", i))
+	}
+	if _, err := q.Merge("abc123", texts(merged...)); err != nil {
+		t.Fatal(err)
+	}
+	wg.Wait()
+	if got := q.Count("abc123"); got != 40 {
+		t.Errorf("%d items, want 40: a merge and the adds that ran with it lose nothing", got)
+	}
+	if n := len(histlog.Read(q.Store.Dir, histlog.Query{})); n != 20 { // the twenty adds, and nothing for the merge
+		t.Errorf("%d log entries, want the 20 of the adds: a bulk change is one entry, written by the caller", n)
+	}
+}
+
+func TestReplaceMakesTheQueueExactlyThese(t *testing.T) {
+	q := newQueue(t, "abc123", "old1\nold2\nold3\n")
+	before, after, err := q.Replace("abc123", texts("new1", "", "new2"))
+	if err != nil || before != 3 || after != 2 || read(t, q, "abc123") != "new1\nnew2\n" {
+		t.Errorf("%d, %d, %v, %q", before, after, err, read(t, q, "abc123"))
+	}
+	if _, after, err := q.Replace("abc123", nil); err != nil || after != 0 || read(t, q, "abc123") != "" {
+		t.Errorf("an empty replacement empties the queue: %d, %v, %q", after, err, read(t, q, "abc123"))
+	}
+	if fi, err := os.Stat(q.file("abc123")); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Errorf("mode %v, %v", fi, err)
+	}
+}
+
+func TestReplaceStopsAtTheSizeCap(t *testing.T) {
+	q := newQueue(t, "abc123", "")
+	long := strings.Repeat("x", 199)
+	var items []string
+	for i := 0; i < MaxFileBytes/200+50; i++ {
+		items = append(items, long)
+	}
+	_, after, err := q.Replace("abc123", texts(items...))
+	if err != nil || after >= len(items) {
+		t.Fatalf("%d of %d, %v", after, len(items), err)
+	}
+	if fi, _ := os.Stat(q.file("abc123")); fi.Size() > MaxFileBytes+200 {
+		t.Errorf("size %d", fi.Size())
+	}
+}
