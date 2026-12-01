@@ -35,7 +35,7 @@ func cmdColors(e Env, args []string) error {
 	fs := e.flags("colors")
 	light := fs.Bool("light", false, "preview a light terminal, without asking the terminal which it is")
 	dark := fs.Bool("dark", false, "preview a dark terminal, without asking the terminal which it is")
-	readOnly := fs.Bool("read-only", envOn(e.conf().Get, "SITREP_TUI_READONLY"), "do not write sitrep.conf (or set SITREP_TUI_READONLY)")
+	readOnly := fs.Bool("read-only", e.conf().TUIReadOnly(), "do not write sitrep.conf (or set SITREP_TUI_READONLY=on)")
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}

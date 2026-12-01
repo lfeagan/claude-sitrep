@@ -48,8 +48,8 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # messages. A language tag chooses one: en, ja, zh-Hans, pt-BR. Anything that is not a tag is ignored.
 # SITREP_SUMMARY_LANG=zh-Hans
 #
-# Look once a day for a newer release. 0, false or no turns it off.
-# SITREP_CHECK_UPDATES=1
+# Look once a day for a newer release. off turns it off.
+# SITREP_CHECK_UPDATES=on
 #
 # The dashboard's colours: a theme, and changes to single colours. The themes are default (purple, with a
 # pink-red for what needs you), pastel (soft lavender, mint and peach), rainbow (a colour of the spectrum
@@ -65,15 +65,15 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # SITREP_TUI_INTERVAL=3
 #
 # The dashboard without any key that changes state, and without the bell when a session needs you.
-# SITREP_TUI_READONLY=1
-# SITREP_TUI_BELL=0
+# SITREP_TUI_READONLY=on
+# SITREP_TUI_BELL=off
 #
 # The bottom row names the keys when nothing else is going on. off leaves it empty until a prompt or a message needs it.
 # SITREP_TUI_HINTS=off
 #
 # A click on a row selects it and a double click jumps to its terminal, as enter does. The terminal then
 # selects text in the dashboard only with shift (or option in iTerm2 and Terminal.app) held. Off by default.
-# SITREP_TUI_MOUSE=1
+# SITREP_TUI_MOUSE=on
 #
 # Tell Claude how many items this session's queue holds, so that it asks you whether to start the next one when a task is done.
 # It never starts one on its own, and the line holds the count and no item text. Off by default.

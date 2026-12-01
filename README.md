@@ -166,7 +166,7 @@ The keys you need first:
 | `z` | Snooze a session that can wait. |
 | `?` | Every key and colour. `esc` goes back, `x` exits (`ctrl+c` too). |
 
-The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=0`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, and a double click jump. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colours are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
+The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=off`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, and a double click jump. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colours are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ## Settings
 
@@ -175,7 +175,7 @@ Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the envi
 1. `SITREP_THEME=<name>` picks the dashboard's colours: `default`, `pastel`, `rainbow`, `high-contrast`, `mono`, or one of thirty-three more (`ocean`, `forest`, `eighties`, `blues`, `reggae`, `tokyo`, `coffee`, `cvd-safe` and others, listed in [docs/SETTINGS.md](docs/SETTINGS.md#the-themes)); `sitrep colors` shows them all.
 2. `SITREP_STATUS_LINES=<names>` chooses which lines of the status line show: any of `objective`, `progress`, `now` and `queue` (default all four).
 3. `SITREP_QUEUE_ITEMS=<items>` is the queue list limit (default 5).
-4. `SITREP_CHECK_UPDATES=<0|1>` lets sitrep look once a day for a newer release (default on). It is the only setting that uses the network, and 0 turns it off.
+4. `SITREP_CHECK_UPDATES=<on|off>` lets sitrep look once a day for a newer release (default on). It is the only setting that uses the network, and `off` turns it off.
 5. `SITREP_LOG=on` turns on the history log (default off), which keeps the text of your items.
 
 The rest (single colours, how long a session that needs you keeps its colour, refresh, debounce, a state folder of your own and the log limits) are in [docs/SETTINGS.md](docs/SETTINGS.md).
@@ -204,7 +204,7 @@ On a machine where the sessions are gone, the items of their queues arrive in th
 
 Each summary is one Haiku call on the tail of the transcript, capped at $0.05, and at most one runs for a session in 45 seconds. The cost has not been measured; [docs/COMPARISON.md](docs/COMPARISON.md#where-sitrep-is-weaker) works out the worst case.
 
-Session state is stored in `~/.claude/sitrep`, which is owner-only (`700`, files `600`). Prompt and model text is treated as untrusted terminal input, so control characters (escape sequences and the C1 range) and format characters (such as bidi overrides) are removed before it is stored and again before it is printed. The summarizer sends the tail of the transcript to Haiku through `claude -p`, the same service the session itself uses. It runs from an empty temporary directory with no tools, no MCP servers, no settings and a 60 second limit, in its own process group that the limit ends whole, and only reads transcripts that live under `~/.claude/projects`. The [daily update check](#settings) is the only other network use: it asks this repository for its tag names and sends nothing from your sessions. Set `SITREP_CHECK_UPDATES=0` to turn it off.
+Session state is stored in `~/.claude/sitrep`, which is owner-only (`700`, files `600`). Prompt and model text is treated as untrusted terminal input, so control characters (escape sequences and the C1 range) and format characters (such as bidi overrides) are removed before it is stored and again before it is printed. The summarizer sends the tail of the transcript to Haiku through `claude -p`, the same service the session itself uses. It runs from an empty temporary directory with no tools, no MCP servers, no settings and a 60 second limit, in its own process group that the limit ends whole, and only reads transcripts that live under `~/.claude/projects`. The [daily update check](#settings) is the only other network use: it asks this repository for its tag names and sends nothing from your sessions. Set `SITREP_CHECK_UPDATES=off` to turn it off.
 
 ## License
 

@@ -14,18 +14,6 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/clock"
 )
 
-func TestEnvSwitches(t *testing.T) {
-	for v, c := range map[string]struct{ on, off bool }{"": {false, false}, "0": {false, true}, "false": {false, true}, "FALSE": {false, true}, "no": {false, true}, "1": {true, false}, "yes": {true, false}, "on": {true, false}} {
-		get := func(string) string { return v }
-		if got := envOn(get, "X"); got != c.on {
-			t.Errorf("envOn(%q) = %v", v, got)
-		}
-		if got := envOff(get, "X"); got != c.off {
-			t.Errorf("envOff(%q) = %v", v, got)
-		}
-	}
-}
-
 func TestStatusPrintsAFrame(t *testing.T) {
 	e, out, errb, _ := pruneEnv(t, "none")
 	if code := Run([]string{"status"}, e); code != 0 {

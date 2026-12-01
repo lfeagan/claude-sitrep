@@ -33,7 +33,7 @@ Until the last step the hooks run the older program, and if you skipped it after
 
 From a clone, with no plugin: `git pull --tags && make install`. `make install` builds the program and runs its `setup`, as `/sitrep:setup` does. `go install github.com/lfeagan/claude-sitrep/cmd/sitrep@latest` builds the same program from the newest version tag, and `sitrep setup` then puts it in place, wraps the status line and links the command; the hooks come only with the plugin.
 
-Once a day a hook starts `sitrep update-check`, which runs `git ls-remote --tags` against this repository and records the newest `vX.Y.Z` tag in `~/.claude/sitrep/update`. It downloads and installs nothing, and the status line only reads that file. It needs `git` and the network, and fails quietly without them. `SITREP_CHECK_UPDATES=0` turns it off.
+Once a day a hook starts `sitrep update-check`, which runs `git ls-remote --tags` against this repository and records the newest `vX.Y.Z` tag in `~/.claude/sitrep/update`. It downloads and installs nothing, and the status line only reads that file. It needs `git` and the network, and fails quietly without them. `SITREP_CHECK_UPDATES=off` turns it off.
 
 ## Upgrading from 0.3.x, and removing sitrep
 

@@ -72,7 +72,7 @@ start)
 	done
 	case $size in [0-9]*x[0-9]*) ;; *) echo "drive.sh: --size is WxH" >&2; exit 2 ;; esac
 	"$here/fixture.sh" "$root" "${fixopts[@]+"${fixopts[@]}"}" >/dev/null
-	run="env SITREP_STATE_DIR='$root/state' CLAUDE_CONFIG_DIR='$root/claude' ${mouse:+SITREP_TUI_MOUSE=1} '$bin' $runargs"
+	run="env SITREP_STATE_DIR='$root/state' CLAUDE_CONFIG_DIR='$root/claude' ${mouse:+SITREP_TUI_MOUSE=on} '$bin' $runargs"
 	ws="" surface=""
 	if [ "$backend" = tmux ]; then
 		tm new-session -d -s persona -x "${size%x*}" -y "${size#*x}" "$run"

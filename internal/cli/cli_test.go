@@ -1176,14 +1176,6 @@ func TestAReplaceThatOnlyChangesTheLogAsksAboutTheLog(t *testing.T) {
 	}
 }
 
-func TestTheHintsSettingTakesOffAndTheWordsOfEnvOff(t *testing.T) {
-	for v, want := range map[string]bool{"off": true, "OFF": true, "0": true, "no": true, "false": true, "on": false, "1": false, "": false, "yes": false} {
-		if got := envOffWord(func(string) string { return v }, "SITREP_TUI_HINTS"); got != want {
-			t.Errorf("%q: %v, want %v", v, got, want)
-		}
-	}
-}
-
 func TestTheCommandsTheDashboardRunsAnswerInTheLanguageOfSITREPLANGAndOtherwiseInEnglish(t *testing.T) {
 	defer i18n.Use("en")
 	home := t.TempDir()

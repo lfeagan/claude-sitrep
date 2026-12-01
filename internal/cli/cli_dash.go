@@ -13,29 +13,6 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/tui"
 )
 
-// envOn says whether a switch (the environment, then sitrep.conf) is on: set, and not 0, false or no.
-func envOn(get func(string) string, name string) bool {
-	switch strings.ToLower(get(name)) {
-	case "", "0", "false", "no":
-		return false
-	}
-	return true
-}
-
-// envOffWord is envOff for a setting that also takes the word off: SITREP_TUI_HINTS=off.
-func envOffWord(get func(string) string, name string) bool {
-	return strings.ToLower(get(name)) == "off" || envOff(get, name)
-}
-
-// envOff says whether a switch (the environment, then sitrep.conf) is explicitly off: 0, false or no.
-func envOff(get func(string) string, name string) bool {
-	switch strings.ToLower(get(name)) {
-	case "0", "false", "no":
-		return true
-	}
-	return false
-}
-
 // tuiEngine gives the dashboard its data and its fixed commands, in this process: a snapshot is built directly, and a command is run by
 // the same code `sitrep` runs, with its own buffers and no terminal to ask questions on.
 func (e Env) tuiEngine() tui.Engine {
@@ -101,10 +78,10 @@ func cmdDash(e Env, args []string) error {
 	tab := fs.String("tab", "cards", "the tab to start on: cards, table or wall")
 	interval := fs.Duration("interval", e.conf().TUIInterval(), "how often to refresh (or set SITREP_TUI_INTERVAL)")
 	once := fs.Bool("once", false, "print one frame as plain text and exit")
-	readOnly := fs.Bool("read-only", envOn(e.conf().Get, "SITREP_TUI_READONLY"), "turn off every key that changes state (or set SITREP_TUI_READONLY)")
-	noBell := fs.Bool("no-bell", envOff(e.conf().Get, "SITREP_TUI_BELL"), "do not ring the bell when a session starts needing you (or set SITREP_TUI_BELL=0)")
-	noHints := fs.Bool("no-hints", envOffWord(e.conf().Get, "SITREP_TUI_HINTS"), "leave the bottom row empty until something happens, where it names the keys (or set SITREP_TUI_HINTS=off)")
-	mouse := fs.Bool("mouse", envOn(e.conf().Get, "SITREP_TUI_MOUSE"), "a click selects a row and a double click jumps to its terminal (or set SITREP_TUI_MOUSE); the terminal then selects text only with shift or option held")
+	readOnly := fs.Bool("read-only", e.conf().TUIReadOnly(), "turn off every key that changes state (or set SITREP_TUI_READONLY=on)")
+	noBell := fs.Bool("no-bell", !e.conf().TUIBell(), "do not ring the bell when a session starts needing you (or set SITREP_TUI_BELL=off)")
+	noHints := fs.Bool("no-hints", !e.conf().TUIHints(), "leave the bottom row empty until something happens, where it names the keys (or set SITREP_TUI_HINTS=off)")
+	mouse := fs.Bool("mouse", e.conf().TUIMouse(), "a click selects a row and a double click jumps to its terminal (or set SITREP_TUI_MOUSE=on); the terminal then selects text only with shift or option held")
 	quitOnJump := fs.Bool("quit-on-jump", false, "leave the dashboard after a good jump, for a tmux popup")
 	width := fs.Int("width", 100, "the frame width for --once")
 	if err := parseFlags(fs, args); err != nil {

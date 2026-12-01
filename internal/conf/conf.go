@@ -86,14 +86,53 @@ func (c Conf) HighlightSGR() string {
 	return v
 }
 
-// CheckUpdates says whether sitrep may look once a day for a newer release (SITREP_CHECK_UPDATES); 0, false and no turn it off.
-func (c Conf) CheckUpdates() bool {
-	switch strings.ToLower(c.Get("SITREP_CHECK_UPDATES")) {
-	case "0", "false", "no":
-		return false
+// switchWord reads one word of a switch: on, 1, true and yes are on, and off, 0, false and no are off, in any case. Only the first word of
+// the value counts, so that "1 # a note" is 1. known is false for every other value, and for none.
+func switchWord(v string) (on, known bool) {
+	f := strings.Fields(v)
+	if len(f) == 0 {
+		return false, false
 	}
-	return true
+	switch strings.ToLower(f[0]) {
+	case "on", "1", "true", "yes":
+		return true, true
+	case "off", "0", "false", "no":
+		return false, true
+	}
+	return false, false
 }
+
+// Switch reads an on-or-off setting, the environment first and then the file. A value that is not one of the words of switchWord, and no
+// value, give def, so that a typo never changes what a setting does.
+func (c Conf) Switch(name string, def bool) bool {
+	if on, known := switchWord(c.Get(name)); known {
+		return on
+	}
+	return def
+}
+
+// CheckUpdates says whether sitrep may look once a day for a newer release (SITREP_CHECK_UPDATES): on unless it is off.
+func (c Conf) CheckUpdates() bool { return c.Switch("SITREP_CHECK_UPDATES", true) }
+
+// TUIReadOnly says whether the dashboard and the color tool have no key that changes state (SITREP_TUI_READONLY). It is the one switch
+// where a value that is not known counts as on: a safety switch must not turn itself off by a typo, and "1", "y" and "enabled" have always
+// turned it on. Only off, 0, false and no turn it off.
+func (c Conf) TUIReadOnly() bool {
+	v := c.Get("SITREP_TUI_READONLY")
+	if on, known := switchWord(v); known {
+		return on
+	}
+	return strings.TrimSpace(v) != ""
+}
+
+// TUIMouse says whether a click selects a row in the dashboard (SITREP_TUI_MOUSE): off unless on.
+func (c Conf) TUIMouse() bool { return c.Switch("SITREP_TUI_MOUSE", false) }
+
+// TUIBell says whether the dashboard rings the bell when a session starts needing the user (SITREP_TUI_BELL): on unless off.
+func (c Conf) TUIBell() bool { return c.Switch("SITREP_TUI_BELL", true) }
+
+// TUIHints says whether the dashboard's bottom row names the keys when nothing else is going on (SITREP_TUI_HINTS): on unless off.
+func (c Conf) TUIHints() bool { return c.Switch("SITREP_TUI_HINTS", true) }
 
 // StatusLineNames are the lines of the status line's block, in the order they are drawn.
 var StatusLineNames = []string{"objective", "progress", "now", "queue"}
@@ -119,14 +158,8 @@ func (c Conf) StatusLines() map[string]bool {
 }
 
 // QueueNudge says whether the hooks tell Claude how many items the session's queue holds (SITREP_QUEUE_NUDGE), so that it asks the user
-// whether to start the next one: off unless this is 1, on, true or yes.
-func (c Conf) QueueNudge() bool {
-	switch strings.ToLower(c.Get("SITREP_QUEUE_NUDGE")) {
-	case "1", "on", "true", "yes":
-		return true
-	}
-	return false
-}
+// whether to start the next one: off unless on.
+func (c Conf) QueueNudge() bool { return c.Switch("SITREP_QUEUE_NUDGE", false) }
 
 // Defaults of the history log.
 const (
@@ -134,14 +167,8 @@ const (
 	DefaultLogDays  = 30
 )
 
-// LogOn says whether the history log is on (SITREP_LOG): it is off unless this is 1, on, true or yes.
-func (c Conf) LogOn() bool {
-	switch strings.ToLower(c.Get("SITREP_LOG")) {
-	case "1", "on", "true", "yes":
-		return true
-	}
-	return false
-}
+// LogOn says whether the history log is on (SITREP_LOG): off unless on.
+func (c Conf) LogOn() bool { return c.Switch("SITREP_LOG", false) }
 
 // LogMaxMB is the most megabytes the two files of the log hold together (SITREP_LOG_MAX); 0 or a bad value is the default.
 func (c Conf) LogMaxMB() int { return c.positive("SITREP_LOG_MAX", DefaultLogMaxMB, 128) }

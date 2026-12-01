@@ -412,3 +412,68 @@ func TestBackupWarnDays(t *testing.T) {
 		}
 	}
 }
+
+func TestSwitchesReadOneSetOfWords(t *testing.T) {
+	// name, default, the getter that reads it
+	switches := []struct {
+		name string
+		def  bool
+		get  func(Conf) bool
+	}{
+		{"SITREP_CHECK_UPDATES", true, Conf.CheckUpdates},
+		{"SITREP_TUI_BELL", true, Conf.TUIBell},
+		{"SITREP_TUI_HINTS", true, Conf.TUIHints},
+		{"SITREP_TUI_MOUSE", false, Conf.TUIMouse},
+		{"SITREP_LOG", false, Conf.LogOn},
+		{"SITREP_QUEUE_NUDGE", false, Conf.QueueNudge},
+	}
+	on := []string{"on", "ON", "1", "true", "True", "yes", "YES", " on ", "1 # a note", "on\t"}
+	off := []string{"off", "OFF", "0", "false", "FALSE", "no", "No", " off ", "0 # a note"}
+	// not a word of a switch, or nothing: the setting's own default
+	unknown := []string{"", " ", "banana", "y", "enabled", "never", "#"}
+	for _, sw := range switches {
+		env := map[string]string{}
+		c := Conf{File: filepath.Join(t.TempDir(), "sitrep.conf"), Getenv: func(k string) string { return env[k] }}
+		for _, v := range on {
+			env[sw.name] = v
+			if !sw.get(c) {
+				t.Errorf("%s=%q is not on", sw.name, v)
+			}
+		}
+		for _, v := range off {
+			env[sw.name] = v
+			if sw.get(c) {
+				t.Errorf("%s=%q is not off", sw.name, v)
+			}
+		}
+		for _, v := range unknown {
+			env[sw.name] = v
+			if got := sw.get(c); got != sw.def {
+				t.Errorf("%s=%q is %v, want the default %v", sw.name, v, got, sw.def)
+			}
+		}
+	}
+}
+
+func TestTheReadOnlySwitchIsOnForAnythingButAKnownOffWord(t *testing.T) {
+	env := map[string]string{}
+	c := Conf{File: filepath.Join(t.TempDir(), "sitrep.conf"), Getenv: func(k string) string { return env[k] }}
+	for v, want := range map[string]bool{
+		"": false, " ": false, "off": false, "OFF": false, "0": false, "false": false, "no": false, "0 # a note": false,
+		"on": true, "1": true, "true": true, "yes": true, "1 # popup": true, "1 ": true, "y": true, "enabled": true, "banana": true,
+	} {
+		env["SITREP_TUI_READONLY"] = v
+		if got := c.TUIReadOnly(); got != want {
+			t.Errorf("SITREP_TUI_READONLY=%q is %v, want %v", v, got, want)
+		}
+	}
+}
+
+func TestASwitchInTheFileFollowsTheSameWords(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "sitrep.conf")
+	os.WriteFile(file, []byte("SITREP_TUI_MOUSE=off\nSITREP_TUI_BELL=off\nSITREP_CHECK_UPDATES=off\nSITREP_TUI_READONLY=1 # popup\n"), 0o600)
+	c := Conf{File: file, Getenv: func(string) string { return "" }}
+	if c.TUIMouse() || c.TUIBell() || c.CheckUpdates() || !c.TUIReadOnly() {
+		t.Errorf("mouse %v, bell %v, updates %v, read-only %v", c.TUIMouse(), c.TUIBell(), c.CheckUpdates(), c.TUIReadOnly())
+	}
+}

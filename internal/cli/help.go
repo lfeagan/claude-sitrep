@@ -182,10 +182,10 @@ preview and a y or n; r refreshes; ? lists the keys on every screen; esc goes ba
 x exits from a screen that has keys, and ctrl+c from anywhere.
 
 --once prints one frame as plain text and exits, --quit-on-jump leaves the dashboard after
-a good jump, for a tmux popup, --read-only (or SITREP_TUI_READONLY) turns off p, z and every
-other key that changes state, and --no-bell (or SITREP_TUI_BELL=0) stops the bell that rings
+a good jump, for a tmux popup, --read-only (or SITREP_TUI_READONLY=on) turns off p, z and every
+other key that changes state, and --no-bell (or SITREP_TUI_BELL=off) stops the bell that rings
 when a session starts needing you. --no-hints (or SITREP_TUI_HINTS=off) leaves the bottom row empty until something
-happens there, where it names the keys when it is idle. --mouse (or SITREP_TUI_MOUSE=1) makes a click select a row and
+happens there, where it names the keys when it is idle. --mouse (or SITREP_TUI_MOUSE=on) makes a click select a row and
 a double click jump, as enter does; the terminal then selects text only with shift or option held.
 `,
 	"colors": `usage: sitrep colors [--light|--dark] [--read-only]
@@ -204,7 +204,7 @@ saves a backup of the file (sitrep.conf.bak.<time>, in the state folder, before 
 changes those two lines and nothing else, through a link when sitrep.conf is one. It stops, changing
 nothing, when the file changed meanwhile. A running sitrep dash shows the change at its next
 refresh. SITREP_THEME and SITREP_COLORS in the environment win over the file, so the tool says so
-when they are set. --read-only (or SITREP_TUI_READONLY) turns off w. --light and --dark fix the
+when they are set. --read-only (or SITREP_TUI_READONLY=on) turns off w. --light and --dark fix the
 kind of terminal the preview shows, which is otherwise asked of the terminal.
 `,
 	"status": `usage: sitrep status [--tab cards|table|wall] [--width n] [-a]
