@@ -1291,3 +1291,18 @@ func TestTheKeysCanBeLeftOut(t *testing.T) {
 		t.Errorf("by default they are there: %q", got)
 	}
 }
+
+func TestTheFilterFindsASessionByTheItemsOfItsQueue(t *testing.T) {
+	s := loadFixture(t)
+	s.Sessions[1].Queue = Queue{Count: 2, Items: []string{"看一下夜间任务", "Check the CI Flake"}}
+	list, _ := shown(s, false)
+	for _, text := range []string{"夜间", "ci flake", "CHECK THE"} {
+		got := filterSessions(list, text)
+		if len(got) != 1 || got[0].ID != s.Sessions[1].ID {
+			t.Errorf("%q finds %d sessions, want the one with the item", text, len(got))
+		}
+	}
+	if got := filterSessions(list, "no such item anywhere"); len(got) != 0 {
+		t.Errorf("an item that is nowhere: %d", len(got))
+	}
+}

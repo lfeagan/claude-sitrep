@@ -90,7 +90,7 @@ func matches(x Session, text string) bool {
 	if text == "" {
 		return true
 	}
-	for _, f := range []string{x.ID, x.Alias, x.Dir, x.StateLabel, x.Objective, x.Progress, x.Now} {
+	for _, f := range append([]string{x.ID, x.Alias, x.Dir, x.StateLabel, x.Objective, x.Progress, x.Now}, x.Queue.Items...) { // the items of its queue too
 		if strings.Contains(strings.ToLower(f), text) {
 			return true
 		}
