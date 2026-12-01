@@ -16,7 +16,7 @@ sitrep config --json               the list as JSON, for scripts
 
 1. `NAME` is the full name, `SITREP_QUEUE_ITEMS`, and also without the prefix and in any case (`queue_items`), as that is what a person types. Anything else is an error that lists the closest names.
 2. `set` and `unset` change one line of `sitrep.conf`, written as `NAME=value` in the first column, as `conf.Edit` does. A name that has no line is added above the examples block. A commented example line (`# SITREP_QUEUE_NUDGE=on`) is never touched: the new line is added beside it, not over it.
-3. The answer to a change is one line that a script may read: `SITREP_QUEUE_ITEMS: 5 (default) -> 3`, and a second line when it does not take effect where the person is: `the environment sets SITREP_QUEUE_ITEMS=7 and wins; the file now says 3`. It says when the change is seen (see "When a change shows").
+3. The answer to a change is one line that a script may read: `SITREP_QUEUE_ITEMS: 5 -> 3 (file)`, and a second line when it does not take effect where the person is: `the environment sets SITREP_QUEUE_ITEMS=7 and wins; the file now says 3`. It says when the change is seen (see "When a change shows").
 4. `config` parses its own flags, which may come after the name and the value (`config set NAME 3 --dry-run`), since the flag package stops at the first argument. `config` takes no session id, never reads a transcript and never starts a process. `--json` is machine output and stays English, as `ls --json` does. The text of the answers is English, like the help and the errors of the other commands (the dashboard does not run `config`).
 
 ## One table of settings
@@ -37,7 +37,7 @@ Piece 1 of the work (before this command) gave every switch one reader, `conf.Sw
 
 Rules for `Check(name, value)`, which is the only place that decides whether a value is written:
 
-1. A number is digits only, in the row's range. The ranges are the readers': `LOG_MAX` 1-128 (0 means the default), `LOG_DAYS` 1-3650 (0 means the default), `BACKUP_WARN` 0-3650 (0 means never), `HIGHLIGHT_SECONDS` and `ATTN_FADE` have no maximum (0 turns them off or never fades), `QUEUE_ITEMS` at least 1. `DEBOUNCE` is a number of seconds with its own reader (`debounceWindow`: a bad or negative value turns it off, and more than a day is a day), so `set` takes digits only and writes what it was given.
+1. A number is digits only, in the row's range. The ranges are the readers': `LOG_MAX` 1-128 (0 means the default), `LOG_DAYS` 1-3650 (0 means the default), `BACKUP_WARN` 0-3650 (0 means never), `HIGHLIGHT_SECONDS` (0 to a day) and `ATTN_FADE` (0 to a week) have a limit of the tool, which the readers do not have (0 turns them off or never fades), `QUEUE_ITEMS` at least 1. `DEBOUNCE` is a number of seconds with its own reader (`debounceWindow`: a bad or negative value turns it off, and more than a day is a day), so `set` takes digits only and writes what it was given.
 2. A list or an enum holds only the names of the row (`SITREP_STATUS_LINES`: `objective`, `progress`, `now`, `queue`, separated by commas).
 3. A language is checked by the code that reads it (`i18n`), so that `zh_CN.UTF-8` is accepted as it is today, and a tag that the reader does not know is refused with the list that it does.
 4. A duration is what `TUIInterval` reads: seconds, or `500ms`, `5s`, `1m`, at least one second.
@@ -97,7 +97,6 @@ Nothing changes in the dashboard. If `:` ever comes back (ROADMAP, "`:` runs a s
 2. `Edit` with a list of names: a changed line, an added line above the examples block, a commented example kept, a duplicate dropped, `\r\n` kept, a link written through, and the colour tool still working with its own two names.
 3. The command: the list, `get` with and without an environment override and with a line that the reader ignores, `set`, `unset`, a value that is already set, `--dry-run`, a refused value (nothing written, no backup), `THEME` and `HUD_CMD` refused with the right hint, the answer line, `--json`.
 4. Completion: the subcommands, the names, the values of a switch, an enum and a list (with the typed prefix), nothing after the value, and `unset` offering only the names that are in the file.
-5. A scenario test in `internal/cli/testdata` for the answers, as the other commands have.
 
 ## Order of building
 

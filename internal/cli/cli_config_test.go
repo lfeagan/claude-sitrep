@@ -95,7 +95,7 @@ func TestConfigGet(t *testing.T) {
 		t.Errorf("a value that is read as the default says so: %q", out)
 	}
 	_, out, _ = runWithEnv(t, home, map[string]string{"SITREP_LOG": "off"}, "config", "get", "SITREP_LOG")
-	if !strings.HasPrefix(out, "SITREP_LOG: off (environment)\n") || !strings.Contains(out, "beats sitrep.conf, which says on") {
+	if !strings.HasPrefix(out, "SITREP_LOG: off (environment)\n") || !strings.Contains(out, `beats sitrep.conf, which says "on"`) {
 		t.Errorf("the environment: %q", out)
 	}
 	if code, _, errs := run(t, home, "config", "get", "nothing"); code != 1 || !strings.Contains(errs, `no setting named "nothing"`) {
@@ -192,7 +192,7 @@ func TestConfigSetQuotesWhatAShellWouldNotLeaveAlone(t *testing.T) {
 func TestConfigSetSaysWhenTheEnvironmentWinsAndWhenTheDashboardMustRestart(t *testing.T) {
 	home, _ := confHome(t, "")
 	_, out, _ := runWithEnv(t, home, map[string]string{"SITREP_TUI_MOUSE": "off"}, "config", "set", "tui_mouse", "on")
-	if !strings.Contains(out, "SITREP_TUI_MOUSE=off and wins") || !strings.Contains(out, "restart it") {
+	if !strings.Contains(out, `SITREP_TUI_MOUSE="off" and wins`) || !strings.Contains(out, "restart it") {
 		t.Errorf("%q", out)
 	}
 }
@@ -272,5 +272,100 @@ func TestConfigCompletion(t *testing.T) {
 	}}
 	if code := Run([]string{"__complete", "config", "unset", ""}, bad); code != 0 || out.Len() != 0 {
 		t.Errorf("a bad state folder offers nothing, and says nothing: %d %q", code, out.String())
+	}
+}
+
+func TestConfigSetToTheSameValueWrittenAnotherWayChangesNothing(t *testing.T) {
+	home, file := confHome(t, "SITREP_LOG=1\nSITREP_HIGHLIGHT_SGR=\"48;5;1\"\n")
+	for _, args := range [][]string{{"set", "log", "on"}, {"set", "highlight_sgr", "48;5;1"}} {
+		code, out, _ := run(t, home, append([]string{"config"}, args...)...)
+		if code != 0 || !strings.Contains(out, "nothing changed") || backups(t, file) != 0 {
+			t.Errorf("%v: %d %q, %d copies", args, code, out, backups(t, file))
+		}
+	}
+	if got, _ := os.ReadFile(file); string(got) != "SITREP_LOG=1\nSITREP_HIGHLIGHT_SGR=\"48;5;1\"\n" {
+		t.Errorf("the file was rewritten: %q", got)
+	}
+	// the environment wins even when nothing changes, and the person is told
+	home, _ = confHome(t, "SITREP_TUI_READONLY=off\n")
+	_, out, _ := runWithEnv(t, home, map[string]string{"SITREP_TUI_READONLY": "y"}, "config", "set", "tui_readonly", "off")
+	if !strings.Contains(out, "nothing changed") || !strings.Contains(out, `SITREP_TUI_READONLY="y" and wins`) {
+		t.Errorf("%q", out)
+	}
+}
+
+func TestConfigGetDoesNotCallAWordOfASwitchIgnored(t *testing.T) {
+	home, _ := confHome(t, "SITREP_LOG=1\nSITREP_TUI_READONLY=yes please\nSITREP_TUI_BELL=maybe\n")
+	for name, bad := range map[string]bool{"log": false, "tui_readonly": false, "tui_bell": true} {
+		_, out, _ := run(t, home, "config", "get", name)
+		if got := strings.Contains(out, "does not read as written"); got != bad {
+			t.Errorf("%s: %q", name, out)
+		}
+	}
+}
+
+func TestConfigShowsAValueFromTheFileOrTheEnvironmentWithoutItsControlCharacters(t *testing.T) {
+	home, _ := confHome(t, "SITREP_LANG=$'zh\\x1b[31m'\n")
+	_, out, _ := runWithEnv(t, home, map[string]string{"SITREP_LANG": "en"}, "config", "get", "lang")
+	if strings.ContainsRune(out, 0x1b) {
+		t.Errorf("an escape reached the terminal: %q", out)
+	}
+	_, out, _ = runWithEnv(t, home, map[string]string{"SITREP_LOG": "on\x1b[31m"}, "config", "get", "log")
+	if strings.ContainsRune(out, 0x1b) {
+		t.Errorf("an escape from the environment reached the terminal: %q", out)
+	}
+}
+
+func TestConfigSaysWhoWritesTheNamesItDoesNotSet(t *testing.T) {
+	home, _ := confHome(t, "")
+	_, _, errs := run(t, home, "config", "set", "hud_cmd", "x")
+	if !strings.Contains(errs, "sitrep setup") {
+		t.Errorf("%q", errs)
+	}
+	_, _, errs = run(t, home, "config", "get", "SITREP_STATE_DIR")
+	if !strings.Contains(errs, "environment only") {
+		t.Errorf("%q", errs)
+	}
+}
+
+func TestConfigAnswersWithWhatTheProgramWillRead(t *testing.T) {
+	home, _ := confHome(t, "")
+	_, out, _ := run(t, home, "config", "set", "lang", "zh")
+	if !strings.HasPrefix(out, "SITREP_LANG: ") || !strings.Contains(out, "-> zh-Hans (file)") {
+		t.Errorf("%q", out)
+	}
+	_, out, _ = run(t, home, "config", "set", "tui_interval", "86400")
+	if !strings.Contains(out, "-> 24h0m0s (file)") {
+		t.Errorf("%q", out)
+	}
+}
+
+func TestConfigMakesTheFileAndTheFolderWhenThereIsNone(t *testing.T) {
+	home := t.TempDir()
+	if code, out, errs := run(t, home, "config", "set", "log", "on"); code != 0 || strings.Contains(out, ".bak") {
+		t.Fatalf("%d %q %q", code, out, errs)
+	}
+	file := filepath.Join(state.Open(home).Dir, "sitrep.conf")
+	if got, _ := os.ReadFile(file); string(got) != "SITREP_LOG=on\n" || backups(t, file) != 0 {
+		t.Errorf("%q, %d copies of an empty file", got, backups(t, file))
+	}
+	if fi, _ := os.Stat(file); fi.Mode().Perm() != 0o600 {
+		t.Errorf("%v", fi.Mode())
+	}
+}
+
+func TestConfigTakesANegativeNumberAsAValueAndRefusesItByItsRange(t *testing.T) {
+	home, _ := confHome(t, "")
+	_, _, errs := run(t, home, "config", "set", "queue_items", "-1")
+	if !strings.Contains(errs, "a number from 1 to 1000") {
+		t.Errorf("%q", errs)
+	}
+}
+
+func TestConfigShowsNoneForAnEmptyValue(t *testing.T) {
+	home, _ := confHome(t, "")
+	_, out, _ := run(t, home, "config", "get", "colors")
+	if out != "SITREP_COLORS: (none) (default)\n" {
+		t.Errorf("%q", out)
 	}
 }

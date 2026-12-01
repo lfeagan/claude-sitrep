@@ -86,6 +86,9 @@ func (c Conf) HighlightSGR() string {
 	return v
 }
 
+// SwitchWord is switchWord for a caller that checks what a file holds: on, and whether the value is a word of a switch.
+func SwitchWord(v string) (on, known bool) { return switchWord(v) }
+
 // switchWord reads one word of a switch: on, 1, true and yes are on, and off, 0, false and no are off, in any case. Only the first word of
 // the value counts, so that "1 # a note" is 1. known is false for every other value, and for none.
 func switchWord(v string) (on, known bool) {

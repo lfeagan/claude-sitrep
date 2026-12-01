@@ -93,7 +93,7 @@ var Settings = []Setting{
 	num("SITREP_LOG_DAYS", 1, 3650, conf.DefaultLogDays, conf.Conf.LogDays),
 	sw("SITREP_QUEUE_NUDGE", "off", false, conf.Conf.QueueNudge),
 	num("SITREP_BACKUP_WARN", 0, 3650, 2, conf.Conf.BackupWarnDays),
-	{Name: "SITREP_LANG", Kind: Language, Default: "from the locale", Restart: true, Read: func(c conf.Conf) string {
+	{Name: "SITREP_LANG", Kind: Language, Default: "", Restart: true, Read: func(c conf.Conf) string {
 		return i18n.Choose(func(n string) string {
 			if n == "SITREP_LANG" {
 				return c.Get(n)
@@ -101,11 +101,11 @@ var Settings = []Setting{
 			return os.Getenv(n)
 		})
 	}},
-	{Name: "SITREP_SUMMARY_LANG", Kind: Tag, Default: "the language of your messages", Read: func(c conf.Conf) string {
+	{Name: "SITREP_SUMMARY_LANG", Kind: Tag, Default: "", Read: func(c conf.Conf) string {
 		if t, ok := ParseTag(c.Get("SITREP_SUMMARY_LANG")); ok {
 			return t
 		}
-		return "the language of your messages"
+		return ""
 	}},
 }
 
