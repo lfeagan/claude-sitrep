@@ -1199,57 +1199,70 @@ func helpStep(key string, height int) (int, bool) {
 
 // helpLines is the key list: the keys, what the tabs show, and what the colours mean, wrapped and cut to the width.
 func helpLines(width int, readOnly bool) []string {
-	lines := []string{
-		" Marks and colours (default theme)",
-		"",
-		"  ┃ ● pink-red  Claude has stopped and the next move is yours, until you reply",
-		"                the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays",
-		"  ○             snoozed: waiting, but you said it can wait",
-		"  ▶ │           the selected session: an arrow and a rail down its card",
-		"  ┃ grey        the session changed in the last minute (a · without colour)",
-		"  ┃ dim grey    any other session: the bracket shows where its card is",
-		"  idle?        working, but quiet for 10 minutes: it may have been interrupted",
-		"",
-		" Keys",
-		"",
-		"  j, k, gg, G, ctrl+d, ctrl+u    move the selection (the \u25b6 arrow and bar)",
-		"  arrows, home, end, pgup, pgdn  the same, as in vi and top",
-		"  enter                          jump to its tmux pane or cmux surface",
-		"  y, Y                           copy the id, or its claude --resume command",
-		"  v, space                       the selected session in full (esc closes; q, i: queues)",
-		"  tab, shift+tab, h, l           switch tab (left and right too)",
-		"  h, l, j, k, arrows             on the Wall: the tile left, right, above, below",
-		"                                 (left of the first and right of the last: the tab)",
-		"  1-9                            take that inbox item into the selected session",
-		"  .                              show or hide ended sessions",
-		"  s                              cycle the sort of the Cards or the Table, or the Wall's tile size",
-		"  /                              filter the sessions; enter keeps it, esc clears it",
-		"  ctrl+u, ctrl+w                 in a line you type: clear it, or its last word",
-		"  i, q                           the inbox, or the session's queue; in a queue, the other one",
-		"  o, enter, dd, K J T            add, edit, remove (asks), move up, down, top",
-		"  t, P, U, m                     take an inbox item; pin, unpin; m sends it on",
-		"  n                              name the selected session (an alias); empty clears it",
-		"  z                              snooze it until it changes; z again ends it",
-		"  C                              choose the colours: a preview, a picker, and a write to sitrep.conf",
-		"  p                              prune the sessions that are gone (asks first)",
-		"  r                              refresh now",
-		"  ?                              this list, from any screen",
-		"  :q, ctrl+c                     quit (:q on the tabs; ctrl+c anywhere); esc goes back",
-		"",
-		" Tabs",
-		"",
-		"  Cards   every session as a block: Objective, Progress, Now and the queue",
-		"  Table   a summary line, then one line per session (CTX: context left)",
-		"  Wall    the sessions as tiles of one size, many to a screen, those that need you first",
+	t := i18n.T
+	// a row is a key (or a word) and what it does, with lines that carry on; the keys stay as they are typed
+	type row struct {
+		key, desc string
+		more      string
+		writes    bool // the key changes state, so a read-only dashboard does not list it
 	}
-	if readOnly { // the keys that change state are off, so they are not listed
-		kept := lines[:0]
-		for _, l := range lines {
-			if !strings.HasPrefix(l, "  p ") && !strings.HasPrefix(l, "  z ") && !strings.HasPrefix(l, "  t, P, U") && !strings.HasPrefix(l, "  o, enter, dd") && !strings.HasPrefix(l, "  n ") && !strings.HasPrefix(l, "  1-9") {
-				kept = append(kept, l)
+	section := func(title string, keyW int, rows []row) []string {
+		out := []string{title, ""}
+		for _, r := range rows {
+			if readOnly && r.writes {
+				continue
+			}
+			out = append(out, "  "+padRight(r.key, keyW)+"  "+r.desc)
+			if r.more != "" {
+				out = append(out, strings.Repeat(" ", keyW+4)+r.more)
 			}
 		}
-		lines = append(kept[:len(kept):len(kept)], "", "This dashboard is read-only.")
+		return out
+	}
+	marks := []row{
+		{t("help.m.attn.key"), t("help.m.attn"), t("help.m.attn.more"), false},
+		{"○", t("help.m.snoozed"), "", false},
+		{"▶ │", t("help.m.selected"), "", false},
+		{t("help.m.recent.key"), t("help.m.recent"), "", false},
+		{t("help.m.other.key"), t("help.m.other"), "", false},
+		{stateWord("idle?"), t("help.m.idle"), "", false},
+	}
+	keys := []row{
+		{"j, k, gg, G, ctrl+d, ctrl+u", t("help.k.move"), "", false},
+		{"arrows, home, end, pgup, pgdn", t("help.k.arrows"), "", false},
+		{"enter", t("help.k.enter"), "", false},
+		{"y, Y", t("help.k.copy"), "", false},
+		{"v, space", t("help.k.view"), "", false},
+		{"tab, shift+tab, h, l", t("help.k.tabs"), "", false},
+		{"h, l, j, k, arrows", t("help.k.wall"), t("help.k.wall.more"), false},
+		{"1-9", t("help.k.take"), "", true},
+		{".", t("help.k.ended"), "", false},
+		{"s", t("help.k.sort"), "", false},
+		{"/", t("help.k.filter"), "", false},
+		{"ctrl+u, ctrl+w", t("help.k.line"), "", false},
+		{"i, q", t("help.k.queues"), "", false},
+		{"o, enter, dd, K J T", t("help.k.edit"), "", true},
+		{"t, P, U, m", t("help.k.send"), "", true},
+		{"n", t("help.k.name"), "", true},
+		{"z", t("help.k.snooze"), "", true},
+		{"C", t("help.k.colours"), "", false},
+		{"p", t("help.k.prune"), "", true},
+		{"r", t("help.k.refresh"), "", false},
+		{"?", t("help.k.help"), "", false},
+		{":q, ctrl+c", t("help.k.quit"), "", false},
+	}
+	tabs := []row{
+		{tabName(tabCards), t("help.t.cards"), "", false},
+		{tabName(tabTable), t("help.t.table"), "", false},
+		{tabName(tabWall), t("help.t.wall"), "", false},
+	}
+	lines := section(t("help.title.marks"), 12, marks)
+	lines = append(lines, "")
+	lines = append(lines, section(t("help.title.keys"), 29, keys)...)
+	lines = append(lines, "")
+	lines = append(lines, section(t("help.title.tabs"), 6, tabs)...)
+	if readOnly {
+		lines = append(lines, "", t("help.readonly"))
 	}
 	lines = helpWrap(lines, width)
 	for i, l := range lines {
@@ -1258,7 +1271,6 @@ func helpLines(width int, readOnly bool) []string {
 	return lines
 }
 
-// helpScreen shows the key list from line scroll on, in the room the screen has.
 func helpScreen(width, height int, readOnly bool, scroll int, th Theme) string {
 	lines := helpLines(width, readOnly)
 	hint := " keys   any key closes this list"

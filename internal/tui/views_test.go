@@ -1426,3 +1426,42 @@ func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
 		prev = text
 	}
 }
+
+func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
+	defer i18n.Use("en")
+	for _, tag := range []string{"en", "zh-Hans"} {
+		i18n.Use(tag)
+		for _, w := range []int{40, 60, 80, 120} {
+			for _, ro := range []bool{false, true} {
+				lines := helpLines(w, ro)
+				out := strings.Join(lines, "\n")
+				if strings.Contains(out, "help.") {
+					t.Errorf("%s %d: a key shows on the screen:\n%s", tag, w, out)
+				}
+				for _, l := range lines {
+					if ansi.StringWidth(l) > w {
+						t.Errorf("%s %d: a line is wider than the screen: %q", tag, w, l)
+					}
+				}
+				for _, key := range []string{"gg", "ctrl+d", ":q, ctrl+c", "shift+tab"} { // the keys are typed as they are, in every language
+					if w >= 60 && !strings.Contains(out, key) {
+						t.Errorf("%s %d: the key %s is missing", tag, w, key)
+					}
+				}
+				if ro && strings.Contains(out, "1-9") {
+					t.Errorf("%s %d: a read-only dashboard lists a key that changes state", tag, w)
+				}
+			}
+		}
+	}
+	i18n.Use("zh-Hans")
+	out := strings.Join(helpLines(100, false), "\n")
+	for _, want := range []string{"键位", "标签页", "标记与颜色", "筛选会话", "可能空闲"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("no %q:\n%s", want, out)
+		}
+	}
+	if ro := strings.Join(helpLines(100, true), "\n"); !strings.Contains(ro, "此看板为只读。") {
+		t.Errorf("read-only in Chinese:\n%s", ro)
+	}
+}
