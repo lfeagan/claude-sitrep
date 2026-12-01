@@ -257,5 +257,8 @@
   "dhint.scroll": "space/b scroll",
   "dhint.ends": "gg/G ends",
   "dhint.copy": "y copy id",
-  "dhint.lines": "lines {a}-{b} of {c}"
+  "dhint.lines": "lines {a}-{b} of {c}",
+  "help.m.attn.key.role": "┃ ● needs you",
+  "help.m.recent.key.role": "┃ recent",
+  "help.m.other.key.role": "┃ other"
 }

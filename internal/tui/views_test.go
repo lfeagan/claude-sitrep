@@ -1465,3 +1465,38 @@ func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 		t.Errorf("read-only in Chinese:\n%s", ro)
 	}
 }
+
+func TestTheHelpLegendIsDrawnInTheColoursOfTheMarks(t *testing.T) {
+	th := newTheme(true, "48;5;238")
+	th.Stock = true
+	out := strings.Join(helpLinesFor(100, false, th), "\n")
+	for _, c := range []struct {
+		style Theme
+		word  string
+		sgr   string
+	}{{th, "pink-red", sgrOf(th.Need)}, {th, "dim grey", sgrOf(th.Quiet)}} {
+		i := strings.Index(out, c.word)
+		if i < 0 || c.sgr == "" || !strings.Contains(out[max(i-30, 0):i], c.sgr) {
+			t.Errorf("%s is drawn in its colour %q: %q", c.word, c.sgr, out[max(i-30, 0):i+len(c.word)])
+		}
+	}
+	if !strings.Contains(out, sgrOf(th.Snooze)+"○") || !strings.Contains(out, sgrOf(th.Recent)) {
+		t.Errorf("the snoozed and recent marks have their colours:\n%s", out)
+	}
+	// a theme that is not the stock one does not call its colours pink-red
+	th.Stock = false
+	other := ansi.Strip(strings.Join(helpLinesFor(100, false, th), "\n"))
+	if strings.Contains(other, "pink-red") || strings.Contains(other, "dim grey") || !strings.Contains(other, "┃ ● needs you") || !strings.Contains(other, "┃ recent") {
+		t.Errorf("another theme names what the mark is for:\n%s", other)
+	}
+	// without colour the words are the words, in the stock theme
+	if plain := strings.Join(helpLines(100, false), "\n"); strings.Contains(plain, "\x1b") || !strings.Contains(plain, "pink-red") {
+		t.Errorf("the plain legend:\n%s", plain)
+	}
+	// the colours never change the width of a line or where the text starts
+	for _, l := range helpLinesFor(80, false, th) {
+		if ansi.StringWidth(l) > 80 {
+			t.Errorf("a line is too wide: %q", l)
+		}
+	}
+}

@@ -873,6 +873,7 @@ func (m model) staleSecs() int {
 
 func (m model) View() tea.View {
 	theme := themeFor(m.isDark, m.snap.Settings)
+	theme.Stock = (m.snap.Settings.Theme == "" || m.snap.Settings.Theme == "default") && m.snap.Settings.Colors == "" && m.snap.Settings.HighlightSGR == ""
 	body := i18n.T("cluster.waiting")
 	switch {
 	case m.prune != pruneNone:

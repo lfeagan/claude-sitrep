@@ -127,6 +127,9 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.attn.key` | ┃ ● pink-red | ┃ ● 粉红 | The marks and colours, with the colour name in the first column. | |
 | `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude 已停下，轮到你了，直到你回复 | The marks and colours, with the colour name in the first column. | |
 | `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | 10 分钟后竖条逐渐变淡（SITREP_ATTN_FADE）；● 保留 | The marks and colours, with the colour name in the first column. | |
+| `help.m.attn.key.role` | ┃ ● needs you | ┃ ● 需要你 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
+| `help.m.recent.key.role` | ┃ recent | ┃ 最近 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
+| `help.m.other.key.role` | ┃ other | ┃ 其他 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
 | `help.m.snoozed` | snoozed: waiting, but you said it can wait | 已暂缓：仍在等待，但你说可以等 | The marks and colours, with the colour name in the first column. | |
 | `help.m.selected` | the selected session: an arrow and a rail down its card | 当前选中的会话：一个箭头，和卡片旁的竖线 | The marks and colours, with the colour name in the first column. | |
 | `help.m.recent.key` | ┃ grey | ┃ 灰色 | The marks and colours, with the colour name in the first column. | |

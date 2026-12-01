@@ -251,5 +251,8 @@
   "dhint.scroll": "space/b 滚动",
   "dhint.ends": "gg/G 首尾",
   "dhint.copy": "y 复制 id",
-  "dhint.lines": "第 {a}-{b} 行，共 {c} 行"
+  "dhint.lines": "第 {a}-{b} 行，共 {c} 行",
+  "help.m.attn.key.role": "┃ ● 需要你",
+  "help.m.recent.key.role": "┃ 最近",
+  "help.m.other.key.role": "┃ 其他"
 }

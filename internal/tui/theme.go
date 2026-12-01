@@ -22,12 +22,13 @@ type Theme struct {
 	Dull                           lipgloss.Style // a session that has needed the user for long: the needs-you colour, weakened
 	HasDull                        bool
 	Plain                          bool
+	Stock                          bool // the default theme with no colour changed: the help may name its colours (pink-red), as they are true
 	Mono                           bool // the mono theme: no colours, so marks carry the meaning
 }
 
 func plainTheme() Theme {
 	s := lipgloss.NewStyle()
-	return Theme{Tab: s, TabActive: s, Rule: s, Label: s, Head: s, Need: s, Fade: s, Recent: s, RecentWord: s, Quiet: s, Dim: s, Err: s, Status: s, StatusKey: s, Hot: s, Attn: s, Warn: s, Snooze: s, Plain: true}
+	return Theme{Tab: s, TabActive: s, Rule: s, Label: s, Head: s, Need: s, Fade: s, Recent: s, RecentWord: s, Quiet: s, Dim: s, Err: s, Status: s, StatusKey: s, Hot: s, Attn: s, Warn: s, Snooze: s, Plain: true, Stock: true}
 }
 
 // palette is the colours a theme is made of, each as a light and a dark value: a hex colour or the number of a terminal colour.

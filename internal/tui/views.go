@@ -1195,7 +1195,11 @@ func helpStep(key string, height int) (int, bool) {
 }
 
 // helpLines is the key list: the keys, what the tabs show, and what the colours mean, wrapped and cut to the width.
-func helpLines(width int, readOnly bool) []string {
+func helpLines(width int, readOnly bool) []string { return helpLinesFor(width, readOnly, plainTheme()) }
+
+// helpLinesFor is helpLines with the marks drawn in the colours that the theme gives them, so that the legend shows what the screen shows.
+// The colour names (pink-red, grey) are said only when they are true, in the default theme; another theme says what the mark is for.
+func helpLinesFor(width int, readOnly bool, th Theme) []string {
 	t := i18n.T
 	// a row is a key (or a word) and what it does, with lines that carry on; the keys stay as they are typed
 	type row struct {
@@ -1216,12 +1220,18 @@ func helpLines(width int, readOnly bool) []string {
 		}
 		return out
 	}
+	name := func(key string) string { // the colour's name where it is true, else what the mark is for
+		if th.Stock {
+			return t(key)
+		}
+		return t(key + ".role")
+	}
 	marks := []row{
-		{t("help.m.attn.key"), t("help.m.attn"), t("help.m.attn.more"), false},
-		{"○", t("help.m.snoozed"), "", false},
-		{"▶ │", t("help.m.selected"), "", false},
-		{t("help.m.recent.key"), t("help.m.recent"), "", false},
-		{t("help.m.other.key"), t("help.m.other"), "", false},
+		{th.Need.Render(name("help.m.attn.key")), t("help.m.attn"), t("help.m.attn.more"), false},
+		{th.Snooze.Render("○"), t("help.m.snoozed"), "", false},
+		{th.Rule.Render("▶ │"), t("help.m.selected"), "", false},
+		{th.Recent.Render(name("help.m.recent.key")), t("help.m.recent"), "", false},
+		{th.Quiet.Render(name("help.m.other.key")), t("help.m.other"), "", false},
 		{stateWord("idle?"), t("help.m.idle"), "", false},
 	}
 	keys := []row{
@@ -1269,7 +1279,7 @@ func helpLines(width int, readOnly bool) []string {
 }
 
 func helpScreen(width, height int, readOnly bool, scroll int, th Theme) string {
-	lines := helpLines(width, readOnly)
+	lines := helpLinesFor(width, readOnly, th)
 	hint := " keys   any key closes this list"
 	if height > 0 {
 		room := max(height-1, 0)
