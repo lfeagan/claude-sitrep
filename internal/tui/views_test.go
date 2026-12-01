@@ -1414,6 +1414,45 @@ func TestTheWordsOnTheScreenFollowTheLanguageInUse(t *testing.T) {
 	}
 }
 
+func TestTheJapaneseWordsFitTheScreenAtEverySize(t *testing.T) {
+	defer i18n.Use("en")
+	s := loadFixture(t)
+	i18n.Use("ja")
+	for _, c := range []struct {
+		tab  int
+		want []string
+	}{
+		{tabCards, []string{"カード", "表", "タイル", "目的：", "進捗：", "現在：", "要対応", "終了"}},
+		{tabTable, []string{"ディレクトリ", "状態", "キュー", "現在", "並び順：", "受信トレイ 3"}},
+		{tabWall, []string{"タイル", "移動"}},
+	} {
+		out := render(s, c.tab, "", viewOpts{Width: 120, Height: 30, Theme: plainTheme()})
+		for _, w := range c.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("tab %d: no %q:\n%s", c.tab, w, out)
+			}
+		}
+		for _, leak := range []string{"tab.", "hint.", "cluster.", "col.", "label.", "sort.", "state."} {
+			if strings.Contains(out, leak) {
+				t.Errorf("tab %d: a key shows on the screen (%s):\n%s", c.tab, leak, out)
+			}
+		}
+		for _, w := range []int{40, 60, 80, 120} {
+			for _, l := range strings.Split(render(s, c.tab, "", viewOpts{Width: w, Height: 30, Theme: plainTheme()}), "\n") {
+				if ansi.StringWidth(l) > w {
+					t.Errorf("tab %d, %d wide: a line is wider than the screen: %q", c.tab, w, l)
+				}
+			}
+		}
+	}
+	if got := stateText(Session{StateLabel: "idle? 12m", Running: true}); got != "アイドル？ 12m" {
+		t.Errorf("%q", got)
+	}
+	if got := stateText(Session{StateLabel: "waiting 3m", Running: true, NeedsInput: true}); got != "● 待機中 3m" {
+		t.Errorf("%q", got)
+	}
+}
+
 // A wider window never shows less text than a narrower one: the label column grows only where the loss is a small part of the line, and the
 // text of a card gets no narrower by more than a tenth at a step.
 func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
@@ -1430,7 +1469,7 @@ func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
 
 func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	defer i18n.Use("en")
-	for _, tag := range []string{"en", "zh-Hans"} {
+	for _, tag := range []string{"en", "ja", "zh-Hans"} {
 		i18n.Use(tag)
 		for _, w := range []int{40, 60, 80, 120} {
 			for _, ro := range []bool{false, true} {
@@ -1455,8 +1494,15 @@ func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 			}
 		}
 	}
-	i18n.Use("zh-Hans")
+	i18n.Use("ja")
 	out := strings.Join(helpLines(100, false), "\n")
+	for _, want := range []string{"キー", "タブ", "印と色", "セッションを絞り込む", "アイドル"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("no %q:\n%s", want, out)
+		}
+	}
+	i18n.Use("zh-Hans")
+	out = strings.Join(helpLines(100, false), "\n")
 	for _, want := range []string{"键位", "标签页", "标记与颜色", "筛选会话", "可能空闲"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q:\n%s", want, out)
