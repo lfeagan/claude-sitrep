@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/mattn/go-runewidth"
+	"github.com/rivo/uniseg"
 )
 
 // Text has had its control (Cc, including C1) and format (Cf, including bidi) characters removed. The field is private, so no other package
@@ -46,11 +47,43 @@ func valid(s string) string {
 	return b.String()
 }
 
-// cut keeps at most max runes; a max below 1 means no limit.
+// cut keeps at most max runes, ending between grapheme clusters, so that it never separates an accent, a skin-tone modifier or a flag's
+// second half from its base: the result can be a few runes short of max. A first cluster that is longer than max is cut inside, so the
+// limit always holds. A max below 1 means no limit.
 func cut(s string, max int) string {
-	if max < 1 {
+	if max < 1 || len(s) <= max {
 		return s
 	}
+	ascii := true
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			ascii = false
+			break
+		}
+	}
+	if ascii {
+		return s[:max]
+	}
+	n, end := 0, 0
+	rest, state := s, -1
+	for rest != "" {
+		var cluster string
+		cluster, rest, _, state = uniseg.FirstGraphemeClusterInString(rest, state)
+		c := utf8.RuneCountInString(cluster)
+		if n+c > max {
+			if end == 0 {
+				return cutRunes(s, max)
+			}
+			return s[:end]
+		}
+		n += c
+		end += len(cluster)
+	}
+	return s
+}
+
+// cutRunes keeps at most max runes (max is at least 1).
+func cutRunes(s string, max int) string {
 	n := 0
 	for i := range s {
 		if n == max {
@@ -99,12 +132,13 @@ func Clean(s string, max int) Text {
 }
 
 // CleanMarked is Clean that ends in an ellipsis, within max characters, when it had to cut, so that a reader can tell the text is not whole.
+// The mark follows the length of the text before the cut, not of what the cut left, since a cut between clusters can leave fewer than max.
 func CleanMarked(s string, max int) Text {
-	t := Clean(s, max+1)
-	if max < 2 || utf8.RuneCountInString(t.s) <= max {
-		return Clean(s, max)
+	line := strings.TrimRight(flat(head(s, max+1)), " ")
+	if max < 2 || utf8.RuneCountInString(line) <= max {
+		return Text{cut(line, max)}
 	}
-	return Text{strings.TrimRight(cut(t.s, max-1), " ") + "…"}
+	return Text{strings.TrimRight(cut(line, max-1), " ") + "…"}
 }
 
 // Sane is Clean without the trailing-space trim, for the hook's own fields.
