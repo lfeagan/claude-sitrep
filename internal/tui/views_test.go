@@ -1567,3 +1567,24 @@ func TestSCyclesTheCardSizesAndComesBackToWhatFits(t *testing.T) {
 		t.Errorf("s sorts and keeps the size: size %d, sort %d", m.cardSize, m.cardsBy)
 	}
 }
+
+func TestTheCountOfWhatNeedsYouIsBoldAndOldDataIsRedInEveryLanguage(t *testing.T) {
+	defer i18n.Use("en")
+	s := loadFixture(t)
+	th := newTheme(true, "48;5;238")
+	for _, tag := range i18n.Shipped {
+		i18n.Use(tag)
+		need, stale := i18n.T("cluster.need", "n", 1), staleText(12)
+		top := topRow(s, tabCards, viewOpts{Width: 140, Theme: th, StaleSecs: 12})[0]
+		i, j := strings.Index(top, need), strings.Index(top, stale)
+		if i < 0 || j < 0 {
+			t.Fatalf("%s: the row lacks %q or %q: %q", tag, need, stale, top)
+		}
+		if !strings.Contains(top[:i], "\x1b[1;") && !strings.Contains(top[:i], "\x1b[1m") {
+			t.Errorf("%s: the count of what needs you is not bold: %q", tag, top)
+		}
+		if got := th.Err.Render(stale); !strings.Contains(top, got) {
+			t.Errorf("%s: old data is not in the error style %q: %q", tag, got, top)
+		}
+	}
+}

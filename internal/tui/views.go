@@ -896,6 +896,22 @@ func newlyEndedWithItems(prev, next Snapshot) (sessions, items int, first Sessio
 type clusterItem struct {
 	sep, text string
 	prio      int
+	kind      clusterKind // what the item is, for its style; the style never comes from searching the text, which is in the language in use
+}
+
+// clusterKind is what a cluster item says, for the style it is drawn in.
+type clusterKind int
+
+const (
+	kindPlain clusterKind = iota
+	kindNeed              // the sessions that need the user: in bold
+	kindStale             // the age of the data on screen: in the error color
+)
+
+// clusterSpan is where an item of a kind is in the text that fitCluster made: byte offsets, from and up to.
+type clusterSpan struct {
+	from, to int
+	kind     clusterKind
 }
 
 // staleText says how old the data on screen is.
@@ -916,27 +932,27 @@ func clusterItems(s Snapshot, tab, stale int) []clusterItem {
 	r, _, _, _, e := counts(s)
 	var out []clusterItem
 	if n := needYou(s); n > 0 {
-		out = append(out, clusterItem{"", i18n.T("cluster.need", "n", n), 0})
+		out = append(out, clusterItem{"", i18n.T("cluster.need", "n", n), 0, kindNeed})
 	}
 	sep := ""
 	if len(out) > 0 {
 		sep = "   "
 	}
-	out = append(out, clusterItem{sep, i18n.T("cluster.running", "n", r), 2})
+	out = append(out, clusterItem{sep, i18n.T("cluster.running", "n", r), 2, kindPlain})
 	if e > 0 {
-		out = append(out, clusterItem{", ", i18n.T("cluster.ended", "n", e), 3})
+		out = append(out, clusterItem{", ", i18n.T("cluster.ended", "n", e), 3, kindPlain})
 	}
 	if stale > 0 { // old data is the one thing that makes the counts untrue, so it outranks them
-		out = append(out, clusterItem{"   ", staleText(stale), 1})
+		out = append(out, clusterItem{"   ", staleText(stale), 1, kindStale})
 	}
 	if n := s.Inbox.Count; n > 0 && tab != tabCards { // the Cards have the inbox in a block of their own
-		out = append(out, clusterItem{"   ", i18n.T("cluster.inbox", "n", n), 4})
+		out = append(out, clusterItem{"   ", i18n.T("cluster.inbox", "n", n), 4, kindPlain})
 	}
 	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
-		out = append(out, clusterItem{"   ", i18n.T("cluster.stranded", "n", n), 5})
+		out = append(out, clusterItem{"   ", i18n.T("cluster.stranded", "n", n), 5, kindPlain})
 	}
 	if b := s.Backup; b != nil && b.Stale { // the nightly job may have stopped
-		out = append(out, clusterItem{"   ", i18n.T("cluster.backup", "n", b.Age/86400), 6})
+		out = append(out, clusterItem{"   ", i18n.T("cluster.backup", "n", b.Age/86400), 6, kindPlain})
 	}
 	return out
 }
@@ -944,6 +960,12 @@ func clusterItems(s Snapshot, tab, stale int) []clusterItem {
 // fitCluster joins the items that fit in width columns: whole ones, the most important first, drawn in their own order. None when the
 // most important does not fit.
 func fitCluster(items []clusterItem, width int) string {
+	text, _ := fitClusterSpans(items, width)
+	return text
+}
+
+// fitClusterSpans is fitCluster, and where the items of a kind are in the text.
+func fitClusterSpans(items []clusterItem, width int) (string, []clusterSpan) {
 	order := make([]int, len(items))
 	for i := range order {
 		order[i] = i
@@ -955,21 +977,25 @@ func fitCluster(items []clusterItem, width int) string {
 			keep[i] = true
 		}
 		out := ""
+		var spans []clusterSpan
 		for i, it := range items {
 			if !keep[i] {
 				continue
 			}
-			if out == "" {
-				out = it.text
-			} else {
-				out += it.sep + it.text
+			if out != "" {
+				out += it.sep
+			}
+			from := len(out)
+			out += it.text
+			if it.kind != kindPlain {
+				spans = append(spans, clusterSpan{from, len(out), it.kind})
 			}
 		}
 		if ansi.StringWidth(out) <= width {
-			return out
+			return out, spans
 		}
 	}
-	return ""
+	return "", nil
 }
 
 // shortSummary is the cluster in full: the counts, and what is not normal.
@@ -1076,9 +1102,9 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 			}
 		}
 	}
-	text := fitCluster(clusterItems(s, tab, o.StaleSecs), room-2) // two spaces round the counts
-	if o.NoData {                                                 // there are no counts yet, and a 0 would be said as if it were known
-		text = i18n.T("cluster.waiting")
+	text, spans := fitClusterSpans(clusterItems(s, tab, o.StaleSecs), room-2) // two spaces round the counts
+	if o.NoData {                                                             // there are no counts yet, and a 0 would be said as if it were known
+		text, spans = i18n.T("cluster.waiting"), nil
 		if ansi.StringWidth(text)+2 > room {
 			text = ""
 		}
@@ -1088,26 +1114,27 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 	}
 	bar[0] += o.Theme.Rule.Render(sep) + demo
 	if text != "" {
-		bar[0] += styledCluster(text, o.Theme)
+		bar[0] += styledCluster(text, spans, o.Theme)
 	}
 	return bar
 }
 
-// styledCluster draws the counts on the accent, with only `need you` in bold, so that nothing else on the row looks like an alert, and old
-// data in the error colour.
-func styledCluster(text string, th Theme) string {
+// styledCluster draws the counts on the accent, with only the sessions that need you in bold, so that nothing else on the row looks like an
+// alert, and old data in the error color. Which items those are comes from the spans, and never from the words, which are in the language in
+// use.
+func styledCluster(text string, marks []clusterSpan, th Theme) string {
 	pad := " " + text + " "
 	type span struct {
 		from, to int
 		st       lipgloss.Style
 	}
 	var spans []span
-	if i := strings.Index(pad, "need you"); !th.Plain && strings.HasPrefix(text, "● ") && i > 0 {
-		spans = append(spans, span{0, i + len("need you"), th.Status.Bold(true)})
-	}
-	if i := strings.Index(pad, "! data "); i >= 0 {
-		if j := strings.Index(pad[i:], " old"); j >= 0 {
-			spans = append(spans, span{i, i + j + len(" old"), th.Err})
+	for _, m := range marks {
+		switch {
+		case m.kind == kindNeed && !th.Plain:
+			spans = append(spans, span{0, m.to + 1, th.Status.Bold(true)}) // from the pad, so the bar is bold from its first column
+		case m.kind == kindStale:
+			spans = append(spans, span{m.from + 1, m.to + 1, th.Err})
 		}
 	}
 	sort.Slice(spans, func(a, b int) bool { return spans[a].from < spans[b].from })
@@ -1342,11 +1369,11 @@ func render(s Snapshot, tab int, errText string, o viewOpts) string {
 		if errText != "" {
 			return statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.NoHints, o.Theme)
 		}
-		text := fitCluster(clusterItems(s, tab, o.StaleSecs), max(o.Width-2, 0))
+		text, spans := fitClusterSpans(clusterItems(s, tab, o.StaleSecs), max(o.Width-2, 0))
 		if o.NoData {
-			text = i18n.T("cluster.waiting")
+			text, spans = i18n.T("cluster.waiting"), nil
 		}
-		return ansi.Truncate(styledCluster(text, o.Theme), max(o.Width, 1), "")
+		return ansi.Truncate(styledCluster(text, spans, o.Theme), max(o.Width, 1), "")
 	}
 	bar := topRow(s, tab, o)
 	bodyOpts := o
