@@ -13,7 +13,6 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
-	"golang.org/x/text/language"
 )
 
 // Kind says how a value is written and checked.
@@ -102,7 +101,7 @@ var Settings = []Setting{
 		})
 	}},
 	{Name: "SITREP_SUMMARY_LANG", Kind: Tag, Default: "", Read: func(c conf.Conf) string {
-		if t, ok := ParseTag(c.Get("SITREP_SUMMARY_LANG")); ok {
+		if t, ok := conf.ParseLanguageTag(c.Get("SITREP_SUMMARY_LANG")); ok {
 			return t
 		}
 		return ""
@@ -142,20 +141,6 @@ func Suggest(name string) []string {
 		}
 	}
 	return out
-}
-
-// ParseTag is the canonical form of a language tag for the summaries (en, ja, zh-Hans, pt-BR), and whether s was one. The summarizer reads it
-// the same way.
-func ParseTag(s string) (string, bool) {
-	s = strings.TrimSpace(s)
-	if s == "" || len(s) > 35 {
-		return "", false
-	}
-	t, err := language.Parse(s)
-	if err != nil || t == language.Und {
-		return "", false
-	}
-	return t.String(), true
 }
 
 var localeRE = regexp.MustCompile(`^[A-Za-z]{1,8}([_-][A-Za-z0-9]{1,8})*([.@][A-Za-z0-9_-]{1,32})?$`)
@@ -219,7 +204,7 @@ func (s Setting) Check(value string) error {
 			return fmt.Errorf("%s has no catalog for %q; it has %s", s.Name, value, strings.Join(i18n.Shipped, " and "))
 		}
 	case Tag:
-		if _, ok := ParseTag(value); !ok {
+		if _, ok := conf.ParseLanguageTag(value); !ok {
 			return fmt.Errorf("%s is a language tag such as en, ja, zh-Hans or pt-BR", s.Name)
 		}
 	}

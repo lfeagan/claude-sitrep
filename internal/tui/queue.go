@@ -210,7 +210,7 @@ func (m model) editCheck(qid, target string) string {
 			return whyText("gone")
 		case !x.Running:
 			return whyText("ended", "name", x.Label())
-		case !idRe.MatchString(x.ID):
+		case !state.ValidID(x.ID):
 			return whyText("unusual_id")
 		}
 	}
@@ -420,7 +420,7 @@ func (m model) moveOpen() (tea.Model, tea.Cmd) {
 		dests = append(dests, moveDest{id: "inbox", label: "Inbox"})
 	}
 	for _, x := range m.snap.Sessions {
-		if x.Running && x.ID != qid && idRe.MatchString(x.ID) {
+		if x.Running && x.ID != qid && state.ValidID(x.ID) {
 			dests = append(dests, moveDest{id: x.ID, label: x.Label() + "  " + x.Dir})
 		}
 	}
@@ -553,7 +553,7 @@ func (m model) aliasCheck(x *Session) string {
 		return whyText("refreshing")
 	case m.readOnly:
 		return whyText("readonly")
-	case !idRe.MatchString(x.ID):
+	case !state.ValidID(x.ID):
 		return whyText("unusual_id")
 	}
 	return ""

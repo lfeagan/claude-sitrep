@@ -477,3 +477,16 @@ func TestASwitchInTheFileFollowsTheSameWords(t *testing.T) {
 		t.Errorf("mouse %v, bell %v, updates %v, read-only %v", c.TUIMouse(), c.TUIBell(), c.CheckUpdates(), c.TUIReadOnly())
 	}
 }
+
+func TestParseLanguageTag(t *testing.T) {
+	for in, want := range map[string]string{"ja": "ja", "pt-BR": "pt-BR", "pt_br": "pt-BR", "zh-Hans": "zh-Hans", " ja ": "ja", "en": "en", "i-klingon": "tlh"} {
+		if got, ok := ParseLanguageTag(in); !ok || got != want {
+			t.Errorf("%q: %q %v, want %q", in, got, ok, want)
+		}
+	}
+	for _, in := range []string{"", " ", "not a tag", "x", "../x", "und", strings.Repeat("a", 40)} {
+		if got, ok := ParseLanguageTag(in); ok {
+			t.Errorf("%q is accepted as %q", in, got)
+		}
+	}
+}

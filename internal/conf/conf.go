@@ -8,6 +8,7 @@ import (
 	"errors"
 	"github.com/lfeagan/claude-sitrep/internal/settings"
 	"github.com/lfeagan/claude-sitrep/internal/state"
+	"golang.org/x/text/language"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -88,6 +89,20 @@ func (c Conf) HighlightSGR() string {
 
 // SwitchWord is switchWord for a caller that checks what a file holds: on, and whether the value is a word of a switch.
 func SwitchWord(v string) (on, known bool) { return switchWord(v) }
+
+// ParseLanguageTag is the canonical form of a language tag (en, ja, zh-Hans, pt-BR), and whether s was one. The summarizer and `sitrep config`
+// both read SITREP_SUMMARY_LANG with it.
+func ParseLanguageTag(s string) (string, bool) {
+	s = strings.TrimSpace(s)
+	if s == "" || len(s) > 35 {
+		return "", false
+	}
+	t, err := language.Parse(s)
+	if err != nil || t == language.Und {
+		return "", false
+	}
+	return t.String(), true
+}
 
 // switchWord reads one word of a switch: on, 1, true and yes are on, and off, 0, false and no are off, in any case. Only the first word of
 // the value counts, so that "1 # a note" is 1. known is false for every other value, and for none.

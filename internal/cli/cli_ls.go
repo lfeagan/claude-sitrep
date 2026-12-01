@@ -212,24 +212,23 @@ func cmdPrune(e Env, args []string) error {
 			asked += a.Items
 			continue
 		}
-		answer := "n"
+		ok := false
 		switch {
 		case keep:
 			fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.kept", "n", a.Items, "who", who))
 		case yes:
-			answer = "y"
+			ok = true
 		case tty != nil:
 			fmt.Fprintf(e.Stderr, "Move %d item(s) from %s to the inbox? [y/N] ", a.Items, who)
 			line, err := tty.ReadString('\n')
 			if err != nil {
 				line = "n" // end of input before the end of the line is no answer
 			}
-			answer = strings.TrimSpace(line)
+			ok = isYes(line)
 		default:
 			fmt.Fprintf(e.Stderr, "%d item(s) left on %s: run prune in a terminal, or use -y\n", a.Items, who)
 		}
-		switch answer {
-		case "y", "Y", "yes":
+		if ok {
 			for i := 0; i < a.Items; i++ {
 				if _, err := e.queue().Move(a.ID, state.Inbox, 1, nil); err != nil {
 					break

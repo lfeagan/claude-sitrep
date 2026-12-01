@@ -97,6 +97,15 @@ type usageError string
 
 func (u usageError) Error() string { return string(u) }
 
+// isYes says whether the answer to a question is yes: y or yes, in any case. Anything else, an empty line included, is no.
+func isYes(line string) bool {
+	switch strings.ToLower(strings.TrimSpace(line)) {
+	case "y", "yes":
+		return true
+	}
+	return false
+}
+
 // exitError is a command that has already printed its own messages and only needs an exit status.
 type exitError int
 

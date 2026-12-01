@@ -91,3 +91,11 @@ func TestTheFlagsTheHelpNamesAreFlagsCompletionOffers(t *testing.T) {
 		}
 	}
 }
+
+func TestIsYes(t *testing.T) {
+	for in, want := range map[string]bool{"y": true, "Y": true, "yes": true, "YES": true, " Yes\n": true, "": false, "n": false, "no": false, "yep": false, "y y": false} {
+		if got := isYes(in); got != want {
+			t.Errorf("isYes(%q) = %v", in, got)
+		}
+	}
+}

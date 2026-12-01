@@ -122,7 +122,7 @@ func cmdRestore(e Env, args []string) error {
 		if err != nil {
 			line = "n" // end of input before the end of the line is no answer
 		}
-		if answer := strings.ToLower(strings.TrimSpace(line)); answer != "y" && answer != "yes" {
+		if !isYes(line) {
 			fmt.Fprintln(e.Stdout, "nothing was changed")
 			return nil
 		}

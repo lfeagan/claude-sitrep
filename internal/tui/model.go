@@ -3,7 +3,6 @@ package tui
 import (
 	"context"
 	"errors"
-	"regexp"
 	"strings"
 	"time"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
 const fetchTimeout = 5 * time.Second
@@ -212,9 +212,7 @@ func (m model) pruneResult(msg pruneMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// idRe is what a session id may look like. It is checked before an id goes on the clipboard,
-// because the resume command is meant to be pasted into a shell.
-var idRe = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+// An id is checked with state.ValidID before it goes on the clipboard, because the resume command is meant to be pasted into a shell.
 
 // copyKey puts the selected session's id, or its `claude --resume` command, on the clipboard
 // through the terminal. The text is also on the status bar, for a terminal that ignores it.
@@ -223,7 +221,7 @@ func (m model) copyKey(resume bool) (tea.Model, tea.Cmd) {
 	switch {
 	case x == nil:
 		return m, nil
-	case !idRe.MatchString(x.ID):
+	case !state.ValidID(x.ID):
 		m.sayErr(refusal("copy", whyText("unusual_copy")))
 		return m, nil
 	}
@@ -245,7 +243,7 @@ func (m model) snoozeKey() (tea.Model, tea.Cmd) {
 	case m.readOnly:
 		m.sayErr(refusal("snooze", whyText("readonly")))
 		return m, nil
-	case !idRe.MatchString(x.ID):
+	case !state.ValidID(x.ID):
 		m.sayErr(refusal("snooze", whyText("unusual_id")))
 		return m, nil
 	case !x.NeedsInput && !x.Snoozed:
