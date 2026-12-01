@@ -46,16 +46,16 @@ func TestWriteReadmeShots(t *testing.T) {
 	// the hero shows four sessions, so that each card has room for its Objective, Progress, Now and queue
 	full := snap
 	snap.Sessions = []snapshot.Session{full.Sessions[0], full.Sessions[1], full.Sessions[2], full.Sessions[6]}
-	write("hero-cards", "dark", "# sitrep dash --demo\n"+frame("cards", 100, 30, "", true, sel, true))
+	write("hero-cards", "dark", "# sitrep dash --demo\n"+frame("cards", 100, 26, "", true, sel, true))
 	snap = full
-	write("table", "dark", "# sitrep dash --demo\n"+frame("table", 100, 14, "", true, sel, true))
-	write("wall", "dark", "# sitrep dash --demo\n"+frame("wall", 66, 12, "", true, "", true))
+	write("table", "dark", "# sitrep dash --demo\n"+frame("table", 100, 12, "", true, sel, true))
+	write("wall", "dark", "# sitrep dash --demo\n"+frame("wall", 100, 12, "", true, "", true))
 	// a theme is shown on four sessions, one of each look: needs you, recent activity, plain and snoozed
 	snap.Sessions = []snapshot.Session{full.Sessions[0], full.Sessions[2], full.Sessions[3], full.Sessions[6]}
 	theme := func(side string, dark bool, names ...string) {
 		var frames []string
 		for _, n := range names {
-			frames = append(frames, "# "+n+"\n"+frame("table", 84, 9, n, dark, sel, false))
+			frames = append(frames, "# "+n+"\n"+frame("table", 84, 8, n, dark, sel, false))
 		}
 		write("themes", side, frames...)
 	}
@@ -63,7 +63,7 @@ func TestWriteReadmeShots(t *testing.T) {
 	theme("light", false, "paper", "novel", "bossa-nova", "arctic")
 	// the status line under a prompt, drawn by the program itself from the notes and queue of a demo session (c9d4)
 	write("statusline", "dark", "# the status line under each prompt\n"+statusLineFrame(t, demoSessions[2]))
-	write("cvd", "dark", "# cvd-safe\n"+frame("table", 84, 9, "cvd-safe", true, sel, false))
+	write("cvd", "dark", "# cvd-safe\n"+frame("table", 84, 8, "cvd-safe", true, sel, false))
 }
 
 // statusLineFrame writes the notes and queues of one demo session in a throwaway state folder and returns what `sitrep statusline` draws for it.
