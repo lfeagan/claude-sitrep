@@ -7,6 +7,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/mattn/go-runewidth"
 	"github.com/rivo/uniseg"
 )
@@ -18,7 +19,7 @@ type Text struct{ s string }
 func (t Text) String() string { return t.s }
 
 func init() {
-	runewidth.DefaultCondition.EastAsianWidth = false // the locale must not change what a frame looks like
+	runewidth.DefaultCondition.EastAsianWidth = false // the locale must not change what a frame looks like; our own width code is ansi's, and this holds for the libraries that use runewidth
 }
 
 // unsafe reports whether r is a control or format character.
@@ -156,15 +157,15 @@ func Strip(s string) Text {
 	return Text{b.String()}
 }
 
-// Width is how many terminal columns t takes.
-func Width(t Text) int { return runewidth.StringWidth(t.s) }
+// Width is how many terminal columns t takes, counted as the dashboard counts them.
+func Width(t Text) int { return ansi.StringWidth(t.s) }
 
 // Fit cuts t to at most cols columns, ending in an ellipsis when it cut anything.
 func Fit(t Text, cols int) Text {
 	if cols < 1 {
 		return Text{}
 	}
-	return Text{runewidth.Truncate(t.s, cols, "…")}
+	return Text{ansi.Truncate(t.s, cols, "…")}
 }
 
 // MarshalText lets a Text be a JSON string, and nothing else is accepted there.
