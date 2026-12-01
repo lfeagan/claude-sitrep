@@ -161,6 +161,25 @@ func (c Conf) StatusLines() map[string]bool {
 // whether to start the next one: off unless on.
 func (c Conf) QueueNudge() bool { return c.Switch("SITREP_QUEUE_NUDGE", false) }
 
+// Defaults of the summaries' debounce.
+const (
+	DefaultDebounce = 45    // seconds between two summaries of a session
+	MaxDebounce     = 86400 // a day: a larger setting is a mistake, and an enormous one would overflow the arithmetic on it
+)
+
+// DebounceSeconds reads SITREP_DEBOUNCE, the seconds between two summaries of a session. Empty is the default; a value that is not a number, or
+// is negative, turns the debounce off (0), and one above a day is a day.
+func DebounceSeconds(v string) int {
+	if v == "" {
+		return DefaultDebounce
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 0 {
+		return 0
+	}
+	return min(n, MaxDebounce)
+}
+
 // Defaults of the history log.
 const (
 	DefaultLogMaxMB = 10

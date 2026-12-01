@@ -453,6 +453,27 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | 这里没有对应的窗格；如果它在后台运行，请用 claude attach {id} 打开；cmux 说：{err} | |
 | `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS 不允许此终端控制 {app}：请在“系统设置 > 隐私与安全性 > 自动化”中允许 | |
 | `jump.ask_failed` | could not ask {app}: {err} | 无法询问 {app}：{err} | |
+| `setting.queue_items` | how many queue items a listing shows | 列表中显示的队列项数 | |
+| `setting.status_lines` | which lines of the status line's block show | 状态栏显示哪些行 | |
+| `setting.highlight_seconds` | how long a session counts as recently active, in seconds (0 turns the highlight off) | 会话在多少秒内算“最近活跃”（0 为关闭高亮） | |
+| `setting.highlight_sgr` | the highlight, as terminal SGR codes | 高亮使用的终端 SGR 代码 | |
+| `setting.attn_fade` | how long a session that needs you keeps the needs-you color, in seconds (0 never fades) | 待审核颜色保留多少秒（0 为不褪色） | |
+| `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | 两次摘要之间相隔的秒数（0 为不等待） | |
+| `setting.check_updates` | look once a day for a newer release | 每天检查一次是否有新版本 | |
+| `setting.theme` | the dashboard's color theme | 看板的配色主题 | |
+| `setting.colors` | single colors of the theme | 覆盖主题中的单个颜色 | |
+| `setting.tui_interval` | how often the dashboard refreshes | 看板的刷新间隔 | |
+| `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | 看板和配色工具没有任何会改变状态的按键 | |
+| `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | 有会话开始需要你时，看板响铃 | |
+| `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | 看板空闲时，底部一行提示按键 | |
+| `setting.tui_mouse` | a click in the dashboard selects a row | 在看板中点击可选中一行 | |
+| `setting.log` | keep a history log of every change (it holds the text of items) | 保留每次变更的历史记录（含队列项的文字） | |
+| `setting.log_max` | the most megabytes the history log holds | 历史记录最多占用的兆字节数 | |
+| `setting.log_days` | the most days an entry of the history log is kept | 历史记录条目最多保留的天数 | |
+| `setting.queue_nudge` | the hooks tell Claude how many items are queued, so that it asks you before it starts the next | 钩子告诉 Claude 队列里有几项，让它开始下一项前先问你 | |
+| `setting.backup_warn` | say so when the last backup is more than this many days old (0 never says so) | 上次备份超过这么多天时提醒（0 为不提醒） | |
+| `setting.lang` | the language of the dashboard's own words | 看板自身文字使用的语言 | |
+| `setting.summary_lang` | the language of the three lines of a summary | 摘要三行文字使用的语言 | |
 
 ### Errors of a refresh and the help bar
 

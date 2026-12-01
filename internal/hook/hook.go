@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/lfeagan/claude-sitrep/internal/clock"
+	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
 	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/notes"
@@ -29,7 +30,7 @@ import (
 
 const (
 	maxInput      = 64 << 20 // the most of an event read from standard input; a big paste is still one event
-	defaultWindow = 45       // seconds between summaries
+	defaultWindow = conf.DefaultDebounce
 )
 
 // Hook handles events for one state folder.
@@ -357,22 +358,11 @@ func (s *session) start() {
 	}
 }
 
-// maxWindow is the longest debounce window, in seconds: a day. A larger setting is a mistake, and an enormous one would overflow the
-// arithmetic on it.
-const maxWindow = 86400
+// maxWindow is the longest debounce window, in seconds.
+const maxWindow = conf.MaxDebounce
 
-// debounceWindow reads SITREP_DEBOUNCE: seconds between two summaries of a session. Empty is the default; a setting that is not a number, or
-// is negative, turns the debounce off (0), and one above a day is a day.
-func debounceWindow(v string) int64 {
-	if v == "" {
-		return int64(defaultWindow)
-	}
-	n, err := strconv.Atoi(v)
-	if err != nil || n < 0 {
-		return 0
-	}
-	return int64(min(n, maxWindow))
-}
+// debounceWindow reads SITREP_DEBOUNCE, as conf.DebounceSeconds does.
+func debounceWindow(v string) int64 { return int64(conf.DebounceSeconds(v)) }
 
 func (s *session) stop() {
 	s.setState("waiting")
