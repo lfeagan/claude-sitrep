@@ -8,7 +8,7 @@ Design note. Built as described, except that the preview starts on the Table tab
 
 It is one Bubble Tea model (`internal/tui/colors.go`). The preview is made by building the `SITREP_COLORS` string the tool would write and passing it, with the theme name, to the dashboard's own `themeFor` and `render`, so there is one path and the preview cannot drift from the dashboard. The preview data is the made-up `--demo` sessions. The command needs no sessions and no install.
 
-The `C` key of `sitrep dash` opens the same model over the dashboard's own sessions, and `q` returns to it.
+The `C` key of `sitrep dash` opens the same model over the dashboard's own sessions, and `esc` returns to it (`x` exits the whole program, as on every screen).
 
 ## The screen
 
@@ -26,7 +26,7 @@ The `C` key of `sitrep dash` opens the same model over the dashboard's own sessi
    attn       #ffe566
    error      #ff6b6b
    snoozed    #64b5f6
- j/k move  enter edit  r reset  t light/dark  w write  q quit
+ j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit
 ```
 
 - The preview is drawn for one kind of terminal at a time, `dark` or `light`. `t` switches. It starts on what the terminal says it is (the dashboard's `BackgroundColorMsg`), and on `dark` until the terminal answers.
@@ -84,7 +84,7 @@ Every snapshot builds a fresh `Conf` and reads `sitrep.conf` again, and the dash
 
 ## Keys
 
-`j`/`k` move, `tab` changes the tab the preview draws, `enter` edits, `r` resets this one to the theme's own, `t` switches the preview between a dark and a light terminal, `w` writes (asks), `q` quits (asks when something is unwritten), `h`/`l` on the theme row change the theme.
+`j`/`k` move, `tab` changes the tab the preview draws, `enter` edits, `r` resets this one to the theme's own, `t` switches the preview between a dark and a light terminal, `w` writes (asks), `esc` leaves the tool and `x` exits the program (both ask when something is unwritten), `h`/`l` on the theme row change the theme.
 
 ## Risks
 

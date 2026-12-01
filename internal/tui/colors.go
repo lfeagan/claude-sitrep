@@ -80,6 +80,7 @@ type colorsModel struct {
 	saved         map[string][2]string // the colours the file holds, as of the last write
 	embedded      bool                 // opened from the dashboard: q returns to it instead of quitting
 	done          bool
+	exit          bool // the question of an unwritten change is about leaving the whole program (x), not only the tool (esc)
 }
 
 func newColorsModel(opts ColorsOptions) colorsModel {
@@ -211,6 +212,13 @@ func (m colorsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m colorsModel) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	k := msg.String()
 	if k == "ctrl+c" {
+		return m, tea.Quit
+	}
+	if k == "x" && m.ask == nil && m.edit == nil { // x exits the program, as on every screen that has keys; in a field it is text
+		if m.dirty() {
+			m.ask, m.exit = &colorAsk{kind: "quit"}, true
+			return m, nil
+		}
 		return m, tea.Quit
 	}
 	switch {
@@ -497,11 +505,14 @@ func (m colorsModel) askKey(k string) (tea.Model, tea.Cmd) {
 	switch k {
 	case "y":
 		if a.kind == "quit" {
+			if m.exit {
+				return m, tea.Quit
+			}
 			return m.leave()
 		}
 		return m.write()
 	case "n", "esc":
-		m.ask = nil
+		m.ask, m.exit = nil, false
 	}
 	return m, nil
 }

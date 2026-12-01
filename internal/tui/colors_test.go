@@ -824,3 +824,50 @@ func TestTheColourToolFollowsTheLanguageInUse(t *testing.T) {
 		t.Errorf("a key as a message: %q", m.msg)
 	}
 }
+
+func TestXExitsTheProgramFromTheColourToolAndAsksAboutAnUnwrittenChange(t *testing.T) {
+	isQuit := func(cmd tea.Cmd) bool {
+		if cmd == nil {
+			return false
+		}
+		_, ok := cmd().(tea.QuitMsg)
+		return ok
+	}
+	m, _ := newColors(t, "")
+	if _, cmd := m.Update(tea.KeyPressMsg{Code: 'x', Text: "x"}); !isQuit(cmd) {
+		t.Error("x exits at once when nothing is unwritten")
+	}
+	d := ckey(t, m, "l") // a change
+	d2, cmd := d.Update(tea.KeyPressMsg{Code: 'x', Text: "x"})
+	d = d2.(colorsModel)
+	if cmd != nil || d.ask == nil || d.ask.kind != "quit" || !d.exit {
+		t.Fatalf("x asks about the change first: %+v", d.ask)
+	}
+	if _, cmd := d.Update(tea.KeyPressMsg{Code: 'y', Text: "y"}); !isQuit(cmd) {
+		t.Error("y exits the program, though the tool is open over the dashboard or alone")
+	}
+	d3 := ckey(t, d, "n")
+	if d3.ask != nil || d3.exit {
+		t.Error("n keeps the tool, and forgets that it was about leaving the program")
+	}
+	// esc is the other question: it leaves the tool only
+	e := ckey(t, ckey(t, m, "l"), "esc")
+	if e.ask == nil || e.exit {
+		t.Error("esc asks about leaving the tool, not the program")
+	}
+	// in a field x is text
+	f := ckey(t, m, "j", "enter")
+	if _, cmd := f.Update(tea.KeyPressMsg{Code: 'x', Text: "x"}); isQuit(cmd) {
+		t.Error("x is text in a colour field")
+	}
+	// opened over the dashboard, x exits the dashboard too
+	dash := loaded(t, tabCards)
+	dash.colorsOpts = &ColorsOptions{File: &memFile{body: "A=1\n"}, Sessions: demoSessions()}
+	dash2, _ := press(t, dash, "C")
+	if dash2.colors == nil {
+		t.Fatal("C opens the tool")
+	}
+	if _, cmd := press(t, dash2, "x"); !isQuit(cmd) {
+		t.Error("x in the tool over the dashboard exits the program")
+	}
+}

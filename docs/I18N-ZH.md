@@ -187,8 +187,8 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 | `colors.footer.quit` |  quit without writing?  y/n |  不写入就退出吗？  y/n | |
 | `colors.footer.write` |  y write these lines  n cancel |  y 写入这些行  n 取消 | |
 | `colors.footer.edit` |  {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name}（{kind}终端）：{text}▏{numbers}  h/l 色相  j/k 明度  H/L 色度  enter 确定  esc 取消 | |
-| `colors.footer.rows` |  j/k move  enter edit  r reset  t light/dark  w write  esc leave |  j/k 移动  enter 编辑  r 重置  t 浅色/深色  w 写入  esc 离开 | |
-| `colors.footer.theme` |  j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave |  j/k 移动  enter 选主题  h/l 上/下一个主题  r 重置  t 浅色/深色  w 写入  esc 离开 | |
+| `colors.footer.rows` |  j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit |  j/k 移动  enter 编辑  r 重置  t 浅色/深色  w 写入  esc 离开  x 退出 | |
+| `colors.footer.theme` |  j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave  x exit |  j/k 移动  enter 选主题  h/l 上/下一个主题  r 重置  t 浅色/深色  w 写入  esc 离开  x 退出 | |
 | `colors.msg.mono` | mono has no colours: pick another theme first | mono 没有颜色：请先选择其他主题 | |
 | `colors.msg.notcolour` | not a colour: use #rrggbb or a number from 0 to 255 | 不是颜色：请用 #rrggbb，或 0 到 255 的数字 | |
 | `colors.msg.readonly` | read-only: nothing is written | 只读：不会写入 | |
