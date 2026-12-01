@@ -14,6 +14,7 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/clock"
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/notes"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
@@ -144,6 +145,9 @@ func Run(args []string, e Env) int {
 	case usesState(cmd):
 		return e.badStateDir(cmd, err)
 	}
+	if speaks[cmd] {
+		e.speak()
+	}
 	if err := run(e, args); err != nil {
 		var code exitError
 		if errors.As(err, &code) {
@@ -152,6 +156,23 @@ func Run(args []string, e Env) int {
 		return e.die(err)
 	}
 	return 0
+}
+
+// speaks are the commands whose answer is a sentence for a person, from the catalog: the ones the dashboard runs, and shows the last line
+// of. They answer in English unless SITREP_LANG says otherwise, so that a script that reads them is not changed by a locale.
+var speaks = map[string]bool{"add": true, "alias": true, "edit": true, "rm": true, "done": true, "top": true, "reorder": true, "move": true, "pin": true, "unpin": true, "snooze": true, "prune": true}
+
+// speak sets the language of the answer when SITREP_LANG is set, in the environment or in sitrep.conf. It never goes back to English: in the
+// dashboard's own process the language was chosen when it began (from SITREP_LANG or the locale), and a command that it runs must keep it.
+func (e Env) speak() {
+	if v := e.conf().Get("SITREP_LANG"); v != "" {
+		i18n.Use(i18n.Choose(func(name string) string {
+			if name == "SITREP_LANG" {
+				return v
+			}
+			return ""
+		}))
+	}
 }
 
 // usesState says whether a command reads or writes the state folder.
@@ -231,7 +252,7 @@ func cmdAdd(e Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(e.Stdout, "queued on %s (now %d)\n", e.label(id), n)
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.queued", "label", e.label(id), "n", n))
 	return nil
 }
 
@@ -290,7 +311,7 @@ func cmdEdit(e Env, args []string) error {
 	if _, err := e.queue().Edit(id, no, text, guard); err != nil {
 		return err
 	}
-	fmt.Fprintf(e.Stdout, "item %d on %s: %s\n", no, e.label(id), text)
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.item", "n", no, "label", e.label(id), "text", text))
 	return nil
 }
 
@@ -333,7 +354,7 @@ func (e Env) reorder(prefix, from, to string, guard *string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(e.Stdout, "item %d on %s: %s\n", t, e.label(id), item)
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.item", "n", t, "label", e.label(id), "text", item))
 	return nil
 }
 
@@ -377,7 +398,7 @@ func cmdMove(e Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(e.Stdout, "moved to %s: %s\n", e.label(to), item)
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.moved", "label", e.label(to), "item", item))
 	return nil
 }
 
@@ -409,7 +430,7 @@ func cmdPin(e Env, args []string) error {
 		return err
 	}
 	e.log().Record(histlog.Entry{Op: histlog.Pin, ID: id, Text: text})
-	fmt.Fprintf(e.Stdout, "objective set on %s\n", e.label(id))
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.pinned", "label", e.label(id)))
 	return nil
 }
 
@@ -431,7 +452,7 @@ func cmdUnpin(e Env, args []string) error {
 	if was {
 		e.log().Record(histlog.Entry{Op: histlog.Unpin, ID: id})
 	}
-	fmt.Fprintf(e.Stdout, "objective on %s will be summarized again\n", e.label(id))
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.unpinned", "label", e.label(id)))
 	return nil
 }
 

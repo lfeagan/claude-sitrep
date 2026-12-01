@@ -175,8 +175,12 @@ func TestPruneOutputIsCleanedAndCapped(t *testing.T) {
 	if got := pruneLines(strings.Repeat("x", 100000)); len(got) != 1 || len(got[0]) > maxPruneBytes {
 		t.Errorf("the bytes are capped: %d", len(got[0]))
 	}
-	if !nothingToPrune(pruneLines("would mark 0 ended, would ask about 0 item(s)")) || nothingToPrune(pruneLines("would ask: move 2 item(s) from a to the inbox")) {
-		t.Errorf("nothingToPrune")
+	// a preview with nothing in it is its total and nothing else, in any language
+	if !nothingToPrune(pruneLines("would mark 0 ended, would ask about 0 item(s)")) || !nothingToPrune(pruneLines("将标记 0 个为已结束，并询问 0 项")) {
+		t.Errorf("nothingToPrune: only the total")
+	}
+	if nothingToPrune(pruneLines("would ask: move 2 item(s) from a to the inbox\nwould mark 0 ended, would ask about 2 item(s)")) {
+		t.Errorf("an action and the total")
 	}
 }
 

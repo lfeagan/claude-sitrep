@@ -368,3 +368,28 @@ How much each session shows on the Cards (full, medium, short, compact) and the 
 | `size.roomy` | roomy | 宽松 | |
 | `say.table_no_size` | the Table has no size | 表格没有大小可调 | |
 | `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | 大小：卡片中每个会话显示多少（完整、适中、精简、紧凑），或看板的卡片大小 | |
+
+### The answers of the commands
+
+The line that appears at the bottom of the dashboard after you snooze, add, move, rename and so on. {label} is the name or short id of a session, {n} a number, {text} and {item} text of the user's own.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `cmd.queued` | queued on {label} (now {n}) | 已添加到 {label}（现在共 {n} 项） | |
+| `cmd.item` | item {n} on {label}: {text} | {label} 的第 {n} 项：{text} | |
+| `cmd.moved` | moved to {label}: {item} | 已移到 {label}：{item} | |
+| `cmd.pinned` | objective set on {label} | 已固定 {label} 的目标 | |
+| `cmd.unpinned` | objective on {label} will be summarized again | {label} 的目标将重新总结 | |
+| `cmd.alias.set` | {label} is now called {name} | {label} 现在名为 {name} | |
+| `cmd.alias.same` | {label} is already called {name} | {label} 已经名为 {name} | |
+| `cmd.alias.taken` | {label} is now called {name}, taken from {from}, which has ended | {label} 现在名为 {name}，取自已结束的 {from} | |
+| `cmd.alias.off` | {label} is no longer called {old} | {label} 不再名为 {old} | |
+| `cmd.alias.none` | {label} has no alias | {label} 没有名称 | |
+| `cmd.snoozed` | snoozed {label} until it changes | 已暂缓 {label}，直到它有变化 | |
+| `cmd.unsnoozed` | {label} is no longer snoozed | {label} 不再暂缓 | |
+| `cmd.prune.would_mark` | would mark {who} ended | 将把 {who} 标记为已结束 | |
+| `cmd.prune.marked` | marked {who} ended | 已把 {who} 标记为已结束 | |
+| `cmd.prune.would_ask` | would ask: move {n} item(s) from {who} to the inbox | 将询问：是否把 {who} 的 {n} 项移到收件箱 | |
+| `cmd.prune.kept` | kept {n} item(s) on {who} | {who} 的 {n} 项保持不动 | |
+| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | 将标记 {marked} 个为已结束，并询问 {asked} 项 | |
+| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | 已标记 {marked} 个为已结束，{moved} 项已移到收件箱 | |

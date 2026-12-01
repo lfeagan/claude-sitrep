@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/lfeagan/claude-sitrep/internal/clock"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/statetest"
@@ -1180,5 +1181,100 @@ func TestTheHintsSettingTakesOffAndTheWordsOfEnvOff(t *testing.T) {
 		if got := envOffWord(func(string) string { return v }, "SITREP_TUI_HINTS"); got != want {
 			t.Errorf("%q: %v, want %v", v, got, want)
 		}
+	}
+}
+
+func TestTheCommandsTheDashboardRunsAnswerInTheLanguageOfSITREPLANGAndOtherwiseInEnglish(t *testing.T) {
+	defer i18n.Use("en")
+	home := t.TempDir()
+	out := func(extra ...string) string {
+		t.Helper()
+		env := map[string]string{"SITREP_CHECK_UPDATES": "0"}
+		for i := 0; i+1 < len(extra); i += 2 {
+			env[extra[i]] = extra[i+1]
+		}
+		var o, e bytes.Buffer
+		Run([]string{"add", "inbox", "x"}, Env{Home: home, Getenv: func(k string) string { return env[k] }, Stdout: &o, Stderr: &e, Clock: clock.Real{}})
+		return strings.TrimSpace(o.String())
+	}
+	i18n.Use("en")
+	if got := out(); got != "queued on inbox (now 1)" {
+		t.Errorf("English by default: %q", got)
+	}
+	if got := out("LANG", "zh_CN.UTF-8"); got != "queued on inbox (now 2)" {
+		t.Errorf("a locale alone does not change what a script reads: %q", got)
+	}
+	if got := out("SITREP_LANG", "zh"); got != "已添加到 inbox（现在共 3 项）" {
+		t.Errorf("SITREP_LANG chooses it: %q", got)
+	}
+	// once chosen, a command that runs without SITREP_LANG keeps it: the dashboard's process chose its language when it began
+	if got := out(); got != "已添加到 inbox（现在共 4 项）" {
+		t.Errorf("the language stays: %q", got)
+	}
+	i18n.Use("en")
+	// the hook does not load a catalog, and an error stays in English
+	var o, e bytes.Buffer
+	Run([]string{"add", "zzzz", "x"}, Env{Home: home, Getenv: func(k string) string { return map[string]string{"SITREP_LANG": "zh"}[k] }, Stdout: &o, Stderr: &e, Clock: clock.Real{}})
+	if !strings.Contains(o.String()+e.String(), "matches 0") {
+		t.Errorf("an error is English: %q %q", o.String(), e.String())
+	}
+}
+
+func TestEveryAnswerOfTheDashboardsCommandsHasItsChineseSentence(t *testing.T) {
+	defer i18n.Use("en")
+	home, _ := twoSessions(t)
+	zh := func(args ...string) string {
+		t.Helper()
+		var o, e bytes.Buffer
+		Run(args, Env{Home: home, Getenv: func(k string) string { return map[string]string{"SITREP_LANG": "zh", "SITREP_CHECK_UPDATES": "0"}[k] }, Stdout: &o, Stderr: &e, Clock: clock.Real{}})
+		i18n.Use("en")
+		return strings.TrimSpace(o.String())
+	}
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"add", "abcdef12", "second item"}, "已添加到 deck（现在共 2 项）"},
+		{[]string{"edit", "abcdef12", "1", "changed"}, "deck 的第 1 项：changed"},
+		{[]string{"top", "abcdef12", "2"}, "deck 的第 1 项：second item"},
+		{[]string{"move", "abcdef12", "inbox", "1"}, "已移到 inbox：second item"},
+		{[]string{"pin", "abcdef12", "the goal"}, "已固定 deck 的目标"},
+		{[]string{"unpin", "abcdef12"}, "deck 的目标将重新总结"},
+		{[]string{"alias", "abcdef34", "other"}, "现在名为 other"},
+		{[]string{"alias", "abcdef34", "other"}, "已经名为 other"},
+		{[]string{"alias", "abcdef34", "--off"}, "不再名为 other"},
+		{[]string{"alias", "abcdef34", "--off"}, "没有名称"},
+		{[]string{"snooze", "--off", "abcdef12"}, "deck 不再暂缓"},
+	} {
+		if got := zh(c.args...); !strings.Contains(got, c.want) {
+			t.Errorf("%v: %q, want %q", c.args, got, c.want)
+		}
+	}
+	// the same commands in English, as the scripts read them
+	var o, e bytes.Buffer
+	Run([]string{"snooze", "--off", "abcdef12"}, Env{Home: home, Getenv: func(string) string { return "" }, Stdout: &o, Stderr: &e, Clock: clock.Real{}})
+	if strings.TrimSpace(o.String()) != "deck is no longer snoozed" {
+		t.Errorf("%q", o.String())
+	}
+}
+
+func TestPruneAnswersInChineseAndTheDashboardStillKnowsWhenThereIsNothingToDo(t *testing.T) {
+	defer i18n.Use("en")
+	e, out, _, _ := pruneEnv(t, "none")
+	e.Getenv = func(k string) string { return map[string]string{"SITREP_LANG": "zh"}[k] }
+	if code := Run([]string{"prune", "-k"}, e); code != 0 {
+		t.Fatal(code)
+	}
+	if want := "done (done0001) 的 2 项保持不动\n已标记 0 个为已结束，0 项已移到收件箱\n"; out.String() != want {
+		t.Errorf("%q, want %q", out, want)
+	}
+	i18n.Use("en")
+	e2, out2, _, _ := pruneEnv(t, "none")
+	e2.Getenv = func(k string) string { return map[string]string{"SITREP_LANG": "zh"}[k] }
+	if code := Run([]string{"prune", "--dry-run"}, e2); code != 0 {
+		t.Fatal(code)
+	}
+	if want := "将询问：是否把 done (done0001) 的 2 项移到收件箱\n将标记 0 个为已结束，并询问 2 项\n"; out2.String() != want {
+		t.Errorf("%q, want %q", out2, want)
 	}
 }

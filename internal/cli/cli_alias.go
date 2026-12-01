@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/state"
@@ -41,10 +42,10 @@ func cmdAlias(e Env, args []string) error {
 			return err
 		}
 		if old == "" {
-			fmt.Fprintf(e.Stdout, "%s has no alias\n", queue.Label(id))
+			fmt.Fprintln(e.Stdout, i18n.T("cmd.alias.none", "label", queue.Label(id)))
 		} else {
 			e.log().Record(histlog.Entry{Op: histlog.Alias, ID: id, Old: textsafe.Clean(old, 64)})
-			fmt.Fprintf(e.Stdout, "%s is no longer called %s\n", queue.Label(id), old)
+			fmt.Fprintln(e.Stdout, i18n.T("cmd.alias.off", "label", queue.Label(id), "old", old))
 		}
 		return nil
 	}
@@ -71,15 +72,15 @@ func cmdAlias(e Env, args []string) error {
 		e.log().Record(histlog.Entry{Op: histlog.Alias, ID: from, Old: textsafe.Clean(args[1], 64)})
 	}
 	if !changed && from == "" {
-		fmt.Fprintf(e.Stdout, "%s is already called %s\n", queue.Label(id), args[1])
+		fmt.Fprintln(e.Stdout, i18n.T("cmd.alias.same", "label", queue.Label(id), "name", args[1]))
 		return nil
 	}
 	e.log().Record(histlog.Entry{Op: histlog.Alias, ID: id, Text: textsafe.Clean(args[1], 64), Old: textsafe.Clean(old, 64)})
 	if from != "" {
-		fmt.Fprintf(e.Stdout, "%s is now called %s, taken from %s, which has ended\n", queue.Label(id), args[1], queue.Label(from))
+		fmt.Fprintln(e.Stdout, i18n.T("cmd.alias.taken", "label", queue.Label(id), "name", args[1], "from", queue.Label(from)))
 		return nil
 	}
-	fmt.Fprintf(e.Stdout, "%s is now called %s\n", queue.Label(id), args[1])
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.alias.set", "label", queue.Label(id), "name", args[1]))
 	return nil
 }
 

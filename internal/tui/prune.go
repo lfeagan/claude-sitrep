@@ -57,16 +57,9 @@ func pruneLines(out string) []string {
 	return lines
 }
 
-// nothingToPrune is true when a preview holds no "would ..." line: no session to mark, and no
-// queue to ask about.
-func nothingToPrune(lines []string) bool {
-	for _, l := range lines {
-		if strings.HasPrefix(l, "would ") && !strings.HasPrefix(l, "would mark 0 ended") {
-			return false
-		}
-	}
-	return true
-}
+// nothingToPrune is true when a preview holds only its last line, the total: there is no session to mark and no queue to ask about. It does
+// not read the words, which are in the language in use.
+func nothingToPrune(lines []string) bool { return len(lines) <= 1 }
 
 // runPrune runs one fixed prune command with its own timeout.
 func runPrune(bin string, args []string, timeout time.Duration, real bool, run runner) func() pruneMsg {

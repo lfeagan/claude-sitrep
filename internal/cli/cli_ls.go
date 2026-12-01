@@ -11,6 +11,7 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/migrate"
 	"github.com/lfeagan/claude-sitrep/internal/prune"
@@ -132,7 +133,7 @@ func cmdSnooze(e Env, args []string) error {
 		if was {
 			e.log().Record(histlog.Entry{Op: histlog.Unsnooze, ID: id})
 		}
-		fmt.Fprintf(e.Stdout, "%s is no longer snoozed\n", e.label(id))
+		fmt.Fprintln(e.Stdout, i18n.T("cmd.unsnoozed", "label", e.label(id)))
 		return nil
 	}
 	changed, ok := live.Changed(e.store(), string(id))
@@ -151,7 +152,7 @@ func cmdSnooze(e Env, args []string) error {
 		return fmt.Errorf("cannot snooze %s", e.label(id))
 	}
 	e.log().Record(histlog.Entry{Op: histlog.Snooze, ID: id})
-	fmt.Fprintf(e.Stdout, "snoozed %s until it changes\n", e.label(id))
+	fmt.Fprintln(e.Stdout, i18n.T("cmd.snoozed", "label", e.label(id)))
 	return nil
 }
 
@@ -196,10 +197,10 @@ func cmdPrune(e Env, args []string) error {
 		who := fmt.Sprintf("%s (%s)", e.label(a.ID), a.Dir)
 		if a.Mark {
 			if dry {
-				fmt.Fprintf(e.Stdout, "would mark %s ended\n", who)
+				fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.would_mark", "who", who))
 			} else if err := p.MarkEnded(a.ID); err == nil {
 				e.log().Record(histlog.Entry{Op: histlog.Prune, ID: a.ID})
-				fmt.Fprintf(e.Stdout, "marked %s ended\n", who)
+				fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.marked", "who", who))
 			}
 			marked++
 		}
@@ -207,14 +208,14 @@ func cmdPrune(e Env, args []string) error {
 			continue
 		}
 		if dry {
-			fmt.Fprintf(e.Stdout, "would ask: move %d item(s) from %s to the inbox\n", a.Items, who)
+			fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.would_ask", "n", a.Items, "who", who))
 			asked += a.Items
 			continue
 		}
 		answer := "n"
 		switch {
 		case keep:
-			fmt.Fprintf(e.Stdout, "kept %d item(s) on %s\n", a.Items, who)
+			fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.kept", "n", a.Items, "who", who))
 		case yes:
 			answer = "y"
 		case tty != nil:
@@ -238,9 +239,9 @@ func cmdPrune(e Env, args []string) error {
 		}
 	}
 	if dry {
-		fmt.Fprintf(e.Stdout, "would mark %d ended, would ask about %d item(s)\n", marked, asked)
+		fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.would_total", "marked", marked, "asked", asked))
 	} else {
-		fmt.Fprintf(e.Stdout, "%d marked ended, %d item(s) moved to the inbox\n", marked, moved)
+		fmt.Fprintln(e.Stdout, i18n.T("cmd.prune.total", "marked", marked, "moved", moved))
 	}
 	return nil
 }
