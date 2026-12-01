@@ -6,20 +6,33 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
-const detailLabel = 10 // the width of the label column
+// detailLabels are the labels of the detail view, in the order they are drawn.
+var detailLabels = []string{"session", "directory", "state", "process", "quiet", "context", "pinned", "objective", "progress", "now", "queue"}
+
+// detailLabelWidth is the width of the label column: the widest label in the language in use, and a space.
+func detailLabelWidth() int {
+	w := 0
+	for _, k := range detailLabels {
+		w = max(w, ansi.StringWidth(i18n.T("detail.label."+k)))
+	}
+	return w + 1
+}
 
 // detailLines lays out one session in full: nothing is cut, long text is wrapped to width,
 // and the whole queue is listed.
 func detailLines(x Session, width int) []string {
-	avail := max(width-detailLabel-2, 10)
+	dl := detailLabelWidth()
+	avail := max(width-dl-2, 10)
 	var out []string
-	row := func(label, text string) {
+	row := func(key, text string) {
+		label := i18n.T("detail.label." + key)
 		for i, l := range wrapText(text, avail, 1<<20) {
-			prefix := strings.Repeat(" ", detailLabel+2)
+			prefix := strings.Repeat(" ", dl+2)
 			if i == 0 {
-				prefix = "  " + padRight(label, detailLabel)
+				prefix = "  " + padRight(label, dl)
 			}
 			out = append(out, prefix+l)
 		}
@@ -27,49 +40,49 @@ func detailLines(x Session, width int) []string {
 	state := stateLabelText(x)
 	switch {
 	case x.NeedsInput && x.Blocked != "" && x.Running:
-		state = "● " + state + "  (waiting at a permission dialog)"
+		state = "● " + state + "  " + i18n.T("detail.state.dialog")
 	case x.NeedsInput && x.Running:
-		state = "● " + state + "  (waiting for you)"
+		state = "● " + state + "  " + i18n.T("detail.state.you")
 	case x.Snoozed && x.Running:
-		state = "○ " + state + "  (snoozed until it changes)"
+		state = "○ " + state + "  " + i18n.T("detail.state.snoozed")
 	}
-	proc := "not known here"
+	proc := i18n.T("detail.proc.unknown")
 	if x.PID != nil {
-		proc = fmt.Sprintf("pid %d", *x.PID)
+		proc = i18n.T("detail.proc.pid", "n", *x.PID)
 	}
-	row("Session", x.ID)
-	row("Directory", x.Cwd)
-	row("State", state)
-	row("Process", proc)
+	row("session", x.ID)
+	row("directory", x.Cwd)
+	row("state", state)
+	row("process", proc)
 	if x.QuietSecs != nil {
-		row("Quiet", fmt.Sprintf("%s", agoText(*x.QuietSecs)))
+		row("quiet", agoText(*x.QuietSecs))
 	}
 	if text := contextText(x); text != "" {
-		row("Context", text)
+		row("context", text)
 	}
 	if x.Pinned {
-		row("Pinned", "yes: the Objective is kept as set")
+		row("pinned", i18n.T("detail.pinned"))
 	}
 	out = append(out, "")
-	row("Objective", x.Objective)
-	row("Progress", x.Progress)
-	row("Now", x.Now)
+	row("objective", x.Objective)
+	row("progress", x.Progress)
+	row("now", x.Now)
 	out = append(out, "")
 	switch {
 	case x.Queue.Count == 0:
-		row("Queue", "empty")
+		row("queue", i18n.T("count.empty"))
 	case len(x.Queue.Items) < x.Queue.Count:
-		row("Queue", fmt.Sprintf("%d items, the first %d shown", x.Queue.Count, len(x.Queue.Items)))
+		row("queue", i18n.T("detail.queue.some", "n", x.Queue.Count, "m", len(x.Queue.Items)))
 	default:
-		row("Queue", queueWord(x.Queue.Count))
+		row("queue", queueWord(x.Queue.Count))
 	}
 	for i, it := range x.Queue.Items {
 		num := fmt.Sprintf("%d. ", i+1)
-		w := max(width-detailLabel-2-ansi.StringWidth(num), 10)
+		w := max(width-dl-2-ansi.StringWidth(num), 10)
 		for j, l := range wrapText(it, w, 1<<20) {
-			prefix := strings.Repeat(" ", detailLabel+2+ansi.StringWidth(num))
+			prefix := strings.Repeat(" ", dl+2+ansi.StringWidth(num))
 			if j == 0 {
-				prefix = strings.Repeat(" ", detailLabel+2) + num
+				prefix = strings.Repeat(" ", dl+2) + num
 			}
 			out = append(out, prefix+l)
 		}
@@ -83,16 +96,16 @@ func contextText(x Session) string {
 	switch c := x.Context; {
 	case c != nil && x.Running:
 		used := math.Min(math.Max(c.UsedPercent, 0), 100)
-		text := fmt.Sprintf("%s / %s tokens  (%s%% used, %s%% left)", tokenText(c.Tokens), tokenText(c.Window), percentText(used), percentText(100-used))
+		text := i18n.T("detail.ctx.text", "used", tokenText(c.Tokens), "window", tokenText(c.Window), "pct", percentText(used), "left", percentText(100-used))
 		if c.At > 0 { // 0 means the time is not known
 			if c.Age < 5 {
-				return text + "  seen now"
+				return text + i18n.T("detail.ctx.now")
 			}
-			return text + "  seen " + agoText(c.Age) + " ago"
+			return text + i18n.T("detail.ctx.ago", "age", agoText(c.Age))
 		}
 		return text
 	case x.Running:
-		return "not reported yet (the status line records it)"
+		return i18n.T("detail.ctx.none")
 	}
 	return ""
 }
@@ -154,12 +167,12 @@ func detailScreenKeys(x Session, width, height, scroll int, pending, readOnly bo
 	end := min(scroll+body, len(lines))
 	view := append([]string{}, lines[scroll:end]...)
 	title := th.Label.Render(ansi.Truncate(fmt.Sprintf(" %s  %s", x.Label(), x.Dir), max(width, 1), "…"))
-	hints := []string{"esc back", "j/k session", "enter jump", "z snooze", "q queue", "space/b scroll", "gg/G ends", "y copy id", "? help"}
+	hints := []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.snooze"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("hint.help")}
 	if readOnly { // z is off
-		hints = []string{"esc back", "j/k session", "enter jump", "q queue", "space/b scroll", "gg/G ends", "y copy id", "? help"}
+		hints = []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("hint.help")}
 	}
 	if len(lines) > body {
-		hints = append([]string{fmt.Sprintf("lines %d-%d of %d", scroll+1, end, len(lines))}, hints...)
+		hints = append([]string{i18n.T("dhint.lines", "a", scroll+1, "b", end, "c", len(lines))}, hints...)
 	}
 	hint := fitHints(hints, max(width, 1))
 	if pending {

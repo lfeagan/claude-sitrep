@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"time"
 )
 
@@ -131,5 +132,54 @@ func TestStaleScrollIsClamped(t *testing.T) {
 	m, _ = press(t, m, "pgup")
 	if m.scroll > detailMax(*m.selected(), m.width, m.height) {
 		t.Errorf("a key clamps a stale scroll first: %d", m.scroll)
+	}
+}
+
+func TestTheDetailViewFollowsTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("zh-Hans")
+	s := loadFixture(t)
+	x := s.Sessions[2] // the one that waits for the user
+	x.Pinned = true
+	pid := int64(4242)
+	x.PID, x.Context = &pid, &Context{UsedPercent: 40, Window: 200000, Tokens: 80000, At: 1, Age: 125}
+	q := int64(30)
+	x.QuietSecs = &q
+	for _, w := range []int{50, 80, 120} {
+		lines := detailLines(x, w)
+		out := strings.Join(lines, "\n")
+		for _, want := range []string{"会话", "目录", "状态", "进程", "上下文", "已固定", "目标", "进度", "现在", "队列", "等你处理", "pid 4242", "已用 40%", "2m 前更新"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("width %d: no %q:\n%s", w, want, out)
+			}
+		}
+		for _, leak := range []string{"detail.", "count.", "dhint."} {
+			if strings.Contains(out, leak) {
+				t.Errorf("width %d: a key shows (%s):\n%s", w, leak, out)
+			}
+		}
+		// the text of every row starts in one column, whatever the width of the labels
+		cols := map[int]bool{}
+		for _, l := range lines {
+			for _, lab := range []string{"会话", "目录", "状态", "进程", "上下文", "目标", "进度", "现在", "队列"} {
+				if rest, ok := strings.CutPrefix(l, "  "+lab); ok {
+					cols[ansi.StringWidth(l)-ansi.StringWidth(strings.TrimLeft(rest, " "))] = true
+				}
+			}
+		}
+		if len(cols) != 1 {
+			t.Errorf("width %d: the labels leave the text in %d columns: %v\n%s", w, len(cols), cols, out)
+		}
+		for _, l := range lines {
+			if ansi.StringWidth(l) > w+detailLabelWidth() { // wrapped text, not cut
+				t.Errorf("width %d: %q", w, l)
+			}
+		}
+	}
+	screen := detailScreen(x, 140, 30, 0, plainTheme())
+	for _, want := range []string{"esc 返回", "j/k 切换会话", "enter 跳转", "y 复制 id", "? 帮助"} {
+		if !strings.Contains(screen, want) {
+			t.Errorf("the bar lacks %q:\n%s", want, screen)
+		}
 	}
 }

@@ -313,3 +313,41 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} 已结束，还留有 {items}：按 p 移到收件箱 | |
 | `filter.nomatch` | no session matches the filter | 没有会话匹配该筛选 | |
 | `filter.ended_hidden` |  ({n} ended hidden, press .) | （有 {n} 个已结束的被隐藏，按 . 显示） | |
+
+### The detail view (`v` or space on a session)
+
+The labels down the left (`detail.label.`), what is said after the state (`detail.state.`), the context window line (`detail.ctx.`, where {used} and {window} are token counts such as 80k and 200k, and {age} is a short age such as 2m), and the keys at the bottom (`dhint.`).
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `detail.label.session` | Session | 会话 | |
+| `detail.label.directory` | Directory | 目录 | |
+| `detail.label.state` | State | 状态 | |
+| `detail.label.process` | Process | 进程 | |
+| `detail.label.quiet` | Quiet | 安静 | |
+| `detail.label.context` | Context | 上下文 | |
+| `detail.label.pinned` | Pinned | 已固定 | |
+| `detail.label.objective` | Objective | 目标 | |
+| `detail.label.progress` | Progress | 进度 | |
+| `detail.label.now` | Now | 现在 | |
+| `detail.label.queue` | Queue | 队列 | |
+| `detail.state.dialog` | (waiting at a permission dialog) | （正在权限对话框处等待） | |
+| `detail.state.you` | (waiting for you) | （等你处理） | |
+| `detail.state.snoozed` | (snoozed until it changes) | （已暂缓，直到它有变化） | |
+| `detail.proc.unknown` | not known here | 此处未知 | |
+| `detail.proc.pid` | pid {n} | pid {n} | |
+| `detail.pinned` | yes: the Objective is kept as set | 是：目标保持你设定的内容 | |
+| `detail.queue.some` | {n} items, the first {m} shown | {n} 项，显示前 {m} 项 | |
+| `detail.ctx.text` | {used} / {window} tokens  ({pct}% used, {left}% left) | {used} / {window} tokens  （已用 {pct}%，剩余 {left}%） | |
+| `detail.ctx.now` |   seen now |   刚刚更新 | |
+| `detail.ctx.ago` |   seen {age} ago |   {age} 前更新 | |
+| `detail.ctx.none` | not reported yet (the status line records it) | 尚未报告（由状态行记录） | |
+| `dhint.back` | esc back | esc 返回 | |
+| `dhint.session` | j/k session | j/k 切换会话 | |
+| `dhint.jump` | enter jump | enter 跳转 | |
+| `dhint.snooze` | z snooze | z 暂缓 | |
+| `dhint.queue` | q queue | q 队列 | |
+| `dhint.scroll` | space/b scroll | space/b 滚动 | |
+| `dhint.ends` | gg/G ends | gg/G 首尾 | |
+| `dhint.copy` | y copy id | y 复制 id | |
+| `dhint.lines` | lines {a}-{b} of {c} | 第 {a}-{b} 行，共 {c} 行 | |
