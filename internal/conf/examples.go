@@ -60,6 +60,9 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # SITREP_TUI_READONLY=1
 # SITREP_TUI_BELL=0
 #
+# The bottom row names the keys when nothing else is going on. off leaves it empty until a prompt or a message needs it.
+# SITREP_TUI_HINTS=off
+#
 # A click on a row selects it and a double click jumps to its terminal, as enter does. The terminal then
 # selects text in the dashboard only with shift (or option in iTerm2 and Terminal.app) held. Off by default.
 # SITREP_TUI_MOUSE=1

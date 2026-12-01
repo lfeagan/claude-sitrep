@@ -18,6 +18,7 @@ Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the envi
 12. `SITREP_LOG=<on|off>` turns on the history log (default off), and `SITREP_LOG_MAX=<megabytes>` (default 10) and `SITREP_LOG_DAYS=<days>` (default 30) limit it, whichever is reached first. See [the history log](LOG.md).
 13. `SITREP_QUEUE_NUDGE=<on|off>` makes the hooks tell Claude, at a session start and when the count changes, how many items the session's queue holds, so that it asks you whether to start the next one when a task is done (default off). The line holds the count and the session id and never an item's text, and Claude never starts an item without your yes. The `sitrep-queue` skill tells Claude what to do with the line. See [QUEUE-NEXT.md](QUEUE-NEXT.md).
 14. `SITREP_BACKUP_WARN=<days>` is how many days old the last `sitrep backup` may be before the status line (`Backup: the last one was 3 days ago`) and the dashboard's top row (`backup 3d old`) say so (default 2, and 0 never says so). Only someone who has made a backup is told. See [BACKUP.md](BACKUP.md).
+15. `SITREP_TUI_HINTS=<on|off>` is whether the dashboard's bottom row names the keys when nothing else is going on there (default `on`). With `off` (or `0`, `no` or `false`) the row is empty until a prompt, a question or a message needs it, and `?` and `:q` still work. `sitrep dash --no-hints` does the same for one run.
 
 ## The themes
 

@@ -760,3 +760,28 @@ func TestPromptsSayTheirHelpBeforeTheText(t *testing.T) {
 		t.Errorf("the quit line:\n%s", got)
 	}
 }
+
+func TestTheDataIsOldWhenARefreshFailedOrNoneCameForLong(t *testing.T) {
+	m := newModel("x", time.Second, tabCards)
+	m.now = func() time.Time { return time.Unix(1000, 0) }
+	m.haveSnap, m.lastOK = true, time.Unix(1000, 0)
+	if m.staleSecs() != 0 {
+		t.Error("fresh data is not old")
+	}
+	m.now = func() time.Time { return time.Unix(1012, 0) }
+	if got := m.staleSecs(); got != 12 {
+		t.Errorf("none came for 12 seconds, more than the least (10): %d", got)
+	}
+	m.now = func() time.Time { return time.Unix(1005, 0) }
+	if m.staleSecs() != 0 {
+		t.Error("5 seconds is not long, with no error")
+	}
+	m.err = errors.New("boom")
+	if got := m.staleSecs(); got != 5 {
+		t.Errorf("a failed refresh makes it old at once: %d", got)
+	}
+	m.haveSnap = false
+	if m.staleSecs() != 0 {
+		t.Error("no snapshot, no age: the top row says it is waiting")
+	}
+}

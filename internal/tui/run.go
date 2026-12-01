@@ -34,6 +34,7 @@ type Options struct {
 	Interval   time.Duration
 	ReadOnly   bool
 	NoBell     bool
+	NoHints    bool // the bottom row is empty until something happens
 	Mouse      bool // a click selects a row and a double click jumps
 	QuitOnJump bool
 	Colors     *ColorsOptions // what the C key opens; nil when the colour tool is not on offer here
@@ -129,6 +130,7 @@ func Run(opts Options, eng Engine) error {
 	m := newModel(engineName, max(opts.Interval, time.Second), t)
 	m.fetcher, m.run = fetcher(eng), routed(eng)
 	m.quitJump, m.readOnly, m.bell, m.mouse = opts.QuitOnJump, opts.ReadOnly, !opts.NoBell, opts.Mouse
+	m.noHints = opts.NoHints
 	m.colorsOpts = opts.Colors
 	m.demo = eng.Demo
 	_, err = tea.NewProgram(m).Run()

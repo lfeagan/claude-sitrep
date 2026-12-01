@@ -185,7 +185,7 @@ func TestSummaryCounts(t *testing.T) {
 	if got := shortSummary(s); !strings.HasPrefix(got, "● 1 need you   3 running, 2 ended") {
 		t.Errorf("the top row has the counts: %q", got)
 	}
-	if got := fitCluster(clusterItems(s, tabTable), 1<<30); !strings.Contains(got, "inbox 3") {
+	if got := fitCluster(clusterItems(s, tabTable, 0), 1<<30); !strings.Contains(got, "inbox 3") {
 		t.Errorf("the Table and the Wall have the inbox in the top row: %q", got)
 	}
 	if got := shortSummary(s); strings.Contains(got, "inbox") {
@@ -1135,7 +1135,7 @@ func TestTheCountsKeepTheAccentOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
 	if i < 0 || !strings.Contains(top[:i], accent) {
 		t.Errorf("the count is on the accent: %q", top)
 	}
-	bar := statusBar(110, "", false, tabCards, false, th)
+	bar := statusBar(110, "", false, tabCards, false, false, th)
 	if !strings.HasPrefix(ansi.Strip(bar), " :q quit") || strings.Contains(bar, accent) {
 		t.Errorf("the hints start at the left edge and carry no accent: %q", bar)
 	}
@@ -1241,5 +1241,53 @@ func TestOnlyNeedYouIsBoldOnTheTopRow(t *testing.T) {
 	}
 	if strings.Contains(sgrOf(th.TabActive), "1;") && strings.HasPrefix(sgrOf(th.TabActive), "1") {
 		t.Errorf("the active tab is marked, and not bold: %q", sgrOf(th.TabActive))
+	}
+}
+
+func TestOldDataIsSaidOnTheTopRowAndOutranksTheCounts(t *testing.T) {
+	s := loadFixture(t)
+	full := fitCluster(clusterItems(s, tabCards, 12), 1<<30)
+	if !strings.HasPrefix(full, "● 1 need you   3 running, 2 ended   ! data 12s old") {
+		t.Errorf("the old-data item follows the counts: %q", full)
+	}
+	if got := fitCluster(clusterItems(s, tabCards, 12), 30); got != "● 1 need you   ! data 12s old" {
+		t.Errorf("with room for two items, old data is kept and running goes: %q", got)
+	}
+	if got := fitCluster(clusterItems(s, tabCards, 0), 30); got != "● 1 need you   3 running" {
+		t.Errorf("and with fresh data it is not there: %q", got)
+	}
+	for secs, want := range map[int]string{5: "! data 5s old", 59: "! data 59s old", 60: "! data 1m old", 3599: "! data 59m old", 3600: "! data 1h old"} {
+		if got := staleText(secs); got != want {
+			t.Errorf("%d: %q", secs, got)
+		}
+	}
+	th := newTheme(true, "48;5;238")
+	top := topRow(s, tabCards, viewOpts{Width: 120, Theme: th, StaleSecs: 12})[0]
+	i := strings.Index(top, "! data")
+	if i < 0 || !strings.Contains(top[max(i-40, 0):i], sgrOf(th.Err)) {
+		t.Errorf("old data is in the error colour: %q", top)
+	}
+}
+
+func TestNothingIsCountedBeforeTheFirstSnapshot(t *testing.T) {
+	top := ansi.Strip(topRow(Snapshot{}, tabCards, viewOpts{Width: 80, Theme: plainTheme(), NoData: true})[0])
+	if !strings.Contains(top, "waiting for sitrep…") || strings.Contains(top, "running") {
+		t.Errorf("no counts, no guess: %q", top)
+	}
+	if got := ansi.Strip(topRow(Snapshot{}, tabCards, viewOpts{Width: 80, Theme: plainTheme()})[0]); !strings.Contains(got, "0 running") {
+		t.Errorf("with a snapshot that is empty, it is known: %q", got)
+	}
+}
+
+func TestTheKeysCanBeLeftOut(t *testing.T) {
+	th := plainTheme()
+	if got := statusBar(80, "", false, tabCards, false, true, th); strings.TrimSpace(got) != "" || len(got) != 80 {
+		t.Errorf("an empty row: %q", got)
+	}
+	if got := statusBar(80, "snoozed api", false, tabCards, false, true, th); !strings.Contains(got, "snoozed api") {
+		t.Errorf("but not a message: %q", got)
+	}
+	if got := statusBar(80, "", false, tabCards, false, false, th); !strings.Contains(got, ":q quit") {
+		t.Errorf("by default they are there: %q", got)
 	}
 }

@@ -21,6 +21,11 @@ func envOn(get func(string) string, name string) bool {
 	return true
 }
 
+// envOffWord is envOff for a setting that also takes the word off: SITREP_TUI_HINTS=off.
+func envOffWord(get func(string) string, name string) bool {
+	return strings.ToLower(get(name)) == "off" || envOff(get, name)
+}
+
 // envOff says whether a switch (the environment, then sitrep.conf) is explicitly off: 0, false or no.
 func envOff(get func(string) string, name string) bool {
 	switch strings.ToLower(get(name)) {
@@ -97,6 +102,7 @@ func cmdDash(e Env, args []string) error {
 	once := fs.Bool("once", false, "print one frame as plain text and exit")
 	readOnly := fs.Bool("read-only", envOn(e.conf().Get, "SITREP_TUI_READONLY"), "turn off every key that changes state (or set SITREP_TUI_READONLY)")
 	noBell := fs.Bool("no-bell", envOff(e.conf().Get, "SITREP_TUI_BELL"), "do not ring the bell when a session starts needing you (or set SITREP_TUI_BELL=0)")
+	noHints := fs.Bool("no-hints", envOffWord(e.conf().Get, "SITREP_TUI_HINTS"), "leave the bottom row empty until something happens, where it names the keys (or set SITREP_TUI_HINTS=off)")
 	mouse := fs.Bool("mouse", envOn(e.conf().Get, "SITREP_TUI_MOUSE"), "a click selects a row and a double click jumps to its terminal (or set SITREP_TUI_MOUSE); the terminal then selects text only with shift or option held")
 	quitOnJump := fs.Bool("quit-on-jump", false, "leave the dashboard after a good jump, for a tmux popup")
 	width := fs.Int("width", 100, "the frame width for --once")
@@ -112,7 +118,7 @@ func cmdDash(e Env, args []string) error {
 	if *once || !e.isTerminal() {
 		return e.printFrame(eng, *tab, *width, false)
 	}
-	opts := tui.Options{Tab: *tab, Interval: *interval, ReadOnly: *readOnly, NoBell: *noBell, Mouse: *mouse, QuitOnJump: *quitOnJump}
+	opts := tui.Options{Tab: *tab, Interval: *interval, ReadOnly: *readOnly, NoBell: *noBell, NoHints: *noHints, Mouse: *mouse, QuitOnJump: *quitOnJump}
 	if !*demo { // the demo reads no file, so it has no colours to change
 		opts.Colors = &tui.ColorsOptions{File: colorsFile{e.conf(), e.Clock.Now}, Notes: e.colorNotes()}
 	}

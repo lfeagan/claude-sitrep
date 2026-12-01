@@ -71,6 +71,7 @@ type model struct {
 	haveSnap    bool
 	err         error
 	lastOK      time.Time
+	noHints     bool // the user turned the keys off
 	fetching    bool
 	started     int // fetches started, so tests can check that none overlap
 	width       int
@@ -864,6 +865,19 @@ func (m model) errText() string {
 	return fmt.Sprintf("error: %s (showing data from %ds ago)", m.err.Error(), int(m.now().Sub(m.lastOK).Seconds()))
 }
 
+// staleSecs is how old the data on screen is, in seconds, when it is old: a refresh failed, or none has come in for much longer than the
+// interval, as when one hangs. 0 when it is fresh.
+func (m model) staleSecs() int {
+	if !m.haveSnap {
+		return 0
+	}
+	age := m.now().Sub(m.lastOK)
+	if m.err == nil && age < max(3*m.interval, 10*time.Second) {
+		return 0
+	}
+	return max(int(age/time.Second), 1)
+}
+
 func (m model) View() tea.View {
 	theme := themeFor(m.isDark, m.snap.Settings)
 	body := "waiting for sitrep…"
@@ -890,7 +904,7 @@ func (m model) View() tea.View {
 		if status == "" && (m.filtering || m.filter != "") {
 			status = m.filterStatus()
 		}
-		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
+		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, NoHints: m.noHints, NoData: !m.haveSnap, StaleSecs: m.staleSecs(), Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
 	}
 	if m.colors != nil {
 		body = m.colors.body()

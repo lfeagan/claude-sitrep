@@ -41,6 +41,9 @@ type viewOpts struct {
 	Filter        string // only sessions that contain this text are listed
 	Theme         Theme
 	NoBottomRow   bool        // a frame for a pipe: it has no keys to name, so no bottom row
+	NoHints       bool        // the user turned the keys off: the bottom row is empty until something happens
+	NoData        bool        // no snapshot has arrived yet, so the counts would be a guess
+	StaleSecs     int         // how old the data on screen is, in seconds, when it is old (0 when it is fresh)
 	Error         bool        // the status text is an error: it is drawn in the error colour
 	Demo          bool        // made-up sessions: the status bar says so
 	NoColour      bool        // the terminal shows no colour: a recent session gets a mark in front of it
@@ -789,51 +792,88 @@ func newlyEndedWithItems(prev, next Snapshot) (sessions, items int, first Sessio
 	return sessions, items, first
 }
 
-// clusterItem is one thing the top row says after the tabs, with the text that joins it to the one before.
-type clusterItem struct{ sep, text string }
+// clusterItem is one thing the top row says after the tabs, with the text that joins it to the one before, and how much it matters: a
+// narrow screen keeps the lowest numbers.
+type clusterItem struct {
+	sep, text string
+	prio      int
+}
 
-// clusterItems are the counts, then what is not normal, in the order in which a narrow screen keeps them: the last are dropped first.
-func clusterItems(s Snapshot, tab int) []clusterItem {
+// staleText says how old the data on screen is.
+func staleText(secs int) string {
+	switch {
+	case secs >= 3600:
+		return fmt.Sprintf("! data %dh old", secs/3600)
+	case secs >= 60:
+		return fmt.Sprintf("! data %dm old", secs/60)
+	}
+	return fmt.Sprintf("! data %ds old", secs)
+}
+
+// clusterItems are the counts, then what is not normal, in the order they are drawn. stale is the age of the data on screen in seconds, 0
+// when it is fresh.
+func clusterItems(s Snapshot, tab, stale int) []clusterItem {
 	r, _, _, _, e := counts(s)
 	var out []clusterItem
 	if n := needYou(s); n > 0 {
-		out = append(out, clusterItem{"", fmt.Sprintf("● %d need you", n)})
+		out = append(out, clusterItem{"", fmt.Sprintf("● %d need you", n), 0})
 	}
 	sep := ""
 	if len(out) > 0 {
 		sep = "   "
 	}
-	out = append(out, clusterItem{sep, fmt.Sprintf("%d running", r)})
+	out = append(out, clusterItem{sep, fmt.Sprintf("%d running", r), 2})
 	if e > 0 {
-		out = append(out, clusterItem{", ", fmt.Sprintf("%d ended", e)})
+		out = append(out, clusterItem{", ", fmt.Sprintf("%d ended", e), 3})
+	}
+	if stale > 0 { // old data is the one thing that makes the counts untrue, so it outranks them
+		out = append(out, clusterItem{"   ", staleText(stale), 1})
 	}
 	if n := s.Inbox.Count; n > 0 && tab != tabCards { // the Cards have the inbox in a block of their own
-		out = append(out, clusterItem{"   ", fmt.Sprintf("inbox %d", n)})
+		out = append(out, clusterItem{"   ", fmt.Sprintf("inbox %d", n), 4})
 	}
 	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
-		out = append(out, clusterItem{"   ", fmt.Sprintf("%d stranded (p)", n)})
+		out = append(out, clusterItem{"   ", fmt.Sprintf("%d stranded (p)", n), 5})
 	}
 	if b := s.Backup; b != nil && b.Stale { // the nightly job may have stopped
-		out = append(out, clusterItem{"   ", fmt.Sprintf("backup %dd old", b.Age/86400)})
+		out = append(out, clusterItem{"   ", fmt.Sprintf("backup %dd old", b.Age/86400), 6})
 	}
 	return out
 }
 
-// fitCluster joins the items that fit in width columns, whole ones, from the first; none when the first does not fit.
+// fitCluster joins the items that fit in width columns: whole ones, the most important first, drawn in their own order. None when the
+// most important does not fit.
 func fitCluster(items []clusterItem, width int) string {
-	out := ""
-	for _, it := range items {
-		next := out + it.sep + it.text
-		if ansi.StringWidth(next) > width {
-			break
-		}
-		out = next
+	order := make([]int, len(items))
+	for i := range order {
+		order[i] = i
 	}
-	return out
+	sort.SliceStable(order, func(a, b int) bool { return items[order[a]].prio < items[order[b]].prio })
+	for k := len(items); k >= 1; k-- {
+		keep := map[int]bool{}
+		for _, i := range order[:k] {
+			keep[i] = true
+		}
+		out := ""
+		for i, it := range items {
+			if !keep[i] {
+				continue
+			}
+			if out == "" {
+				out = it.text
+			} else {
+				out += it.sep + it.text
+			}
+		}
+		if ansi.StringWidth(out) <= width {
+			return out
+		}
+	}
+	return ""
 }
 
 // shortSummary is the cluster in full: the counts, and what is not normal.
-func shortSummary(s Snapshot) string { return fitCluster(clusterItems(s, tabCards), 1<<30) }
+func shortSummary(s Snapshot) string { return fitCluster(clusterItems(s, tabCards, 0), 1<<30) }
 
 // topBody is the one-line-per-session view.
 func topBody(s Snapshot, o viewOpts) []string {
@@ -935,7 +975,13 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 			}
 		}
 	}
-	text := fitCluster(clusterItems(s, tab), room-2) // two spaces round the counts
+	text := fitCluster(clusterItems(s, tab, o.StaleSecs), room-2) // two spaces round the counts
+	if o.NoData {                                                 // there are no counts yet, and a 0 would be said as if it were known
+		text = "waiting for sitrep…"
+		if ansi.StringWidth(text)+2 > room {
+			text = ""
+		}
+	}
 	if demo == "" && text == "" {
 		return bar
 	}
@@ -946,14 +992,37 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 	return bar
 }
 
-// styledCluster draws the counts on the accent, with only `need you` in bold, so that nothing else on the row looks like an alert.
+// styledCluster draws the counts on the accent, with only `need you` in bold, so that nothing else on the row looks like an alert, and old
+// data in the error colour.
 func styledCluster(text string, th Theme) string {
-	const need = "need you"
-	if i := strings.Index(text, need); !th.Plain && strings.HasPrefix(text, "● ") && i > 0 {
-		j := i + len(need)
-		return th.Status.Bold(true).Render(" "+text[:j]) + th.Status.Render(text[j:]+" ")
+	pad := " " + text + " "
+	type span struct {
+		from, to int
+		st       lipgloss.Style
 	}
-	return th.Status.Render(" " + text + " ")
+	var spans []span
+	if i := strings.Index(pad, "need you"); !th.Plain && strings.HasPrefix(text, "● ") && i > 0 {
+		spans = append(spans, span{0, i + len("need you"), th.Status.Bold(true)})
+	}
+	if i := strings.Index(pad, "! data "); i >= 0 {
+		if j := strings.Index(pad[i:], " old"); j >= 0 {
+			spans = append(spans, span{i, i + j + len(" old"), th.Err})
+		}
+	}
+	sort.Slice(spans, func(a, b int) bool { return spans[a].from < spans[b].from })
+	var out strings.Builder
+	at := 0
+	for _, sp := range spans {
+		if sp.from > at {
+			out.WriteString(th.Status.Render(pad[at:sp.from]))
+		}
+		out.WriteString(sp.st.Render(pad[sp.from:sp.to]))
+		at = sp.to
+	}
+	if at < len(pad) {
+		out.WriteString(th.Status.Render(pad[at:]))
+	}
+	return out.String()
 }
 
 // hintsFor are the keys the bottom row names, most useful first. tab switch comes last, as the tabs are on the screen already.
@@ -973,8 +1042,11 @@ func hintsFor(tab int, showEnded bool) []string {
 
 // statusBar is the bottom row, from the left edge: what is happening now (a message, a question, the line being typed), which takes the
 // place of the keys, or else the keys.
-func statusBar(width int, text string, isErr bool, tab int, showEnded bool, th Theme) string {
+func statusBar(width int, text string, isErr bool, tab int, showEnded, noHints bool, th Theme) string {
 	if text == "" {
+		if noHints {
+			return strings.Repeat(" ", width)
+		}
 		return th.Label.Width(width).Render(fitHints(hintsFor(tab, showEnded), width))
 	}
 	line := padRight(ansi.Truncate(" "+text, width, ""), width)
@@ -1141,9 +1213,13 @@ func render(s Snapshot, tab int, errText string, o viewOpts) string {
 			*o.Hits = []string{""}
 		}
 		if errText != "" {
-			return statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.Theme)
+			return statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.NoHints, o.Theme)
 		}
-		return ansi.Truncate(styledCluster(fitCluster(clusterItems(s, tab), max(o.Width-2, 0)), o.Theme), max(o.Width, 1), "")
+		text := fitCluster(clusterItems(s, tab, o.StaleSecs), max(o.Width-2, 0))
+		if o.NoData {
+			text = "waiting for sitrep…"
+		}
+		return ansi.Truncate(styledCluster(text, o.Theme), max(o.Width, 1), "")
 	}
 	bar := topRow(s, tab, o)
 	bodyOpts := o
@@ -1182,7 +1258,7 @@ func render(s Snapshot, tab int, errText string, o viewOpts) string {
 	}
 	lines := append(bar, body...)
 	if !o.NoBottomRow {
-		lines = append(lines, statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.Theme))
+		lines = append(lines, statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.NoHints, o.Theme))
 	}
 	if o.Hits != nil {
 		h := append(make([]string, len(bar)), hits...)
