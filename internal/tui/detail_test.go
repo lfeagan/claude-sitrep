@@ -177,7 +177,7 @@ func TestTheDetailViewFollowsTheLanguageInUse(t *testing.T) {
 		}
 	}
 	screen := detailScreen(x, 140, 30, 0, plainTheme())
-	for _, want := range []string{"esc 返回", "j/k 切换会话", "enter 跳转", "y 复制 id", "? 帮助"} {
+	for _, want := range []string{"esc 返回", "h/l 切换会话", "enter 跳转", "y 复制 id", "? 帮助"} {
 		if !strings.Contains(screen, want) {
 			t.Errorf("the bar lacks %q:\n%s", want, screen)
 		}

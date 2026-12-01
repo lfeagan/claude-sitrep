@@ -376,8 +376,8 @@ func (m *model) clampScroll() {
 	}
 }
 
-// detailKey handles keys while the detail pane is open: up and down change the session, and
-// the page keys and the space bar scroll. Esc or d closes it.
+// detailKey handles keys while the detail pane is open: left and right change the session, and
+// up and down, the page keys and the space bar scroll. Esc or d closes it.
 func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	x := m.selected()
 	if x == nil {
@@ -400,12 +400,16 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.copyKey(msg.String() == "Y")
 	case "z":
 		return m.snoozeKey()
-	case "up", "k":
+	case "left", "h":
 		m.moveSel(-1)
 		m.scroll = 0
-	case "down", "j":
+	case "right", "l":
 		m.moveSel(1)
 		m.scroll = 0
+	case "up", "k":
+		m.scroll = max(m.scroll-1, 0)
+	case "down", "j":
+		m.scroll = min(m.scroll+1, maxScroll)
 	case "pgdown", "space", " ", "ctrl+d":
 		m.scroll = min(m.scroll+page, maxScroll)
 	case "pgup", "b", "ctrl+u":

@@ -19,7 +19,7 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 | Screen | Keys |
 |---|---|
 | Cards, Table and Wall | `x` exit, `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `.` show or hide ended, `s` sort, `S` size (Cards and Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
-| Detail | `esc` `backspace` back, `enter` `y` `Y` `z`, `j` `k` `↑` `↓` previous or next session, `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues |
+| Detail | `esc` `backspace` back, `enter` `y` `Y` `z`, `h` `l` `←` `→` previous or next session, `j` `k` `↑` `↓` `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues |
 | Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `delete` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
 | Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `esc` on a question; the footer of a filter lists these and not the keys of the tab |
 | Mouse (`--mouse`) | a click selects a row, and a double click jumps |
@@ -65,7 +65,7 @@ The review cut the first round to what can be built without a new help state or 
 
 ## Exceptions To The Conventions
 
-1. In the detail view `j` `k` and the arrows change the session, and the page keys scroll. `g` `g` and `G` scroll, as `home` and `end` do.
+1. In the detail view `h` `l` and the left and right arrows change the session, as they change the tab on the tabs, and `j` `k` and the up and down arrows scroll a line, beside the page keys. `g` `g` and `G` scroll, as `home` and `end` do.
 2. `space` and `v` open the detail view on the tabs, and `space` pages in it, as vi and less use `space` for forward. (`d` was the detail key before 0.7.0; it is free, as vi uses it to delete.)
 3. `enter` jumps on the tabs and edits in the queue screen, and `y` copies on the tabs and answers a question in the queue screen. A screen's footer shows what its keys do.
 

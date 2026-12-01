@@ -476,17 +476,59 @@ func TestDetailOpensAndCloses(t *testing.T) {
 	}
 }
 
-func TestDetailUpDownSwitchSessions(t *testing.T) {
-	m, _ := press(t, loaded(t, tabCards), "v")
-	first := m.selID
-	m.scroll = 5
-	m, _ = press(t, m, "down")
-	if m.selID == first || !m.detail || m.scroll != 0 {
-		t.Errorf("down shows the next session from the top: sel %q scroll %d", m.selID, m.scroll)
+func TestDetailLeftRightSwitchSessions(t *testing.T) {
+	for _, keys := range [][2]string{{"right", "left"}, {"l", "h"}} {
+		m, _ := press(t, loaded(t, tabCards), "v")
+		first := m.selID
+		m.scroll = 5
+		m, _ = press(t, m, keys[0])
+		if m.selID == first || !m.detail || m.scroll != 0 {
+			t.Errorf("%s shows the next session from the top: sel %q scroll %d", keys[0], m.selID, m.scroll)
+		}
+		m, _ = press(t, m, keys[1])
+		if m.selID != first {
+			t.Errorf("%s goes back", keys[1])
+		}
 	}
-	m, _ = press(t, m, "k")
-	if m.selID != first {
-		t.Errorf("k goes back")
+}
+
+func TestDetailUpDownScrollALine(t *testing.T) {
+	snap := loadFixture(t)
+	for i := 0; i < 40; i++ {
+		snap.Sessions[0].Queue.Items = append(snap.Sessions[0].Queue.Items, fmt.Sprintf("queued item number %d", i))
+	}
+	snap.Sessions[0].Queue.Count = len(snap.Sessions[0].Queue.Items)
+	m := newModel("x", time.Second, tabCards)
+	next, _ := m.Update(snapMsg{snap: snap})
+	next, _ = next.Update(tea.WindowSizeMsg{Width: 80, Height: 20})
+	m = next.(model)
+	m.selID = m.snap.Sessions[0].ID
+	first := m.selID
+	m, _ = press(t, m, "v")
+	maxScroll := detailMax(*m.selected(), 80, 20)
+	for _, key := range []string{"down", "j"} {
+		m.scroll = 0
+		m, _ = press(t, m, key)
+		if m.selID != first || m.scroll != 1 {
+			t.Errorf("%s scrolls a line: sel %q scroll %d", key, m.selID, m.scroll)
+		}
+	}
+	m.scroll = maxScroll
+	m, _ = press(t, m, "down")
+	if m.selID != first || m.scroll != maxScroll {
+		t.Errorf("down stops at the bottom: sel %q scroll %d of %d", m.selID, m.scroll, maxScroll)
+	}
+	for _, key := range []string{"up", "k"} {
+		m.scroll = 3
+		m, _ = press(t, m, key)
+		if m.selID != first || m.scroll != 2 {
+			t.Errorf("%s scrolls back a line: sel %q scroll %d", key, m.selID, m.scroll)
+		}
+	}
+	m.scroll = 0
+	m, _ = press(t, m, "up")
+	if m.selID != first || m.scroll != 0 {
+		t.Errorf("up stops at the top: sel %q scroll %d", m.selID, m.scroll)
 	}
 }
 
