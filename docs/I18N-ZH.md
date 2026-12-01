@@ -463,3 +463,19 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `verb.jump` | jump | 跳转 | |
 | `help.bar` |  keys   any key closes this list |  键位   按任意键关闭此列表 | |
 | `help.bar.scroll` |  keys   j/k scroll ({a}-{b} of {c})   any other key closes |  键位   j/k 滚动（第 {a}-{b} 行，共 {c} 行）   按其他任意键关闭 | |
+
+## Notes from a persona run (not a native reviewer)
+
+`docs/personas/chinese.md` is a brief for a Claude subagent that reads the screens as a Chinese developer. Its notes are a guess, not a review, and where it disagrees with the draft above, the native reader decides. It found these doubts, from most to least sure:
+
+| Key words | In the draft | The persona would write | Why |
+| --- | --- | --- | --- |
+| `1-9 取出` and `t` in the inbox | 取出 | 移入 | 取出 reads as taking an item out of the session, which is the reverse; the help already says 放入所选会话, and the question says 移到 |
+| The Wall's tab name | 看板 | 总览 | 看板 means a kanban board, and the Wall is an overview |
+| The Table's column for the Now line | 当前 | 现在 | 当前 can mean the current session, and the cards say 现在 for the same field |
+| Sort by activity | 活动 | 最近活动 | The colour gallery already says 最近活动 |
+| The label's colon | `目标： …` | `目标：…` | Chinese puts no space after a fullwidth colon; a space stays between a Latin word or number and Chinese |
+| Stranded | 滞留 | no better word found (被遗留, 待迁移) | Understood, a little stiff |
+| Help line for `?` | 此列表，任何界面都可打开 | 显示本帮助，任何界面都可打开 | 此列表 reads like a translation |
+
+The persona kept 需要你, 可能空闲, 队列, 筛选 and 收件箱.
