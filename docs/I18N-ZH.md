@@ -12,7 +12,7 @@ You do not need to read any code. Send the corrections as a list (the key, and t
 
 3. **"可能空闲" (idle?).** In English "idle?" means the session is working but its transcript has been quiet for ten minutes, so it may have been interrupted. The question mark says "maybe".
 
-4. **"看板" for the Wall tab.** It is a screen of tiles, one per session. "看板" suggests a kanban board; "总览" or "平铺" are other choices.
+4. **The Wall tab (decided: "总览").** It is a screen of tiles, one per session. The draft said "看板", which suggests a kanban board, and the reviewer chose "总览". "看板" stays for the dashboard as a whole (`help.readonly`, `why.readonly`, `jump.nowhere`).
 
 5. **"取出" (take).** The keys 1 to 9 take an item out of the inbox and put it at the end of the selected session's queue. Is "取出" the right verb, or "领取" or "移入"?
 
@@ -30,7 +30,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | --- | --- | --- | --- | --- |
 | `tab.cards` | Cards | 卡片 | The three tabs at the top left. | |
 | `tab.table` | Table | 表格 | The three tabs at the top left. | |
-| `tab.wall` | Wall | 看板 | The three tabs at the top left. | |
+| `tab.wall` | Wall | 总览 | The three tabs at the top left. | |
 
 ### State words
 
@@ -143,11 +143,11 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.copy` | copy the id, or its claude --resume command | 复制会话 id，或它的 claude --resume 命令 | A key, and what it does. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 完整查看所选会话（esc 关闭；q、i：队列） | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 切换标签页（也可用左右键） | A key, and what it does. | |
-| `help.k.wall` | on the Wall: the tile left, right, above, below | 在看板中：向左、右、上、下选择卡片 | A key, and what it does. | |
+| `help.k.wall` | on the Wall: the tile left, right, above, below | 在总览中：向左、右、上、下选择卡片 | A key, and what it does. | |
 | `help.k.wall.more` | (left of the first and right of the last: the tab) | （在第一个的左边、最后一个的右边：切换标签页） | A key, and what it does. | |
 | `help.k.take` | take that inbox item into the selected session | 把该收件箱条目取出，放入所选会话 | A key, and what it does. | |
 | `help.k.ended` | show or hide ended sessions | 显示或隐藏已结束的会话 | A key, and what it does. | |
-| `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | 切换会话的排序（卡片和看板一起，表格单独） | A key, and what it does. | |
+| `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | 切换会话的排序（卡片和总览一起，表格单独） | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | 筛选会话；enter 保留，esc 清除 | A key, and what it does. | |
 | `help.k.line` | in a line you type: clear it, or its last word | 在输入行中：清空，或删除最后一个词 | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | 收件箱，或该会话的队列；在队列中切换到另一个 | A key, and what it does. | |
@@ -367,7 +367,7 @@ How much each session shows on the Cards (full, medium, short, compact) and the 
 | `size.standard` | standard | 标准 | |
 | `size.roomy` | roomy | 宽松 | |
 | `say.table_no_size` | the Table has no size | 表格没有大小可调 | |
-| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | 大小：卡片中每个会话显示多少（完整、适中、精简、紧凑），或看板的卡片大小 | |
+| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | 大小：卡片中每个会话显示多少（完整、适中、精简、紧凑），或总览的卡片大小 | |
 
 ### The answers of the commands
 
@@ -471,8 +471,8 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | Key words | In the draft | The persona would write | Why |
 | --- | --- | --- | --- |
 | `1-9 取出` and `t` in the inbox | 取出 | 移入 | 取出 reads as taking an item out of the session, which is the reverse; the help already says 放入所选会话, and the question says 移到 |
-| The Wall's tab name | 看板 | 总览 | 看板 means a kanban board, and the Wall is an overview |
-| The Table's column for the Now line | 当前 | 现在 | 当前 can mean the current session, and the cards say 现在 for the same field |
+| The Wall's tab name | 看板 | 总览 (done, the reviewer agrees) | 看板 means a kanban board, and the Wall is an overview |
+| The Table's column for the Now line | 当前 | 现在 (not done: the reviewer prefers 当前) | 当前 can mean the current session, and the cards say 现在 for the same field |
 | Sort by activity | 活动 | 最近活动 | The colour gallery already says 最近活动 |
 | The label's colon | `目标： …` | `目标：…` | Chinese puts no space after a fullwidth colon; a space stays between a Latin word or number and Chinese |
 | Stranded | 滞留 | no better word found (被遗留, 待迁移) | Understood, a little stiff |

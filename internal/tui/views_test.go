@@ -1378,9 +1378,9 @@ func TestTheWordsOnTheScreenFollowTheLanguageInUse(t *testing.T) {
 		tab  int
 		want []string
 	}{
-		{tabCards, []string{"卡片", "表格", "看板", "目标：", "进度：", "现在：", "个需要你", "个运行中", "退出", "帮助"}},
+		{tabCards, []string{"卡片", "表格", "总览", "目标：", "进度：", "现在：", "个需要你", "个运行中", "退出", "帮助"}},
 		{tabTable, []string{"目录", "状态", "队列", "当前", "排序：", "收件箱 3", "显示已结束"}},
-		{tabWall, []string{"看板", "移动"}},
+		{tabWall, []string{"总览", "移动"}},
 	} {
 		i18n.Use("zh-Hans")
 		out := render(s, c.tab, "", viewOpts{Width: 120, Height: 30, Theme: plainTheme()})
