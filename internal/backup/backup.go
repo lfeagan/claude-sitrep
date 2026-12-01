@@ -30,9 +30,8 @@ const FormatVersion = 1
 // MaxName is the longest name an archive may hold, in bytes. A session whose names would be longer is left out.
 const MaxName = 128
 
-// SessionFiles are the files of a session that are saved. The others (state, count, stamp, pending, lock, nudge, context, blocked, snooze)
-// describe a moment that has passed.
-var SessionFiles = []string{"alias", "cwd", "notes", "pinned", "queue"}
+// SessionFiles are the files of a session that are saved (state.SessionFiles says which). The others describe a moment that has passed.
+var SessionFiles = state.SavedFiles()
 
 // LogFiles are the files of the history log that are saved.
 var LogFiles = []string{"log/current.jsonl", "log/previous.jsonl"}

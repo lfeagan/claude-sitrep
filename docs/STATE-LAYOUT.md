@@ -27,6 +27,9 @@ The state folder `~/.claude/sitrep` holds eight or more files per session in one
       lock               was .<id>.lock
       pinned             was .<id>.pinned
       snooze             was .<id>.snooze
+      nudge              the count that the queue nudge last printed (see QUEUE-NEXT.md)
+      context            how full the context window is, from the status line: four numbers
+      blocked            when the session began to wait at a permission dialog
       alias              a name for the session, one line (0.6.0; see ALIASES.md)
 ```
 
