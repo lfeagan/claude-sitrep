@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 // wallSnap is n sessions in every state, with and without a queue, and with text of every length, in the order a snapshot has them.
@@ -432,5 +433,59 @@ func TestTheWallKeysFollowTheColumnsOfAFewSessions(t *testing.T) {
 	m, _ = press(t, m, "j") // one row only: nothing below
 	if m.selID != first {
 		t.Errorf("j on a single row moved: %q", m.selID)
+	}
+}
+
+// The queue line of a tile is in the language in use, so a Chinese tile has no English in it.
+func TestTheWallTilesFollowTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	s := wallSnap(6)
+	s.Sessions[1].Queue = Queue{Count: 3, Items: []string{"写迁移说明文档"}}
+	s.Sessions[2].Queue = Queue{Count: 2}
+	s.Sessions[3].Queue = Queue{}
+	for _, c := range []struct {
+		lang string
+		want []string
+		leak []string
+	}{
+		{"en", []string{"3 queued: 写迁移说明文档", "2 queued", "no queue"}, nil},
+		{"zh-Hans", []string{"3 项排队：写迁移说明文档", "2 项排队", "无队列"}, []string{"queued", "no queue", "wall."}},
+	} {
+		i18n.Use(c.lang)
+		var rows []string
+		for _, x := range s.Sessions {
+			rows = append(rows, tileRows(x, wallRoomy, 60)...)
+		}
+		out := strings.Join(rows, "\n")
+		for _, w := range c.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("%s: no %q in:\n%s", c.lang, w, out)
+			}
+		}
+		for _, l := range c.leak {
+			if strings.Contains(out, l) {
+				t.Errorf("%s: %q shows in:\n%s", c.lang, l, out)
+			}
+		}
+	}
+}
+
+// "more" of the items of a queue counts items (项), and "more" of the sessions counts sessions (个). The colour tool's empty line is a word too.
+func TestMoreItemsAndNoneFollowTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("zh-Hans")
+	lines := queueLines("队列", Queue{Count: 5, Items: []string{"一", "二"}}, 60, 10, 2, 0)
+	if out := strings.Join(lines, "\n"); !strings.Contains(out, "还有 5 项") || strings.Contains(out, "more") {
+		t.Errorf("the items of a queue:\n%s", out)
+	}
+	if got := i18n.T("more", "n", 3); got != "还有 3 个" {
+		t.Errorf("more sessions: %q", got)
+	}
+	if got := orNone(""); got != "（无）" {
+		t.Errorf("orNone: %q", got)
+	}
+	i18n.Use("en")
+	if got := orNone(""); got != "(none)" {
+		t.Errorf("orNone in English: %q", got)
 	}
 }

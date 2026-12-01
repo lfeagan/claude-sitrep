@@ -486,7 +486,7 @@ func safe(s string) string {
 
 func orNone(s string) string {
 	if s == "" {
-		return "(none)"
+		return i18n.T("colors.none")
 	}
 	return s
 }

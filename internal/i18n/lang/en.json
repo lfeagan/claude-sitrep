@@ -212,6 +212,7 @@
   "qhint.cancel": "esc cancel",
   "prompt.name": "name for {label}, enter sets, empty clears, esc cancels: {text}▏",
   "prompt.name.short": "name for {label}: {text}▏",
+  "more.items": "+{n} more",
   "more": "+{n} more",
   "above": "+{n} above",
   "filter.nomatch": "no session matches the filter",
@@ -227,6 +228,10 @@
     "one": "{n} session",
     "other": "{n} sessions"
   },
+  "wall.queue.none": "no queue",
+  "wall.queue.count": "{n} queued",
+  "wall.queue.first": "{n} queued: {item}",
+  "colors.none": "(none)",
   "detail.label.session": "Session",
   "detail.label.directory": "Directory",
   "detail.label.state": "State",

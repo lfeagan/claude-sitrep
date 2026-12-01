@@ -410,7 +410,7 @@ func queueLinesWith(e emph, label string, lw int, q Queue, width, maxLines, inde
 		}
 	}
 	if more := q.Count - len(q.Items); more > 0 {
-		out = append(out, pad+i18n.T("more", "n", more))
+		out = append(out, pad+i18n.T("more.items", "n", more))
 	}
 	return out
 }

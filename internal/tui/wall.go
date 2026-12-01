@@ -82,11 +82,11 @@ func tileRows(x Session, size, cw int) []string {
 	if now == "" {
 		now = "-"
 	}
-	queue := "no queue"
+	queue := i18n.T("wall.queue.none")
 	if x.Queue.Count > 0 {
-		queue = fmt.Sprintf("%d queued", x.Queue.Count)
+		queue = i18n.T("wall.queue.count", "n", x.Queue.Count)
 		if len(x.Queue.Items) > 0 {
-			queue += ": " + x.Queue.Items[0]
+			queue = i18n.T("wall.queue.first", "n", x.Queue.Count, "item", x.Queue.Items[0])
 		}
 	}
 	dir := x.Dir
