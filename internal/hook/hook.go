@@ -1,4 +1,4 @@
-// Package hook handles the Claude Code hook events SessionStart, UserPromptSubmit, Stop and SessionEnd: it keeps each session's notes, state
+// Package hook handles the Claude Code hook events SessionStart, UserPromptSubmit, PermissionRequest, Stop and SessionEnd: it keeps each session's notes, state
 // word and queue current, answers the + commands, and starts the summarizer. A hook must never fail or swallow a user's prompt
 // (invariant 4), so Run reports nothing and recovers from everything.
 package hook
@@ -149,12 +149,24 @@ func (s *session) unblock() {
 	_ = os.Remove(s.Store.Path(s.id, "blocked")) // a hook never fails
 }
 
+// The events that a hook handles. hooks/hooks.json names the same ones, and a test fails when the two differ.
+const (
+	EventSessionStart     = "SessionStart"
+	EventUserPromptSubmit = "UserPromptSubmit"
+	EventPermissionReq    = "PermissionRequest"
+	EventStop             = "Stop"
+	EventSessionEnd       = "SessionEnd"
+)
+
+// Events is every event that run handles.
+var Events = []string{EventSessionStart, EventUserPromptSubmit, EventPermissionReq, EventStop, EventSessionEnd}
+
 func (s *session) run() {
-	if s.ev.HookEventName == "PermissionRequest" {
+	if s.ev.HookEventName == EventPermissionReq {
 		s.markBlocked()
 		return
 	}
-	if s.ev.HookEventName == "SessionEnd" {
+	if s.ev.HookEventName == EventSessionEnd {
 		s.unblock()
 		s.setState("ended")
 		s.Log.Record(histlog.Entry{Op: histlog.SessionEnd, ID: s.id})
@@ -173,13 +185,13 @@ func (s *session) run() {
 		s.obj = ""
 	}
 	switch s.ev.HookEventName {
-	case "UserPromptSubmit":
+	case EventUserPromptSubmit:
 		s.unblock()
 		s.prompt()
-	case "SessionStart":
+	case EventSessionStart:
 		s.unblock()
 		s.start()
-	case "Stop":
+	case EventStop:
 		s.unblock()
 		s.stop()
 	}

@@ -999,3 +999,28 @@ func TestTheKeysOfTheAnswerMayHaveAFullwidthColon(t *testing.T) {
 		t.Errorf("notes %q", got)
 	}
 }
+
+func TestHooksJSONNamesTheEventsTheHookHandles(t *testing.T) {
+	b, err := os.ReadFile("../../hooks/hooks.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Hooks map[string]json.RawMessage `json:"hooks"`
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{}
+	for _, e := range Events {
+		want[e] = true
+		if _, ok := doc.Hooks[e]; !ok {
+			t.Errorf("the hook handles %s, and hooks/hooks.json does not name it", e)
+		}
+	}
+	for e := range doc.Hooks {
+		if !want[e] {
+			t.Errorf("hooks/hooks.json names %s, and the hook does not handle it", e)
+		}
+	}
+}
