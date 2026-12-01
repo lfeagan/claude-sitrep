@@ -86,7 +86,7 @@ In this version the bottom row is always there, empty when the hints are off and
 
 ## What changes in the code
 
-1. `tabBar` draws the cluster after the tab names, from a list of items that each have a text, a style and a priority (`internal/tui/views.go`). `tabAt` is unchanged, as the tabs keep their columns, and a click on the cluster does nothing. The top stays two rows, as the row hits and `click` assume (`render` puts the bar last and the cells after `len(bar)` rows).
+1. `tabBar` draws the cluster after the tab names, from a list of items that each have a text, a style and a priority (`internal/tui/cluster.go`). `tabAt` is unchanged, as the tabs keep their columns, and a click on the cluster does nothing. The top stays two rows, as the row hits and `click` assume (`render` puts the bar last and the cells after `len(bar)` rows).
 2. `statusBar` and `shortSummary` give the items to the cluster, and the bottom row is drawn by a function that takes, in order, the filter, the question, the answer and the hints. The error leaves `statusText()` for the cluster, but the queue screen (`queueScreen`) goes on reading it, as it has no cluster.
 3. The line under the tabs of the Table and the Wall goes (`summary()`, `fitSummary` and `withInbox`), and the Wall's `size:` note with it.
 4. The two lines under the list go, and with them the `ended` and `stranded` arguments of `fitBlocks` and its `foot`, in `cardBlocks`, `topBody`, `wallSizeFor` and `wallBody` (`+N more` keeps its row). The stranded line never shows in a real run, but the ended one does, so every screen with ended sessions gets one more row of sessions, and every height that was computed with `foot` changes (`listPage`, `wallNow` and `wallPage` use constants that were made with it).
