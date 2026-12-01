@@ -1350,3 +1350,21 @@ func TestCardLabelsHaveThreeSizes(t *testing.T) {
 		t.Error("no width, no limit: the words")
 	}
 }
+
+func TestTheStateLabelIsSplitIntoItsWordAndItsAge(t *testing.T) {
+	for label, want := range map[string][2]string{
+		"waiting 3m": {"waiting", "3m"}, "idle? 12m": {"idle?", "12m"}, "ended 8m": {"ended", "8m"}, "blocked 40s": {"blocked", "40s"}, "-": {"-", ""}, "": {"", ""},
+	} {
+		if w, a := labelParts(label); w != want[0] || a != want[1] {
+			t.Errorf("%q: %q, %q", label, w, a)
+		}
+		if got := stateLabelText(Session{StateLabel: label}); got != label {
+			t.Errorf("shown as it is, in English: %q", got)
+		}
+	}
+	// the state is found by its English word whatever the word shown is
+	x := Session{ID: "a1", StateLabel: "waiting 3m", Running: true}
+	if !matches(x, "waiting") || !matches(x, "3m") {
+		t.Error("the filter finds the state by its word and its age")
+	}
+}

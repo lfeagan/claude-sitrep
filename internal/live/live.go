@@ -241,12 +241,17 @@ func Age(secs int64) string {
 	return fmt.Sprintf("%dd", secs/86400)
 }
 
+// IsIdle says whether a working session's transcript has been quiet long enough for it to be shown as idle?.
+func IsIdle(word string, quiet int64, hasQuiet bool) bool {
+	return word == "working" && hasQuiet && quiet > IdleAfter
+}
+
 // Label is the state column: "waiting 3m". A working session whose transcript has been quiet for ten minutes is "idle? 12m".
 func Label(word string, changed, now int64, quiet int64, hasQuiet bool) string {
 	if word == "-" {
 		return "-"
 	}
-	if word == "working" && hasQuiet && quiet > IdleAfter {
+	if IsIdle(word, quiet, hasQuiet) {
 		return "idle? " + Age(quiet)
 	}
 	return word + " " + Age(now-changed)

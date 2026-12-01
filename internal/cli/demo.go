@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 	"github.com/lfeagan/claude-sitrep/internal/state"
@@ -52,7 +53,7 @@ func demoSnapshot(now int64) snapshot.Snapshot {
 	for _, d := range demoSessions {
 		x := snapshot.Session{
 			ID: demoID(d.id), Short: d.id[:4], Running: !d.ended, State: d.state, StateLabel: d.label,
-			Age: d.age, StateChanged: now - d.age, Idle: len(d.label) > 5 && d.label[:5] == "idle?",
+			Age: d.age, StateChanged: now - d.age, Idle: strings.HasPrefix(d.label, "idle?"),
 			NeedsInput: d.needs && !d.snoozed, Snoozed: d.snoozed, AttnFaded: d.needs && !d.snoozed && d.age > 600, Highlight: d.age <= 60 && !d.ended,
 			Dir: textsafe.Sane(d.dir, 60), Cwd: textsafe.Sane("/home/you/"+d.dir, 300),
 			Objective: textsafe.Sane(d.objective, 100), Progress: textsafe.Sane(d.progress, 140), Now: textsafe.Sane(d.now, 140),

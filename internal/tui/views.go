@@ -90,7 +90,8 @@ func matches(x Session, text string) bool {
 	if text == "" {
 		return true
 	}
-	for _, f := range append([]string{x.ID, x.Alias, x.Dir, x.StateLabel, x.Objective, x.Progress, x.Now}, x.Queue.Items...) { // the items of its queue too
+	// the state is searched as it is shown, and by its English word too, so that waiting finds a waiting session in any language
+	for _, f := range append([]string{x.ID, x.Alias, x.Dir, stateLabelText(x), x.StateLabel, x.Objective, x.Progress, x.Now}, x.Queue.Items...) { // the items of its queue too
 		if strings.Contains(strings.ToLower(f), text) {
 			return true
 		}
@@ -564,11 +565,31 @@ func recentMark(lines []string, x Session, o viewOpts) []string {
 func stateText(x Session) string {
 	switch {
 	case x.NeedsInput && x.Running:
-		return "● " + x.StateLabel
+		return "● " + stateLabelText(x)
 	case x.Snoozed && x.Running: // acknowledged: a hollow mark, no colour
-		return "○ " + x.StateLabel
+		return "○ " + stateLabelText(x)
 	}
-	return x.StateLabel
+	return stateLabelText(x)
+}
+
+// labelParts splits a state label into its word and its age: "idle? 12m" is "idle?" and "12m". The label of a session with no state is "-".
+func labelParts(label string) (word, age string) {
+	word, age, _ = strings.Cut(label, " ")
+	return word, age
+}
+
+// stateWord is a word of a state label as it is shown. It is the one place that says it, so that a language can change it: the words
+// are working, waiting, idle?, ended, running and blocked, and the code that decides anything uses the fields (State, Idle, Blocked), never
+// these words.
+func stateWord(word string) string { return word }
+
+// stateLabelText is the state label as it is shown: the word, then the age.
+func stateLabelText(x Session) string {
+	word, age := labelParts(x.StateLabel)
+	if age == "" {
+		return stateWord(word)
+	}
+	return stateWord(word) + " " + age
 }
 
 // newlyNeedYou is true when some session needs the user now and did not in the last snapshot,

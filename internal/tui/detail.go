@@ -24,7 +24,7 @@ func detailLines(x Session, width int) []string {
 			out = append(out, prefix+l)
 		}
 	}
-	state := x.StateLabel
+	state := stateLabelText(x)
 	switch {
 	case x.NeedsInput && x.Blocked != "" && x.Running:
 		state = "● " + state + "  (waiting at a permission dialog)"

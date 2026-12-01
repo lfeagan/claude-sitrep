@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -290,5 +291,24 @@ func TestBlocked(t *testing.T) {
 	}
 	if _, _, ok := Blocked(st, cfg, "../x", "working", now); ok {
 		t.Error("a bad id")
+	}
+}
+
+func TestIsIdleSaysWhatLabelShowsAsIdle(t *testing.T) {
+	for _, c := range []struct {
+		word  string
+		quiet int64
+		has   bool
+		want  bool
+	}{
+		{"working", IdleAfter + 1, true, true}, {"working", IdleAfter, true, false}, {"working", IdleAfter + 1, false, false},
+		{"waiting", IdleAfter + 1, true, false}, {"ended", IdleAfter + 1, true, false},
+	} {
+		if got := IsIdle(c.word, c.quiet, c.has); got != c.want {
+			t.Errorf("%+v: %v", c, got)
+		}
+		if got := strings.HasPrefix(Label(c.word, 0, 100, c.quiet, c.has), "idle?"); got != c.want {
+			t.Errorf("%+v: Label and IsIdle disagree: %v", c, got)
+		}
 	}
 }

@@ -169,20 +169,19 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 			s.Context = &Context{UsedPercent: c.UsedPercent, Window: c.Window, Tokens: c.Tokens, At: c.At}
 		}
 		var quiet int64
-		var hasQuiet bool
+		var hasQuiet, idle bool
 		if dead {
 			s.State, s.StateLabel = "ended", "ended "+live.Age(age)
 		} else {
 			if word == "working" {
 				quiet, hasQuiet = live.Quiet(b.ConfigDir, f.id, now)
 			}
-			s.StateLabel = live.Label(word, f.changed, now, quiet, hasQuiet)
-			if strings.HasPrefix(s.StateLabel, "ended") { // alive in the registry, so a stale ended is not true
-				s.StateLabel = "running" + strings.TrimPrefix(s.StateLabel, "ended")
+			shown := word
+			if word == "ended" { // alive in the registry, so a stale ended is not true
+				shown, s.State = "running", "running"
 			}
-			if word == "ended" {
-				s.State = "running"
-			}
+			s.StateLabel = live.Label(shown, f.changed, now, quiet, hasQuiet)
+			idle = live.IsIdle(word, quiet, hasQuiet)
 			if pid, ok := set.PID(f.id); ok {
 				s.PID = &pid
 			}
@@ -210,7 +209,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 		if hasQuiet && now-quiet > f.changed { // a long turn fires no hook, but its transcript is alive
 			last[id] = now - quiet
 		}
-		s.Idle = strings.HasPrefix(s.StateLabel, "idle?")
+		s.Idle = idle && s.Blocked == "" // a blocked session says blocked, whatever its transcript does
 		if !labelOK(s.StateLabel) {
 			s.StateLabel = "-"
 		}
