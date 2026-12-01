@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
@@ -69,7 +70,7 @@ func Notice(st state.Store, warnDays int, now time.Time) string {
 	if !ok || !l.Stale(now, warnDays) {
 		return ""
 	}
-	return fmt.Sprintf("Backup: the last one was %s ago (sitrep backup)", plural(l.Days(now), "day"))
+	return i18n.N("status.backup", l.Days(now))
 }
 
 func plural(n int, word string) string {

@@ -74,6 +74,7 @@ func cmdStatusline(e Env, args []string) error {
 	if e.Stdin == nil {
 		return nil
 	}
+	e.chooseLanguage() // the block is read by a person: SITREP_LANG, else the locale
 	l := statusline.Line{Store: e.store(), Conf: e.conf(), Run: e.Runner, Env: os.Environ(), Version: version.Version}
 	if e.Clock != nil {
 		l.Now = e.Clock.Now

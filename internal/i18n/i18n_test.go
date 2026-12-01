@@ -2,6 +2,7 @@ package i18n
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -142,9 +143,9 @@ func TestTFallsBackToEnglishAndThenToTheKey(t *testing.T) {
 func TestNPicksThePluralCategory(t *testing.T) {
 	defer Use("en")
 	mu.Lock()
-	english["x.items"] = message{"one": "{n} item", "other": "{n} items"}
+	eng()["x.items"] = message{"one": "{n} item", "other": "{n} items"}
 	mu.Unlock()
-	defer func() { mu.Lock(); delete(english, "x.items"); mu.Unlock() }()
+	defer func() { mu.Lock(); delete(eng(), "x.items"); mu.Unlock() }()
 	Use("en")
 	if N("x.items", 1) != "1 item" || N("x.items", 2) != "2 items" || N("x.items", 0) != "0 items" {
 		t.Errorf("%q %q %q", N("x.items", 1), N("x.items", 2), N("x.items", 0))
@@ -210,4 +211,26 @@ func TestEveryKeyTheSourceUsesIsInEnglish(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("%d uses of a literal key", used)
+}
+
+// A program that never asks for a text, a hook above all, must not parse a catalog.
+func TestTheEnglishCatalogIsNotLoadedUntilATextIsAskedFor(t *testing.T) {
+	if os.Getenv("I18N_LAZY_HELPER") == "1" {
+		if english != nil {
+			t.Fatal("loaded at start")
+		}
+		_ = Language() // not a text
+		if english != nil {
+			t.Fatal("loaded by asking which language")
+		}
+		if T("tab.cards") != "Cards" || english == nil {
+			t.Fatal("not loaded by the first text")
+		}
+		return
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=TestTheEnglishCatalogIsNotLoadedUntilATextIsAskedFor")
+	cmd.Env = append(os.Environ(), "I18N_LAZY_HELPER=1")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
 }

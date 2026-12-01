@@ -1,14 +1,16 @@
 package tui
 
 import (
+	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"fmt"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 const previewOut = "would mark dea0 (ddead) ended\nwould ask: move 3 item(s) from dea0 (ddead) to the inbox\nwould mark 1 ended, would ask about 3 item(s)\n"
@@ -229,5 +231,59 @@ func TestTheChoicesAlwaysShow(t *testing.T) {
 		if strings.Count(out, "\n")+1 > h {
 			t.Errorf("height %d: too tall", h)
 		}
+	}
+}
+
+func TestTheRemainingScreensAndMessagesFollowTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("zh-Hans")
+	// the prune screen: the title, the choices and the bar
+	lines := pruneLines("将询问：是否把 a 的 2 项移到收件箱\n将标记 0 个为已结束，并询问 2 项")
+	screen := pruneScreen(lines, pruneConfirm, 100, 12, plainTheme())
+	for _, want := range []string{"清理已不存在的会话", "y   标记为已结束", "n   标记为已结束，条目留在原处", "esc 取消", " y 是  n 保留条目  esc 取消 "} {
+		if !strings.Contains(screen, want) {
+			t.Errorf("the prune screen lacks %q:\n%s", want, screen)
+		}
+	}
+	if got := pruneScreen(nil, pruneLoading, 100, 12, plainTheme()); !strings.Contains(got, "查找中…") || !strings.Contains(got, " 清理 ") {
+		t.Errorf("loading:\n%s", got)
+	}
+	// the key list's bar
+	help := helpScreen(80, 10, false, 0, plainTheme())
+	if !strings.Contains(help, "键位   j/k 滚动（第 1-9 行") {
+		t.Errorf("the help bar:\n%s", help)
+	}
+	if long := helpScreen(80, 100, false, 0, plainTheme()); !strings.Contains(long, "键位   按任意键关闭此列表") {
+		t.Errorf("the help bar when it all fits:\n%s", long)
+	}
+	// the filter, as one types and when it is kept
+	m := loaded(t, tabCards)
+	m.width, m.height = 100, 30
+	m, _ = press(t, m, "/")
+	m = typed(t, m, "ab")
+	if got := m.View().Content; !strings.Contains(got, "筛选，enter 保留，esc 取消，ctrl+u 清空：ab▏  （2/3）") {
+		t.Errorf("typing a filter:\n%s", got)
+	}
+	m, _ = press(t, m, "enter")
+	if got := m.View().Content; !strings.Contains(got, "/ab  （2/3）  esc 清除筛选") {
+		t.Errorf("a kept filter:\n%s", got)
+	}
+	// an error of a refresh, and the age of the data
+	m.err, m.haveSnap, m.lastOK = errors.New("boom"), true, m.now().Add(-12*time.Second)
+	if got := m.errText(); got != "错误：boom（显示的是 12 秒前的数据）" {
+		t.Errorf("%q", got)
+	}
+	// the jump: why it cannot, in the language in use
+	if _, err := jump(context.Background(), Session{ID: "abcdef12-0001"}, jumpEnv{}, nil); err == nil || !strings.Contains(err.Error(), "不在 tmux") {
+		t.Errorf("nowhere to jump: %v", err)
+	}
+	if _, err := jump(context.Background(), Session{ID: "abcdef12-0001"}, jumpEnv{Tmux: true}, nil); err == nil || err.Error() != "sitrep 不知道此会话的进程" {
+		t.Errorf("no process: %v", err)
+	}
+	if got := refusal("jump", "x"); got != "跳转：x" {
+		t.Errorf("%q", got)
+	}
+	if got := i18n.T("jump.done", "label", "api"); got != "已跳转到 api" {
+		t.Errorf("%q", got)
 	}
 }

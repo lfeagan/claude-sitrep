@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
@@ -131,7 +132,7 @@ func Notice(st state.Store, current string) string {
 		return ""
 	}
 	if l := Read(st).Latest; l.Newer(cur) {
-		return fmt.Sprintf("Update: sitrep %s is out (you have %s); see the README, Updating", l, cur)
+		return i18n.T("status.update", "latest", l, "current", cur)
 	}
 	return ""
 }

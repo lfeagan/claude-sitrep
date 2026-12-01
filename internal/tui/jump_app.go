@@ -3,10 +3,11 @@ package tui
 import (
 	"context"
 	"errors"
-	"fmt"
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 // iTerm2 and Terminal.app are driven by osascript. Both give each session or tab its tty, and sitrep knows the tty of a session's process,
@@ -88,7 +89,7 @@ func jumpApp(ctx context.Context, app termApp, tty string, run runner) (ok bool,
 // appError turns a refusal by macOS into what the user has to do. Any other error is passed on.
 func appError(app termApp, err error) error {
 	if strings.Contains(err.Error(), "-1743") || strings.Contains(strings.ToLower(err.Error()), "not authorized") {
-		return fmt.Errorf("macOS did not let this terminal control %s: allow it in System Settings > Privacy & Security > Automation", app.Name)
+		return errors.New(i18n.T("jump.macos", "app", app.Name))
 	}
-	return errors.New("could not ask " + app.Name + ": " + err.Error())
+	return errors.New(i18n.T("jump.ask_failed", "app", app.Name, "err", err.Error()))
 }

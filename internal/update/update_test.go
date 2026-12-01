@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
@@ -173,5 +174,15 @@ func TestTheCheckDoesNotRunInTheUsersProject(t *testing.T) {
 	}
 	if !found || !strings.Contains(strings.Join(c.Env, " "), "GIT_TERMINAL_PROMPT=0") {
 		t.Errorf("the environment keeps the caller's and adds a ceiling for the search for a repository: %v", c.Env)
+	}
+}
+
+func TestTheNoticeFollowsTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	st := state.Store{Dir: t.TempDir()}
+	_ = write(st, Record{Checked: 1, Latest: Version{0, 5, 1}})
+	i18n.Use("zh-Hans")
+	if n := Notice(st, "0.5.0"); n != "更新：sitrep 0.5.1 已发布（你用的是 0.5.0）；见 README 的“更新”一节" {
+		t.Errorf("%q", n)
 	}
 }

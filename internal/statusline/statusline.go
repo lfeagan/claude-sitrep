@@ -12,8 +12,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/lfeagan/claude-sitrep/internal/backup"
 	"github.com/lfeagan/claude-sitrep/internal/conf"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/notes"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
@@ -69,11 +72,10 @@ func (l Line) Render(ctx context.Context, in io.Reader, out io.Writer) {
 	}
 	id := state.ID(ev.SessionID)
 	show := l.Conf.StatusLines()
-	if b, err := state.ReadFile(l.Store.Path(id, "notes"), 1<<20); err == nil {
-		// each line of the notes is cut, as the queue's next item is: a notes file is not trusted to be short
-		fmt.Fprint(out, onlyShown(cutLines(textsafe.Strip(string(b)).String(), 300), show))
+	if _, err := state.ReadFile(l.Store.Path(id, "notes"), 1<<20); err == nil {
+		fmt.Fprint(out, noteLines(notes.Notes{Store: l.Store}, id, show))
 	} else if show["objective"] {
-		fmt.Fprintln(out, "Objective: (set on your first prompt)")
+		fmt.Fprintln(out, i18n.T("status.objective_unset"))
 	}
 	qpath := l.Store.Path(id, "queue")
 	q := queue.Queue{Store: l.Store}
@@ -82,29 +84,18 @@ func (l Line) Render(ctx context.Context, in io.Reader, out io.Writer) {
 		n = q.Count(id)
 		next = textsafe.Truncate(textsafe.Strip(state.FirstLine(qpath)), 90).String()
 	}
-	var summary string
-	switch n {
-	case 0:
-		summary = "empty"
-	case 1:
-		summary = "1 item"
-	default:
-		summary = fmt.Sprintf("%d items", n)
+	count := i18n.T("count.empty")
+	if n > 0 {
+		count = i18n.N("count.items", n)
 	}
-	if next != "" {
-		summary += ", next: " + next
-	}
-	inbox := ""
-	if c := q.Count(state.Inbox); c > 0 {
-		inbox = fmt.Sprintf("  Inbox: %d", c)
-	}
+	inbox := q.Count(state.Inbox)
 	// the id comes first, so a terminal that cuts a long line cuts the next item and not the id
 	name := queue.Label(id)
 	if a := l.Store.Alias(id); a != "" {
 		name += " " + a // the id stays: it is the stable name, and a name that moves must not mislead
 	}
 	if show["queue"] {
-		fmt.Fprintf(out, "Queue [id %s]: %s%s\n", name, summary, inbox)
+		fmt.Fprintln(out, queueLine(name, count, next, inbox))
 	}
 	if l.Version != "" {
 		if n := update.Notice(l.Store, l.Version); n != "" {
@@ -117,6 +108,44 @@ func (l Line) Render(ctx context.Context, in io.Reader, out io.Writer) {
 	l.recordContext(id, input) // last, and best effort: the line is already written
 }
 
+// queueLine is the queue line, whole in each of its four forms, so that a language can order its parts as it likes.
+func queueLine(name, count, next string, inbox int) string {
+	switch {
+	case next != "" && inbox > 0:
+		return i18n.T("status.queue.next.inbox", "name", name, "count", count, "next", next, "inbox", inbox)
+	case next != "":
+		return i18n.T("status.queue.next", "name", name, "count", count, "next", next)
+	case inbox > 0:
+		return i18n.T("status.queue.inbox", "name", name, "count", count, "inbox", inbox)
+	}
+	return i18n.T("status.queue", "name", name, "count", count)
+}
+
+// noteLines are the lines of the status block that come from the session's notes: Objective, Progress and Now, each under its label in the
+// language in use, with the text of the three lined up. The values are read by key, as every part of the program reads them, and are cleaned
+// and cut like the queue's next item: a notes file is not trusted to be short or clean. A line that the user turned off, or that has no
+// text, is not drawn.
+func noteLines(n notes.Notes, id state.ID, show map[string]bool) string {
+	keys := []struct{ field, label string }{{"Objective", "label.objective"}, {"Progress", "label.progress"}, {"Now", "label.now"}}
+	width := 0
+	for _, k := range keys {
+		width = max(width, ansi.StringWidth(i18n.T(k.label)))
+	}
+	var out strings.Builder
+	for _, k := range keys {
+		if !show[strings.ToLower(k.field)] {
+			continue
+		}
+		v := textsafe.Strip(n.Get(id, k.field)).String()
+		if v == "" {
+			continue
+		}
+		label := i18n.T(k.label)
+		out.WriteString(cutLines(label+strings.Repeat(" ", width-ansi.StringWidth(label))+" "+v, 300) + "\n")
+	}
+	return out.String()
+}
+
 // cutLines cuts every line of text to at most n characters.
 func cutLines(text string, n int) string {
 	lines := strings.SplitAfter(text, "\n")
@@ -127,22 +156,6 @@ func cutLines(text string, n int) string {
 		}
 	}
 	return strings.Join(lines, "")
-}
-
-// onlyShown drops the lines of the notes that the user has turned off; any other line stays.
-func onlyShown(notes string, show map[string]bool) string {
-	var out strings.Builder
-	for _, ln := range strings.SplitAfter(notes, "\n") {
-		k, _, _ := strings.Cut(ln, ":")
-		switch k = strings.ToLower(k); k {
-		case "objective", "progress", "now":
-			if !show[k] {
-				continue
-			}
-		}
-		out.WriteString(ln)
-	}
-	return out.String()
 }
 
 // window is the part of Claude Code's input that says how full the context window is.

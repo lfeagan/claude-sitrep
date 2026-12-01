@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 // The dashboard never changes state itself. Prune runs a fixed `sitrep prune` command, after
@@ -73,21 +74,19 @@ func runPrune(bin string, args []string, timeout time.Duration, real bool, run r
 
 // pruneScreen is the preview and the question. A running prune shows no keys, because none work.
 func pruneScreen(lines []string, phase, width, height int, th Theme) string {
-	title := []string{"Prune the sessions that are gone", ""}
+	title := []string{i18n.T("prune.title"), ""}
 	var preview, choices []string
 	switch phase {
 	case pruneLoading:
-		preview = []string{"looking…"}
+		preview = []string{i18n.T("prune.looking")}
 	case pruneBusy:
-		preview = []string{"working…"}
+		preview = []string{i18n.T("prune.working")}
 	default:
 		for _, l := range lines {
 			preview = append(preview, "  "+l)
 		}
 		choices = []string{"",
-			"  y   mark them ended, and move their queue items to the inbox",
-			"  n   mark them ended, and leave the items where they are",
-			"  esc cancel"}
+			i18n.T("prune.y"), i18n.T("prune.n"), i18n.T("prune.esc")}
 	}
 	if height > 0 { // the choices always show: the preview gives way, then the title
 		room := height - 1 - len(choices)
@@ -108,9 +107,9 @@ func pruneScreen(lines []string, phase, width, height int, th Theme) string {
 			body = append(body, "")
 		}
 	}
-	hint := " y yes  n keep items  esc cancel "
+	hint := i18n.T("prune.hint")
 	if phase != pruneConfirm {
-		hint = " prune "
+		hint = i18n.T("prune.hint.busy")
 	}
 	bar := th.Status.Width(max(width, 1)).Render(ansi.Truncate(hint, max(width, 1), ""))
 	if height == 1 {

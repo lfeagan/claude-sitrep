@@ -6,7 +6,7 @@ import "github.com/lfeagan/claude-sitrep/internal/i18n"
 // verb, which is an identifier; only what a person reads comes from the catalog.
 func verbText(verb string) string {
 	switch verb {
-	case "take", "remove", "alias", "move", "pin", "unpin", "add", "edit", "queue", "copy", "snooze", "prune":
+	case "take", "remove", "alias", "move", "pin", "unpin", "add", "edit", "queue", "copy", "snooze", "prune", "jump":
 		return i18n.T("verb." + verb)
 	}
 	return verb

@@ -3,7 +3,6 @@ package tui
 import (
 	"context"
 	"errors"
-	"fmt"
 	"regexp"
 	"strings"
 	"time"
@@ -341,16 +340,16 @@ func (m model) filterKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 // narrow screen gets less of the help.
 func (m model) filterStatus() string {
 	list, _ := shown(m.snap, m.showEnded)
-	count := fmt.Sprintf("(%d of %d)", len(filterSessions(list, m.filter)), len(list))
+	count := i18n.T("filter.count", "a", len(filterSessions(list, m.filter)), "b", len(list))
 	var options []string
 	if m.filtering {
 		options = []string{
-			"filter, enter keeps, esc cancels, ctrl+u clears: " + m.filter + "▏  " + count,
-			"filter, esc cancels: " + m.filter + "▏  " + count,
-			"/" + m.filter + "▏  " + count,
+			i18n.T("filter.typing", "text", m.filter, "count", count),
+			i18n.T("filter.typing.short", "text", m.filter, "count", count),
+			i18n.T("filter.typing.min", "text", m.filter, "count", count),
 		}
 	} else {
-		options = []string{"/" + m.filter + "  " + count + "  esc clears the filter", "/" + m.filter + "  " + count}
+		options = []string{i18n.T("filter.kept", "text", m.filter, "count", count), i18n.T("filter.kept.short", "text", m.filter, "count", count)}
 	}
 	for _, o := range options {
 		if m.width <= 0 || ansi.StringWidth(o)+2 <= m.width {
@@ -629,7 +628,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.acting = false
 		m.msgAt = m.now()
 		if msg.err != nil {
-			m.msg = "jump: " + msg.err.Error()
+			m.msg = refusal("jump", msg.err.Error())
 			return m, nil
 		}
 		m.msg = msg.text
@@ -860,9 +859,9 @@ func (m model) errText() string {
 		return ""
 	}
 	if !m.haveSnap {
-		return "error: " + m.err.Error()
+		return i18n.T("msg.error", "err", m.err.Error())
 	}
-	return fmt.Sprintf("error: %s (showing data from %ds ago)", m.err.Error(), int(m.now().Sub(m.lastOK).Seconds()))
+	return i18n.T("msg.error.old", "err", m.err.Error(), "secs", int(m.now().Sub(m.lastOK).Seconds()))
 }
 
 // staleSecs is how old the data on screen is, in seconds, when it is old: a refresh failed, or none has come in for much longer than the

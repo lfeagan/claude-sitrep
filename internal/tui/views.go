@@ -1307,12 +1307,12 @@ func helpLinesFor(width int, readOnly bool, th Theme) []string {
 
 func helpScreen(width, height int, readOnly bool, scroll int, th Theme) string {
 	lines := helpLinesFor(width, readOnly, th)
-	hint := " keys   any key closes this list"
+	hint := i18n.T("help.bar")
 	if height > 0 {
 		room := max(height-1, 0)
 		if len(lines) > room {
 			scroll = max(0, min(scroll, len(lines)-room))
-			hint = fmt.Sprintf(" keys   j/k scroll (%d-%d of %d)   any other key closes", scroll+1, scroll+room, len(lines))
+			hint = i18n.T("help.bar.scroll", "a", scroll+1, "b", scroll+room, "c", len(lines))
 		} else {
 			scroll = 0
 		}

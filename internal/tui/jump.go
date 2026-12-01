@@ -3,7 +3,6 @@ package tui
 import (
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 // Jumping to a session means finding the tmux pane that runs it. The session's process id
@@ -166,7 +167,7 @@ type runner func(ctx context.Context, name string, args ...string) (string, erro
 func realRunner(ctx context.Context, name string, args ...string) (string, error) {
 	path, err := exec.LookPath(name) // never the current directory
 	if err != nil {
-		return "", fmt.Errorf("%s is not installed", name)
+		return "", errors.New(i18n.T("jump.not_installed", "name", name))
 	}
 	cmd := exec.CommandContext(ctx, path, args...)
 	out, errs := &limitedBuffer{max: 1 << 20}, &keepFirst{max: 512}
@@ -175,9 +176,9 @@ func realRunner(ctx context.Context, name string, args ...string) (string, error
 	confine(cmd)
 	if err := cmd.Run(); err != nil {
 		if msg := strings.TrimSpace(clean(firstLine(errs.buf.String()))); msg != "" {
-			return "", fmt.Errorf("%s: %s", name, msg)
+			return "", errors.New(i18n.T("jump.cmd_msg", "name", name, "msg", msg))
 		}
-		return "", fmt.Errorf("%s failed", name)
+		return "", errors.New(i18n.T("jump.cmd_failed", "name", name))
 	}
 	return out.buf.String(), nil
 }
@@ -206,10 +207,10 @@ func currentEnv() jumpEnv {
 // short message for the status bar, and never guesses.
 func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, error) {
 	if !env.Tmux && !env.Cmux && !env.Cmux2 && !env.ITerm && !env.Terminal {
-		return "", errors.New("not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump")
+		return "", errors.New(i18n.T("jump.nowhere"))
 	}
 	if s.PID == nil || *s.PID <= 1 {
-		return "", errors.New("sitrep does not know this session's process")
+		return "", errors.New(i18n.T("jump.no_process"))
 	}
 	ctx, cancel := context.WithTimeout(ctx, jumpTimeout)
 	defer cancel()
@@ -256,7 +257,7 @@ func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, erro
 	if ok, err := try(int(*s.PID)); err != nil {
 		return "", err
 	} else if ok {
-		return "jumped to " + s.Label(), nil
+		return i18n.T("jump.done", "label", s.Label()), nil
 	}
 	// a background session has no terminal above it; the client attached to it does. This comes
 	// second, so that a look-alike `claude attach` process cannot get in the way of a real match.
@@ -265,19 +266,25 @@ func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, erro
 		if ok, err := try(clients[0]); err != nil {
 			return "", err
 		} else if ok {
-			return "jumped to " + s.Label(), nil
+			return i18n.T("jump.done", "label", s.Label()), nil
 		}
 	case len(clients) > 1:
-		return "", errors.New("several terminals are attached to this session")
+		return "", errors.New(i18n.T("jump.several"))
 	}
-	hint := ""
-	if len(s.ID) >= 8 {
-		hint = "; if it runs in the background, open it with: claude attach " + s.ID[:8]
+	attach := len(s.ID) >= 8
+	short := s.ID
+	if attach {
+		short = s.ID[:8]
 	}
-	if cmuxErr != nil {
-		hint += "; cmux said: " + cmuxErr.Error()
+	switch {
+	case attach && cmuxErr != nil:
+		return "", errors.New(i18n.T("jump.nopane.attach.cmux", "id", short, "err", cmuxErr.Error()))
+	case attach:
+		return "", errors.New(i18n.T("jump.nopane.attach", "id", short))
+	case cmuxErr != nil:
+		return "", errors.New(i18n.T("jump.nopane.cmux", "err", cmuxErr.Error()))
 	}
-	return "", errors.New("not in a pane here" + hint)
+	return "", errors.New(i18n.T("jump.nopane"))
 }
 
 // jumpTmux selects the tmux pane that holds one of the chains. ok is false when none does.

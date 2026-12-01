@@ -28,11 +28,18 @@ type message map[string]string
 type catalog map[string]message
 
 var (
-	mu      sync.RWMutex
-	english = mustLoad("en")
-	current = english
-	lang    = "en"
+	mu          sync.RWMutex
+	english     catalog // loaded when the first text is asked for, so that a hook, which never asks, never parses a catalog
+	englishOnce sync.Once
+	current     catalog // nil is English
+	lang        = "en"
 )
+
+// eng is the English catalog, loaded once.
+func eng() catalog {
+	englishOnce.Do(func() { english = mustLoad("en") })
+	return english
+}
 
 // load reads the catalog of a shipped language.
 func load(tag string) (c catalog, err error) {
@@ -90,8 +97,8 @@ func Use(tag string) {
 	c, err := load(tag)
 	mu.Lock()
 	defer mu.Unlock()
-	if err != nil {
-		current, lang = english, "en"
+	if err != nil || tag == "en" {
+		current, lang = nil, "en"
 		return
 	}
 	current, lang = c, tag
@@ -156,10 +163,13 @@ func find(key string, n int) string {
 	mu.RLock()
 	cur, tag := current, lang
 	mu.RUnlock()
+	if cur == nil {
+		cur = eng()
+	}
 	for _, c := range []struct {
 		cat catalog
 		tag string
-	}{{cur, tag}, {english, "en"}} {
+	}{{cur, tag}, {eng(), "en"}} {
 		if m, ok := c.cat[key]; ok {
 			if n >= 0 {
 				if t, ok := m[category(c.tag, n)]; ok {

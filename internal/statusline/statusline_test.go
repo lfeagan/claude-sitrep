@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/lfeagan/claude-sitrep/internal/conf"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/statetest"
@@ -322,7 +323,7 @@ func TestALongLineOfTheNotesIsCut(t *testing.T) {
 			t.Errorf("a line of %d characters", n)
 		}
 	}
-	if !strings.Contains(got, "Progress: p") {
+	if !strings.Contains(got, "Progress:  p") {
 		t.Errorf("the other lines stay: %q", got[:min(len(got), 200)])
 	}
 }
@@ -362,4 +363,53 @@ func TestTheStatusLineSaysWhenTheLastBackupIsOld(t *testing.T) {
 
 func conf0(s state.Store) conf.Conf {
 	return conf.Conf{File: filepath.Join(s.Dir, "sitrep.conf"), Getenv: func(string) string { return "" }}
+}
+
+func TestTheStatusBlockFollowsTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("zh-Hans")
+	got := render(t, map[string]string{
+		"s1.txt":      "Objective: build\nProgress:  half\nNow:       compiling\n",
+		"s1.queue":    "first item\nsecond\n",
+		"inbox.queue": "x\n",
+	}, `{"session_id":"s1"}`, &runner.Fake{})
+	want := "目标： build\n进度： half\n现在： compiling\n队列 [id s1]：2 项，下一项：first item  收件箱：1\n"
+	if got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	// the three forms of the queue line that remain, and the empty one
+	for _, c := range []struct {
+		files map[string]string
+		want  string
+	}{
+		{map[string]string{"s1.txt": "Objective: x\n"}, "队列 [id s1]：空\n"},
+		{map[string]string{"s1.txt": "Objective: x\n", "s1.queue": "a\n"}, "队列 [id s1]：1 项，下一项：a\n"},
+		{map[string]string{"s1.txt": "Objective: x\n", "inbox.queue": "a\nb\n"}, "队列 [id s1]：空  收件箱：2\n"},
+	} {
+		if got := render(t, c.files, `{"session_id":"s1"}`, &runner.Fake{}); !strings.HasSuffix(got, c.want) {
+			t.Errorf("%q does not end with %q", got, c.want)
+		}
+	}
+	if got := render(t, nil, `{"session_id":"abcdef"}`, &runner.Fake{}); got != "目标：（在你第一次输入时设定）\n队列 [id abcd]：空\n" {
+		t.Errorf("%q", got)
+	}
+	// the labels line up, whatever their width: English pads, Chinese is as wide as its labels already are
+	i18n.Use("en")
+	got = render(t, map[string]string{"s1.txt": "Objective: a\nProgress: b\nNow: c\n"}, `{"session_id":"s1"}`, &runner.Fake{})
+	if !strings.HasPrefix(got, "Objective: a\nProgress:  b\nNow:       c\n") {
+		t.Errorf("English as it was: %q", got)
+	}
+	// the other notices
+	i18n.Use("zh-Hans")
+	now := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
+	s := state.Open(t.TempDir())
+	s.Ensure()
+	statetest.Put(t, s, "s1.txt", "Objective: x\n", 0)
+	os.WriteFile(filepath.Join(s.Dir, "last-backup"), []byte("1796126400 a.tar.gz\n"), 0o600)
+	l := Line{Store: s, Conf: conf0(s), Run: &runner.Fake{}, Now: func() time.Time { return now }}
+	var out bytes.Buffer
+	l.Render(context.Background(), strings.NewReader(`{"session_id":"s1"}`), &out)
+	if !strings.Contains(out.String(), "备份：上一次备份在 4 天前（sitrep backup）") {
+		t.Errorf("the backup notice: %q", out.String())
+	}
 }

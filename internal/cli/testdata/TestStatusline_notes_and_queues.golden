@@ -21,7 +21,7 @@ Queue [id c000]: 3 items, next: first item
 --- stderr
 == step 3: exit 0
 --- stdout
-no trailing newlineQueue [id d000]: empty
+Queue [id d000]: empty
 --- stderr
 == step 4: exit 0
 --- stdout

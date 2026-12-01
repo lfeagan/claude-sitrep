@@ -393,3 +393,73 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 | `cmd.prune.kept` | kept {n} item(s) on {who} | {who} 的 {n} 项保持不动 | |
 | `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | 将标记 {marked} 个为已结束，并询问 {asked} 项 | |
 | `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | 已标记 {marked} 个为已结束，{moved} 项已移到收件箱 | |
+
+### The status line under the prompt (what Claude Code shows below your input)
+
+The lines of Objective, Progress and Now use the labels `label.objective`, `label.progress` and `label.now` from the card section above. Where the line has {name} it is the short id of the session, {count} is the number of queue items, {next} the first item, and {inbox} the inbox count.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `status.objective_unset` | Objective: (set on your first prompt) | 目标：（在你第一次输入时设定） | |
+| `status.queue` | Queue [id {name}]: {count} | 队列 [id {name}]：{count} | |
+| `status.queue.next` | Queue [id {name}]: {count}, next: {next} | 队列 [id {name}]：{count}，下一项：{next} | |
+| `status.queue.inbox` | Queue [id {name}]: {count}  Inbox: {inbox} | 队列 [id {name}]：{count}  收件箱：{inbox} | |
+| `status.queue.next.inbox` | Queue [id {name}]: {count}, next: {next}  Inbox: {inbox} | 队列 [id {name}]：{count}，下一项：{next}  收件箱：{inbox} | |
+| `status.update` | Update: sitrep {latest} is out (you have {current}); see the README, Updating | 更新：sitrep {latest} 已发布（你用的是 {current}）；见 README 的“更新”一节 | |
+| `status.backup` | one: Backup: the last one was {n} day ago (sitrep backup) / other: Backup: the last one was {n} days ago (sitrep backup) | 备份：上一次备份在 {n} 天前（sitrep backup） | |
+
+### The filter
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `filter.count` | ({a} of {b}) | （{a}/{b}） | |
+| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}▏  {count} | 筛选，enter 保留，esc 取消，ctrl+u 清空：{text}▏  {count} | |
+| `filter.typing.short` | filter, esc cancels: {text}▏  {count} | 筛选，esc 取消：{text}▏  {count} | |
+| `filter.typing.min` | /{text}▏  {count} | /{text}▏  {count} | |
+| `filter.kept` | /{text}  {count}  esc clears the filter | /{text}  {count}  esc 清除筛选 | |
+| `filter.kept.short` | /{text}  {count} | /{text}  {count} | |
+
+### Prune screen
+
+The screen that asks before sessions that are gone are marked ended and their queue items moved.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `prune.title` | Prune the sessions that are gone | 清理已不存在的会话 | |
+| `prune.looking` | looking… | 查找中… | |
+| `prune.working` | working… | 处理中… | |
+| `prune.y` |   y   mark them ended, and move their queue items to the inbox |   y   标记为已结束，并把它们队列中的条目移到收件箱 | |
+| `prune.n` |   n   mark them ended, and leave the items where they are |   n   标记为已结束，条目留在原处 | |
+| `prune.esc` |   esc cancel |   esc 取消 | |
+| `prune.hint` |  y yes  n keep items  esc cancel  |  y 是  n 保留条目  esc 取消  | |
+| `prune.hint.busy` |  prune  |  清理  | |
+
+### Jump
+
+What the dashboard says when it jumps to the terminal of a session, and why it cannot.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `jump.done` | jumped to {label} | 已跳转到 {label} | |
+| `jump.not_installed` | {name} is not installed | 未安装 {name} | |
+| `jump.cmd_msg` | {name}: {msg} | {name}：{msg} | |
+| `jump.cmd_failed` | {name} failed | {name} 执行失败 | |
+| `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | 不在 tmux、cmux、iTerm2 或 Terminal 中：请在其中之一里运行看板才能跳转 | |
+| `jump.no_process` | sitrep does not know this session's process | sitrep 不知道此会话的进程 | |
+| `jump.several` | several terminals are attached to this session | 有多个终端连接着此会话 | |
+| `jump.nopane` | not in a pane here | 这里没有对应的窗格 | |
+| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | 这里没有对应的窗格；如果它在后台运行，请用 claude attach {id} 打开 | |
+| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | 这里没有对应的窗格；cmux 说：{err} | |
+| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | 这里没有对应的窗格；如果它在后台运行，请用 claude attach {id} 打开；cmux 说：{err} | |
+| `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS 不允许此终端控制 {app}：请在“系统设置 > 隐私与安全性 > 自动化”中允许 | |
+| `jump.ask_failed` | could not ask {app}: {err} | 无法询问 {app}：{err} | |
+
+### Errors of a refresh and the help bar
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `msg.error` | error: {err} | 错误：{err} | |
+| `msg.error.old` | error: {err} (showing data from {secs}s ago) | 错误：{err}（显示的是 {secs} 秒前的数据） | |
+| `verb.jump` | jump | 跳转 | |
+| `help.bar` |  keys   any key closes this list |  键位   按任意键关闭此列表 | |
+| `help.bar.scroll` |  keys   j/k scroll ({a}-{b} of {c})   any other key closes |  键位   j/k 滚动（第 {a}-{b} 行，共 {c} 行）   按其他任意键关闭 | |
