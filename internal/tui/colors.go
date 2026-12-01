@@ -580,7 +580,7 @@ func (m colorsModel) body() string {
 	if m.gallery != nil {
 		return m.galleryBody(w, h, kind)
 	}
-	head := lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(fmt.Sprintf(" Colours   theme: %s   preview: %s, %s terminal (tab, t switch)", m.theme, tabNames[m.tab], kind), w, "…"))
+	head := lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(fmt.Sprintf(" Colours   theme: %s   preview: %s, %s terminal (tab, t switch)", m.theme, tabName(m.tab), kind), w, "…"))
 
 	list := m.list(w)
 	room := h - 2 - len(list) // the header and the footer

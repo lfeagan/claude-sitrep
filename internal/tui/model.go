@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 const fetchTimeout = 5 * time.Second
@@ -880,7 +881,7 @@ func (m model) staleSecs() int {
 
 func (m model) View() tea.View {
 	theme := themeFor(m.isDark, m.snap.Settings)
-	body := "waiting for sitrep…"
+	body := i18n.T("cluster.waiting")
 	switch {
 	case m.prune != pruneNone:
 		body = pruneScreen(m.pruneText, m.prune, m.width, m.height, theme)

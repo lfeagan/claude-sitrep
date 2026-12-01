@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files")
@@ -1314,12 +1315,12 @@ func TestCardLabelsHaveThreeSizes(t *testing.T) {
 	for _, c := range []struct {
 		width int
 		want  cardLabels
-	}{{20, narrowLabels}, {narrowCards - 1, narrowLabels}, {narrowCards, mediumLabels}, {56, mediumLabels}, {mediumCards - 1, mediumLabels}, {mediumCards, wideLabels}, {100, wideLabels}, {0, wideLabels}} {
+	}{{20, labelSet(".s")}, {narrowCards - 1, labelSet(".s")}, {narrowCards, labelSet(".m")}, {56, labelSet(".m")}, {mediumCards - 1, labelSet(".m")}, {mediumCards, labelSet("")}, {100, labelSet("")}, {0, labelSet("")}} {
 		if got := labelsFor(c.width); got != c.want {
 			t.Errorf("width %d: %v", c.width, words(got))
 		}
 	}
-	for _, l := range []cardLabels{narrowLabels, mediumLabels, wideLabels} {
+	for _, l := range []cardLabels{labelSet(".s"), labelSet(".m"), labelSet("")} {
 		for _, w := range words(l) {
 			if len(w)+1 > l.w {
 				t.Errorf("%q does not fit the column of %d", w, l.w)
@@ -1330,7 +1331,7 @@ func TestCardLabelsHaveThreeSizes(t *testing.T) {
 	for _, c := range []struct {
 		width int
 		l     cardLabels
-	}{{narrowCards - 1, narrowLabels}, {60, mediumLabels}, {100, wideLabels}} {
+	}{{narrowCards - 1, labelSet(".s")}, {60, labelSet(".m")}, {100, labelSet("")}} {
 		out := render(s, tabCards, "", viewOpts{Width: c.width, Height: 0, Theme: plainTheme()})
 		for _, w := range words(c.l) {
 			if !strings.Contains(out, " "+w) {
@@ -1366,5 +1367,48 @@ func TestTheStateLabelIsSplitIntoItsWordAndItsAge(t *testing.T) {
 	x := Session{ID: "a1", StateLabel: "waiting 3m", Running: true}
 	if !matches(x, "waiting") || !matches(x, "3m") {
 		t.Error("the filter finds the state by its word and its age")
+	}
+}
+
+func TestTheWordsOnTheScreenFollowTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	s := loadFixture(t)
+	for _, c := range []struct {
+		tab  int
+		want []string
+	}{
+		{tabCards, []string{"卡片", "表格", "看板", "目标：", "进度：", "现在：", "个需要你", "个运行中", "退出", "帮助"}},
+		{tabTable, []string{"目录", "状态", "队列", "当前", "排序：", "收件箱 3", "显示已结束"}},
+		{tabWall, []string{"看板", "移动"}},
+	} {
+		i18n.Use("zh-Hans")
+		out := render(s, c.tab, "", viewOpts{Width: 120, Height: 30, Theme: plainTheme()})
+		for _, w := range c.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("tab %d: no %q:\n%s", c.tab, w, out)
+			}
+		}
+		for _, leak := range []string{"tab.", "hint.", "cluster.", "col.", "label.", "sort.", "state."} {
+			if strings.Contains(out, leak) {
+				t.Errorf("tab %d: a key shows on the screen (%s):\n%s", c.tab, leak, out)
+			}
+		}
+		for _, l := range strings.Split(out, "\n") {
+			if ansi.StringWidth(l) > 120 {
+				t.Errorf("tab %d: a line is wider than the screen: %q", c.tab, l)
+			}
+		}
+	}
+	// the state words are translated and their ages are not; English stays English
+	i18n.Use("zh-Hans")
+	if got := stateText(Session{StateLabel: "idle? 12m", Running: true}); got != "可能空闲 12m" {
+		t.Errorf("%q", got)
+	}
+	if got := stateText(Session{StateLabel: "waiting 3m", Running: true, NeedsInput: true}); got != "● 等待中 3m" {
+		t.Errorf("%q", got)
+	}
+	i18n.Use("en")
+	if got := stateText(Session{StateLabel: "idle? 12m", Running: true}); got != "idle? 12m" {
+		t.Errorf("%q", got)
 	}
 }

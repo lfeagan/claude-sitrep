@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 	"github.com/lfeagan/claude-sitrep/internal/tui"
 )
@@ -109,6 +110,7 @@ func cmdDash(e Env, args []string) error {
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
+	e.chooseLanguage()
 	eng := e.tuiEngine()
 	if *demo {
 		eng, *readOnly = e.demoEngine(), true
@@ -129,11 +131,23 @@ func cmdDash(e Env, args []string) error {
 	return nil
 }
 
+// chooseLanguage sets the language of the words the program shows a person: SITREP_LANG (the environment, then sitrep.conf), else the
+// locale. A hook never calls it, and the machine formats are always English.
+func (e Env) chooseLanguage() {
+	i18n.Use(i18n.Choose(func(name string) string {
+		if name == "SITREP_LANG" {
+			return e.conf().Get(name)
+		}
+		return e.Getenv(name)
+	}))
+}
+
 // cmdStatus prints one frame of the dashboard as plain text.
 func cmdStatus(e Env, args []string) error {
 	if err := e.store().Check(); err != nil {
 		return err
 	}
+	e.chooseLanguage()
 	fs := e.flags("status")
 	tab := fs.String("tab", "cards", "the tab: cards, table or wall")
 	width := fs.Int("width", 100, "the frame width")

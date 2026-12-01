@@ -7,6 +7,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 // The views are pure: a snapshot and some options go in, lines of text come out.
@@ -18,7 +19,10 @@ const (
 	tabCount
 )
 
-var tabNames = [tabCount]string{"Cards", "Table", "Wall"}
+var tabKeys = [tabCount]string{"tab.cards", "tab.table", "tab.wall"}
+
+// tabName is the name of a tab, in the language in use.
+func tabName(i int) string { return i18n.T(tabKeys[i]) }
 
 // The Table view can be sorted four ways. Activity is the order sitrep sends, newest first.
 const (
@@ -31,6 +35,9 @@ const (
 )
 
 var sortNames = [sortCount]string{"activity", "state", "directory", "queue", "name"}
+
+// sortText says how a list is sorted: "sort: activity".
+func sortText(by int) string { return i18n.T("sort.label", "name", i18n.T("sort."+sortNames[by])) }
 
 type viewOpts struct {
 	Width, Height int
@@ -270,7 +277,7 @@ func queueWord(n int) string {
 
 // field lays out "    Label:   text" with a hanging indent, in at most maxLines lines.
 func field(label, text string, width, maxLines int) []string {
-	return fieldWith(emph{}, label, wideLabels.w, text, width, maxLines)
+	return fieldWith(emph{}, label, labelSet("").w, text, width, maxLines)
 }
 
 // cardLabels are the words that head the lines of a card, and the width of the column that holds them. There are three sets, by the width
@@ -280,26 +287,29 @@ type cardLabels struct {
 	w                     int // the column, with the space after the longest label
 }
 
-var (
-	wideLabels   = cardLabels{"Objective:", "Progress:", "Now:", "Queue:", 11}
-	mediumLabels = cardLabels{"Obj:", "Prog:", "Now:", "Queue:", 7}
-	narrowLabels = cardLabels{"O:", "P:", "N:", "Q:", 3}
-)
-
 // The widths below which a card uses the shorter labels. 0 means no limit, as for --once, and is wide.
 const (
 	narrowCards = 48
 	mediumCards = 72
 )
 
+// labelSet is the labels of one size, from the catalog: suffix is "", ".m" or ".s". The column is as wide as the widest, and a space.
+func labelSet(suffix string) cardLabels {
+	l := cardLabels{obj: i18n.T("label.objective" + suffix), prog: i18n.T("label.progress" + suffix), now: i18n.T("label.now" + suffix), queue: i18n.T("label.queue" + suffix)}
+	for _, w := range []string{l.obj, l.prog, l.now, l.queue} {
+		l.w = max(l.w, ansi.StringWidth(w)+1)
+	}
+	return l
+}
+
 func labelsFor(width int) cardLabels {
 	switch {
 	case width <= 0 || width >= mediumCards:
-		return wideLabels
+		return labelSet("")
 	case width >= narrowCards:
-		return mediumLabels
+		return labelSet(".m")
 	}
-	return narrowLabels
+	return labelSet(".s")
 }
 
 // fieldWith is field with the label set off by e.
@@ -363,7 +373,7 @@ func (e emph) bold(s string) string {
 // queueLines lists numbered items, the first under label, each wrapped to maxLines. Items
 // sit under the label column, or at indent when there is no label.
 func queueLines(label string, q Queue, width, maxLines, indent, limit int) []string {
-	return queueLinesWith(emph{}, label, wideLabels.w, q, width, maxLines, indent, limit)
+	return queueLinesWith(emph{}, label, labelSet("").w, q, width, maxLines, indent, limit)
 }
 
 // queueLinesWith is queueLines with the label and the numbers set off by e.
@@ -546,7 +556,7 @@ func cardsSortNote(o viewOpts) string {
 	if cardsSort(o.CardsSort) == sortState {
 		return ""
 	}
-	return "   sort: " + sortNames[cardsSort(o.CardsSort)]
+	return "   " + sortText(cardsSort(o.CardsSort))
 }
 
 // recentMark puts a · in the gutter of a recently active session when there is no colour to show it (the mono theme, NO_COLOR): bold alone
@@ -581,7 +591,15 @@ func labelParts(label string) (word, age string) {
 // stateWord is a word of a state label as it is shown. It is the one place that says it, so that a language can change it: the words
 // are working, waiting, idle?, ended, running and blocked, and the code that decides anything uses the fields (State, Idle, Blocked), never
 // these words.
-func stateWord(word string) string { return word }
+func stateWord(word string) string {
+	switch word {
+	case "working", "waiting", "ended", "running", "blocked":
+		return i18n.T("state." + word)
+	case "idle?":
+		return i18n.T("state.idle")
+	}
+	return word
+}
 
 // stateLabelText is the state label as it is shown: the word, then the age.
 func stateLabelText(x Session) string {
@@ -684,7 +702,7 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 			note = ""
 		}
 		if !room.compact {
-			head = append(head, queueLinesWith(newEmph(o), "", wideLabels.w, s.Inbox, o.Width, room.item, 4, s.Settings.QueueItems)...)
+			head = append(head, queueLinesWith(newEmph(o), "", 0, s.Inbox, o.Width, room.item, 4, s.Settings.QueueItems)...)
 		}
 	}
 	if note != "" { // no inbox line to carry it, or no room on it
@@ -852,13 +870,14 @@ type clusterItem struct {
 
 // staleText says how old the data on screen is.
 func staleText(secs int) string {
+	age := fmt.Sprintf("%ds", secs)
 	switch {
 	case secs >= 3600:
-		return fmt.Sprintf("! data %dh old", secs/3600)
+		age = fmt.Sprintf("%dh", secs/3600)
 	case secs >= 60:
-		return fmt.Sprintf("! data %dm old", secs/60)
+		age = fmt.Sprintf("%dm", secs/60)
 	}
-	return fmt.Sprintf("! data %ds old", secs)
+	return i18n.T("cluster.stale", "age", age)
 }
 
 // clusterItems are the counts, then what is not normal, in the order they are drawn. stale is the age of the data on screen in seconds, 0
@@ -867,27 +886,27 @@ func clusterItems(s Snapshot, tab, stale int) []clusterItem {
 	r, _, _, _, e := counts(s)
 	var out []clusterItem
 	if n := needYou(s); n > 0 {
-		out = append(out, clusterItem{"", fmt.Sprintf("● %d need you", n), 0})
+		out = append(out, clusterItem{"", i18n.T("cluster.need", "n", n), 0})
 	}
 	sep := ""
 	if len(out) > 0 {
 		sep = "   "
 	}
-	out = append(out, clusterItem{sep, fmt.Sprintf("%d running", r), 2})
+	out = append(out, clusterItem{sep, i18n.T("cluster.running", "n", r), 2})
 	if e > 0 {
-		out = append(out, clusterItem{", ", fmt.Sprintf("%d ended", e), 3})
+		out = append(out, clusterItem{", ", i18n.T("cluster.ended", "n", e), 3})
 	}
 	if stale > 0 { // old data is the one thing that makes the counts untrue, so it outranks them
 		out = append(out, clusterItem{"   ", staleText(stale), 1})
 	}
 	if n := s.Inbox.Count; n > 0 && tab != tabCards { // the Cards have the inbox in a block of their own
-		out = append(out, clusterItem{"   ", fmt.Sprintf("inbox %d", n), 4})
+		out = append(out, clusterItem{"   ", i18n.T("cluster.inbox", "n", n), 4})
 	}
 	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
-		out = append(out, clusterItem{"   ", fmt.Sprintf("%d stranded (p)", n), 5})
+		out = append(out, clusterItem{"   ", i18n.T("cluster.stranded", "n", n), 5})
 	}
 	if b := s.Backup; b != nil && b.Stale { // the nightly job may have stopped
-		out = append(out, clusterItem{"   ", fmt.Sprintf("backup %dd old", b.Age/86400), 6})
+		out = append(out, clusterItem{"   ", i18n.T("cluster.backup", "n", b.Age/86400), 6})
 	}
 	return out
 }
@@ -947,10 +966,10 @@ func topBody(s Snapshot, o viewOpts) []string {
 	}
 	ctxHead := ""
 	if showCtx {
-		ctxHead = padRight("CTX", ctxWidth) + "  "
+		ctxHead = padRight(i18n.T("col.ctx"), ctxWidth) + "  "
 	}
-	cols := gutter("", o) + fmt.Sprintf("%s  %s  %s  %-5s  %s%s", idCell("ID", iw), padRight("DIRECTORY", dw), padRight("STATE", sw), "QUEUE", ctxHead, "NOW")
-	if sortNote := "   sort: " + sortNames[o.Sort]; ansi.StringWidth(cols+sortNote) <= o.Width { // a note that does not fit is left out, not cut
+	cols := gutter("", o) + fmt.Sprintf("%s  %s  %s  %s  %s%s", idCell(i18n.T("col.id"), iw), padRight(i18n.T("col.directory"), dw), padRight(i18n.T("col.state"), sw), padRight(i18n.T("col.queue"), 5), ctxHead, i18n.T("col.now"))
+	if sortNote := "   " + sortText(o.Sort); ansi.StringWidth(cols+sortNote) <= o.Width { // a note that does not fit is left out, not cut
 		cols += sortNote
 	}
 	head = append(head, o.Theme.Label.Render(cols))
@@ -979,7 +998,8 @@ func topBody(s Snapshot, o viewOpts) []string {
 // tabParts is the text of each tab's name, as the tab bar draws it.
 func tabParts(active int, th Theme) []string {
 	var parts []string
-	for i, n := range tabNames {
+	for i := 0; i < tabCount; i++ {
+		n := tabName(i)
 		switch {
 		case th.Plain && i == active:
 			parts = append(parts, "["+n+"] ")
@@ -1019,7 +1039,7 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 	room := o.Width - ansi.StringWidth(bar[0]) - ansi.StringWidth(sep)
 	demo := ""
 	if o.Demo { // a demo must be said, so it comes before the counts and they give way to it
-		for _, note := range []string{" DEMO: made-up sessions ", " DEMO "} {
+		for _, note := range []string{" " + i18n.T("cluster.demo") + " ", " " + i18n.T("cluster.demo.short") + " "} {
 			if w := ansi.StringWidth(note) + 1; w <= room {
 				demo, room = o.Theme.Warn.Render(note)+" ", room-w
 				break
@@ -1028,7 +1048,7 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 	}
 	text := fitCluster(clusterItems(s, tab, o.StaleSecs), room-2) // two spaces round the counts
 	if o.NoData {                                                 // there are no counts yet, and a 0 would be said as if it were known
-		text = "waiting for sitrep…"
+		text = i18n.T("cluster.waiting")
 		if ansi.StringWidth(text)+2 > room {
 			text = ""
 		}
@@ -1078,17 +1098,18 @@ func styledCluster(text string, th Theme) string {
 
 // hintsFor are the keys the bottom row names, most useful first. tab switch comes last, as the tabs are on the screen already.
 func hintsFor(tab int, showEnded bool) []string {
-	ended := ". show ended"
+	ended := i18n.T("hint.show_ended")
 	if showEnded {
-		ended = ". hide ended"
+		ended = i18n.T("hint.hide_ended")
 	}
+	t := func(k string) string { return i18n.T("hint." + k) }
 	switch tab {
 	case tabWall:
-		return []string{":q quit", "enter jump", "hjkl move", "s size", "n name", "/ filter", "1-9 take", ended, "tab switch", "? help"}
+		return []string{t("quit"), t("jump"), t("move"), t("size"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
 	case tabTable, tabCards:
-		return []string{":q quit", "enter jump", "s sort", "n name", "/ filter", "1-9 take", ended, "tab switch", "? help"}
+		return []string{t("quit"), t("jump"), t("sort"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
 	}
-	return []string{":q quit", "enter jump", "n name", "/ filter", "1-9 take", ended, "tab switch", "? help"}
+	return []string{t("quit"), t("jump"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
 }
 
 // statusBar is the bottom row, from the left edge: what is happening now (a message, a question, the line being typed), which takes the
@@ -1268,7 +1289,7 @@ func render(s Snapshot, tab int, errText string, o viewOpts) string {
 		}
 		text := fitCluster(clusterItems(s, tab, o.StaleSecs), max(o.Width-2, 0))
 		if o.NoData {
-			text = "waiting for sitrep…"
+			text = i18n.T("cluster.waiting")
 		}
 		return ansi.Truncate(styledCluster(text, o.Theme), max(o.Width, 1), "")
 	}

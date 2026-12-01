@@ -1,0 +1,212 @@
+package i18n
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+	"unicode"
+
+	"github.com/lfeagan/claude-sitrep/internal/textsafe"
+)
+
+func stripForTest(s string) string { return textsafe.Strip(s).String() }
+
+func TestEveryShippedCatalogParses(t *testing.T) {
+	for _, tag := range Shipped {
+		if c, err := load(tag); err != nil || len(c) == 0 {
+			t.Errorf("%s: %v (%d messages)", tag, err, len(c))
+		}
+	}
+	if _, err := load("../../etc/passwd"); err == nil {
+		t.Error("only a shipped tag is a catalog")
+	}
+}
+
+var placeholder = regexp.MustCompile(`\{[a-z]+\}`)
+
+func placeholders(m message) map[string][]string {
+	out := map[string][]string{}
+	for cat, text := range m {
+		found := placeholder.FindAllString(text, -1)
+		sort.Strings(found)
+		out[cat] = found
+	}
+	return out
+}
+
+func TestEveryLanguageHasTheKeysAndPlaceholdersOfEnglish(t *testing.T) {
+	en, _ := load("en")
+	for _, tag := range Shipped[1:] {
+		c, _ := load(tag)
+		for k := range en {
+			if _, ok := c[k]; !ok {
+				t.Errorf("%s lacks %q", tag, k)
+			}
+		}
+		for k, m := range c {
+			e, ok := en[k]
+			if !ok {
+				t.Errorf("%s has %q, which English lacks", tag, k)
+				continue
+			}
+			// every form of the translation has the placeholders of English's "other" (or its own form of the same category)
+			want := placeholders(e)["other"]
+			for cat, got := range placeholders(m) {
+				if w, ok := placeholders(e)[cat]; ok {
+					want = w
+				}
+				if strings.Join(got, ",") != strings.Join(want, ",") {
+					t.Errorf("%s %q (%s): placeholders %v, English has %v", tag, k, cat, got, want)
+				}
+			}
+		}
+	}
+}
+
+func TestNoMessageHoldsAControlOrFormatCharacter(t *testing.T) {
+	for _, tag := range Shipped {
+		c, _ := load(tag)
+		for k, m := range c {
+			for cat, text := range m {
+				for _, r := range text {
+					if unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r) {
+						t.Errorf("%s %q (%s) holds %U", tag, k, cat, r)
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestTheLoaderStripsWhatAFileMustNotBring(t *testing.T) {
+	// the same cleaning that load applies to every text
+	dirty := "a\x1b[31mb‮c\x00d"
+	if got := fill(dirty, nil); got != dirty {
+		t.Fatal("fill does not clean; load does")
+	}
+	c := catalog{}
+	m := message{}
+	for cat, text := range map[string]string{"other": dirty} {
+		m[cat] = stripForTest(text)
+	}
+	c["k"] = m
+	for _, r := range c["k"]["other"] {
+		if unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r) {
+			t.Errorf("%U survived", r)
+		}
+	}
+}
+
+func TestPlaceholdersAreFilledInOnePassAndANameWithoutAValueStays(t *testing.T) {
+	if got := fill("{a} and {b} and {c}", []any{"a", "{b}", "b", 2}); got != "{b} and 2 and {c}" {
+		t.Errorf("a value that holds a placeholder is not expanded again: %q", got)
+	}
+	if got := fill("no braces", []any{"a", 1}); got != "no braces" {
+		t.Error(got)
+	}
+	if got := fill("{", nil); got != "{" {
+		t.Error(got)
+	}
+	if got := fill("{a", []any{"a", 1}); got != "{a" {
+		t.Error(got)
+	}
+	if got := fill("{n} 个", []any{"n", 3}); got != "3 个" {
+		t.Error(got)
+	}
+}
+
+func TestTFallsBackToEnglishAndThenToTheKey(t *testing.T) {
+	defer Use("en")
+	Use("zh-Hans")
+	if got := T("tab.cards"); got != "卡片" {
+		t.Errorf("zh: %q", got)
+	}
+	mu.Lock()
+	delete(current, "tab.cards")
+	mu.Unlock()
+	if got := T("tab.cards"); got != "Cards" {
+		t.Errorf("a key the language lacks gives English: %q", got)
+	}
+	if got := T("no.such.key"); got != "no.such.key" {
+		t.Errorf("and one that English lacks gives the key: %q", got)
+	}
+	Use("xx")
+	if Language() != "en" || T("tab.wall") != "Wall" {
+		t.Error("an unknown language is English")
+	}
+}
+
+func TestNPicksThePluralCategory(t *testing.T) {
+	defer Use("en")
+	mu.Lock()
+	english["x.items"] = message{"one": "{n} item", "other": "{n} items"}
+	mu.Unlock()
+	defer func() { mu.Lock(); delete(english, "x.items"); mu.Unlock() }()
+	Use("en")
+	if N("x.items", 1) != "1 item" || N("x.items", 2) != "2 items" || N("x.items", 0) != "0 items" {
+		t.Errorf("%q %q %q", N("x.items", 1), N("x.items", 2), N("x.items", 0))
+	}
+	Use("zh-Hans") // Chinese has one category, and its catalog lacks the key: English is used, with its categories
+	if got := N("x.items", 1); got != "1 item" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestTheLanguageIsChosenFromAList(t *testing.T) {
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	for _, c := range []struct {
+		env  map[string]string
+		want string
+	}{
+		{nil, "en"},
+		{map[string]string{"LANG": "en_US.UTF-8"}, "en"},
+		{map[string]string{"LANG": "zh_CN.UTF-8"}, "zh-Hans"},
+		{map[string]string{"LANG": "zh_SG"}, "zh-Hans"},
+		{map[string]string{"LANG": "zh"}, "zh-Hans"},
+		{map[string]string{"LANG": "zh-Hans"}, "zh-Hans"},
+		{map[string]string{"LANG": "zh_TW.UTF-8"}, "en"},
+		{map[string]string{"LANG": "zh_HK"}, "en"},
+		{map[string]string{"LANG": "zh-Hant"}, "en"},
+		{map[string]string{"LANG": "C"}, "en"},
+		{map[string]string{"LANG": "POSIX"}, "en"},
+		{map[string]string{"LANG": "ja_JP.UTF-8"}, "en"},
+		{map[string]string{"LANG": "zh_CN", "SITREP_LANG": "en"}, "en"},
+		{map[string]string{"LANG": "en_US", "SITREP_LANG": "zh"}, "zh-Hans"},
+		{map[string]string{"LANG": "en_US", "LC_ALL": "zh_CN"}, "zh-Hans"},
+		{map[string]string{"LC_MESSAGES": "zh_CN", "LANG": "en_US"}, "zh-Hans"},
+		{map[string]string{"LANG": "../../etc/passwd"}, "en"},
+		{map[string]string{"LANG": strings.Repeat("zh", 100)}, "en"},
+		{map[string]string{"LANG": "zh_CN\n"}, "zh-Hans"},
+	} {
+		if got := Choose(env(c.env)); got != c.want {
+			t.Errorf("%v: %s, want %s", c.env, got, c.want)
+		}
+	}
+}
+
+// Every key that the program asks for must be in the English catalog, or a screen would show the key.
+func TestEveryKeyTheSourceUsesIsInEnglish(t *testing.T) {
+	en, _ := load("en")
+	re := regexp.MustCompile(`i18n\.[TN]\("([a-z0-9._]+)"[,)]`)
+	used := 0
+	err := filepath.Walk("..", func(path string, fi os.FileInfo, err error) error {
+		if err != nil || fi.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return err
+		}
+		b, _ := os.ReadFile(path)
+		for _, m := range re.FindAllStringSubmatch(string(b), -1) {
+			used++
+			if _, ok := en[m[1]]; !ok {
+				t.Errorf("%s asks for %q, which English lacks", path, m[1])
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d uses of a literal key", used)
+}
