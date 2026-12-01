@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 // The Wall tab lays the sessions out as tiles of one height, in as many columns as the width holds (docs/WALL.md).
@@ -171,7 +172,7 @@ func wallBody(s Snapshot, o viewOpts) []string {
 		}
 	}
 	if first > 0 {
-		out = append(out, fmt.Sprintf("+%d above", first*cols))
+		out = append(out, i18n.T("above", "n", first*cols))
 	}
 	tileOpts := o
 	tileOpts.Width = tw - 1
@@ -210,7 +211,7 @@ func wallBody(s Snapshot, o viewOpts) []string {
 		}
 	}
 	if below := n - (first+shown)*cols; below > 0 && first+shown < nRows {
-		out = append(out, fmt.Sprintf("+%d more", below))
+		out = append(out, i18n.T("more", "n", below))
 	}
 	if o.Height > 0 && len(out) > o.Height {
 		out = out[:o.Height]

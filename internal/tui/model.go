@@ -152,9 +152,9 @@ func (m model) tickCmd() tea.Cmd {
 func (m model) pruneStart() (tea.Model, tea.Cmd) {
 	switch {
 	case m.readOnly:
-		m.sayErr("prune: the dashboard is read-only")
+		m.sayErr(refusal("prune", whyText("readonly")))
 	case m.haveSnap && m.snap.Registry != "ok":
-		m.sayErr("prune: Claude Code's live-session registry cannot be read")
+		m.sayErr(refusal("prune", whyText("registry")))
 	default:
 		m.prune, m.pruneText = pruneLoading, nil
 		run, bin := m.run, m.bin
@@ -193,10 +193,10 @@ func (m model) pruneResult(msg pruneMsg) (tea.Model, tea.Cmd) {
 	switch {
 	case msg.err != nil:
 		m.prune, m.pruneText = pruneNone, nil
-		m.sayErr("prune: " + msg.err.Error())
+		m.sayErr(refusal("prune", msg.err.Error()))
 	case !msg.real && nothingToPrune(lines):
 		m.prune, m.pruneText = pruneNone, nil
-		m.say("nothing to prune")
+		m.say(sayText("nothing_to_prune"))
 	case !msg.real:
 		m.prune, m.pruneText = pruneConfirm, lines
 	default:
@@ -224,14 +224,14 @@ func (m model) copyKey(resume bool) (tea.Model, tea.Cmd) {
 	case x == nil:
 		return m, nil
 	case !idRe.MatchString(x.ID):
-		m.sayErr("copy: this session's id looks unusual, so it is not copied")
+		m.sayErr(refusal("copy", whyText("unusual_copy")))
 		return m, nil
 	}
-	text, what := x.ID, "session id"
+	text, what := x.ID, sayText("what_id")
 	if resume {
-		text, what = "claude --resume "+x.ID, "command"
+		text, what = "claude --resume "+x.ID, sayText("what_command")
 	}
-	m.say("copied the " + what + ": " + text)
+	m.say(sayText("copied", "what", what, "text", text))
 	return m, tea.SetClipboard(text)
 }
 
@@ -243,13 +243,13 @@ func (m model) snoozeKey() (tea.Model, tea.Cmd) {
 	case x == nil || m.acting:
 		return m, nil
 	case m.readOnly:
-		m.sayErr("snooze: the dashboard is read-only")
+		m.sayErr(refusal("snooze", whyText("readonly")))
 		return m, nil
 	case !idRe.MatchString(x.ID):
-		m.sayErr("snooze: this session's id looks unusual, so it is left alone")
+		m.sayErr(refusal("snooze", whyText("unusual_id")))
 		return m, nil
 	case !x.NeedsInput && !x.Snoozed:
-		m.sayErr("snooze: " + x.Label() + " does not need you, so there is nothing to snooze")
+		m.sayErr(refusal("snooze", whyText("no_snooze", "name", x.Label())))
 		return m, nil
 	}
 	args := []string{"snooze", x.ID}
@@ -431,14 +431,14 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 func (m *model) unbound(msg tea.KeyPressMsg) {
 	r := []rune(msg.Text)
 	if len(r) == 1 && r[0] == ':' { // the quit prompt is on the tabs only
-		m.say(": works on the tabs; esc goes back")
+		m.say(sayText("colon_tabs"))
 		m.msgUntilKey = true
 		return
 	}
 	if len(r) != 1 || r[0] <= ' ' || r[0] > '~' || msg.Mod&(tea.ModCtrl|tea.ModAlt) != 0 {
 		return
 	}
-	m.say(fmt.Sprintf("%c is not bound, ? for help", r[0]))
+	m.say(sayText("unbound", "key", string(r[0])))
 	m.msgUntilKey = true
 }
 
@@ -601,9 +601,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if n, items, first := newlyEndedWithItems(m.snap, msg.snap); m.haveSnap && n > 0 {
 			who := first.Label()
 			if n > 1 {
-				who = fmt.Sprintf("%d sessions", n)
+				who = i18n.N("count.sessions", n)
 			}
-			m.say(fmt.Sprintf("%s ended with %s: p moves them to the inbox", who, queueWord(items)))
+			m.say(sayText("ended_with", "who", who, "items", queueWord(items)))
 		}
 		m.snap, m.haveSnap, m.err, m.lastOK = msg.snap, true, nil, m.now()
 		m.fixSel()
@@ -619,7 +619,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case snoozeMsg:
 		m.acting = false
 		if msg.err != nil {
-			m.sayErr("snooze: " + msg.err.Error())
+			m.sayErr(refusal("snooze", msg.err.Error()))
 			return m, nil
 		}
 		if lines := pruneLines(msg.text); len(lines) > 0 {

@@ -210,3 +210,106 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 | `colors.q.backup` |  Everything else stays as it is. A backup is made first. |  其余内容保持不变。写入前会先做备份。 | |
 | `colors.q.taller` |  … make the window taller to see all of it |  … 请把窗口调高以看到全部内容 | |
 | `colors.msg.nothing` | nothing to write: the file already holds this | 无需写入：文件已是这些内容 | |
+
+### The inbox and the queue screens, and their questions
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  把 {who} 命名为 {item}？这个名称原属已结束的 {from}，会从它那里取走 | |
+| `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  把收件箱第 {n} 项移到 {to}？  {item} | |
+| `ask.remove` | remove item {n}? | 删除第 {n} 项？ | |
+| `ask.move` | move item {n} to {to}? | 把第 {n} 项移到 {to}？ | |
+| `queue.inbox` | Inbox | 收件箱 | |
+| `queue.title` | Queue {label} {dir} | 队列 {label} {dir} | |
+| `queue.gone` | Queue (the session is gone) | 队列（会话已不存在） | |
+| `queue.send` | Send item {n} to | 把第 {n} 项发送到 | |
+| `queue.first` | the first {a} of {b} | 前 {a} 项，共 {b} 项 | |
+| `qhint.back` | esc back | esc 返回 | |
+| `qhint.move` | j/k move | j/k 移动 | |
+| `qhint.readonly` | (read-only) | （只读） | |
+| `qhint.take` | t take into {target} | t 取出到 {target} | |
+| `qhint.add` | o add | o 添加 | |
+| `qhint.edit` | enter edit | enter 编辑 | |
+| `qhint.remove` | dd remove | dd 删除 | |
+| `qhint.send` | m send | m 发送 | |
+| `qhint.reorder` | K J T move | K J T 移动 | |
+| `qhint.session` | q session queue | q 会话队列 | |
+| `qhint.notarget` | (no session to take into) | （没有可放入的会话） | |
+| `qhint.pin` | P pin | P 固定 | |
+| `qhint.unpin` | U unpin | U 取消固定 | |
+| `qhint.inbox` | i inbox | i 收件箱 | |
+| `qhint.sendhere` | enter send here | enter 发送到这里 | |
+| `qhint.choose` | j/k choose | j/k 选择 | |
+| `qhint.cancel` | esc cancel | esc 取消 | |
+| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | {label} 的名称，enter 确定，留空清除，esc 取消：{text}▏ | |
+| `prompt.name.short` | name for {label}: {text}▏ | {label} 的名称：{text}▏ | |
+| `more` | +{n} more | 还有 {n} 个 | |
+| `above` | +{n} above | 上方还有 {n} 个 | |
+| `inbox.title` | Inbox: {count} | 收件箱：{count} | |
+| `inbox.key` |  (i) |  (i) | |
+| `count.empty` | empty | 空 | |
+| `count.items` | one: {n} item / other: {n} items | {n} 项 | |
+| `count.sessions` | one: {n} session / other: {n} sessions | {n} 个会话 | |
+
+### Messages: what could not be done, and why
+
+A refusal reads "the action: the reason", for example `删除：队列是空的`. The actions (`verb.`) are the first word, and the reasons (`why.`) the second part.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `verb.take` | take | 取出 | |
+| `verb.remove` | remove | 删除 | |
+| `verb.alias` | alias | 命名 | |
+| `verb.move` | move | 转移 | |
+| `verb.pin` | pin | 固定 | |
+| `verb.unpin` | unpin | 取消固定 | |
+| `verb.add` | add | 添加 | |
+| `verb.edit` | edit | 编辑 | |
+| `verb.queue` | queue | 队列 | |
+| `verb.copy` | copy | 复制 | |
+| `verb.snooze` | snooze | 暂缓 | |
+| `verb.prune` | prune | 清理 | |
+| `msg.refuse` | {verb}: {why} | {verb}：{why} | |
+| `why.busy` | busy | 忙碌中 | |
+| `why.refreshing` | refreshing | 刷新中 | |
+| `why.readonly` | the dashboard is read-only | 看板为只读 | |
+| `why.gone` | the session is gone | 会话已不存在 | |
+| `why.ended` | {name} has ended | {name} 已结束 | |
+| `why.unusual_id` | this session's id looks unusual, so it is left alone | 此会话的 id 不寻常，所以不处理 | |
+| `why.queue_changed` | the queue changed | 队列已变化 | |
+| `why.sessions_changed` | the sessions changed | 会话已变化 | |
+| `why.no_session_selected` | no session is selected | 没有选中的会话 | |
+| `why.no_session_to_take` | there is no session to take it into | 没有可放入的会话 | |
+| `why.inbox_empty` | the inbox is empty | 收件箱是空的 | |
+| `why.queue_empty` | the queue is empty | 队列是空的 | |
+| `why.no_inbox_item` | no inbox item {n} | 收件箱没有第 {n} 项 | |
+| `why.no_other_queue` | there is no other queue to send it to | 没有其他队列可以发送 | |
+| `why.first` | already first | 已在最前 | |
+| `why.last` | already last | 已在最后 | |
+| `why.past_shown` | the next place is past the items shown | 下一个位置超出了所显示的条目 | |
+| `why.nothing_to` | nothing to {verb} | 没有内容可{verb} | |
+| `why.unchanged` | unchanged | 没有改动 | |
+| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | 名称只能用小写字母、数字和连字符，以字母开头（最多 32 个字符） | |
+| `why.nothing_to_set` | nothing to set | 没有可设置的内容 | |
+| `why.alias_running` | {text} is the name of {label}, which is running | {text} 是 {label} 的名称，而它正在运行 | |
+| `why.registry` | Claude Code's live-session registry cannot be read | 无法读取 Claude Code 的在线会话登记 | |
+| `why.unusual_copy` | this session's id looks unusual, so it is not copied | 此会话的 id 不寻常，所以不复制 | |
+| `why.no_snooze` | {name} does not need you, so there is nothing to snooze | {name} 不需要你，所以无需暂缓 | |
+
+### Messages: what was done, and what a key does
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `say.t_inbox` | t takes an item out of the inbox: i opens it | t 把条目从收件箱取出：按 i 打开收件箱 | |
+| `say.no_pin_inbox` | the inbox has no pinned items: {key} works in a session's queue | 收件箱没有固定项：{key} 在会话的队列中使用 | |
+| `say.removed` | removed: {item} | 已删除：{item} | |
+| `say.not_command` | not a command: {text}; :q quits | 不是命令：{text}；:q 退出 | |
+| `say.nothing_to_prune` | nothing to prune | 没有可清理的内容 | |
+| `say.what_id` | session id | 会话 id | |
+| `say.what_command` | command | 命令 | |
+| `say.copied` | copied the {what}: {text} | 已复制{what}：{text} | |
+| `say.colon_tabs` | : works on the tabs; esc goes back | : 只能在标签页使用；按 esc 返回 | |
+| `say.unbound` | {key} is not bound, ? for help | {key} 没有功能，按 ? 查看帮助 | |
+| `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} 已结束，还留有 {items}：按 p 移到收件箱 | |
+| `filter.nomatch` | no session matches the filter | 没有会话匹配该筛选 | |
+| `filter.ended_hidden` |  ({n} ended hidden, press .) | （有 {n} 个已结束的被隐藏，按 . 显示） | |

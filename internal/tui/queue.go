@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
@@ -132,7 +133,7 @@ func (m *model) queueRefresh() {
 	if mv := m.mover; mv != nil {
 		if qi, ok := m.itemsOf(mv.from); !ok || mv.n < 1 || mv.n > len(qi) || qi[mv.n-1] != mv.item {
 			m.mover = nil
-			m.sayErr("move: the queue changed")
+			m.sayErr(refusal("move", whyText("queue_changed")))
 		}
 	}
 	if m.ask == nil {
@@ -142,7 +143,7 @@ func (m *model) queueRefresh() {
 	if a.verb == "alias" { // not about an item: the session is still there, and the other one has still ended and still has the name
 		if x, h := m.session(a.qid), m.session(a.target); x == nil || h == nil || h.Running || h.Alias != a.item {
 			m.ask = nil
-			m.sayErr("alias: the sessions changed")
+			m.sayErr(refusal("alias", whyText("sessions_changed")))
 		}
 		return
 	}
@@ -150,10 +151,10 @@ func (m *model) queueRefresh() {
 	switch {
 	case !ok || (a.target != "" && !m.running(a.target)):
 		m.ask = nil
-		m.sayErr(a.verb + ": the session is gone")
+		m.sayErr(refusal(a.verb, whyText("gone")))
 	case a.n < 1 || a.n > len(qi) || qi[a.n-1] != a.item:
 		m.ask = nil
-		m.sayErr(a.verb + ": the queue changed")
+		m.sayErr(refusal(a.verb, whyText("queue_changed")))
 	}
 }
 
@@ -184,7 +185,7 @@ func (m model) running(id string) bool {
 // queueOpen shows a queue. Looking is always allowed; only the edit keys change anything.
 func (m model) queueOpen(kind int) (tea.Model, tea.Cmd) {
 	if kind == qSession && m.selected() == nil {
-		m.sayErr("queue: no session is selected")
+		m.sayErr(refusal("queue", whyText("no_session_selected")))
 		return m, nil
 	}
 	m.queue, m.qKind, m.qTo, m.ask, m.prompt = true, kind, m.selID, nil, nil
@@ -196,21 +197,21 @@ func (m model) queueOpen(kind int) (tea.Model, tea.Cmd) {
 func (m model) editCheck(qid, target string) string {
 	switch {
 	case m.acting:
-		return "busy"
+		return whyText("busy")
 	case m.settling:
-		return "refreshing"
+		return whyText("refreshing")
 	case m.readOnly:
-		return "the dashboard is read-only"
+		return whyText("readonly")
 	}
 	for _, id := range []string{qid, target} {
 		switch x := m.session(id); {
 		case id == "inbox" || id == "":
 		case x == nil:
-			return "the session is gone"
+			return whyText("gone")
 		case !x.Running:
-			return x.Label() + " has ended"
+			return whyText("ended", "name", x.Label())
 		case !idRe.MatchString(x.ID):
-			return "this session's id looks unusual, so it is left alone"
+			return whyText("unusual_id")
 		}
 	}
 	return ""
@@ -265,7 +266,7 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.qKind == qInbox {
 			return m.takeStart()
 		}
-		m.say("t takes an item out of the inbox: i opens it")
+		m.say(sayText("t_inbox"))
 	case "a", "o": // o is vi's open a line; a stays, so what was learned still works
 		return m.promptOpen("add")
 	case "E":
@@ -276,12 +277,12 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		if m.qKind == qSession {
 			return m.promptOpen("pin")
 		}
-		m.say("the inbox has no pinned items: P works in a session's queue")
+		m.say(sayText("no_pin_inbox", "key", "P"))
 	case "U":
 		if m.qKind == qSession {
 			return m.unpinRun()
 		}
-		m.say("the inbox has no pinned items: U works in a session's queue")
+		m.say(sayText("no_pin_inbox", "key", "U"))
 	case "x", "delete": // dd is the way to remove an item; x and the delete key still work
 		return m.removeStart()
 	case "K", "J", "T":
@@ -298,20 +299,20 @@ func (m model) queueItems() []string {
 }
 
 func (m model) refuse(verb, why string) (tea.Model, tea.Cmd) {
-	m.sayErr(verb + ": " + why)
+	m.sayErr(refusal(verb, why))
 	return m, nil
 }
 
 func (m model) takeStart() (tea.Model, tea.Cmd) {
 	items := m.queueItems()
 	if m.qTo == "" {
-		return m.refuse("take", "there is no session to take it into")
+		return m.refuse("take", whyText("no_session_to_take"))
 	}
 	if why := m.editCheck("inbox", m.qTo); why != "" {
 		return m.refuse("take", why)
 	}
 	if len(items) == 0 {
-		return m.refuse("take", "the inbox is empty")
+		return m.refuse("take", whyText("inbox_empty"))
 	}
 	i := m.queueIndex()
 	m.ask = &askState{verb: "take", qid: "inbox", n: i + 1, item: items[i], target: m.qTo}
@@ -324,7 +325,7 @@ func (m model) removeStart() (tea.Model, tea.Cmd) {
 		return m.refuse("remove", why)
 	}
 	if len(items) == 0 {
-		return m.refuse("remove", "the queue is empty")
+		return m.refuse("remove", whyText("queue_empty"))
 	}
 	i := m.queueIndex()
 	m.ask = &askState{verb: "remove", qid: qid, n: i + 1, item: items[i]}
@@ -369,14 +370,14 @@ func (m model) askKey(key string) (tea.Model, tea.Cmd) {
 func (m model) takeDigit(n int) (tea.Model, tea.Cmd) {
 	x := m.selected()
 	if x == nil {
-		return m.refuse("take", "no session is selected")
+		return m.refuse("take", whyText("no_session_selected"))
 	}
 	if why := m.editCheck("inbox", x.ID); why != "" {
 		return m.refuse("take", why)
 	}
 	items := m.snap.Inbox.Items
 	if n < 1 || n > len(items) {
-		return m.refuse("take", fmt.Sprintf("no inbox item %d", n))
+		return m.refuse("take", whyText("no_inbox_item", "n", n))
 	}
 	m.msg = ""
 	m.ask = &askState{verb: "take", qid: "inbox", n: n, item: items[n-1], target: x.ID}
@@ -393,13 +394,13 @@ func (m model) takeStatus() string {
 		if h := m.session(a.target); h != nil {
 			from = h.Short
 		}
-		return fmt.Sprintf("y/n  name %s %s, taking it from %s, which has ended?", who, a.item, from)
+		return i18n.T("ask.name", "who", who, "item", a.item, "from", from)
 	}
 	to := m.ask.target
 	if t := m.session(to); t != nil {
 		to = t.Label() + " " + t.Dir
 	}
-	return fmt.Sprintf("y/n  move inbox item %d to %s?  %s", m.ask.n, to, m.ask.item)
+	return i18n.T("ask.take", "n", m.ask.n, "to", to, "item", m.ask.item)
 }
 
 // moveOpen opens the list of places to send the selected item to. It is for the rare move between queues, so it is a short list to choose
@@ -410,7 +411,7 @@ func (m model) moveOpen() (tea.Model, tea.Cmd) {
 		return m.refuse("move", why)
 	}
 	if len(items) == 0 {
-		return m.refuse("move", "the queue is empty")
+		return m.refuse("move", whyText("queue_empty"))
 	}
 	var dests []moveDest
 	if qid != "inbox" {
@@ -422,7 +423,7 @@ func (m model) moveOpen() (tea.Model, tea.Cmd) {
 		}
 	}
 	if len(dests) == 0 {
-		return m.refuse("move", "there is no other queue to send it to")
+		return m.refuse("move", whyText("no_other_queue"))
 	}
 	i := m.queueIndex()
 	m.msg = ""
@@ -472,13 +473,13 @@ func (m model) moveStart(key string) (tea.Model, tea.Cmd) {
 	i := m.queueIndex()
 	switch {
 	case len(items) == 0:
-		return m.refuse("move", "the queue is empty")
+		return m.refuse("move", whyText("queue_empty"))
 	case key != "J" && i == 0:
-		return m.refuse("move", "already first")
+		return m.refuse("move", whyText("first"))
 	case key == "J" && i == len(items)-1 && total > len(items):
-		return m.refuse("move", "the next place is past the items shown")
+		return m.refuse("move", whyText("past_shown"))
 	case key == "J" && i == len(items)-1:
-		return m.refuse("move", "already last")
+		return m.refuse("move", whyText("last"))
 	}
 	n, item := fmt.Sprint(i+1), items[i]
 	switch key {
@@ -516,7 +517,7 @@ func (m model) editOpen() (tea.Model, tea.Cmd) {
 		return m.refuse("edit", why)
 	}
 	if len(items) == 0 {
-		return m.refuse("edit", "the queue is empty")
+		return m.refuse("edit", whyText("queue_empty"))
 	}
 	i := m.queueIndex()
 	m.msg = ""
@@ -529,7 +530,7 @@ func (m model) editOpen() (tea.Model, tea.Cmd) {
 func (m model) aliasOpen() (tea.Model, tea.Cmd) {
 	x := m.selected()
 	if x == nil {
-		return m.refuse("alias", "no session is selected")
+		return m.refuse("alias", whyText("no_session_selected"))
 	}
 	if why := m.aliasCheck(x); why != "" {
 		return m.refuse("alias", why)
@@ -543,15 +544,15 @@ func (m model) aliasOpen() (tea.Model, tea.Cmd) {
 func (m model) aliasCheck(x *Session) string {
 	switch {
 	case x == nil:
-		return "the session is gone"
+		return whyText("gone")
 	case m.acting:
-		return "busy"
+		return whyText("busy")
 	case m.settling:
-		return "refreshing"
+		return whyText("refreshing")
 	case m.readOnly:
-		return "the dashboard is read-only"
+		return whyText("readonly")
 	case !idRe.MatchString(x.ID):
-		return "this session's id looks unusual, so it is left alone"
+		return whyText("unusual_id")
 	}
 	return ""
 }
@@ -568,14 +569,14 @@ func (m model) aliasStatus() string {
 		}
 	}
 	for _, o := range []string{
-		fmt.Sprintf("name for %s, enter sets, empty clears, esc cancels: %s▏", label, m.prompt.text),
-		fmt.Sprintf("name for %s: %s▏", label, m.prompt.text),
+		i18n.T("prompt.name", "label", label, "text", m.prompt.text),
+		i18n.T("prompt.name.short", "label", label, "text", m.prompt.text),
 	} {
 		if m.width <= 0 || ansi.StringWidth(o)+2 <= m.width {
 			return o
 		}
 	}
-	return fmt.Sprintf("name for %s: %s▏", label, m.prompt.text)
+	return i18n.T("prompt.name.short", "label", label, "text", m.prompt.text)
 }
 
 // freshText is the text to add to: none while the text is still the one the prompt opened with.
@@ -636,7 +637,7 @@ func (m model) exSubmit(text string) (tea.Model, tea.Cmd) {
 	case "q", "q!", "qa", "qa!", "quit", "wq", "wq!", "wqa", "x", "x!", "xa":
 		return m, tea.Quit
 	}
-	m.sayErr(fmt.Sprintf("not a command: %s; :q quits", clean(text)))
+	m.sayErr(sayText("not_command", "text", clean(text)))
 	return m, nil
 }
 
@@ -654,9 +655,9 @@ func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 		}
 		switch {
 		case text != "" && !state.ValidAlias(text): // the same grammar as the command, said here so that the first try is the last
-			return m.refuse("alias", "a name is lowercase letters, digits and hyphens, starting with a letter (32 at most)")
+			return m.refuse("alias", whyText("alias_grammar"))
 		case text == "" && x.Alias == "":
-			return m.refuse("alias", "nothing to set")
+			return m.refuse("alias", whyText("nothing_to_set"))
 		case text == "":
 			return m.queueRun("alias", -1, "alias", p.qid, "--off")
 		}
@@ -665,7 +666,7 @@ func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 				continue
 			}
 			if o.Running {
-				return m.refuse("alias", text+" is the name of "+o.Label()+", which is running")
+				return m.refuse("alias", whyText("alias_running", "text", text, "label", o.Label()))
 			}
 			m.ask = &askState{verb: "alias", qid: p.qid, item: text, target: o.ID}
 			return m, nil
@@ -674,9 +675,9 @@ func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 	}
 	switch {
 	case text == "":
-		return m.refuse(p.verb, "nothing to "+p.verb)
+		return m.refuse(p.verb, whyText("nothing_to", "verb", verbText(p.verb)))
 	case p.verb == "edit" && text == p.old:
-		return m.refuse("edit", "unchanged")
+		return m.refuse("edit", whyText("unchanged"))
 	}
 	if why := m.editCheck(p.qid, ""); why != "" {
 		return m.refuse(p.verb, why)
@@ -705,11 +706,11 @@ func (m model) queueRun(verb string, pend int, args ...string) (tea.Model, tea.C
 func (m model) queueResult(msg queueMsg) (tea.Model, tea.Cmd) {
 	m.acting, m.settling = false, true
 	if msg.err != nil {
-		m.sayErr(msg.verb + ": " + clean(msg.err.Error()))
+		m.sayErr(refusal(msg.verb, clean(msg.err.Error())))
 	} else {
 		if lines := pruneLines(msg.text); len(lines) > 0 {
 			if msg.verb == "remove" { // the command prints the item it removed, which alone reads as an edit
-				m.say("removed: " + lines[len(lines)-1])
+				m.say(sayText("removed", "item", lines[len(lines)-1]))
 			} else {
 				m.say(lines[len(lines)-1])
 			}
@@ -747,34 +748,34 @@ func (m model) queueView() queueView {
 	v := queueView{Items: items, Total: total, Sel: m.queueIndex(), Inbox: m.qKind == qInbox, Status: m.statusText(), ReadOnly: m.readOnly}
 	switch {
 	case v.Inbox:
-		v.Name = "Inbox"
+		v.Name = i18n.T("queue.inbox")
 		if t := m.session(m.qTo); t != nil {
 			v.Target = t.Label() + " " + t.Dir
 		}
 	case x != nil:
-		v.Name = "Queue " + x.Label() + " " + x.Dir
+		v.Name = i18n.T("queue.title", "label", x.Label(), "dir", x.Dir)
 	default:
-		v.Name = "Queue (the session is gone)"
+		v.Name = i18n.T("queue.gone")
 	}
 	if m.ask != nil {
-		v.Ask = fmt.Sprintf("remove item %d?", m.ask.n)
+		v.Ask = i18n.T("ask.remove", "n", m.ask.n)
 		if m.ask.verb == "take" {
 			to := m.ask.target
 			if t := m.session(to); t != nil {
 				to = t.Label() + " " + t.Dir
 			}
-			v.Ask = fmt.Sprintf("move item %d to %s?", m.ask.n, to)
+			v.Ask = i18n.T("ask.move", "n", m.ask.n, "to", to)
 		}
 	}
 	if m.prompt != nil {
 		v.Prompt, v.Typed = m.prompt.verb, m.prompt.text
 	}
 	if mv := m.mover; mv != nil { // the places to choose from take the place of the items
-		v.Name, v.Items, v.Total, v.Sel, v.Inbox = fmt.Sprintf("Send item %d to", mv.n), nil, len(mv.dests), mv.sel, false
+		v.Name, v.Items, v.Total, v.Sel, v.Inbox = i18n.T("queue.send", "n", mv.n), nil, len(mv.dests), mv.sel, false
 		for _, d := range mv.dests {
 			v.Items = append(v.Items, d.label)
 		}
-		v.Hints = []string{"enter send here", "j/k choose", "esc cancel", "? help"}
+		v.Hints = []string{i18n.T("qhint.sendhere"), i18n.T("qhint.choose"), i18n.T("qhint.cancel"), i18n.T("hint.help")}
 	}
 	return v
 }
@@ -829,18 +830,18 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 	case v.Hints != nil:
 		hints = v.Hints
 	case v.ReadOnly:
-		hints = []string{"esc back", "j/k move", "(read-only)", "? help"}
+		hints = []string{i18n.T("qhint.back"), i18n.T("qhint.move"), i18n.T("qhint.readonly"), i18n.T("hint.help")}
 	case v.Inbox && v.Target != "":
-		hints = []string{"esc back", "t take into " + v.Target, "o add", "enter edit", "dd remove", "m send", "K J T move", "q session queue", "? help"}
+		hints = []string{i18n.T("qhint.back"), i18n.T("qhint.take", "target", v.Target), i18n.T("qhint.add"), i18n.T("qhint.edit"), i18n.T("qhint.remove"), i18n.T("qhint.send"), i18n.T("qhint.reorder"), i18n.T("qhint.session"), i18n.T("hint.help")}
 	case v.Inbox:
-		hints = []string{"esc back", "o add", "enter edit", "dd remove", "m send", "K J T move", "(no session to take into)", "? help"}
+		hints = []string{i18n.T("qhint.back"), i18n.T("qhint.add"), i18n.T("qhint.edit"), i18n.T("qhint.remove"), i18n.T("qhint.send"), i18n.T("qhint.reorder"), i18n.T("qhint.notarget"), i18n.T("hint.help")}
 	default:
-		hints = []string{"esc back", "o add", "enter edit", "dd remove", "m send", "K J T move", "P pin", "U unpin", "i inbox", "? help"}
+		hints = []string{i18n.T("qhint.back"), i18n.T("qhint.add"), i18n.T("qhint.edit"), i18n.T("qhint.remove"), i18n.T("qhint.send"), i18n.T("qhint.reorder"), i18n.T("qhint.pin"), i18n.T("qhint.unpin"), i18n.T("qhint.inbox"), i18n.T("hint.help")}
 	}
 	hint := fitHints(hints, width)
 	switch {
 	case v.Prompt != "":
-		hint = " " + v.Prompt + ": " + v.Typed + "▏"
+		hint = " " + verbText(v.Prompt) + ": " + v.Typed + "▏"
 		if over := ansi.StringWidth(hint) - width; over > 0 { // keep the end, where the typing is
 			hint = ansi.TruncateLeft(hint, over+1, "…")
 		}
@@ -856,7 +857,7 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 	}
 	count := queueWord(len(v.Items))
 	if v.Total > len(v.Items) {
-		count = fmt.Sprintf("the first %d of %d", len(v.Items), v.Total)
+		count = i18n.T("queue.first", "a", len(v.Items), "b", v.Total)
 	}
 	title := th.Label.Render(ansi.Truncate(" "+v.Name+" ("+count+")", width, "…"))
 	bar := th.Status.Width(width).Render(ansi.Truncate(hint, width, ""))

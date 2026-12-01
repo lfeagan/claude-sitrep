@@ -249,7 +249,7 @@ func shown(s Snapshot, showEnded bool) (list []Session, ended int) {
 
 // noMatch is the line for a filter that lists nothing; it says so when finished sessions, hidden now, do match.
 func noMatch(s Snapshot, o viewOpts) string {
-	msg := "no session matches the filter"
+	msg := i18n.T("filter.nomatch")
 	if o.ShowEnded {
 		return msg
 	}
@@ -260,19 +260,16 @@ func noMatch(s Snapshot, o viewOpts) string {
 		}
 	}
 	if n := len(filterSessions(gone, o.Filter)); n > 0 {
-		msg += fmt.Sprintf(" (%d ended hidden, press .)", n)
+		msg += i18n.T("filter.ended_hidden", "n", n)
 	}
 	return msg
 }
 
 func queueWord(n int) string {
-	switch n {
-	case 0:
-		return "empty"
-	case 1:
-		return "1 item"
+	if n == 0 {
+		return i18n.T("count.empty")
 	}
-	return fmt.Sprintf("%d items", n)
+	return i18n.N("count.items", n)
 }
 
 // field lays out "    Label:   text" with a hanging indent, in at most maxLines lines.
@@ -407,7 +404,7 @@ func queueLinesWith(e emph, label string, lw int, q Queue, width, maxLines, inde
 		}
 	}
 	if more := q.Count - len(q.Items); more > 0 {
-		out = append(out, pad+fmt.Sprintf("+%d more", more))
+		out = append(out, pad+i18n.T("more", "n", more))
 	}
 	return out
 }
@@ -697,9 +694,9 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 	list = sorted(filterSessions(list, o.Filter), cardsSort(o.CardsSort))
 	note := cardsSortNote(o)
 	if s.Inbox.Count > 0 {
-		head = append(head, "Inbox: "+queueWord(s.Inbox.Count))
+		head = append(head, i18n.T("inbox.title", "count", queueWord(s.Inbox.Count)))
 		if room.compact {
-			head[len(head)-1] += " (i)"
+			head[len(head)-1] += i18n.T("inbox.key")
 		}
 		if note != "" && ansi.StringWidth(head[len(head)-1]+note) <= o.Width {
 			head[len(head)-1] += note
@@ -786,7 +783,7 @@ func fitBlocks(head []string, blocks [][]string, ids []string, sel int, o viewOp
 		}
 	}
 	if first > 0 {
-		add([]string{fmt.Sprintf("+%d above", first)}, "")
+		add([]string{i18n.T("above", "n", first)}, "")
 	}
 	count := first
 	for i, b := range blocks[first:] {
@@ -801,7 +798,7 @@ func fitBlocks(head []string, blocks [][]string, ids []string, sel int, o viewOp
 		count++
 	}
 	if count < len(blocks) {
-		add([]string{fmt.Sprintf("+%d more", len(blocks)-count)}, "")
+		add([]string{i18n.T("more", "n", len(blocks)-count)}, "")
 	}
 	if o.Height > 0 && len(out) > o.Height {
 		out = out[:o.Height]

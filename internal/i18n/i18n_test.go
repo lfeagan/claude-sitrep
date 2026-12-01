@@ -190,7 +190,8 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 // Every key that the program asks for must be in the English catalog, or a screen would show the key.
 func TestEveryKeyTheSourceUsesIsInEnglish(t *testing.T) {
 	en, _ := load("en")
-	re := regexp.MustCompile(`i18n\.[TN]\("([a-z0-9._]+)"[,)]`)
+	re := regexp.MustCompile(`(i18n\.[TN]|whyText|sayText)\("([a-z0-9._]+)"[,)]`)
+	prefix := map[string]string{"i18n.T": "", "i18n.N": "", "whyText": "why.", "sayText": "say."}
 	used := 0
 	err := filepath.Walk("..", func(path string, fi os.FileInfo, err error) error {
 		if err != nil || fi.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
@@ -199,8 +200,8 @@ func TestEveryKeyTheSourceUsesIsInEnglish(t *testing.T) {
 		b, _ := os.ReadFile(path)
 		for _, m := range re.FindAllStringSubmatch(string(b), -1) {
 			used++
-			if _, ok := en[m[1]]; !ok {
-				t.Errorf("%s asks for %q, which English lacks", path, m[1])
+			if key := prefix[m[1]] + m[2]; en[key] == nil {
+				t.Errorf("%s asks for %q, which English lacks", path, key)
 			}
 		}
 		return nil

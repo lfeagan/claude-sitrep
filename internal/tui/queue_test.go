@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
 
 const (
@@ -608,4 +609,59 @@ func TestQueueRemoveSaysRemoved(t *testing.T) {
 	if got := m.statusText(); got != "removed: "+sq1 {
 		t.Errorf("a removal is not mistaken for an edit: %q", got)
 	}
+}
+
+func TestTheQueueScreensAndTheirMessagesFollowTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("zh-Hans")
+	check := func(what, got string, want ...string) {
+		t.Helper()
+		for _, w := range want {
+			if !strings.Contains(got, w) {
+				t.Errorf("%s: no %q in\n%s", what, w, got)
+			}
+		}
+		for _, leak := range []string{"queue.", "qhint.", "why.", "say.", "ask.", "verb.", "msg.", "prompt.", "count.", "inbox."} {
+			if strings.Contains(got, leak) {
+				t.Errorf("%s: a key shows (%s):\n%s", what, leak, got)
+			}
+		}
+	}
+	m, _ := queueModel(t, qInbox)
+	m.width, m.height = 100, 24
+	check("inbox screen", m.View().Content, "收件箱", "esc 返回", "o 添加", "dd 删除")
+	s, _ := queueModel(t, qSession)
+	s.width, s.height = 100, 24
+	check("session queue", s.View().Content, "队列", "P 固定", "i 收件箱")
+	// a question, in Chinese
+	s2, _ := press(t, s, "x")
+	check("remove question", s2.View().Content, "y/n  删除第 1 项？")
+	// a refusal
+	s3, _ := press(t, s, "t")
+	check("t outside the inbox", s3.statusText(), "t 把条目从收件箱取出")
+	in, _ := queueModel(t, qInbox)
+	in.readOnly = true
+	in, _ = press(t, in, "o")
+	if got := in.statusText(); got != "添加：看板为只读" {
+		t.Errorf("a read-only refusal: %q", got)
+	}
+	// the name prompt
+	c := loaded(t, tabCards)
+	c.width, c.height = 100, 24
+	c, _ = press(t, c, "n")
+	check("name prompt", c.View().Content, "的名称，enter 确定，留空清除，esc 取消：")
+	// an unbound key and the filter
+	u := loaded(t, tabCards)
+	u, _ = press(t, u, "x")
+	if got := u.statusText(); got != "x 没有功能，按 ? 查看帮助" {
+		t.Errorf("unbound: %q", got)
+	}
+	f := loaded(t, tabCards)
+	f.width, f.height = 100, 30
+	f, _ = press(t, f, "/")
+	f = typed(t, f, "zzzz-no-such")
+	check("no match", f.View().Content, "没有会话匹配该筛选")
+	// the Cards say the inbox and the items in Chinese
+	out := render(loadFixture(t), tabCards, "", viewOpts{Width: 100, Height: 0, Theme: plainTheme()})
+	check("cards", out, "收件箱：3 项", "1 项")
 }
