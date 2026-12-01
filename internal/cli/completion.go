@@ -6,6 +6,8 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/setting"
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 )
 
@@ -30,6 +32,7 @@ var specs = map[string]spec{
 	"reorder": {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0}},
 	"move":    {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0, 1}},
 	"adopt":   {flags: []string{"--merge", "--dry-run"}, ids: []int{0, 1}, noInbox: true},
+	"config":  {flags: []string{"--dry-run", "--json"}},
 	"pin":     {ids: []int{0}, noInbox: true},
 	"unpin":   {ids: []int{0}, noInbox: true},
 	"snooze":  {flags: []string{"--off"}, ids: []int{0}, noInbox: true},
@@ -94,6 +97,9 @@ func (e Env) candidates(ctx context.Context, words []string) []string {
 			return []string{"bash"}
 		}
 		return nil
+	}
+	if cmd == "config" {
+		return e.completeConfig(sp, before, cur)
 	}
 	// the word before the cursor may be a flag that wants a value
 	if len(before) > 0 {
@@ -199,5 +205,66 @@ func cmdCompletion(e Env, args []string) error {
 		return usageError("usage: sitrep completion bash")
 	}
 	fmt.Fprint(e.Stdout, bashScript)
+	return nil
+}
+
+// completeConfig completes `sitrep config`: the subcommand, then the name of a setting, then the values of that setting. get and set offer every
+// name, and unset the names that have a line in sitrep.conf now. A number or a text has no candidates, and nothing is offered past the value.
+func (e Env) completeConfig(sp spec, before []string, cur string) []string {
+	if strings.HasPrefix(cur, "-") {
+		return sp.flags
+	}
+	var pos []string
+	for _, w := range before {
+		if !strings.HasPrefix(w, "-") {
+			pos = append(pos, w)
+		}
+	}
+	names := func(onlyInFile bool) []string {
+		var out []string
+		c := e.conf()
+		for _, s := range setting.Settings {
+			if s.Kind == setting.Owned || onlyInFile && c.FromFile(s.Name) == "" {
+				continue
+			}
+			out = append(out, s.Name)
+		}
+		return out
+	}
+	switch {
+	case len(pos) == 0:
+		return []string{"get", "list", "set", "unset"}
+	case pos[0] == "get" && len(pos) == 1, pos[0] == "set" && len(pos) == 1:
+		return names(false)
+	case pos[0] == "unset" && len(pos) == 1:
+		return names(true)
+	case pos[0] == "set" && len(pos) == 2:
+		s, ok := setting.Find(pos[1])
+		if !ok {
+			return nil
+		}
+		switch s.Kind {
+		case setting.Switch:
+			return []string{"on", "off"}
+		case setting.Language:
+			return append([]string(nil), i18n.Shipped...)
+		case setting.List:
+			head := ""
+			if i := strings.LastIndex(cur, ","); i >= 0 {
+				head = cur[:i+1]
+			}
+			used := map[string]bool{}
+			for _, u := range strings.Split(head, ",") {
+				used[u] = true
+			}
+			var out []string
+			for _, v := range s.Values {
+				if !used[v] {
+					out = append(out, head+v)
+				}
+			}
+			return out
+		}
+	}
 	return nil
 }

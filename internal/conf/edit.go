@@ -29,6 +29,13 @@ func (c Conf) ReadBody() (string, error) { return c.readAll() }
 // added above the examples block, or at the end. A value the dashboard would not accept, or a name that is not Editable, is an error.
 // Everything else is kept byte for byte, and a file of \r\n lines gets \r\n lines.
 func Edit(body string, changes []Change) (out string, dropped int, err error) {
+	return EditNames(body, changes, Editable)
+}
+
+// EditNames is Edit for the names that this write may change, which a caller names for itself: the color tool its two, and `sitrep config` the
+// one setting that it changes. A value for a name other than the two of the colors is checked by the caller (internal/setting), and here only
+// for a line break.
+func EditNames(body string, changes []Change, names []string) (out string, dropped int, err error) {
 	eol := "\n"
 	if strings.Contains(body, "\r\n") {
 		eol = "\r\n"
@@ -38,7 +45,7 @@ func Edit(body string, changes []Change) (out string, dropped int, err error) {
 		lines = lines[:len(lines)-1]
 	}
 	for _, ch := range changes {
-		if err := check(ch); err != nil {
+		if err := check(ch, names); err != nil {
 			return "", 0, err
 		}
 		prefix := ch.Name + "="
@@ -66,14 +73,14 @@ func Edit(body string, changes []Change) (out string, dropped int, err error) {
 	return strings.Join(lines, ""), dropped, nil
 }
 
-func check(ch Change) error {
+func check(ch Change, names []string) error {
 	ok := false
-	for _, n := range Editable {
+	for _, n := range names {
 		ok = ok || n == ch.Name
 	}
 	switch {
 	case !ok:
-		return fmt.Errorf("%s is not a setting the colour tool changes", ch.Name)
+		return fmt.Errorf("%s is not a setting this write changes", ch.Name)
 	case ch.Value == nil:
 		return nil
 	case strings.ContainsAny(*ch.Value, "\r\n"):
@@ -97,13 +104,25 @@ func endingOf(l string) string {
 	return ""
 }
 
-// line is the setting as a line; a theme name is bare letters, and the colours are quoted for their spaces and commas.
+// line is the setting as a line; a theme name is bare letters, and the colours are quoted for their spaces and commas. Any other value is
+// bare when it holds only letters, digits and ._,-:@ , and quoted otherwise, so that no shell would act on it.
 func line(ch Change, eol string) string {
 	v := *ch.Value
-	if ch.Name != "SITREP_THEME" {
+	switch {
+	case ch.Name == "SITREP_THEME":
+	case ch.Name == "SITREP_COLORS" || !plain(v):
 		v = Quote(v)
 	}
 	return ch.Name + "=" + v + eol
+}
+
+func plain(v string) bool {
+	for _, r := range v {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("._,-:@", r)) {
+			return false
+		}
+	}
+	return v != ""
 }
 
 // insert puts l above the examples block (and the blank lines before it), or at the end of the file.
@@ -136,11 +155,14 @@ func (c Conf) Backup(body string, now time.Time) (string, error) {
 func (c Conf) WriteBody(out, original string) error { return c.write(out, []byte(original)) }
 
 // OtherLines is body without the lines Edit may change, to check that a write changed nothing else.
-func OtherLines(body string) string {
+func OtherLines(body string) string { return OtherLinesOf(body, Editable) }
+
+// OtherLinesOf is body without the lines of the given names, to check that a write changed nothing else.
+func OtherLinesOf(body string, names []string) string {
 	var keep []string
 	for _, l := range strings.SplitAfter(body, "\n") {
 		own := false
-		for _, n := range Editable {
+		for _, n := range names {
 			own = own || strings.HasPrefix(l, n+"=")
 		}
 		if !own {

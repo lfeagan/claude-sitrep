@@ -170,7 +170,7 @@ The dashboard rings the terminal bell once when a session starts needing you; `s
 
 ## Settings
 
-Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the environment wins. `sitrep setup` keeps a block of commented examples at the end of the file. The ones most people want:
+Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the environment wins. `sitrep setup` keeps a block of commented examples at the end of the file. `sitrep config` lists every setting with the value in use and where it comes from, and `sitrep config set queue_items 3` checks a value and changes one line of the file (the old file is saved first; `unset` removes the line, `--dry-run` shows the change, and tab completes the names and the values). The ones most people want:
 
 1. `SITREP_THEME=<name>` picks the dashboard's colours: `default`, `pastel`, `rainbow`, `high-contrast`, `mono`, or one of thirty-three more (`ocean`, `forest`, `eighties`, `blues`, `reggae`, `tokyo`, `coffee`, `cvd-safe` and others, listed in [docs/SETTINGS.md](docs/SETTINGS.md#the-themes)); `sitrep colors` shows them all.
 2. `SITREP_STATUS_LINES=<names>` chooses which lines of the status line show: any of `objective`, `progress`, `now` and `queue` (default all four).

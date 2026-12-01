@@ -2,7 +2,7 @@
 
 The common ones are in the [README](../README.md#settings). This page lists all of them.
 
-Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the environment wins:
+Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the environment wins. `sitrep config` shows every setting below with the value in use and its source (the default, the file or the environment of the shell), `sitrep config get <name>` shows one, and `sitrep config set <name> <value>` and `unset <name>` change one line of the file after checking the value: a name may be written without `SITREP_` and in lower case, `--dry-run` shows the change first, and the old file is saved as `sitrep.conf.bak.<time>`. The theme and the colors are changed with `sitrep colors`. The list of settings is in `internal/setting`, and a new setting needs a row there and an entry here (a test fails otherwise).
 
 A setting that is on or off (`SITREP_CHECK_UPDATES`, `SITREP_LOG`, `SITREP_QUEUE_NUDGE`, `SITREP_TUI_BELL`, `SITREP_TUI_HINTS`, `SITREP_TUI_MOUSE` and `SITREP_TUI_READONLY`) is written `on` or `off`. They are all read the same way: `on`, `1`, `true` and `yes` are on, `off`, `0`, `false` and `no` are off, in any case, and a note after the word (`on # a note`) is ignored. A value that is not one of these, such as a typo, gives the default of that setting, so that a typo never changes what it does. The one exception is `SITREP_TUI_READONLY`, which keeps the dashboard from changing anything: any value that is not a word of off leaves it on.
 

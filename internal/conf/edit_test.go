@@ -159,3 +159,38 @@ func TestOtherLinesIgnoresTheEndingAWriteAdds(t *testing.T) {
 		t.Error("a changed line is a difference")
 	}
 }
+
+func TestEditNamesChangesTheNamesGivenAndNothingElse(t *testing.T) {
+	body := "# a\nSITREP_THEME=pastel\nSITREP_QUEUE_ITEMS=9\nSITREP_QUEUE_ITEMS=8\nSITREP_LOG=on\n"
+	v := "3"
+	out, dropped, err := EditNames(body, []Change{{Name: "SITREP_QUEUE_ITEMS", Value: &v}}, []string{"SITREP_QUEUE_ITEMS"})
+	if err != nil || dropped != 1 || out != "# a\nSITREP_THEME=pastel\nSITREP_QUEUE_ITEMS=3\nSITREP_LOG=on\n" {
+		t.Errorf("%q %d %v", out, dropped, err)
+	}
+	if OtherLinesOf(out, []string{"SITREP_QUEUE_ITEMS"}) != OtherLinesOf(body, []string{"SITREP_QUEUE_ITEMS"}) {
+		t.Error("the other lines differ")
+	}
+	// the color tool's own call still refuses what is not its own, and a call for another name refuses the colors
+	if _, _, err := Edit(body, []Change{{Name: "SITREP_QUEUE_ITEMS", Value: &v}}); err == nil {
+		t.Error("Edit changed a name that is not a color name")
+	}
+	if _, _, err := EditNames(body, []Change{{Name: "SITREP_THEME", Value: &v}}, []string{"SITREP_QUEUE_ITEMS"}); err == nil {
+		t.Error("a write for one name changed the theme")
+	}
+	nl := "3\nSITREP_LOG=on"
+	if _, _, err := EditNames(body, []Change{{Name: "SITREP_QUEUE_ITEMS", Value: &nl}}, []string{"SITREP_QUEUE_ITEMS"}); err == nil {
+		t.Error("a value with a line break was written")
+	}
+	// a name with no line goes above the examples block, bare when plain and quoted when not
+	with := "SITREP_LOG=on\n\n" + examplesBegin + "\n# x\n" + examplesEnd + "\n"
+	sgr := "48;5;1"
+	out, _, err = EditNames(with, []Change{{Name: "SITREP_HIGHLIGHT_SGR", Value: &sgr}}, []string{"SITREP_HIGHLIGHT_SGR"})
+	if err != nil || out != "SITREP_LOG=on\nSITREP_HIGHLIGHT_SGR='48;5;1'\n\n"+examplesBegin+"\n# x\n"+examplesEnd+"\n" {
+		t.Errorf("%q %v", out, err)
+	}
+	// a removal
+	out, _, _ = EditNames(body, []Change{{Name: "SITREP_LOG"}}, []string{"SITREP_LOG"})
+	if strings.Contains(out, "SITREP_LOG") {
+		t.Errorf("%q", out)
+	}
+}

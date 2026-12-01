@@ -109,7 +109,7 @@ var commands map[string]command
 
 func init() {
 	commands = map[string]command{
-		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "adopt": cmdAdopt, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
+		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "adopt": cmdAdopt, "config": cmdConfig, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
 		"backup": cmdBackup, "restore": cmdRestore, "setup": cmdSetup, "migrate": cmdMigrate, "version": cmdVersion, "completion": cmdCompletion, "__complete": cmdComplete, "dash": cmdDash, "colors": cmdColors, "status": cmdStatus, "hook": cmdHook, "statusline": cmdStatusline, "hook-summarize": cmdHookSummarize, "update-check": cmdUpdateCheck, "help": cmdHelp, "-h": cmdHelp, "--help": cmdHelp,
 	}
 }
@@ -160,7 +160,7 @@ func Run(args []string, e Env) int {
 
 // speaks are the commands whose answer is a sentence for a person, from the catalog: the ones the dashboard runs, and shows the last line
 // of. They answer in English unless SITREP_LANG says otherwise, so that a script that reads them is not changed by a locale.
-var speaks = map[string]bool{"add": true, "alias": true, "edit": true, "rm": true, "done": true, "top": true, "reorder": true, "move": true, "pin": true, "unpin": true, "snooze": true, "prune": true}
+var speaks = map[string]bool{"add": true, "alias": true, "edit": true, "rm": true, "done": true, "top": true, "reorder": true, "move": true, "pin": true, "unpin": true, "snooze": true, "prune": true, "config": true}
 
 // speak sets the language of the answer when SITREP_LANG is set, in the environment or in sitrep.conf. It never goes back to English: in the
 // dashboard's own process the language was chosen when it began (from SITREP_LANG or the locale), and a command that it runs must keep it.

@@ -1,6 +1,6 @@
 # A command for the settings: `sitrep config`
 
-Status: design, not built.
+Status: built (`sitrep config`, with completion). The piece after it, a `:set` line in the dashboard, is not planned.
 
 A setting of `sitrep.conf` is changed today by editing the file by hand. The file is easy to read, and `setup` leaves a block of commented examples in it, so this is not a hard job. What is missing is a way to see the whole list with the value each setting has now and where that value comes from, a check of the value before it is written, and completion of the names and the values. The colour tool does this for two settings and shows why it is worth doing: the file is checked, the old and the new line are shown, and nothing else in the file changes.
 

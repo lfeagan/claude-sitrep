@@ -82,6 +82,25 @@ says what would move, and changes nothing.
   sitrep adopt 093b
   sitrep adopt 093b fe68 --merge
 `,
+	"config": `usage: sitrep config [list] [--json]
+       sitrep config get <name>
+       sitrep config set <name> <value> [--dry-run]
+       sitrep config unset <name> [--dry-run]
+
+Show the settings of sitrep.conf, with the value in use and where it comes from (the
+default, the file or the environment of this shell), and change one line of the file at a
+time. A name may be written without SITREP_ and in lower case. A value is checked before
+anything is written: a switch is on or off, a number is in its range, a list holds known
+names. set writes one line, saves the old file as sitrep.conf.bak.<time> first, and says
+when the change shows; a running dashboard reads some settings only when it starts. A set
+to the value the file already has changes nothing, and unset removes the line, so the
+default applies. --dry-run says what would change. The color theme and the colors are
+changed by sitrep colors, which shows them first.
+
+  sitrep config
+  sitrep config set queue_items 3
+  sitrep config unset tui_mouse
+`,
 	"pin": `usage: sitrep pin <id> <text>
 
 Set a session's Objective and stop the summarizer from changing it. Inside a session,
@@ -339,6 +358,7 @@ const helpAll = `usage: sitrep <command> [args]
   reorder <id> <from> <to>   move an item to another position
   move <from> <to> [n]       hand an item to another queue (--item <text> guards it)
   adopt <from> [<to>]        take the items, name and pinned Objective of an ended session
+  config [get|set|unset]     show the settings of sitrep.conf, or change one of them
   pin <id> <text>            fix a session's Objective
   unpin <id>                 let the summarizer rewrite the Objective
   snooze [--off] <id>        mute the needs-you state of a session until it changes
