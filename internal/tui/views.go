@@ -249,7 +249,7 @@ func noMatch(s Snapshot, o viewOpts) string {
 		}
 	}
 	if n := len(filterSessions(gone, o.Filter)); n > 0 {
-		msg += fmt.Sprintf(" (%d ended hidden, press a)", n)
+		msg += fmt.Sprintf(" (%d ended hidden, press .)", n)
 	}
 	return msg
 }

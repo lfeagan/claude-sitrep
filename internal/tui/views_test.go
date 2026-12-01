@@ -851,7 +851,7 @@ func TestNoMatchSaysWhenEndedSessionsMatch(t *testing.T) {
 		}
 	}
 	o.Filter = gone.Short
-	if out := render(s, tabCards, "", o); !strings.Contains(out, "ended hidden, press a") {
+	if out := render(s, tabCards, "", o); !strings.Contains(out, "ended hidden, press .") {
 		t.Errorf("a filter that matches only ended sessions says so:\n%s", out)
 	}
 	o.ShowEnded = true
