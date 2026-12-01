@@ -180,6 +180,8 @@ Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the envi
 
 The rest (single colours, how long a session that needs you keeps its colour, refresh, debounce, a state folder of your own and the log limits) are in [docs/SETTINGS.md](docs/SETTINGS.md).
 
+**Other languages.** Text in any language is shown as you wrote it, and double-width characters (Chinese, Japanese, Korean) and emoji are counted in the layout. The summaries (Objective, Progress and Now) come out in the language of your messages, or in the one that `SITREP_SUMMARY_LANG` names (`zh-Hans`, `ja`, `pt-BR`). Session names (aliases) are letters, digits and hyphens only, so that they are safe to type and to print: a name in your language belongs in the Objective, which is free text. The dashboard, the help and the messages are English only for now; [docs/I18N.md](docs/I18N.md) is the plan to change that. Invisible joiners inside emoji sequences and bidirectional controls are removed on purpose, so a family emoji is shown as its parts. Arabic and Hebrew are shown in logical order and the terminal decides how to draw them.
+
 ## For Programs
 
 `sitrep ls --json` prints one JSON document that describes the running sessions, for a program that draws its own view. It always prints a valid document, every text field is a single line with no control characters, and `version` changes only when a field is removed or changes meaning, so a program should ignore fields it does not know. `needs_input` is the field that says a session waits for you. The fields are in [docs/JSON.md](docs/JSON.md), and the history log, `sitrep log --json`, is in [docs/LOG.md](docs/LOG.md).

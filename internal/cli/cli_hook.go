@@ -55,7 +55,7 @@ func cmdHookSummarize(e Env, args []string) error {
 	if len(args) != 2 {
 		return nil
 	}
-	z := hook.Summarizer{Hook: e.hook(), Run: e.Runner, Sleep: sleepCtx, Env: os.Environ()}
+	z := hook.Summarizer{Hook: e.hook(), Run: e.Runner, Sleep: sleepCtx, Env: os.Environ(), SummaryLang: e.conf().Get("SITREP_SUMMARY_LANG")}
 	if n, err := strconv.Atoi(e.Getenv("SITREP_SUMMARIZE_TIMEOUT")); err == nil && n > 0 { // for tests, so that no stub outlives them
 		z.Limit = time.Duration(n) * time.Second
 	}

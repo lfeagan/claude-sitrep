@@ -34,6 +34,8 @@ type Summarizer struct {
 	Sleep func(ctx context.Context, d time.Duration) // waits for d, or until ctx is done
 	Env   []string                                   // the environment of the claude call, without SITREP_SUMMARIZING
 	Limit time.Duration                              // how long claude may take; Deadline when zero
+	// SummaryLang is SITREP_SUMMARY_LANG: a language tag for the three lines. Empty, or not a tag, means the language of the user's messages.
+	SummaryLang string
 }
 
 // Opts say when to run. Wait is the seconds to sleep first (the deferred run); Since is the prompt count the summary is for, and when it is
@@ -97,7 +99,7 @@ func (z Summarizer) Do(ctx context.Context, id state.ID, tp string, o Opts) {
 	}
 	defer os.RemoveAll(work)
 	prompt := "Objective so far: " + obj + "\n\nRecent transcript:\n" + recent +
-		"\n\nReply with exactly three lines and nothing else:\nObjective: <a short title for the overall objective of this session, max 80 chars; keep the objective so far if it still fits>\nProgress: <what has been accomplished so far, max 120 chars>\nNow: <what is happening or awaiting the user right now, max 120 chars>"
+		"\n\nReply with exactly three lines and nothing else. " + languageSentence(z.SummaryLang) + "\nObjective: <a short title for the overall objective of this session, max 80 chars; keep the objective so far if it still fits>\nProgress: <what has been accomplished so far, max 120 chars>\nNow: <what is happening or awaiting the user right now, max 120 chars>"
 	limit := z.Limit
 	if limit <= 0 {
 		limit = Deadline
@@ -139,11 +141,14 @@ func (z Summarizer) settle(ctx context.Context, tp string) {
 	}
 }
 
-// field is the text after the first line that starts with "<key>:" and the spaces after it.
+// field is the text after the first line that starts with "<key>:" and the spaces after it. A fullwidth colon counts too, as a model that
+// writes Chinese or Japanese often uses one after the English key.
 func field(out, key string) string {
 	for _, l := range strings.Split(out, "\n") {
-		if rest, ok := strings.CutPrefix(l, key+":"); ok {
-			return strings.TrimLeft(rest, " ")
+		for _, colon := range []string{":", "："} {
+			if rest, ok := strings.CutPrefix(l, key+colon); ok {
+				return strings.TrimLeft(rest, " 　")
+			}
 		}
 	}
 	return ""

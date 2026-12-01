@@ -31,7 +31,7 @@ user:
 second line
 user: later
 
-Reply with exactly three lines and nothing else:
+Reply with exactly three lines and nothing else. Write the three lines in the language of the user's messages in the transcript. Keep the words Objective, Progress and Now as written.
 Objective: <a short title for the overall objective of this session, max 80 chars; keep the objective so far if it still fits>
 Progress: <what has been accomplished so far, max 120 chars>
 Now: <what is happening or awaiting the user right now, max 120 chars>END
