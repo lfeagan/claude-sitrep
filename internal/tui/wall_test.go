@@ -110,7 +110,7 @@ func TestWallCountsTheTilesAboveAndBelow(t *testing.T) {
 	var cells []wallCell
 	o := viewOpts{Width: 100, Height: 14, Sel: ids[24], Theme: plainTheme(), Cells: &cells} // 3 columns, standard
 	out := render(s, tabWall, "", o)
-	cols := wallCols(100)
+	cols := wallCols(100, 25)
 	if cols != 3 {
 		t.Fatalf("columns: %d", cols)
 	}
@@ -359,5 +359,47 @@ func TestWallUpAndDownStayPutWhenThereIsNoRowThere(t *testing.T) {
 		if m.selID != mid {
 			t.Fatalf("%s moved the selection off the middle tile of the only row", k)
 		}
+	}
+}
+
+func TestFewSessionsOnAWideScreenGetWiderTiles(t *testing.T) {
+	for _, c := range []struct{ width, n, cols, tile int }{
+		{200, 2, 2, 80},  // two tiles, grown to the most a tile takes
+		{200, 4, 4, 50},  // grown into the room
+		{200, 7, 6, 33},  // six columns, as before
+		{200, 1, 1, 80},  // one tile does not take the screen
+		{100, 25, 3, 33}, // many sessions: as before
+		{29, 5, 1, 29},   // narrower than a tile
+		{120, 0, 1, 80},  // nothing to show
+		{1000, 3, 3, 80}, // the cap holds
+		{60, 2, 2, 30},   // the least a tile is
+	} {
+		cols := wallCols(c.width, c.n)
+		if cols != c.cols || wallTileWidth(c.width, cols) != c.tile {
+			t.Errorf("%d wide, %d sessions: %d columns of %d, want %d of %d", c.width, c.n, cols, wallTileWidth(c.width, cols), c.cols, c.tile)
+		}
+	}
+	// drawn: two sessions at 200 wide fill 80 columns each, and the text is cut later than at 30
+	s := wallSnap(2)
+	var cells []wallCell
+	out := render(s, tabWall, "", viewOpts{Width: 200, Height: 14, Theme: plainTheme(), Cells: &cells})
+	if len(cells) != 2 || cells[1].X0 != 80 || cells[0].X1-cells[0].X0 < 70 {
+		t.Errorf("tiles: %+v\n%s", cells, out)
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if ansi.StringWidth(l) > 200 {
+			t.Errorf("a line is wider than the screen: %q", l)
+		}
+	}
+}
+
+func TestTheWallKeysFollowTheColumnsOfAFewSessions(t *testing.T) {
+	m := wallModel(t, 2)
+	m.width = 200
+	m, _ = press(t, m, "l")
+	first := m.selID
+	m, _ = press(t, m, "j") // one row only: nothing below
+	if m.selID != first {
+		t.Errorf("j on a single row moved: %q", m.selID)
 	}
 }

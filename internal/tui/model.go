@@ -487,7 +487,7 @@ func (m *model) enterWall(i int) {
 // rowStep is how many sessions j and k move: one, and on the Wall a row of tiles.
 func (m model) rowStep() int {
 	if m.tab == tabWall {
-		return wallCols(m.width)
+		return wallCols(m.width, len(m.visible()))
 	}
 	return 1
 }

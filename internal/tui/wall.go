@@ -22,8 +22,12 @@ var wallSizeNames = [wallSizes]string{"standard", "roomy", "compact"}
 // wallRows is the height of a tile of each size.
 var wallRows = [wallSizes]int{4, 6, 2}
 
-// wallMinTile is the narrowest a tile is made, so the number of columns is the width divided by it.
-const wallMinTile = 30
+// wallMinTile is the narrowest a tile is made, so the number of columns is at most the width divided by it. wallMaxTile is the widest:
+// with few sessions on a wide screen the tiles grow into the room, up to this, so that their text is not cut where there is space.
+const (
+	wallMinTile = 30
+	wallMaxTile = 80
+)
 
 // wallCell is where one tile is on the body, for a mouse click: its columns and its rows, both ends included.
 type wallCell struct {
@@ -31,8 +35,14 @@ type wallCell struct {
 	ID             string
 }
 
-// wallCols is the number of tiles in a row on a screen of the given width.
-func wallCols(width int) int { return max(width/wallMinTile, 1) }
+// wallMaxCols is the most tiles that a row of this width holds.
+func wallMaxCols(width int) int { return max(width/wallMinTile, 1) }
+
+// wallCols is the number of tiles in a row on a screen of the given width that shows n sessions: no more columns than there are sessions.
+func wallCols(width, n int) int { return max(min(wallMaxCols(width), n), 1) }
+
+// wallTileWidth is a tile with its gap, in a row of cols tiles.
+func wallTileWidth(width, cols int) int { return min(max(width/cols, 1), wallMaxTile) }
 
 // wallGap is the blank rows between two rows of tiles: none for the compact size.
 func wallGap(size int) int {
@@ -46,7 +56,7 @@ func wallGap(size int) int {
 func wallPage(width, height, size int) int {
 	pitch := wallRows[size] + wallGap(size)
 	rows := max((height-5+wallGap(size))/pitch, 1)
-	return rows * wallCols(width)
+	return rows * wallMaxCols(width)
 }
 
 // tileRows is the text of one tile, one string per row and each cut to cw columns. Every size has the same rows for every session.
@@ -110,7 +120,7 @@ func wallSizeFor(s Snapshot, o viewOpts) int {
 	}
 	list, _ := shown(s, o.ShowEnded)
 	n := len(filterSessions(list, o.Filter))
-	rows := (n + wallCols(o.Width) - 1) / wallCols(o.Width)
+	rows := (n + wallCols(o.Width, n) - 1) / wallCols(o.Width, n)
 	if o.Height > 0 && rows*(wallRows[wallStandard]+wallGap(wallStandard))-wallGap(wallStandard) > o.Height {
 		return wallCompact
 	}
@@ -129,9 +139,9 @@ func wallBody(s Snapshot, o viewOpts) []string {
 	}
 
 	rows, gap := wallRows[size], wallGap(size)
-	cols := wallCols(o.Width)
-	tw := max(o.Width/cols, 1) // a tile with its gap
-	cw := max(tw-3, 1)         // the text of a tile: its gutter and its gap are not in it
+	cols := wallCols(o.Width, len(list))
+	tw := wallTileWidth(o.Width, cols)
+	cw := max(tw-3, 1) // the text of a tile: its gutter and its gap are not in it
 	n := len(list)
 	nRows := (n + cols - 1) / cols
 	pitch := rows + gap

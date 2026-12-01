@@ -9,7 +9,7 @@ Cards gives each session a block of five to eleven rows, so a 24-row pane shows 
 ## Rule
 
 1. Every tile has the same height, whether or not its session has a queue. A grid only lines up if its cells are as high as one another, and `j` and `k` mean "the tile above and below" only then. A tile whose content is short leaves rows blank. A tile never changes its height when its session changes, so tiles do not jump on a refresh.
-2. The number of columns is the width divided by 30 (at least one), and the tiles share the width. The tile rows scroll as a whole, with `+N above` and `+N more` lines that count tiles.
+2. The number of columns is the width divided by 30 (at least one), but no more than there are sessions, and the tiles share the width, up to 80 columns each: with few sessions on a wide screen the tiles are wider, so that their text is cut later, and the room that is left stays empty. The tile rows scroll as a whole, with `+N above` and `+N more` lines that count tiles.
 3. The order is the one of the Table tab sorted by state: sessions that need the user first, then the order of the other tabs. Selection moves through the tiles in that order, left to right and then down.
 
 ## A tile
