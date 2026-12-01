@@ -83,7 +83,17 @@ func TestConfigListJSON(t *testing.T) {
 	if code != 0 || json.Unmarshal([]byte(out), &rows) != nil || len(rows) < 20 {
 		t.Fatalf("%d %q", code, out)
 	}
-	if rows[0].Name != "SITREP_QUEUE_ITEMS" || rows[0].Value != "3" || rows[0].Source != "file" || rows[0].Kind != "number" || rows[0].File != "3" {
+	for i := 1; i < len(rows); i++ {
+		if rows[i-1].Name >= rows[i].Name {
+			t.Errorf("the list is not in alphabetical order: %s before %s", rows[i-1].Name, rows[i].Name)
+		}
+	}
+	for _, r := range rows {
+		if r.Name == "SITREP_QUEUE_ITEMS" && (r.Value != "3" || r.Source != "file" || r.File != "3") {
+			t.Errorf("%+v", r)
+		}
+	}
+	if rows[0].Name != "SITREP_ATTN_FADE" || rows[0].Kind != "number" || rows[0].Source != "default" {
 		t.Errorf("%+v", rows[0])
 	}
 }

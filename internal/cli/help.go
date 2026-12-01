@@ -87,7 +87,7 @@ says what would move, and changes nothing.
        sitrep config set <name> <value> [--dry-run]
        sitrep config unset <name> [--dry-run]
 
-Show the settings of sitrep.conf, with the value in use and where it comes from (the
+Show the settings of sitrep.conf, in alphabetical order, with the value in use and where it comes from (the
 default, the file or the environment of this shell), and change one line of the file at a
 time. A name may be written without SITREP_ and in lower case. A value is checked before
 anything is written: a switch is on or off, a number is in its range, a list holds known

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/lfeagan/claude-sitrep/internal/conf"
@@ -82,13 +83,16 @@ func (e Env) configRow(s setting.Setting) configRow {
 	return r
 }
 
+// configList prints the settings in alphabetical order of their names.
 func (e Env) configList(asJSON bool) error {
 	if err := e.store().Check(); err != nil {
 		return err
 	}
-	rows := make([]configRow, 0, len(setting.Settings))
+	all := append([]setting.Setting(nil), setting.Settings...)
+	sort.Slice(all, func(i, j int) bool { return all[i].Name < all[j].Name })
+	rows := make([]configRow, 0, len(all))
 	w, vw := 0, 0
-	for _, s := range setting.Settings {
+	for _, s := range all {
 		r := e.configRow(s)
 		rows = append(rows, r)
 		w, vw = max(w, len(s.Name)), max(vw, len(shown(r.Value)))
@@ -102,7 +106,7 @@ func (e Env) configList(asJSON bool) error {
 		return nil
 	}
 	for i, r := range rows {
-		fmt.Fprintf(e.Stdout, "%-*s  %-*s  %-11s %s\n", w, r.Name, vw, shown(r.Value), r.Source, setting.Settings[i].Help())
+		fmt.Fprintf(e.Stdout, "%-*s  %-*s  %-11s %s\n", w, r.Name, vw, shown(r.Value), r.Source, all[i].Help())
 	}
 	return nil
 }
