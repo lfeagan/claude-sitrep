@@ -2,4 +2,4 @@
 package version
 
 // Version is the sitrep version.
-const Version = "1.2.0"
+const Version = "1.2.1"
