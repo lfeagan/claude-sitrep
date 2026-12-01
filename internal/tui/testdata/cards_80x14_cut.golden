@@ -6,9 +6,9 @@ Inbox: 3 items
        about the node deprecation
     +1 more
 ┏  b1fb  timescaledb-storage-policy  ● waiting 3m  1 item
-┃   Objective: evil [31mred]0;title bidi sep Tab
-┃   Progress:  p
-┃   Now:       waiting for your call on the branch
-┗   Queue:     1. one
+┃   Obj:   evil [31mred]0;title bidi sep Tab
+┃   Prog:  p
+┃   Now:   waiting for your call on the branch
+┗   Queue: 1. one
 +2 more
  :q quit  enter jump  s sort  n name  / filter  1-9 take  . show ended  ? help  

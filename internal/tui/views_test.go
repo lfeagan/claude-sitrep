@@ -1315,7 +1315,7 @@ func TestCardLabelsHaveThreeSizes(t *testing.T) {
 	for _, c := range []struct {
 		width int
 		want  cardLabels
-	}{{20, labelSet(".s")}, {narrowCards - 1, labelSet(".s")}, {narrowCards, labelSet(".m")}, {56, labelSet(".m")}, {mediumCards - 1, labelSet(".m")}, {mediumCards, labelSet("")}, {100, labelSet("")}, {0, labelSet("")}} {
+	}{{20, labelSet(".s")}, {narrowCards - 1, labelSet(".s")}, {narrowCards, labelSet(".m")}, {80, labelSet(".m")}, {mediumCards - 1, labelSet(".m")}, {mediumCards, labelSet("")}, {120, labelSet("")}, {0, labelSet("")}} {
 		if got := labelsFor(c.width); got != c.want {
 			t.Errorf("width %d: %v", c.width, words(got))
 		}
@@ -1331,7 +1331,7 @@ func TestCardLabelsHaveThreeSizes(t *testing.T) {
 	for _, c := range []struct {
 		width int
 		l     cardLabels
-	}{{narrowCards - 1, labelSet(".s")}, {60, labelSet(".m")}, {100, labelSet("")}} {
+	}{{narrowCards - 1, labelSet(".s")}, {80, labelSet(".m")}, {120, labelSet("")}} {
 		out := render(s, tabCards, "", viewOpts{Width: c.width, Height: 0, Theme: plainTheme()})
 		for _, w := range words(c.l) {
 			if !strings.Contains(out, " "+w) {
@@ -1410,5 +1410,19 @@ func TestTheWordsOnTheScreenFollowTheLanguageInUse(t *testing.T) {
 	i18n.Use("en")
 	if got := stateText(Session{StateLabel: "idle? 12m", Running: true}); got != "idle? 12m" {
 		t.Errorf("%q", got)
+	}
+}
+
+// A wider window never shows less text than a narrower one: the label column grows only where the loss is a small part of the line, and the
+// text of a card gets no narrower by more than a tenth at a step.
+func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
+	prev := 0
+	for w := 30; w <= 140; w++ {
+		l := labelsFor(w)
+		text := w - 4 - l.w
+		if prev > 0 && prev-text > text/10 {
+			t.Errorf("width %d: the text goes from %d to %d columns", w, prev, text)
+		}
+		prev = text
 	}
 }

@@ -7,32 +7,32 @@ Inbox: 3 items
        node deprecation
     +1 more
 ┏  b1fb  timescaledb-storage-policy  ● waiting …
-┃   Obj:   evil [31mred]0;title bidi sep Tab
-┃   Prog:  p
-┃   Now:   waiting for your call on the branch
-┗   Queue: 1. one
+┃   O: evil [31mred]0;title bidi sep Tab
+┃   P: p
+┃   N: waiting for your call on the branch
+┗   Q: 1. one
 ┏ ·15f1  claude-sitrep               working 1m…
-┃   Obj:   Sitrep: add a Go front-end that reads
-┃          sitrep ls --json, with a Watch tab
-┃          and a Top tab, a status bar and a
-┃          theme
-┃   Prog:  ls --json built and reviewed; Go
-┃          module created; sanitizer, data layer
-┃          and views written, tests next
-┃   Now:   writing the golden tests for the
-┃          views
-┃   Queue: 1. Decide whether to add a filter key
-┃          2. Add a help overlay on ? that lists
-┃             the keys and what each tab shows
-┃          3. Write the README section for the
-┃             Go dashboard
-┗          +4 more
+┃   O: Sitrep: add a Go front-end that reads
+┃      sitrep ls --json, with a Watch tab and a
+┃      Top tab, a status bar and a theme
+┃   P: ls --json built and reviewed; Go module
+┃      created; sanitizer, data layer and views
+┃      written, tests next
+┃   N: writing the golden tests for the views
+┃   Q: 1. Decide whether to add a filter key
+┃      2. Add a help overlay on ? that lists the
+┃         keys and what each tab shows
+┃      3. Write the README section for the Go
+┃         dashboard
+┗      +4 more
 ┏  2cd8  savannah-dbagent-bench      idle? 25m …
-┃   Obj:   日本語の目的:
-┃          データベースの性能を調べる
-┃   Prog:  Cleaned up worktrees and merged
-┃          branches; only main remains
-┗   Now:   
+┃   O: 日本語の目的: データベースの性能を調べる
+┃   P: Cleaned up worktrees and merged branches;
+┃      only main remains
+┗   N: 
+
+
+
 
 
 

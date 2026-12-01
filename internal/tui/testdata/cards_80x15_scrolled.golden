@@ -7,9 +7,9 @@ Inbox: 3 items
     +1 more
 +2 above
 ┏▶ 2cd8  savannah-dbagent-bench      idle? 25m     empty
-┃│  Objective: 日本語の目的: データベースの性能を調べる
-┃│  Progress:  Cleaned up worktrees and merged branches; only main remains
-┗╵  Now:       
+┃│  Obj:   日本語の目的: データベースの性能を調べる
+┃│  Prog:  Cleaned up worktrees and merged branches; only main remains
+┗╵  Now:   
 
 
  :q quit  enter jump  s sort  n name  / filter  1-9 take  . show ended  ? help  

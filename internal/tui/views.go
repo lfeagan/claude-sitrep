@@ -288,9 +288,13 @@ type cardLabels struct {
 }
 
 // The widths below which a card uses the shorter labels. 0 means no limit, as for --once, and is wide.
+//
+// A longer label costs the text 4 columns where it starts, so a window that is one column wider shows less text than the one before it.
+// The steps are at widths where 4 columns are a small part of the line (about 7%), not at 48, where a drop of 10% put a wider window's
+// cards taller than a narrower one's.
 const (
-	narrowCards = 48
-	mediumCards = 72
+	narrowCards = 64
+	mediumCards = 96
 )
 
 // labelSet is the labels of one size, from the catalog: suffix is "", ".m" or ".s". The column is as wide as the widest, and a space.
