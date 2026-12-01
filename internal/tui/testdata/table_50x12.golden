@@ -1,12 +1,12 @@
- Cards  [Table]  Wall  
+ Cards  [Table]  Wall   │  ● 1 need you 
 ──────────────────────────────────────────────────
-● 1 need you   3 running, 2 ended   4 stranded (p)
+1 working, 1 waiting, 1 idle?   inbox 3 items
   ID    DIRECTORY   STATE         QUEUE  NOW
   15f1  claude-si…  working 1m    7      writing …
   2cd8  savannah-…  idle? 25m     0      日本語の…
   b1fb  timescale…  ● waiting 3m  1      waiting …
-+2 ended, . unhides them
-2 items stranded in ended sessions (sitrep prune)
 
 
- ● 1 need you   3 running, 2 ended   4 stranded (p
+
+
+ :q quit  enter jump  s sort  tab switch  ? help  

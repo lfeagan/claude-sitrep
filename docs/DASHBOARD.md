@@ -2,9 +2,9 @@
 
 The short version is in the [README](../README.md#the-dashboard). This page has every key, the jump backends, the mouse and the bell. `docs/KEYS.md` is the design note behind the keys, and `?` in the dashboard lists them.
 
-`sitrep dash` is a full-screen view with three tabs and a status bar, written with Bubble Tea and Lip Gloss and built into the same program. `sitrep dash --demo` shows made-up sessions, read-only, and reads nothing from disk, so you can try the tabs, the keys and the mouse before installing. Without a terminal (a pipe, `TERM` unset or `dumb`) it prints one frame and exits, and `sitrep status` always does: `sitrep status [--tab cards|table|wall] [--width n] [-a]`.
+`sitrep dash` is a full-screen view with three tabs, the counts on the top row beside them, and a bottom row for keys and messages, written with Bubble Tea and Lip Gloss and built into the same program. `sitrep dash --demo` shows made-up sessions, read-only, and reads nothing from disk, so you can try the tabs, the keys and the mouse before installing. Without a terminal (a pipe, `TERM` unset or `dumb`) it prints one frame and exits, and `sitrep status` always does: `sitrep status [--tab cards|table|wall] [--width n] [-a]`.
 
-When ended sessions still hold queue items, the status bar says so (`4 stranded (p)`), and `p` offers to move them to the inbox. When a session ends with items left, the status line says so once (`962f ended with 3 items: p moves them to the inbox`). There is no bell for it. The count costs the status bar some room, so on a narrow screen the last key hints are dropped first.
+When ended sessions still hold queue items, the top row says so (`4 stranded (p)`), and `p` offers to move them to the inbox. When a session ends with items left, the status line says so once (`962f ended with 3 items: p moves them to the inbox`). There is no bell for it. The count costs the status bar some room, so on a narrow screen the last key hints are dropped first.
 
 The three tabs are:
 

@@ -142,7 +142,7 @@ The queue does not feed work to Claude automatically. With `SITREP_QUEUE_NUDGE=o
 
 ## The Dashboard
 
-`sitrep dash` is a full-screen view of all your sessions, with a status bar. Without a terminal it prints one frame and exits, and `sitrep status` always does.
+`sitrep dash` is a full-screen view of all your sessions, with the counts (who needs you, how many run, how many have ended) on the top row beside the tabs, and the keys on the bottom row. Without a terminal it prints one frame and exits, and `sitrep status` always does.
 
 1. **Cards** shows Objective, Progress, Now and the queue of each session.
 2. **Table** is a summary line and one line per session, with its state, queue size, the share of its context window left (CTX) and what it is doing now.

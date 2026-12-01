@@ -108,15 +108,9 @@ func wallSizeFor(s Snapshot, o viewOpts) int {
 	if !o.Auto {
 		return o.Size % wallSizes
 	}
-	list, ended := shown(s, o.ShowEnded)
+	list, _ := shown(s, o.ShowEnded)
 	n := len(filterSessions(list, o.Filter))
 	foot := 1 // the summary line
-	if ended > 0 {
-		foot++
-	}
-	if s.Hidden.StrandedItems > 0 {
-		foot++
-	}
 	rows := (n + wallCols(o.Width) - 1) / wallCols(o.Width)
 	if o.Height > 0 && rows*(wallRows[wallStandard]+wallGap(wallStandard))-wallGap(wallStandard) > o.Height-foot {
 		return wallCompact
@@ -127,24 +121,21 @@ func wallSizeFor(s Snapshot, o viewOpts) int {
 // wallBody is the tab: a summary line, the tiles in rows, and the footers. It scrolls by tile row so that the selected tile stays on
 // screen, and says how many tiles are above and below. o.Cells, when set, gets the place of every tile that is drawn.
 func wallBody(s Snapshot, o viewOpts) []string {
-	list, ended := shown(s, o.ShowEnded)
+	list, _ := shown(s, o.ShowEnded)
 	list = sorted(filterSessions(list, o.Filter), sortState)
-	head := withInbox(fitSummary(s, o.Width), s, o.Width)
+	head := withInbox(breakdown(s), s, o.Width)
 	size := wallSizeFor(s, o)
-	if sizeNote := "   size: " + wallSizeNames[size]; o.Width <= 0 || ansi.StringWidth(head+sizeNote) <= o.Width {
+	lead := "   "
+	if head == "" {
+		lead = ""
+	}
+	if sizeNote := lead + "size: " + wallSizeNames[size]; o.Width <= 0 || ansi.StringWidth(head+sizeNote) <= o.Width {
 		head += sizeNote
 	}
 	if len(list) == 0 && strings.TrimSpace(o.Filter) != "" {
 		head += "   " + noMatch(s, o)
 	}
 	out := []string{head}
-	foot := 0
-	if ended > 0 {
-		foot++
-	}
-	if s.Hidden.StrandedItems > 0 {
-		foot++
-	}
 
 	rows, gap := wallRows[size], wallGap(size)
 	cols := wallCols(o.Width)
@@ -160,7 +151,7 @@ func wallBody(s Snapshot, o viewOpts) []string {
 	}
 	first, shown := 0, nRows
 	if o.Height > 0 && nRows > 0 {
-		avail := o.Height - len(out) - foot
+		avail := o.Height - len(out)
 		fit := func(a int) int { return max((a+gap)/pitch, 1) }
 		if nRows*pitch-gap > avail {
 			for first = 0; ; first++ {
@@ -219,12 +210,6 @@ func wallBody(s Snapshot, o viewOpts) []string {
 	}
 	if below := n - (first+shown)*cols; below > 0 && first+shown < nRows {
 		out = append(out, fmt.Sprintf("+%d more", below))
-	}
-	if ended > 0 {
-		out = append(out, fmt.Sprintf("+%d ended, . unhides them", ended))
-	}
-	if s.Hidden.StrandedItems > 0 {
-		out = append(out, fmt.Sprintf("%d items stranded in ended sessions (sitrep prune)", s.Hidden.StrandedItems))
 	}
 	if o.Height > 0 && len(out) > o.Height {
 		out = out[:o.Height]

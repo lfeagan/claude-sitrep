@@ -260,7 +260,11 @@ func withInbox(line string, s Snapshot, w int) string {
 	if s.Inbox.Count == 0 {
 		return line
 	}
-	for _, tail := range []string{"   inbox " + queueWord(s.Inbox.Count), fmt.Sprintf("   inbox %d", s.Inbox.Count)} {
+	gap := "   "
+	if line == "" {
+		gap = ""
+	}
+	for _, tail := range []string{gap + "inbox " + queueWord(s.Inbox.Count), fmt.Sprintf("%sinbox %d", gap, s.Inbox.Count)} {
 		if w <= 0 || ansi.StringWidth(line+tail) <= w {
 			return line + tail
 		}
@@ -600,8 +604,8 @@ const cardsCompactFrom = 5
 func cardsBody(s Snapshot, o viewOpts) []string {
 	if o.Height > 0 {
 		for _, room := range cardRooms[:len(cardRooms)-1] {
-			head, blocks, ids, foot := cardBlocks(s, o, room)
-			total := len(head) + foot
+			head, blocks, ids := cardBlocks(s, o, room)
+			total := len(head)
 			for _, b := range blocks {
 				total += len(b)
 			}
@@ -610,14 +614,14 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 			}
 		}
 	}
-	head, blocks, ids, foot := cardBlocks(s, o, cardRooms[len(cardRooms)-1])
+	head, blocks, ids := cardBlocks(s, o, cardRooms[len(cardRooms)-1])
 	if o.Height > 0 && len(ids) >= cardsCompactFrom {
-		total := len(head) + foot
+		total := len(head)
 		for _, b := range blocks {
 			total += len(b)
 		}
 		if total > o.Height {
-			head, blocks, ids, _ = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
+			head, blocks, ids = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
 		}
 	}
 	return layBlocks(s, o, head, blocks, ids)
@@ -625,14 +629,14 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 
 // layBlocks fits the blocks of the cards to the height.
 func layBlocks(s Snapshot, o viewOpts, head []string, blocks [][]string, ids []string) []string {
-	list, ended := shown(s, o.ShowEnded)
+	list, _ := shown(s, o.ShowEnded)
 	list = sorted(filterSessions(list, o.Filter), cardsSort(o.CardsSort))
-	return fitBlocks(head, blocks, ids, indexOf(list, o.Sel), ended, s.Hidden.StrandedItems, o)
+	return fitBlocks(head, blocks, ids, indexOf(list, o.Sel), o)
 }
 
-// cardBlocks lays out the header and a block per session within room, and counts the footer lines that follow.
-func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks [][]string, ids []string, foot int) {
-	list, ended := shown(s, o.ShowEnded)
+// cardBlocks lays out the header and a block per session within room.
+func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks [][]string, ids []string) {
+	list, _ := shown(s, o.ShowEnded)
 	list = sorted(filterSessions(list, o.Filter), cardsSort(o.CardsSort))
 	note := cardsSortNote(o)
 	if s.Inbox.Count > 0 {
@@ -682,33 +686,20 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 		}
 		blocks = append(blocks, block)
 	}
-	if ended > 0 {
-		foot++
-	}
-	if s.Hidden.StrandedItems > 0 {
-		foot++
-	}
-	return head, blocks, ids, foot
+	return head, blocks, ids
 }
 
 // fitBlocks fits whole sessions to the height and adds the footers. When they do not all
 // fit it scrolls by block, so that the selected one (sel, or -1) stays on the screen, and
 // says how many are above and below.
-func fitBlocks(head []string, blocks [][]string, ids []string, sel, ended, stranded int, o viewOpts) []string {
-	foot := 0
-	if ended > 0 {
-		foot++
-	}
-	if stranded > 0 {
-		foot++
-	}
+func fitBlocks(head []string, blocks [][]string, ids []string, sel int, o viewOpts) []string {
 	total := len(head)
 	for _, b := range blocks {
 		total += len(b)
 	}
 	limit := 0 // 0 means everything fits
-	if o.Height > 0 && total+foot > o.Height {
-		limit = o.Height - 1 - foot // leave a line for "+N more"
+	if o.Height > 0 && total > o.Height {
+		limit = o.Height - 1 // leave a line for "+N more"
 	}
 	first := 0
 	if limit > 0 && sel > 0 { // scroll, so that the whole selected block is on screen
@@ -754,12 +745,6 @@ func fitBlocks(head []string, blocks [][]string, ids []string, sel, ended, stran
 	if count < len(blocks) {
 		add([]string{fmt.Sprintf("+%d more", len(blocks)-count)}, "")
 	}
-	if ended > 0 {
-		add([]string{fmt.Sprintf("+%d ended, . unhides them", ended)}, "")
-	}
-	if stranded > 0 {
-		add([]string{fmt.Sprintf("%d items stranded in ended sessions (sitrep prune)", stranded)}, "")
-	}
 	if o.Height > 0 && len(out) > o.Height {
 		out = out[:o.Height]
 		hits = hits[:o.Height]
@@ -792,36 +777,24 @@ func counts(s Snapshot) (running, working, waiting, idle, ended int) {
 	return running, working, waiting, idle, ended + s.Hidden.Ended
 }
 
-func summary(s Snapshot) string {
-	r, w, a, i, e := counts(s)
+// breakdown is what the Table and the Wall say under the tabs: the running sessions by state. The totals are on the top row.
+func breakdown(s Snapshot) string {
+	r, w, a, i, _ := counts(s)
 	var parts []string // a count of zero is left out
 	for _, c := range []struct {
 		n    int
 		word string
-	}{{w, "working"}, {a, "waiting"}, {i, "idle?"}, {e, "ended"}} {
+	}{{w, "working"}, {a, "waiting"}, {i, "idle?"}} {
 		if c.n > 0 {
 			parts = append(parts, fmt.Sprintf("%d %s", c.n, c.word))
 		}
 	}
-	out := fmt.Sprintf("%d running", r)
-	if len(parts) > 0 {
-		out += ": " + strings.Join(parts, ", ")
+	if len(parts) == 0 && r > 0 {
+		return fmt.Sprintf("%d running", r)
 	}
-	if n := needYou(s); n > 0 {
-		out = fmt.Sprintf("● %d need you   ", n) + out
-	}
-	return out
+	return strings.Join(parts, ", ")
 }
 
-// fitSummary is the full summary, or the short one when the full one does not fit in w columns.
-func fitSummary(s Snapshot, w int) string {
-	if full := summary(s); w <= 0 || ansi.StringWidth(full) <= w {
-		return full
-	}
-	return shortSummary(s)
-}
-
-// shortSummary is the status bar's version: short enough to leave room for the key hints.
 // strandedItems is the queue items that ended sessions still hold, the listed ones and those that the listing leaves out.
 func strandedItems(s Snapshot) int {
 	n := s.Hidden.StrandedItems
@@ -852,30 +825,58 @@ func newlyEndedWithItems(prev, next Snapshot) (sessions, items int, first Sessio
 	return sessions, items, first
 }
 
-func shortSummary(s Snapshot) string {
+// clusterItem is one thing the top row says after the tabs, with the text that joins it to the one before.
+type clusterItem struct{ sep, text string }
+
+// clusterItems are the counts, then what is not normal, in the order in which a narrow screen keeps them: the last are dropped first.
+func clusterItems(s Snapshot) []clusterItem {
 	r, _, _, _, e := counts(s)
-	out := fmt.Sprintf("%d running", r)
+	var out []clusterItem
+	if n := needYou(s); n > 0 {
+		out = append(out, clusterItem{"", fmt.Sprintf("● %d need you", n)})
+	}
+	sep := ""
+	if len(out) > 0 {
+		sep = "   "
+	}
+	out = append(out, clusterItem{sep, fmt.Sprintf("%d running", r)})
 	if e > 0 {
-		out += fmt.Sprintf(", %d ended", e)
+		out = append(out, clusterItem{", ", fmt.Sprintf("%d ended", e)})
 	}
 	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
-		out += fmt.Sprintf("   %d stranded (p)", n)
+		out = append(out, clusterItem{"   ", fmt.Sprintf("%d stranded (p)", n)})
 	}
 	if b := s.Backup; b != nil && b.Stale { // the nightly job may have stopped
-		out += fmt.Sprintf("   backup %dd old", b.Age/86400)
-	}
-	if n := needYou(s); n > 0 {
-		out = fmt.Sprintf("● %d need you   ", n) + out
+		out = append(out, clusterItem{"   ", fmt.Sprintf("backup %dd old", b.Age/86400)})
 	}
 	return out
 }
 
+// fitCluster joins the items that fit in width columns, whole ones, from the first; none when the first does not fit.
+func fitCluster(items []clusterItem, width int) string {
+	out := ""
+	for _, it := range items {
+		next := out + it.sep + it.text
+		if ansi.StringWidth(next) > width {
+			break
+		}
+		out = next
+	}
+	return out
+}
+
+// shortSummary is the cluster in full: the counts, and what is not normal.
+func shortSummary(s Snapshot) string { return fitCluster(clusterItems(s), 1<<30) }
+
 // topBody is the one-line-per-session view.
 func topBody(s Snapshot, o viewOpts) []string {
-	list, ended := shown(s, o.ShowEnded)
+	list, _ := shown(s, o.ShowEnded)
 	every := list // column widths follow every listed session, so the layout does not change with the filter
 	list = sorted(filterSessions(list, o.Filter), o.Sort)
-	head := []string{withInbox(fitSummary(s, o.Width), s, o.Width)}
+	var head []string // the line under the tabs: the states of the running sessions, and the inbox
+	if line := withInbox(breakdown(s), s, o.Width); line != "" {
+		head = []string{line}
+	}
 
 	dw, sw := 9, 5
 	for _, x := range every {
@@ -917,7 +918,7 @@ func topBody(s Snapshot, o viewOpts) []string {
 		line := prefix + ansi.Truncate(text, max(o.Width-ansi.StringWidth(prefix), 1), "…")
 		blocks = append(blocks, selectBlock(mark(recentMark([]string{line}, x, o), x, o), x, o))
 	}
-	return fitBlocks(head, blocks, ids, indexOf(list, o.Sel), ended, s.Hidden.StrandedItems, o)
+	return fitBlocks(head, blocks, ids, indexOf(list, o.Sel), o)
 }
 
 // tabParts is the text of each tab's name, as the tab bar draws it.
@@ -955,15 +956,38 @@ func tabAt(x int, th Theme) int {
 	return -1
 }
 
-// statusBar shows the counts on the left and the keys on the right. A failed refresh
-// replaces the counts with the error, so the last good data stays on screen.
-func statusBar(s Snapshot, width int, errText string, isErr bool, tab int, typing, filtered, demo bool, th Theme) string {
-	left := " " + shortSummary(s)
-	if demo {
-		left = " DEMO: made-up sessions   " + shortSummary(s)
+// topRow is the tab bar with the cluster after the names of the tabs, behind a dim bar: the counts, and what is not normal. The tabs
+// keep their columns, whatever the counts say, and the cluster shows only the whole items that fit, from the first.
+func topRow(s Snapshot, tab int, o viewOpts) []string {
+	bar := tabBar(tab, o.Width, o.Theme)
+	const sep = " │ "
+	room := o.Width - ansi.StringWidth(bar[0]) - ansi.StringWidth(sep)
+	demo := ""
+	if o.Demo { // a demo must be said, so it comes before the counts and they give way to it
+		for _, note := range []string{" DEMO: made-up sessions ", " DEMO "} {
+			if w := ansi.StringWidth(note) + 1; w <= room {
+				demo, room = o.Theme.Warn.Render(note)+" ", room-w
+				break
+			}
+		}
 	}
-	if errText != "" {
-		left = " " + errText
+	text := fitCluster(clusterItems(s), room-2) // two spaces round the counts
+	if demo == "" && text == "" {
+		return bar
+	}
+	bar[0] += o.Theme.Rule.Render(sep) + demo
+	if text != "" {
+		bar[0] += o.Theme.Status.Render(" " + text + " ")
+	}
+	return bar
+}
+
+// statusBar is the bottom row: what is happening now on the left (a message, a question, the line being typed), then the keys. With
+// nothing to say it starts with the keys.
+func statusBar(width int, text string, isErr bool, tab int, typing, filtered bool, th Theme) string {
+	left := ""
+	if text != "" {
+		left = " " + text
 	}
 	hints := []string{":q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	switch tab {
@@ -980,16 +1004,24 @@ func statusBar(s Snapshot, width int, errText string, isErr bool, tab int, typin
 	}
 	right := fitHints(hints, width-ansi.StringWidth(left)-1)
 	gap := width - ansi.StringWidth(left) - ansi.StringWidth(right)
-	if gap < 1 {
+	if left == "" {
+		gap = 0 // the keys start at the left edge
+	} else if gap < 1 {
 		right, gap = "", width-ansi.StringWidth(left)
 	}
 	line := ansi.Truncate(left+strings.Repeat(" ", max(gap, 0))+right, width, "")
-	// the accent colour carries what needs attention (the count, a demo, an error); the key hints are quiet text, so that the selection
-	// bar is the one other accent on the screen
+	// the accent colour carries what is said now (a message, a prompt, an error); the key hints are quiet text, so that the selection bar is
+	// the one other accent on the screen
 	lw := min(ansi.StringWidth(left)+1, width)
+	if left == "" {
+		lw = 0
+	}
 	lead := th.Status
-	if isErr && errText != "" { // the error is a block of its own colour at the left of the bar
+	if isErr && text != "" { // the error is a block of its own colour at the left of the bar
 		lead = th.Err
+	}
+	if lw == 0 {
+		return th.Label.Width(width).Render(line)
 	}
 	return lead.Render(ansi.Truncate(line, lw, "")) + th.Label.Width(width-lw).Render(ansi.TruncateLeft(line, lw, ""))
 }
@@ -1146,10 +1178,7 @@ func helpScreen(width, height int, readOnly bool, scroll int, th Theme) string {
 
 // render lays out the whole screen: tabs on top, the body, the status bar at the bottom.
 func render(s Snapshot, tab int, errText string, o viewOpts) string {
-	bar := tabBar(tab, o.Width, o.Theme)
-	if note := "  DEMO: made-up sessions"; o.Demo && ansi.StringWidth(bar[0])+ansi.StringWidth(note) <= o.Width { // said at the top too, not only in the status bar
-		bar[0] += o.Theme.Warn.Render(note)
-	}
+	bar := topRow(s, tab, o)
 	bodyOpts := o
 	if o.Height > 0 { // a height of 0 means no limit, as for --once
 		bodyOpts.Height = max(o.Height-len(bar)-1, 1)
@@ -1184,7 +1213,7 @@ func render(s Snapshot, tab int, errText string, o viewOpts) string {
 	for len(body) < bodyOpts.Height { // pad, so the status bar sits on the last row
 		body = append(body, "")
 	}
-	lines := append(append(bar, body...), statusBar(s, o.Width, errText, o.Error, tab, o.Typing, strings.TrimSpace(o.Filter) != "", o.Demo, o.Theme))
+	lines := append(append(bar, body...), statusBar(o.Width, errText, o.Error, tab, o.Typing, strings.TrimSpace(o.Filter) != "", o.Theme))
 	if o.Hits != nil {
 		h := append(make([]string, len(bar)), hits...)
 		for len(h) < len(bar)+len(body) { // the body was padded

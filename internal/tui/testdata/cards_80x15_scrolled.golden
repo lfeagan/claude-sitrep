@@ -1,4 +1,4 @@
-[Cards]  Table   Wall  
+[Cards]  Table   Wall   │  ● 1 need you   3 running, 2 ended   4 stranded (p) 
 ────────────────────────────────────────────────────────────────────────────────
 Inbox: 3 items
     1. look at the nightly job
@@ -9,7 +9,7 @@ Inbox: 3 items
 ┏▶ 2cd8  savannah-dbagent-bench      idle? 25m     empty
 ┃│  Objective: 日本語の目的: データベースの性能を調べる
 ┃│  Progress:  Cleaned up worktrees and merged branches; only main remains
-+2 ended, . unhides them
-2 items stranded in ended sessions (sitrep prune)
+┗╵  Now:       
 
- ● 1 need you   3 running, 2 ended   4 stranded (p)             :q quit  ? help 
+
+ :q quit  enter jump  s sort  tab switch  / filter  n name  1-9 take  ? help    

@@ -174,15 +174,19 @@ func TestBgFromSGR(t *testing.T) {
 func TestStatusBarKeepsTheKeysAt80Columns(t *testing.T) {
 	s := loadFixture(t)
 	lines := strings.Split(render(s, tabCards, "", opts(80, 20)), "\n")
-	last := lines[len(lines)-1]
-	if !strings.Contains(last, "● 1 need you") || !strings.Contains(last, "q quit") {
-		t.Errorf("the status bar should show who needs you and the keys: %q", last)
+	first, last := lines[0], lines[len(lines)-1]
+	if !strings.Contains(first, "● 1 need you") || !strings.Contains(last, ":q quit") {
+		t.Errorf("the top row should show who needs you and the bottom row the keys: %q, %q", first, last)
 	}
 }
 
 func TestSummaryCounts(t *testing.T) {
-	if got := summary(loadFixture(t)); got != "● 1 need you   3 running: 1 working, 1 waiting, 1 idle?, 2 ended" {
-		t.Errorf("summary: %q", got)
+	s := loadFixture(t)
+	if got := breakdown(s); got != "1 working, 1 waiting, 1 idle?" {
+		t.Errorf("the line under the tabs has the states and no total: %q", got)
+	}
+	if got := shortSummary(s); !strings.HasPrefix(got, "● 1 need you   3 running, 2 ended") {
+		t.Errorf("the top row has the counts: %q", got)
 	}
 }
 
@@ -244,12 +248,12 @@ func TestNeedsInputIsMarkedAndColoured(t *testing.T) {
 }
 
 func TestSummaryLeavesOutCountsOfZero(t *testing.T) {
-	if got := summary(Snapshot{}); got != "0 running" {
-		t.Errorf("empty: %q", got)
+	if got, top := breakdown(Snapshot{}), shortSummary(Snapshot{}); got != "" || top != "0 running" {
+		t.Errorf("empty: %q, %q", got, top)
 	}
 	s := Snapshot{Sessions: []Session{{ID: "a", Running: true, State: "working"}}}
-	if got := summary(s); got != "1 running: 1 working" {
-		t.Errorf("one working: %q", got)
+	if got, top := breakdown(s), shortSummary(s); got != "1 working" || top != "1 running" {
+		t.Errorf("one working: %q, %q", got, top)
 	}
 }
 
@@ -401,11 +405,12 @@ func TestStatusBarHints(t *testing.T) {
 		lines := strings.Split(render(loadFixture(t), tabCards, "", opts(w, 20)), "\n")
 		return lines[len(lines)-1]
 	}
-	if got := last(80); !strings.Contains(got, ":q quit") || !strings.Contains(got, "? help") || !strings.Contains(got, "● 1 need you") || !strings.Contains(got, "4 stranded (p)") {
-		t.Errorf("at 80 columns the Cards bar keeps who needs you, the stranded items, how to quit and the help: %q", got)
+	first := strings.Split(render(loadFixture(t), tabCards, "", opts(80, 20)), "\n")[0]
+	if !strings.Contains(first, "● 1 need you") || !strings.Contains(first, "3 running, 2 ended") || !strings.Contains(first, "4 stranded (p)") {
+		t.Errorf("at 80 columns the top row has who needs you, the counts and the stranded items: %q", first)
 	}
-	if got := last(90); !strings.Contains(got, "enter jump") || !strings.Contains(got, ":q quit") {
-		t.Errorf("at 90 columns it also has enter jump: %q", got)
+	if got := last(80); !strings.Contains(got, ":q quit") || !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") {
+		t.Errorf("at 80 columns the bottom row has the keys, which it has the room for now: %q", got)
 	}
 	if got := last(100); !strings.Contains(got, "s sort") {
 		t.Errorf("with room, the Cards bar has the sort: %q", got)
@@ -969,11 +974,11 @@ func TestCardsAreCompactWhenManySessionsDoNotFit(t *testing.T) {
 	}
 }
 
-func TestDemoSaysSoInTheStatusBar(t *testing.T) {
+func TestDemoSaysSoBesideTheCounts(t *testing.T) {
 	s := loadFixture(t)
 	last := func(demo bool) string {
 		lines := strings.Split(render(s, tabCards, "", viewOpts{Width: 100, Height: 20, Demo: demo, Theme: plainTheme()}), "\n")
-		return lines[len(lines)-1]
+		return lines[0]
 	}
 	if got := last(true); !strings.Contains(got, "DEMO: made-up sessions") || !strings.Contains(got, "need you") {
 		t.Errorf("%q", got)
@@ -1107,20 +1112,18 @@ func TestRecentSessionGetsADotWhenThereIsNoColour(t *testing.T) {
 	}
 }
 
-func TestStatusBarHintsAreQuietAndTheCountKeepsTheAccent(t *testing.T) {
+func TestTheCountsKeepTheAccentOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
 	s := loadFixture(t)
 	th := newTheme(true, "48;5;238")
-	bar := statusBar(s, 110, "", false, tabCards, false, false, false, th)
 	const accent = "48;2;167;139;250"
-	i := strings.Index(bar, ":q quit")
-	if i < 0 {
-		t.Fatalf("no hints: %q", bar)
+	top := topRow(s, tabCards, viewOpts{Width: 110, Theme: th})[0]
+	i := strings.Index(top, "need you")
+	if i < 0 || !strings.Contains(top[:i], accent) {
+		t.Errorf("the count is on the accent: %q", top)
 	}
-	if !strings.Contains(bar[:i], accent) || !strings.Contains(bar[:i], "need you") {
-		t.Errorf("the count is on the accent: %q", bar[:i])
-	}
-	if strings.Contains(bar[strings.Index(bar, "tab switch")-40:], accent) {
-		t.Errorf("the key hints carry the accent: %q", bar)
+	bar := statusBar(110, "", false, tabCards, false, false, th)
+	if !strings.HasPrefix(ansi.Strip(bar), " :q quit") || strings.Contains(bar, accent) {
+		t.Errorf("the hints start at the left edge and carry no accent: %q", bar)
 	}
 	if got := ansi.StringWidth(bar); got != 110 {
 		t.Errorf("the bar is %d columns, want 110", got)

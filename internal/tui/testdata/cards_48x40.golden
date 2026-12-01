@@ -1,9 +1,10 @@
-[Cards]  Table   Wall  
+[Cards]  Table   Wall   │  ● 1 need you 
 ────────────────────────────────────────────────
 Inbox: 3 items
     1. look at the nightly job
     2. check the CI flake on macOS and write
-       down what the runner image does about th…
+       down what the runner image does about the
+       node deprecation
     +1 more
 ┏  b1fb  timescaledb-storage-policy  ● waiting …
 ┃   Objective: evil [31mred]0;title bidi sep Tab
@@ -14,16 +15,19 @@ Inbox: 3 items
 ┏ ·15f1  claude-sitrep               working 1m…
 ┃   Objective: Sitrep: add a Go front-end that
 ┃              reads sitrep ls --json, with a
-┃              Watch tab and a Top tab, a statu…
+┃              Watch tab and a Top tab, a status
+┃              bar and a theme
 ┃   Progress:  ls --json built and reviewed; Go
 ┃              module created; sanitizer, data
-┃              layer and views written, tests n…
+┃              layer and views written, tests
+┃              next
 ┃   Now:       writing the golden tests for the
 ┃              views
 ┃   Queue:     1. Decide whether to add a filter
 ┃                 key
 ┃              2. Add a help overlay on ? that
-┃                 lists the keys and what each …
+┃                 lists the keys and what each
+┃                 tab shows
 ┃              3. Write the README section for
 ┃                 the Go dashboard
 ┗              +4 more
@@ -33,8 +37,4 @@ Inbox: 3 items
 ┃   Progress:  Cleaned up worktrees and merged
 ┃              branches; only main remains
 ┗   Now:       
-+2 ended, . unhides them
-2 items stranded in ended sessions (sitrep prun…
-
-
- ● 1 need you   3 running, 2 ended   4 stranded 
+ :q quit  enter jump  s sort  ? help            
