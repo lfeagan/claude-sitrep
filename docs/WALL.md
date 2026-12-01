@@ -30,7 +30,7 @@ On Wall `h`, `l`, `left` and `right` move between tiles and `j`, `k`, `up` and `
 
 ## What the tab line shows
 
-One summary line (the counts of Table, and the inbox), then the tiles.
+No line of its own: the counts and the inbox are on the top row, beside the tabs, and the tiles start under the rule. The size is not named on the screen: the tiles show it, and `s` changes it.
 
 ## Not proposed
 

@@ -182,11 +182,14 @@ func TestStatusBarKeepsTheKeysAt80Columns(t *testing.T) {
 
 func TestSummaryCounts(t *testing.T) {
 	s := loadFixture(t)
-	if got := breakdown(s); got != "1 working, 1 waiting, 1 idle?" {
-		t.Errorf("the line under the tabs has the states and no total: %q", got)
-	}
 	if got := shortSummary(s); !strings.HasPrefix(got, "● 1 need you   3 running, 2 ended") {
 		t.Errorf("the top row has the counts: %q", got)
+	}
+	if got := fitCluster(clusterItems(s, tabTable), 1<<30); !strings.Contains(got, "inbox 3") {
+		t.Errorf("the Table and the Wall have the inbox in the top row: %q", got)
+	}
+	if got := shortSummary(s); strings.Contains(got, "inbox") {
+		t.Errorf("the Cards have a block for the inbox, and do not say it twice: %q", got)
 	}
 }
 
@@ -248,12 +251,12 @@ func TestNeedsInputIsMarkedAndColoured(t *testing.T) {
 }
 
 func TestSummaryLeavesOutCountsOfZero(t *testing.T) {
-	if got, top := breakdown(Snapshot{}), shortSummary(Snapshot{}); got != "" || top != "0 running" {
-		t.Errorf("empty: %q, %q", got, top)
+	if top := shortSummary(Snapshot{}); top != "0 running" {
+		t.Errorf("empty: %q", top)
 	}
 	s := Snapshot{Sessions: []Session{{ID: "a", Running: true, State: "working"}}}
-	if got, top := breakdown(s), shortSummary(s); got != "1 working" || top != "1 running" {
-		t.Errorf("one working: %q, %q", got, top)
+	if top := shortSummary(s); top != "1 running" {
+		t.Errorf("one working: %q", top)
 	}
 }
 
@@ -1059,7 +1062,7 @@ func TestHeaderNotesAreLeftOutNotCutInHalf(t *testing.T) {
 	for _, w := range []int{50, 60, 80} {
 		for _, tab := range []int{tabTable, tabWall} {
 			out := ansi.Strip(render(s, tab, "", viewOpts{Width: w, Height: 20}))
-			for _, l := range strings.Split(out, "\n")[:4] {
+			for _, l := range strings.Split(out, "\n")[:map[int]int{tabTable: 3, tabWall: 2}[tab]] { // the top row and, on the Table, its header
 				if strings.Contains(l, "…") && !strings.Contains(l, "NOW") && !strings.HasPrefix(strings.TrimSpace(l), "15f1") {
 					t.Errorf("tab %d width %d cuts a header line: %q", tab, w, l)
 				}

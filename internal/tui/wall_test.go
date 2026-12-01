@@ -224,8 +224,8 @@ func TestSCyclesTheTileSizeOnTheWallOnly(t *testing.T) {
 			t.Fatalf("s: size %d, want %d", m.wallSize, want)
 		}
 	}
-	if v := m.View().Content; !strings.Contains(v, "size: standard") || !strings.Contains(v, "s size") {
-		t.Errorf("the tab says its size and the key:\n%s", v)
+	if v := m.View().Content; !strings.Contains(v, "s size") {
+		t.Errorf("the tab says the key:\n%s", v)
 	}
 	top := loaded(t, tabTable)
 	if top2, _ := press(t, top, "s"); top2.wallSize != 0 || top2.sortBy == 0 {

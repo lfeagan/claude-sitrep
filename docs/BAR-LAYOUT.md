@@ -51,7 +51,7 @@ With stale data (the width is short, so `running` and `ended` go):
  [Cards]  Table   Wall  │  ● 1 need you   ! data 12s old
 ```
 
-The Table and the Wall have a line under the tabs that says the same counts today, with more detail (`3 running: 1 working, 1 waiting, 1 idle?`) and the inbox (`inbox 3 items`). It stays, and says only the breakdown and the inbox: `1 working, 1 waiting, 1 idle?   inbox 3 items`, with no total, as the cluster says it. Where the whole line does not fit, it drops the inbox and then the idle count, and never falls back to a copy of the cluster, as it does today. On the Cards the inbox is the block above the sessions, which is left as it is.
+The Table and the Wall had a line under the tabs, with the states of the running sessions (`1 working, 1 waiting, 1 idle?`), the inbox (`inbox 3 items`) and, on the Wall, the tile size. It is gone, and so is its row: the states are in the rows, the tile size in the tiles, and the inbox is a count in the cluster on those two tabs (`inbox 3`, after `ended`), because the Cards have a block for it. On the Cards the inbox block is left as it is.
 
 The `DEMO: made-up sessions` note is the first item of the cluster, in the warning colour, and shortens to `DEMO`.
 
@@ -89,7 +89,7 @@ In this version the bottom row is always there, empty when the hints are off and
 
 1. `tabBar` draws the cluster after the tab names, from a list of items that each have a text, a style and a priority (`internal/tui/views.go`). `tabAt` is unchanged, as the tabs keep their columns, and a click on the cluster does nothing. The top stays two rows, as the row hits and `click` assume (`render` puts the bar last and the cells after `len(bar)` rows).
 2. `statusBar` and `shortSummary` give the items to the cluster, and the bottom row is drawn by a function that takes, in order, the filter, the question, the answer and the hints. The error leaves `statusText()` for the cluster, but the queue screen (`queueScreen`) goes on reading it, as it has no cluster.
-3. `summary()` loses `● N need you` and `, N ended` (the cluster says them), and `fitSummary` no longer falls back to `shortSummary`.
+3. The line under the tabs of the Table and the Wall goes (`summary()`, `fitSummary` and `withInbox`), and the Wall's `size:` note with it.
 4. The two lines under the list go, and with them the `ended` and `stranded` arguments of `fitBlocks` and its `foot`, in `cardBlocks`, `topBody`, `wallSizeFor` and `wallBody` (`+N more` keeps its row). The stranded line never shows in a real run, but the ended one does, so every screen with ended sessions gets one more row of sessions, and every height that was computed with `foot` changes (`listPage`, `wallNow` and `wallPage` use constants that were made with it).
 5. `render` is given the age of the data as a number, from `lastOK` and the time now, and not text; `errText()` keeps the message and the cluster says the age.
 6. The colour tool's preview (`colors.go`) draws its sample with an old-data exception and a backup and stranded items, so that the colours of the new items can be seen, and the `error` colour demonstration moves from the bar to the top row.
@@ -103,7 +103,7 @@ In this version the bottom row is always there, empty when the hints are off and
 3. Each state of the bottom row at 80 and 60 columns, the hints in order, cut from the end with `? help` last, a row that is empty when even `? help` does not fit, and `SITREP_TUI_HINTS` with `off`, `0`, `no`, `false`, `on` and unset, with nothing happening and with each state in turn. A prompt does not move the help text as the text is typed.
 4. Old data: `! data Ns old` is in the cluster from `lastOK`, the last good counts stay, a prompt that is open does not hide it, `waiting for sitrep…` shows before the first snapshot, and the queue screen still shows the error.
 5. The two lines under the list are gone, a screen with ended sessions has one more row of sessions, and the page keys and the Wall's rows are right.
-6. The Table and the Wall keep the breakdown and the inbox, with no total, and the line never copies the cluster at a narrow width.
+6. The Table and the Wall have no line under the tabs, their cluster has the inbox, and the Cards do not say it twice.
 7. `sitrep status` and `dash --once` print no bottom row, at a height of 1 the row is the cluster, and at heights of 2 and 3 the top row and the body are right.
 8. The colour preview, the queue, the detail view, the help list and the prune screen keep their bars.
 
@@ -118,4 +118,4 @@ In this version the bottom row is always there, empty when the hints are off and
 
 ## Open questions
 
-1. Whether the Table and the Wall need the breakdown line at all, once the cluster has the counts. It has the breakdown by state, and the inbox, which the cluster does not.
+None.

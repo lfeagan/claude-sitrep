@@ -1,6 +1,5 @@
- Cards   Table  [Wall]  │  ● 6 need you   11 running 
+ Cards   Table  [Wall]  │  ● 6 need you   11 running   inbox 2 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-3 working, 8 waiting   inbox 2 items   size: roomy
   s000  ● waiting 3m               s002  ● waiting 40m              s004  ● waiting 3m            
   Objective 0: a goal that is r…   Objective 2: a goal that is r…   Objective 4: a goal that is r…
   progress 0                       progress 2                       progress 4                    
@@ -22,5 +21,6 @@
   2 queued: the next item of 1,…   1 queued: the next item of 5,…   no queue                      
   project-1                  38%   project-5                  38%   project-9                  38%
 +2 more
+
 
  :q quit  enter jump  tab switch  hjkl move  s size  / filter  n name  1-9 take  . ended  ? help    

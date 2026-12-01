@@ -254,24 +254,6 @@ func noMatch(s Snapshot, o viewOpts) string {
 	return msg
 }
 
-// withInbox adds the inbox to a summary line: in words when they fit in w columns, as a bare count when only that fits, else not at all, so a
-// word is never cut in half.
-func withInbox(line string, s Snapshot, w int) string {
-	if s.Inbox.Count == 0 {
-		return line
-	}
-	gap := "   "
-	if line == "" {
-		gap = ""
-	}
-	for _, tail := range []string{gap + "inbox " + queueWord(s.Inbox.Count), fmt.Sprintf("%sinbox %d", gap, s.Inbox.Count)} {
-		if w <= 0 || ansi.StringWidth(line+tail) <= w {
-			return line + tail
-		}
-	}
-	return line
-}
-
 func queueWord(n int) string {
 	switch n {
 	case 0:
@@ -777,24 +759,6 @@ func counts(s Snapshot) (running, working, waiting, idle, ended int) {
 	return running, working, waiting, idle, ended + s.Hidden.Ended
 }
 
-// breakdown is what the Table and the Wall say under the tabs: the running sessions by state. The totals are on the top row.
-func breakdown(s Snapshot) string {
-	r, w, a, i, _ := counts(s)
-	var parts []string // a count of zero is left out
-	for _, c := range []struct {
-		n    int
-		word string
-	}{{w, "working"}, {a, "waiting"}, {i, "idle?"}} {
-		if c.n > 0 {
-			parts = append(parts, fmt.Sprintf("%d %s", c.n, c.word))
-		}
-	}
-	if len(parts) == 0 && r > 0 {
-		return fmt.Sprintf("%d running", r)
-	}
-	return strings.Join(parts, ", ")
-}
-
 // strandedItems is the queue items that ended sessions still hold, the listed ones and those that the listing leaves out.
 func strandedItems(s Snapshot) int {
 	n := s.Hidden.StrandedItems
@@ -829,7 +793,7 @@ func newlyEndedWithItems(prev, next Snapshot) (sessions, items int, first Sessio
 type clusterItem struct{ sep, text string }
 
 // clusterItems are the counts, then what is not normal, in the order in which a narrow screen keeps them: the last are dropped first.
-func clusterItems(s Snapshot) []clusterItem {
+func clusterItems(s Snapshot, tab int) []clusterItem {
 	r, _, _, _, e := counts(s)
 	var out []clusterItem
 	if n := needYou(s); n > 0 {
@@ -842,6 +806,9 @@ func clusterItems(s Snapshot) []clusterItem {
 	out = append(out, clusterItem{sep, fmt.Sprintf("%d running", r)})
 	if e > 0 {
 		out = append(out, clusterItem{", ", fmt.Sprintf("%d ended", e)})
+	}
+	if n := s.Inbox.Count; n > 0 && tab != tabCards { // the Cards have the inbox in a block of their own
+		out = append(out, clusterItem{"   ", fmt.Sprintf("inbox %d", n)})
 	}
 	if n := strandedItems(s); n > 0 { // the ended sessions' items: p moves them to the inbox
 		out = append(out, clusterItem{"   ", fmt.Sprintf("%d stranded (p)", n)})
@@ -866,17 +833,14 @@ func fitCluster(items []clusterItem, width int) string {
 }
 
 // shortSummary is the cluster in full: the counts, and what is not normal.
-func shortSummary(s Snapshot) string { return fitCluster(clusterItems(s), 1<<30) }
+func shortSummary(s Snapshot) string { return fitCluster(clusterItems(s, tabCards), 1<<30) }
 
 // topBody is the one-line-per-session view.
 func topBody(s Snapshot, o viewOpts) []string {
 	list, _ := shown(s, o.ShowEnded)
 	every := list // column widths follow every listed session, so the layout does not change with the filter
 	list = sorted(filterSessions(list, o.Filter), o.Sort)
-	var head []string // the line under the tabs: the states of the running sessions, and the inbox
-	if line := withInbox(breakdown(s), s, o.Width); line != "" {
-		head = []string{line}
-	}
+	var head []string
 
 	dw, sw := 9, 5
 	for _, x := range every {
@@ -971,7 +935,7 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 			}
 		}
 	}
-	text := fitCluster(clusterItems(s), room-2) // two spaces round the counts
+	text := fitCluster(clusterItems(s, tab), room-2) // two spaces round the counts
 	if demo == "" && text == "" {
 		return bar
 	}

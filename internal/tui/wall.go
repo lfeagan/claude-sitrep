@@ -110,32 +110,23 @@ func wallSizeFor(s Snapshot, o viewOpts) int {
 	}
 	list, _ := shown(s, o.ShowEnded)
 	n := len(filterSessions(list, o.Filter))
-	foot := 1 // the summary line
 	rows := (n + wallCols(o.Width) - 1) / wallCols(o.Width)
-	if o.Height > 0 && rows*(wallRows[wallStandard]+wallGap(wallStandard))-wallGap(wallStandard) > o.Height-foot {
+	if o.Height > 0 && rows*(wallRows[wallStandard]+wallGap(wallStandard))-wallGap(wallStandard) > o.Height {
 		return wallCompact
 	}
 	return wallStandard
 }
 
-// wallBody is the tab: a summary line, the tiles in rows, and the footers. It scrolls by tile row so that the selected tile stays on
+// wallBody is the tab: the tiles in rows, and the footers. It scrolls by tile row so that the selected tile stays on
 // screen, and says how many tiles are above and below. o.Cells, when set, gets the place of every tile that is drawn.
 func wallBody(s Snapshot, o viewOpts) []string {
 	list, _ := shown(s, o.ShowEnded)
 	list = sorted(filterSessions(list, o.Filter), sortState)
-	head := withInbox(breakdown(s), s, o.Width)
 	size := wallSizeFor(s, o)
-	lead := "   "
-	if head == "" {
-		lead = ""
-	}
-	if sizeNote := lead + "size: " + wallSizeNames[size]; o.Width <= 0 || ansi.StringWidth(head+sizeNote) <= o.Width {
-		head += sizeNote
-	}
+	var out []string
 	if len(list) == 0 && strings.TrimSpace(o.Filter) != "" {
-		head += "   " + noMatch(s, o)
+		out = append(out, noMatch(s, o))
 	}
-	out := []string{head}
 
 	rows, gap := wallRows[size], wallGap(size)
 	cols := wallCols(o.Width)
