@@ -567,7 +567,15 @@ func (m model) aliasStatus() string {
 			label = x.Short
 		}
 	}
-	return fmt.Sprintf("name for %s: %s▏  enter sets, empty clears, esc cancels", label, m.prompt.text)
+	for _, o := range []string{
+		fmt.Sprintf("name for %s, enter sets, empty clears, esc cancels: %s▏", label, m.prompt.text),
+		fmt.Sprintf("name for %s: %s▏", label, m.prompt.text),
+	} {
+		if m.width <= 0 || ansi.StringWidth(o)+2 <= m.width {
+			return o
+		}
+	}
+	return fmt.Sprintf("name for %s: %s▏", label, m.prompt.text)
 }
 
 // freshText is the text to add to: none while the text is still the one the prompt opened with.

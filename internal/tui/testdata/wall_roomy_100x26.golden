@@ -23,4 +23,4 @@
 +2 more
 
 
- :q quit  enter jump  tab switch  hjkl move  s size  / filter  n name  1-9 take  . ended  ? help    
+ :q quit  enter jump  hjkl move  s size  n name  / filter  1-9 take  . show ended  ? help           

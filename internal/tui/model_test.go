@@ -720,7 +720,7 @@ func TestFilterViewSaysWhenNothingMatches(t *testing.T) {
 		m, _ = press(t, m, "/")
 		m = typed(t, m, "zzzz")
 		out := fmt.Sprint(m.View().Content)
-		if !strings.Contains(out, "no session matches the filter") || !strings.Contains(out, "/zzzz▏  (0 of 3)") {
+		if !strings.Contains(out, "no session matches the filter") || !strings.Contains(out, "zzzz▏  (0 of 3)") {
 			t.Errorf("tab %d: no match is said, and the status bar shows the filter:\n%s", tab, out)
 		}
 	}
@@ -742,5 +742,21 @@ func TestHelpKeysScrollAndOthersClose(t *testing.T) {
 	m, _ = press(t, m, "x")
 	if m.help || m.helpAt != 0 {
 		t.Errorf("another key closes it and the next opening starts at the top")
+	}
+}
+
+func TestPromptsSayTheirHelpBeforeTheText(t *testing.T) {
+	m := loaded(t, tabCards)
+	m.width, m.height = 100, 30
+	m, _ = press(t, m, "n")
+	m = typed(t, m, "ab")
+	if got := m.View().Content; !strings.Contains(got, "enter sets, empty clears, esc cancels: ab▏") {
+		t.Errorf("the name prompt:\n%s", got)
+	}
+	m, _ = press(t, m, "esc")
+	m, _ = press(t, m, ":")
+	m = typed(t, m, "qq")
+	if got := m.View().Content; !strings.Contains(got, ":q quits, esc cancels: :qq▏") {
+		t.Errorf("the quit line:\n%s", got)
 	}
 }

@@ -9,4 +9,4 @@
 
 
 
- :q quit  enter jump  s sort  tab switch  / filter  n name  1-9 take  ? help    
+ :q quit  enter jump  s sort  n name  / filter  1-9 take  . show ended  ? help  

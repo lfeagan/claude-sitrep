@@ -833,19 +833,30 @@ func TestHelpWrapsInsteadOfCuttingOnANarrowScreen(t *testing.T) {
 	}
 }
 
-func TestAKeptFilterSaysHowToClearIt(t *testing.T) {
-	s := loadFixture(t)
-	o := viewOpts{Width: 110, Height: 24, Theme: plainTheme(), Filter: "api"}
-	if got := render(s, tabCards, "", o); !strings.Contains(got, "esc clear filter") {
+func TestTheFilterSaysItsHelpBeforeTheText(t *testing.T) {
+	m := loaded(t, tabCards)
+	m.width, m.height = 110, 30
+	m, _ = press(t, m, "/")
+	for _, k := range []string{"a", "p", "i"} {
+		m, _ = press(t, m, k)
+	}
+	if got := m.View().Content; !strings.Contains(got, "filter, enter keeps, esc cancels, ctrl+u clears: api▏") {
+		t.Errorf("typing: the help comes first and does not move as one types:\n%s", got)
+	}
+	m, _ = press(t, m, "enter")
+	if got := m.View().Content; !strings.Contains(got, "/api  (") || !strings.Contains(got, "esc clears the filter") {
 		t.Errorf("a filter that is on says how to clear it:\n%s", got)
 	}
-	o.Typing = true
-	if got := render(s, tabCards, "", o); strings.Contains(got, "esc clear filter") || !strings.Contains(got, "esc cancel") {
-		t.Errorf("while typing the footer lists the typing keys:\n%s", got)
-	}
-	o.Filter, o.Typing = "", false
-	if got := render(s, tabCards, "", o); strings.Contains(got, "esc clear filter") {
+	m, _ = press(t, m, "esc")
+	if got := m.View().Content; strings.Contains(got, "esc clears the filter") {
 		t.Error("no filter, no hint")
+	}
+	n := loaded(t, tabCards)
+	n.width, n.height = 30, 30
+	n, _ = press(t, n, "/")
+	n, _ = press(t, n, "a")
+	if got := n.View().Content; !strings.Contains(got, "/a▏") || strings.Contains(got, "esc cancels") {
+		t.Errorf("a narrow screen gets less help:\n%s", got)
 	}
 }
 
@@ -1005,8 +1016,8 @@ func TestAnErrorInTheStatusBarIsDrawnInTheErrorColour(t *testing.T) {
 	if plain := bar(th, "copied the session id: x", false); strings.Contains(plain, "48;2;0;255;0") {
 		t.Errorf("a message that is not an error does not: %q", plain)
 	}
-	if text := ansi.Strip(got); !strings.Contains(text, "error: took too long") || !strings.Contains(text, "? help") {
-		t.Errorf("the hints stay: %q", text)
+	if text := ansi.Strip(got); !strings.Contains(text, "error: took too long") || strings.Contains(text, "? help") {
+		t.Errorf("the error takes the place of the keys: %q", text)
 	}
 	if w := ansi.StringWidth(got); w != 90 {
 		t.Errorf("the bar is %d wide", w)
@@ -1124,7 +1135,7 @@ func TestTheCountsKeepTheAccentOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
 	if i < 0 || !strings.Contains(top[:i], accent) {
 		t.Errorf("the count is on the accent: %q", top)
 	}
-	bar := statusBar(110, "", false, tabCards, false, false, th)
+	bar := statusBar(110, "", false, tabCards, false, th)
 	if !strings.HasPrefix(ansi.Strip(bar), " :q quit") || strings.Contains(bar, accent) {
 		t.Errorf("the hints start at the left edge and carry no accent: %q", bar)
 	}
@@ -1170,5 +1181,65 @@ func TestAHugeFieldIsCutBeforeItIsKept(t *testing.T) {
 	}
 	if got := clean("a\x1b[31mb\tc"); got != "a[31mb c" {
 		t.Errorf("the filtering is as it was: %q", got)
+	}
+}
+
+func TestTheKeysAreInTheOrderOfWhatTheScreenDoesNotShow(t *testing.T) {
+	for _, tab := range []int{tabCards, tabTable, tabWall} {
+		h := hintsFor(tab, false)
+		if h[0] != ":q quit" || h[len(h)-1] != "? help" || h[len(h)-2] != "tab switch" {
+			t.Errorf("tab %d: quit first, then the keys, tab switch last before help: %v", tab, h)
+		}
+		if got := strings.Join(h, " "); !strings.Contains(got, ". show ended") || strings.Contains(got, "hide ended") {
+			t.Errorf("tab %d: the key says what it does while they are hidden: %v", tab, h)
+		}
+		if got := strings.Join(hintsFor(tab, true), " "); !strings.Contains(got, ". hide ended") || strings.Contains(got, "show ended") {
+			t.Errorf("tab %d: and the other way when they are shown: %v", tab, got)
+		}
+	}
+}
+
+func TestOneRowSaysWhatIsHappeningOrElseTheCounts(t *testing.T) {
+	s := loadFixture(t)
+	o := viewOpts{Width: 60, Height: 1, Theme: plainTheme()}
+	got := render(s, tabCards, "", o)
+	if strings.Contains(got, "\n") || !strings.Contains(got, "● 1 need you") || strings.Contains(got, "Cards") {
+		t.Errorf("one row: the counts, no tabs: %q", got)
+	}
+	if got := render(s, tabCards, "snoozed api", o); !strings.Contains(got, "snoozed api") || strings.Contains(got, "need you") {
+		t.Errorf("one row, with something to say: %q", got)
+	}
+	for w := 1; w <= 12; w++ {
+		o.Width = w
+		if got := render(s, tabCards, "", o); ansi.StringWidth(got) > w || strings.Contains(got, "\n") {
+			t.Errorf("width %d: %q", w, got)
+		}
+	}
+}
+
+func TestAFrameForAPipeHasNoBottomRow(t *testing.T) {
+	s := loadFixture(t)
+	got := render(s, tabCards, "", viewOpts{Width: 100, Theme: plainTheme(), NoBottomRow: true})
+	if strings.Contains(got, ":q quit") || strings.Contains(got, "? help") {
+		t.Errorf("a pipe has no keys:\n%s", got)
+	}
+	if !strings.Contains(got, "● 1 need you") {
+		t.Errorf("but it has the counts:\n%s", got)
+	}
+}
+
+func TestOnlyNeedYouIsBoldOnTheTopRow(t *testing.T) {
+	s := loadFixture(t)
+	th := newTheme(true, "48;5;238")
+	top := topRow(s, tabCards, viewOpts{Width: 110, Theme: th})[0]
+	i, j := strings.Index(top, "● 1 need you"), strings.Index(top, "3 running")
+	if i < 0 || j < 0 || !strings.Contains(top[:i], "\x1b[1;") && !strings.Contains(top[:i], "\x1b[1m") {
+		t.Fatalf("need you is bold: %q", top)
+	}
+	if strings.Contains(top[j-30:j], "\x1b[1") {
+		t.Errorf("the other counts are not: %q", top[j-30:j])
+	}
+	if strings.Contains(sgrOf(th.TabActive), "1;") && strings.HasPrefix(sgrOf(th.TabActive), "1") {
+		t.Errorf("the active tab is marked, and not bold: %q", sgrOf(th.TabActive))
 	}
 }

@@ -114,7 +114,7 @@ func Frame(ctx context.Context, eng Engine, tab string, width int, showEnded boo
 	if err != nil {
 		return "", err
 	}
-	return strings.TrimRight(render(snap, t, "", viewOpts{Width: width, Height: 0, ShowEnded: showEnded, Demo: eng.Demo, Theme: plainTheme()}), "\n"), nil
+	return strings.TrimRight(render(snap, t, "", viewOpts{Width: width, Height: 0, ShowEnded: showEnded, Demo: eng.Demo, NoBottomRow: true, Theme: plainTheme()}), "\n"), nil
 }
 
 // Run shows the dashboard until the user quits.

@@ -40,7 +40,7 @@ type viewOpts struct {
 	Sel           string // the id of the selected session, "" for none
 	Filter        string // only sessions that contain this text are listed
 	Theme         Theme
-	Typing        bool        // a filter is being typed, so the footer lists the keys of that
+	NoBottomRow   bool        // a frame for a pipe: it has no keys to name, so no bottom row
 	Error         bool        // the status text is an error: it is drawn in the error colour
 	Demo          bool        // made-up sessions: the status bar says so
 	NoColour      bool        // the terminal shows no colour: a recent session gets a mark in front of it
@@ -941,53 +941,47 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 	}
 	bar[0] += o.Theme.Rule.Render(sep) + demo
 	if text != "" {
-		bar[0] += o.Theme.Status.Render(" " + text + " ")
+		bar[0] += styledCluster(text, o.Theme)
 	}
 	return bar
 }
 
-// statusBar is the bottom row: what is happening now on the left (a message, a question, the line being typed), then the keys. With
-// nothing to say it starts with the keys.
-func statusBar(width int, text string, isErr bool, tab int, typing, filtered bool, th Theme) string {
-	left := ""
-	if text != "" {
-		left = " " + text
+// styledCluster draws the counts on the accent, with only `need you` in bold, so that nothing else on the row looks like an alert.
+func styledCluster(text string, th Theme) string {
+	const need = "need you"
+	if i := strings.Index(text, need); !th.Plain && strings.HasPrefix(text, "● ") && i > 0 {
+		j := i + len(need)
+		return th.Status.Bold(true).Render(" "+text[:j]) + th.Status.Render(text[j:]+" ")
 	}
-	hints := []string{":q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
+	return th.Status.Render(" " + text + " ")
+}
+
+// hintsFor are the keys the bottom row names, most useful first. tab switch comes last, as the tabs are on the screen already.
+func hintsFor(tab int, showEnded bool) []string {
+	ended := ". show ended"
+	if showEnded {
+		ended = ". hide ended"
+	}
 	switch tab {
-	case tabTable, tabCards:
-		hints = []string{":q quit", "enter jump", "s sort", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	case tabWall:
-		hints = []string{":q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "n name", "1-9 take", ". ended", "? help"}
+		return []string{":q quit", "enter jump", "hjkl move", "s size", "n name", "/ filter", "1-9 take", ended, "tab switch", "? help"}
+	case tabTable, tabCards:
+		return []string{":q quit", "enter jump", "s sort", "n name", "/ filter", "1-9 take", ended, "tab switch", "? help"}
 	}
-	if filtered && !typing { // a filter is on: say how to end it, ahead of the keys a narrow screen drops
-		hints = append([]string{hints[0], "esc clear filter"}, hints[1:]...)
+	return []string{":q quit", "enter jump", "n name", "/ filter", "1-9 take", ended, "tab switch", "? help"}
+}
+
+// statusBar is the bottom row, from the left edge: what is happening now (a message, a question, the line being typed), which takes the
+// place of the keys, or else the keys.
+func statusBar(width int, text string, isErr bool, tab int, showEnded bool, th Theme) string {
+	if text == "" {
+		return th.Label.Width(width).Render(fitHints(hintsFor(tab, showEnded), width))
 	}
-	if typing { // the other keys are text now
-		hints = []string{"enter keep", "up/down move", "ctrl+u clear", "esc cancel"}
+	line := padRight(ansi.Truncate(" "+text, width, ""), width)
+	if isErr {
+		return th.Err.Render(line)
 	}
-	right := fitHints(hints, width-ansi.StringWidth(left)-1)
-	gap := width - ansi.StringWidth(left) - ansi.StringWidth(right)
-	if left == "" {
-		gap = 0 // the keys start at the left edge
-	} else if gap < 1 {
-		right, gap = "", width-ansi.StringWidth(left)
-	}
-	line := ansi.Truncate(left+strings.Repeat(" ", max(gap, 0))+right, width, "")
-	// the accent colour carries what is said now (a message, a prompt, an error); the key hints are quiet text, so that the selection bar is
-	// the one other accent on the screen
-	lw := min(ansi.StringWidth(left)+1, width)
-	if left == "" {
-		lw = 0
-	}
-	lead := th.Status
-	if isErr && text != "" { // the error is a block of its own colour at the left of the bar
-		lead = th.Err
-	}
-	if lw == 0 {
-		return th.Label.Width(width).Render(line)
-	}
-	return lead.Render(ansi.Truncate(line, lw, "")) + th.Label.Width(width-lw).Render(ansi.TruncateLeft(line, lw, ""))
+	return line
 }
 
 // fitHints joins the key hints of a footer, most important first, with the last one (the help) always kept: the ones that do not fit in
@@ -1142,6 +1136,15 @@ func helpScreen(width, height int, readOnly bool, scroll int, th Theme) string {
 
 // render lays out the whole screen: tabs on top, the body, the status bar at the bottom.
 func render(s Snapshot, tab int, errText string, o viewOpts) string {
+	if o.Height == 1 { // one row: the tabs cannot be drawn, so the row says what is happening, or else the counts
+		if o.Hits != nil {
+			*o.Hits = []string{""}
+		}
+		if errText != "" {
+			return statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.Theme)
+		}
+		return ansi.Truncate(styledCluster(fitCluster(clusterItems(s, tab), max(o.Width-2, 0)), o.Theme), max(o.Width, 1), "")
+	}
 	bar := topRow(s, tab, o)
 	bodyOpts := o
 	if o.Height > 0 { // a height of 0 means no limit, as for --once
@@ -1177,13 +1180,19 @@ func render(s Snapshot, tab int, errText string, o viewOpts) string {
 	for len(body) < bodyOpts.Height { // pad, so the status bar sits on the last row
 		body = append(body, "")
 	}
-	lines := append(append(bar, body...), statusBar(o.Width, errText, o.Error, tab, o.Typing, strings.TrimSpace(o.Filter) != "", o.Theme))
+	lines := append(bar, body...)
+	if !o.NoBottomRow {
+		lines = append(lines, statusBar(o.Width, errText, o.Error, tab, o.ShowEnded, o.Theme))
+	}
 	if o.Hits != nil {
 		h := append(make([]string, len(bar)), hits...)
 		for len(h) < len(bar)+len(body) { // the body was padded
 			h = append(h, "")
 		}
-		*o.Hits = append(h, "") // the status bar
+		if !o.NoBottomRow {
+			h = append(h, "") // the bottom row
+		}
+		*o.Hits = h
 	}
 	if o.Height > 0 && len(lines) > o.Height { // a tiny screen: keep the status bar, drop from the top
 		lines = append(lines[:o.Height-1], lines[len(lines)-1])

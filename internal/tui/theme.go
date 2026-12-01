@@ -274,7 +274,7 @@ func themeFor(isDark bool, st Settings) Theme {
 	on := lipgloss.Color(onColor(p.accent[side]))
 	return Theme{
 		Tab:        lipgloss.NewStyle().Foreground(dim).Padding(0, 1),
-		TabActive:  lipgloss.NewStyle().Foreground(accent).Bold(true).Underline(true).Padding(0, 1),
+		TabActive:  lipgloss.NewStyle().Foreground(accent).Underline(true).Padding(0, 1),
 		Rule:       lipgloss.NewStyle().Foreground(accent),
 		Label:      lipgloss.NewStyle().Foreground(dim),
 		Need:       lipgloss.NewStyle().Foreground(lipgloss.Color(readableOn(p.attn[side], isDark, 4.5))),

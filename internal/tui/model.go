@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/colorprofile"
+	"github.com/charmbracelet/x/ansi"
 )
 
 const fetchTimeout = 5 * time.Second
@@ -333,14 +334,27 @@ func (m model) filterKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// filterStatus is what the status bar says while a filter is on.
+// filterStatus is what the bottom row says while a filter is on: its help, then the text, as the help does not move while one types. A
+// narrow screen gets less of the help.
 func (m model) filterStatus() string {
 	list, _ := shown(m.snap, m.showEnded)
-	cursor := ""
+	count := fmt.Sprintf("(%d of %d)", len(filterSessions(list, m.filter)), len(list))
+	var options []string
 	if m.filtering {
-		cursor = "▏"
+		options = []string{
+			"filter, enter keeps, esc cancels, ctrl+u clears: " + m.filter + "▏  " + count,
+			"filter, esc cancels: " + m.filter + "▏  " + count,
+			"/" + m.filter + "▏  " + count,
+		}
+	} else {
+		options = []string{"/" + m.filter + "  " + count + "  esc clears the filter", "/" + m.filter + "  " + count}
 	}
-	return fmt.Sprintf("/%s%s  (%d of %d)", m.filter, cursor, len(filterSessions(list, m.filter)), len(list))
+	for _, o := range options {
+		if m.width <= 0 || ansi.StringWidth(o)+2 <= m.width {
+			return o
+		}
+	}
+	return options[len(options)-1]
 }
 
 // selected is the selected session, or nil.
@@ -868,7 +882,7 @@ func (m model) View() tea.View {
 			status = m.aliasStatus()
 		}
 		if m.prompt != nil && m.prompt.verb == "ex" {
-			status = ":" + m.prompt.text + "▏  :q quits, esc cancels"
+			status = ":q quits, esc cancels: :" + m.prompt.text + "▏"
 		}
 		if m.ask != nil {
 			status = m.takeStatus()
@@ -876,7 +890,7 @@ func (m model) View() tea.View {
 		if status == "" && (m.filtering || m.filter != "") {
 			status = m.filterStatus()
 		}
-		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, Sel: m.selID, Filter: m.filter, Typing: m.filtering, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
+		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
 	}
 	if m.colors != nil {
 		body = m.colors.body()
