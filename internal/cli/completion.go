@@ -29,6 +29,7 @@ var specs = map[string]spec{
 	"top":     {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0}},
 	"reorder": {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0}},
 	"move":    {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0, 1}},
+	"adopt":   {flags: []string{"--merge", "--dry-run"}, ids: []int{0, 1}, noInbox: true},
 	"pin":     {ids: []int{0}, noInbox: true},
 	"unpin":   {ids: []int{0}, noInbox: true},
 	"snooze":  {flags: []string{"--off"}, ids: []int{0}, noInbox: true},

@@ -64,6 +64,23 @@ is added to the destination before it leaves the source, so a failure can leave 
 duplicate but never lose it. With --item, it refuses unless item n is exactly that
 text, so a program that showed a list never moves a different item.
 `,
+	"adopt": `usage: sitrep adopt <from> [<to>] [--merge] [--dry-run]
+
+Give a session the items, the name and the pinned Objective of one that has ended, in one
+step: what you do after /clear, which starts a new session. <to> is this session, found
+from CLAUDE_CODE_SESSION_ID, when it is left out. The items go after any that <to> has, in
+their order, and reach <to> before they leave <from>. A session that is still running is
+never adopted from.
+
+It refuses when both sessions have something of the same kind: <to> has items, a name or a
+pinned Objective already, and so has <from>. --merge keeps the name and the Objective that
+<to> has (those of <from> stay where they are, and are said), and adds the items after its
+own. The Objective that the summarizer wrote is not moved; only a pinned one is. --dry-run
+says what would move, and changes nothing.
+
+  sitrep adopt 093b
+  sitrep adopt 093b fe68 --merge
+`,
 	"pin": `usage: sitrep pin <id> <text>
 
 Set a session's Objective and stop the summarizer from changing it. Inside a session,
@@ -320,6 +337,7 @@ const helpAll = `usage: sitrep <command> [args]
   top <id> <n>               move an item to the front of a queue
   reorder <id> <from> <to>   move an item to another position
   move <from> <to> [n]       hand an item to another queue (--item <text> guards it)
+  adopt <from> [<to>]        take the items, name and pinned Objective of an ended session
   pin <id> <text>            fix a session's Objective
   unpin <id>                 let the summarizer rewrite the Objective
   snooze [--off] <id>        mute the needs-you state of a session until it changes
