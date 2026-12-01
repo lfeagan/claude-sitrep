@@ -1,6 +1,6 @@
 # Dashboard keys
 
-Status: the first round is built (0.7.0), and later changes are listed under First Round and Later (the table of keys below is as of 0.16.1). Reviewed once. `q` going back from a sub-screen is already done (0.6.0). Changes from the review: `ctrl+f` and `ctrl+b` are dropped (tmux takes `ctrl+b`), `O` and `yy` wait, `ctrl+d` keeps the page size it has, per-screen help is a later round.
+Status: the first round is built (0.7.0), and later changes are listed under First Round and Later (the table of keys below is as of 1.2.0, and a test fails when it lacks a key that a screen handles). Reviewed once. `q` going back from a sub-screen is already done (0.6.0). Changes from the review: `ctrl+f` and `ctrl+b` are dropped (tmux takes `ctrl+b`), `O` and `yy` wait, `ctrl+d` keeps the page size it has, per-screen help is a later round.
 
 ## Purpose
 
@@ -18,9 +18,9 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 
 | Screen | Keys |
 |---|---|
-| Cards, Table and Wall | `x` exit, `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `.` show or hide ended, `s` sort, `S` size (Cards and Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
-| Detail | `esc` `backspace` back, `enter` `y` `Y` `z`, `h` `l` `←` `→` previous or next session, `j` `k` `↑` `↓` `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues |
-| Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `delete` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
+| Cards, Table and Wall | `x` exit, `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `.` show or hide ended, `C` the color tool, `s` sort, `S` size (Cards and Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
+| Detail | `esc` `backspace` back, `enter` `y` `Y` `z`, `h` `l` `←` `→` previous or next session, `j` `k` `↑` `↓` `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues, `v` close, `x` exit, `?` help |
+| Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `delete` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin, `x` exit, `?` help |
 | Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `esc` on a question; the footer of a filter lists these and not the keys of the tab |
 | Mouse (`--mouse`) | a click selects a row, and a double click jumps |
 

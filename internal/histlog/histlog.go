@@ -37,7 +37,19 @@ const (
 	Restore      = "restore" // one entry for a whole restore: counts, and no item text
 )
 
-var ops = map[string]bool{QueueAdd: true, QueueRm: true, QueueEdit: true, QueueMove: true, QueueReorder: true, Pin: true, Unpin: true, Snooze: true, Unsnooze: true, Alias: true, Prune: true, SessionStart: true, SessionEnd: true, Restore: true}
+// opList is every operation, in the order the constants are listed.
+var opList = []string{QueueAdd, QueueRm, QueueEdit, QueueMove, QueueReorder, Pin, Unpin, Snooze, Unsnooze, Alias, Prune, SessionStart, SessionEnd, Restore}
+
+var ops = func() map[string]bool {
+	m := map[string]bool{}
+	for _, o := range opList {
+		m[o] = true
+	}
+	return m
+}()
+
+// Ops are the operations a log records, for a list that offers them (completion).
+func Ops() []string { return append([]string(nil), opList...) }
 
 // KnownOp says whether op is one of the operations a log records.
 func KnownOp(op string) bool { return ops[op] }

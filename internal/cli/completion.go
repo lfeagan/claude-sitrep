@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/lfeagan/claude-sitrep/internal/histlog"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/setting"
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
@@ -36,15 +37,16 @@ var specs = map[string]spec{
 	"pin":     {ids: []int{0}, noInbox: true},
 	"unpin":   {ids: []int{0}, noInbox: true},
 	"snooze":  {flags: []string{"--off"}, ids: []int{0}, noInbox: true},
-	"log":     {flags: []string{"--session", "--op", "--host", "--since", "-n", "--json", "--clear"}, values: map[string][]string{"--session": nil, "--op": {"queue.add", "queue.rm", "queue.edit", "queue.move", "queue.reorder", "pin", "unpin", "snooze", "unsnooze", "alias", "prune", "session.start", "session.end", "restore"}, "--host": nil, "--since": nil, "-n": nil}},
+	"log":     {flags: []string{"--session", "--op", "--host", "--since", "-n", "--json", "--clear"}, values: map[string][]string{"--session": nil, "--op": histlog.Ops(), "--host": nil, "--since": nil, "-n": nil}},
 	"backup":  {flags: []string{"--no-log", "--last"}},
 	"restore": {flags: []string{"--dry-run", "-y", "--yes", "--with-conf", "--replace", "--yes-replace", "--only", "--summary"}, values: map[string][]string{"--only": nil}},
 	"prune":   {flags: []string{"-y", "--yes", "-k", "--keep", "--dry-run"}},
-	"dash": {flags: []string{"--tab", "--interval", "--once", "--read-only", "--no-bell", "--no-hints", "--mouse", "--quit-on-jump", "--width"},
+	"dash": {flags: []string{"--demo", "--tab", "--interval", "--once", "--read-only", "--no-bell", "--no-hints", "--mouse", "--quit-on-jump", "--width"},
 		values: map[string][]string{"--tab": {"cards", "table", "wall"}, "--interval": nil, "--width": nil}},
 	"colors":     {flags: []string{"--light", "--dark", "--read-only"}},
 	"status":     {flags: []string{"--tab", "--width", "-a", "--all"}, values: map[string][]string{"--tab": {"cards", "table", "wall"}, "--width": nil}},
 	"setup":      {flags: []string{"--remove"}},
+	"migrate":    {flags: []string{"--dry-run"}},
 	"completion": {},
 	"version":    {},
 	"help":       {},
