@@ -91,16 +91,20 @@ func visibleIDsFor(s Snapshot, tab int, showEnded bool, by, cardsBy int, filter 
 	return ids
 }
 
-// matches says whether a session contains text, ignoring case, in the places a person looks:
+// matches says whether a session contains text, ignoring case, accent form and fullwidth letters (foldText), in the places a person looks:
 // its id, directory, state and the three lines of its status block.
-func matches(x Session, text string) bool {
-	text = strings.ToLower(strings.TrimSpace(text))
-	if text == "" {
+func matches(x Session, text string) bool { return matchesFolded(x, foldQuery(text)) }
+
+// foldQuery is the text of a filter as matchesFolded wants it; "" matches every session.
+func foldQuery(text string) string { return strings.TrimSpace(foldText(strings.TrimSpace(text))) }
+
+func matchesFolded(x Session, q string) bool {
+	if q == "" {
 		return true
 	}
 	// the state is searched as it is shown, and by its English word too, so that waiting finds a waiting session in any language
 	for _, f := range append([]string{x.ID, x.Alias, x.Dir, stateLabelText(x), x.StateLabel, x.Objective, x.Progress, x.Now}, x.Queue.Items...) { // the items of its queue too
-		if strings.Contains(strings.ToLower(f), text) {
+		if strings.Contains(foldText(f), q) {
 			return true
 		}
 	}
@@ -108,12 +112,13 @@ func matches(x Session, text string) bool {
 }
 
 func filterSessions(list []Session, text string) []Session {
-	if strings.TrimSpace(text) == "" {
+	q := foldQuery(text)
+	if q == "" {
 		return list
 	}
 	var out []Session
 	for _, x := range list {
-		if matches(x, text) {
+		if matchesFolded(x, q) {
 			out = append(out, x)
 		}
 	}
