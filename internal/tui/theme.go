@@ -15,15 +15,15 @@ import (
 type Theme struct {
 	Tab, TabActive, Rule, Label, Dim, Err, Status, StatusKey, Hot, Attn, Warn, Snooze lipgloss.Style
 	Head                                                                              lipgloss.Style // the labels of a card and the numbers of a queue: they stand out from the text they head
-	// the mark down the left edge of a card and the state word of one that needs you: the colour of what needs the user, of what needed them
+	// the mark down the left edge of a card and the state word of one that needs you: the color of what needs the user, of what needed them
 	// long ago, and of recent activity, each made to read on the terminal's own background
-	Need, Fade, Recent, RecentWord lipgloss.Style // RecentWord is the state of a recent card: the colour of its bar, readable as text
-	Quiet                          lipgloss.Style // the bracket of a card that is none of those: a grey that shows where the card is and no more
-	Dull                           lipgloss.Style // a session that has needed the user for long: the needs-you colour, weakened
+	Need, Fade, Recent, RecentWord lipgloss.Style // RecentWord is the state of a recent card: the color of its bar, readable as text
+	Quiet                          lipgloss.Style // the bracket of a card that is none of those: a gray that shows where the card is and no more
+	Dull                           lipgloss.Style // a session that has needed the user for long: the needs-you color, weakened
 	HasDull                        bool
 	Plain                          bool
-	Stock                          bool // the default theme with no colour changed: the help may name its colours (pink-red), as they are true
-	Mono                           bool // the mono theme: no colours, so marks carry the meaning
+	Stock                          bool // the default theme with no color changed: the help may name its colors (pink-red), as they are true
+	Mono                           bool // the mono theme: no colors, so marks carry the meaning
 }
 
 func plainTheme() Theme {
@@ -31,13 +31,13 @@ func plainTheme() Theme {
 	return Theme{Tab: s, TabActive: s, Rule: s, Label: s, Head: s, Need: s, Fade: s, Recent: s, RecentWord: s, Quiet: s, Dim: s, Err: s, Status: s, StatusKey: s, Hot: s, Attn: s, Warn: s, Snooze: s, Plain: true, Stock: true}
 }
 
-// palette is the colours a theme is made of, each as a light and a dark value: a hex colour or the number of a terminal colour.
+// palette is the colors a theme is made of, each as a light and a dark value: a hex color or the number of a terminal color.
 type palette struct{ accent, dim, hot, attn, errc, snooze [2]string }
 
 var presets = map[string]palette{
 	"default": {
 		accent: [2]string{"#5b3fd1", "#a78bfa"}, dim: [2]string{"#6b6b76", "#8b8b96"}, hot: [2]string{"#e4e4ea", "238"},
-		// a session waiting for the user: a pink-red that is lighter than the grey of recent activity on a dark terminal and deeper on a light one
+		// a session waiting for the user: a pink-red that is lighter than the gray of recent activity on a dark terminal and deeper on a light one
 		attn: [2]string{"#ffb8cc", "#96345c"}, errc: [2]string{"#b3261e", "#ff8a80"}, snooze: [2]string{"#2f6fed", "#7aa2f7"},
 	},
 	// soft lavender, mint and peach, for a quiet screen: the accent is a periwinkle, recent activity a mint, a session that needs you a peach on
@@ -46,7 +46,7 @@ var presets = map[string]palette{
 		accent: [2]string{"#7565b8", "#b8a9f0"}, dim: [2]string{"#6e6e82", "#9a9aae"}, hot: [2]string{"#d8f3e4", "#1f3a32"},
 		attn: [2]string{"#ffc99a", "#5e405a"}, errc: [2]string{"#c2476b", "#ff9eb5"}, snooze: [2]string{"#4f86b0", "#8fbcdb"},
 	},
-	// one colour of the spectrum for each role: green accent, blue for dim text, orange for recent activity, yellow for what needs you, red for errors
+	// one color of the spectrum for each role: green accent, blue for dim text, orange for recent activity, yellow for what needs you, red for errors
 	"rainbow": {
 		accent: [2]string{"#2e7d32", "#7ddc8a"}, dim: [2]string{"#4a6fa5", "#8fb0e0"}, hot: [2]string{"#ffe0b8", "#e08a3c"},
 		attn: [2]string{"#f5c400", "#ffe566"}, errc: [2]string{"#d32f2f", "#ff6b6b"}, snooze: [2]string{"#1565c0", "#64b5f6"},
@@ -55,7 +55,7 @@ var presets = map[string]palette{
 		accent: [2]string{"#0000b3", "#ffd400"}, dim: [2]string{"#3a3a3a", "#c8c8c8"}, hot: [2]string{"#c8c8c8", "#3a3a3a"},
 		attn: [2]string{"#ff9090", "#a40000"}, errc: [2]string{"#a00000", "#ff7070"}, snooze: [2]string{"#0033cc", "#6ea8ff"},
 	},
-	// the themes below are moods, not copies of any terminal's colours: sitrep draws bars, rows and marks, and the terminal keeps its own background
+	// the themes below are moods, not copies of any terminal's colors: sitrep draws bars, rows and marks, and the terminal keeps its own background
 	"ocean": {
 		accent: [2]string{"#1f5fa8", "#6cb0f0"}, dim: [2]string{"#5b6f85", "#8aa0b8"}, hot: [2]string{"#e8f2fc", "#1d3550"},
 		attn: [2]string{"#f0d3ad", "#494900"}, errc: [2]string{"#c0392b", "#ff8f80"}, snooze: [2]string{"#2b7a9e", "#7fc8e8"},
@@ -86,7 +86,7 @@ var presets = map[string]palette{
 		accent: [2]string{"#1f78b8", "#40b0a5"}, dim: [2]string{"#5f757d", "#839496"}, hot: [2]string{"#f5f1e6", "#073642"},
 		attn: [2]string{"#e8d79a", "#702f59"}, errc: [2]string{"#dc322f", "#ff6b66"}, snooze: [2]string{"#6c71c4", "#9aa0f0"},
 	},
-	// the seasons; the dark side of each keeps what needs you clearly lighter than recent activity, so that red-green and blue-yellow colour
+	// the seasons; the dark side of each keeps what needs you clearly lighter than recent activity, so that red-green and blue-yellow color
 	// blindness, which take away the hue, leave the difference
 	"winter": {
 		accent: [2]string{"#2f5f94", "#a9d2f5"}, dim: [2]string{"#5d7389", "#93a9bf"}, hot: [2]string{"#e8f2fb", "#16283a"},
@@ -185,7 +185,7 @@ var presets = map[string]palette{
 		accent: [2]string{"#d6307a", "#ff7ab8"}, dim: [2]string{"#147a6c", "#7ae8d0"}, hot: [2]string{"#e0f8ee", "#123a30"},
 		attn: [2]string{"#ffd23a", "#861e58"}, errc: [2]string{"#d0102a", "#ff6070"}, snooze: [2]string{"#6a3fd0", "#a98fff"},
 	},
-	// espresso greys and caramel
+	// espresso grays and caramel
 	"coffee": {
 		accent: [2]string{"#8a5a2a", "#d9b080"}, dim: [2]string{"#6e625a", "#b0a498"}, hot: [2]string{"#f0e8e0", "#2c2826"},
 		attn: [2]string{"#e8b878", "#70382a"}, errc: [2]string{"#a8281e", "#ff8a78"}, snooze: [2]string{"#5a6a7a", "#98a8b8"},
@@ -205,7 +205,7 @@ var presets = map[string]palette{
 		accent: [2]string{"#306230", "#9bbc0f"}, dim: [2]string{"#4a6a30", "#8bac0f"}, hot: [2]string{"#d4e4a0", "#0f380f"},
 		attn: [2]string{"#9bbc0f", "#265026"}, errc: [2]string{"#a8281e", "#ff8a70"}, snooze: [2]string{"#5a7a6a", "#a0c8b0"},
 	},
-	// blue and orange only, apart in lightness, for red-green colour blindness
+	// blue and orange only, apart in lightness, for red-green color blindness
 	"cvd-safe": {
 		accent: [2]string{"#0a4f9a", "#7ab8ff"}, dim: [2]string{"#4a5a6a", "#a0acba"}, hot: [2]string{"#e0ecfa", "#14243a"},
 		attn: [2]string{"#ffb060", "#833000"}, errc: [2]string{"#b34700", "#ff9a4a"}, snooze: [2]string{"#a8507f", "#e8a0c8"},
@@ -219,20 +219,20 @@ var presets = map[string]palette{
 // solidThemes have backgrounds that are light on a dark terminal too, so their text is chosen to read on them.
 var solidThemes = map[string]bool{"rainbow": true}
 
-// ThemeNames are the themes SITREP_THEME may name. "mono" uses no colours, only bold, faint and reverse.
+// ThemeNames are the themes SITREP_THEME may name. "mono" uses no colors, only bold, faint and reverse.
 var ThemeNames = []string{"default", "pastel", "rainbow", "high-contrast", "ocean", "forest", "homebrew", "red-sands", "novel", "nord", "solarized", "winter", "spring", "summer", "fall", "eighties", "blues", "reggae", "opera", "metal", "bossa-nova", "hip-hop", "disco", "punk", "vaporwave", "desert-night", "tokyo", "arctic", "volcano", "tropical", "sunset", "candy", "coffee", "terminal-amber", "paper", "gameboy", "cvd-safe", "mono"}
 
 // colorNames are the entries of SITREP_COLORS.
 var colorNames = []string{"accent", "dim", "hot", "attn", "error", "snoozed"}
 
-// newTheme picks light or dark colours of the default theme. sgr is the highlight setting from sitrep, as terminal SGR codes; one that cannot
+// newTheme picks light or dark colors of the default theme. sgr is the highlight setting from sitrep, as terminal SGR codes; one that cannot
 // be read falls back to the theme's own.
 func newTheme(isDark bool, sgr string) Theme {
 	return themeFor(isDark, Settings{HighlightSGR: sgr})
 }
 
 // themeFor builds the theme the settings ask for. Later wins: the theme, then SITREP_HIGHLIGHT_SGR for the highlight (unless it has its
-// default value, which is the default theme's own highlight), then SITREP_COLORS. A name or colour that is not understood is ignored.
+// default value, which is the default theme's own highlight), then SITREP_COLORS. A name or color that is not understood is ignored.
 func themeFor(isDark bool, st Settings) Theme {
 	if st.Theme == "mono" {
 		return monoTheme()
@@ -297,12 +297,12 @@ func themeFor(isDark bool, st Settings) Theme {
 	}
 }
 
-// maxHeadContrast is how bright the labels of a card may be against a dark terminal. A theme's accent colours the bars and the tabs, where a
+// maxHeadContrast is how bright the labels of a card may be against a dark terminal. A theme's accent colors the bars and the tabs, where a
 // bright one is wanted, but a label in it outshouts the text it heads.
 const maxHeadContrast = 11.0
 
 // headOnDark is the accent for a label on a dark terminal: the accent itself, or a darker one when it would be brighter than
-// maxHeadContrast against the terminal's #1e1e1e. A colour the user chose is kept as it is.
+// maxHeadContrast against the terminal's #1e1e1e. A color the user chose is kept as it is.
 func headOnDark(accent string, chosen bool) string {
 	bg := "#1e1e1e"
 	if chosen || contrastRatio(accent, bg) <= maxHeadContrast {
@@ -316,7 +316,7 @@ func headOnDark(accent string, chosen bool) string {
 	return accent
 }
 
-// contrastRatio is the WCAG contrast of two colours, each #rrggbb or a terminal colour number.
+// contrastRatio is the WCAG contrast of two colors, each #rrggbb or a terminal color number.
 func contrastRatio(a, b string) float64 {
 	lum := func(c string) float64 {
 		r, g, bl := rgbOf(c)
@@ -336,8 +336,8 @@ func contrastRatio(a, b string) float64 {
 	return (hi + 0.05) / (lo + 0.05)
 }
 
-// readableOn is colour c, or the nearest lighter one on a dark terminal (darker on a light one) that has the contrast target against
-// the terminal's own background, taken as #1e1e1e or #ffffff. The hue stays: it is the colour of a background, made into one for text.
+// readableOn is color c, or the nearest lighter one on a dark terminal (darker on a light one) that has the contrast target against
+// the terminal's own background, taken as #1e1e1e or #ffffff. The hue stays: it is the color of a background, made into one for text.
 func readableOn(c string, dark bool, target float64) string {
 	bg, toward := "#ffffff", "#000000"
 	if dark {
@@ -354,8 +354,8 @@ func readableOn(c string, dark bool, target float64) string {
 	return toward
 }
 
-// fadedBar is the bar of a card that needed the user long ago: the colour of one that needs them now, mixed with the terminal's own
-// background, and not below 3:1 against it. A colour that is bright already (rainbow's yellow) is weakened too, which a floor alone would not do.
+// fadedBar is the bar of a card that needed the user long ago: the color of one that needs them now, mixed with the terminal's own
+// background, and not below 3:1 against it. A color that is bright already (rainbow's yellow) is weakened too, which a floor alone would not do.
 func fadedBar(attn string, dark bool) string {
 	bg := "#ffffff"
 	if dark {
@@ -364,7 +364,7 @@ func fadedBar(attn string, dark bool) string {
 	return readableOn(blendHex(readableOn(attn, dark, 4.5), bg, fadeShare), dark, 3)
 }
 
-// quietBar is the grey of a bracket that says nothing about the session: dimmer than the bar of recent activity, and not below 2:1 against the
+// quietBar is the gray of a bracket that says nothing about the session: dimmer than the bar of recent activity, and not below 2:1 against the
 // terminal's own background.
 func quietBar(dark bool) string {
 	if dark {
@@ -376,11 +376,11 @@ func quietBar(dark bool) string {
 // fadeShare is how much of the terminal's background the bar of a faded card is mixed with.
 const fadeShare = 0.45
 
-// dullShare is how much of the terminal's own background a needs-you colour is mixed with once its session has waited long: the row stays
+// dullShare is how much of the terminal's own background a needs-you color is mixed with once its session has waited long: the row stays
 // tinted, so that the session that has waited longest is not the quietest, but it is clearly weaker than a new one.
 const dullShare = 0.55
 
-// blendHex mixes colour a with colour b, share of b, and returns #rrggbb.
+// blendHex mixes color a with color b, share of b, and returns #rrggbb.
 func blendHex(a, b string, share float64) string {
 	ar, ag, ab := rgbOf(a)
 	br, bg, bb := rgbOf(b)
@@ -388,7 +388,7 @@ func blendHex(a, b string, share float64) string {
 	return fmt.Sprintf("#%02x%02x%02x", mix(ar, br), mix(ag, bg), mix(ab, bb))
 }
 
-// withText sets the text colour that reads on bg, when the background is one the user chose.
+// withText sets the text color that reads on bg, when the background is one the user chose.
 func withText(st lipgloss.Style, custom bool, bg string) lipgloss.Style {
 	if !custom {
 		return st
@@ -396,7 +396,7 @@ func withText(st lipgloss.Style, custom bool, bg string) lipgloss.Style {
 	return st.Foreground(lipgloss.Color(onColor(bg)))
 }
 
-// monoTheme uses no colour: bold for activity, reverse video for what needs the user and for the bars.
+// monoTheme uses no color: bold for activity, reverse video for what needs the user and for the bars.
 func monoTheme() Theme {
 	s := lipgloss.NewStyle()
 	return Theme{
@@ -406,7 +406,7 @@ func monoTheme() Theme {
 	}
 }
 
-// parseColors reads SITREP_COLORS: comma-separated name=colour entries, where a colour is #rrggbb or a number from 0 to 255, or two of them
+// parseColors reads SITREP_COLORS: comma-separated name=color entries, where a color is #rrggbb or a number from 0 to 255, or two of them
 // as light/dark. An entry that is not of that form is dropped.
 func parseColors(s string) map[string][2]string {
 	out := map[string][2]string{}
@@ -428,7 +428,7 @@ func parseColors(s string) map[string][2]string {
 	return out
 }
 
-// normColor returns a colour as lipgloss reads it ("#rrggbb" in lower case, or the number of a terminal colour), or "" for anything else.
+// normColor returns a color as lipgloss reads it ("#rrggbb" in lower case, or the number of a terminal color), or "" for anything else.
 func normColor(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
 	if len(s) == 7 && s[0] == '#' {
@@ -445,7 +445,7 @@ func normColor(s string) string {
 	return ""
 }
 
-// onColor is the text colour that reads on a background: dark on a light one, light on a dark one.
+// onColor is the text color that reads on a background: dark on a light one, light on a dark one.
 func onColor(bg string) string {
 	r, g, b := rgbOf(bg)
 	if (299*r+587*g+114*b)/1000 > 140 {
@@ -454,7 +454,7 @@ func onColor(bg string) string {
 	return "#ffffff"
 }
 
-// rgbOf is the red, green and blue (0 to 255) of #rrggbb or of a terminal colour number, in the usual xterm palette.
+// rgbOf is the red, green and blue (0 to 255) of #rrggbb or of a terminal color number, in the usual xterm palette.
 func rgbOf(c string) (r, g, b int) {
 	if len(c) == 7 && c[0] == '#' {
 		v, _ := strconv.ParseUint(c[1:], 16, 32)
@@ -475,7 +475,7 @@ func rgbOf(c string) (r, g, b int) {
 	return v, v, v
 }
 
-// bgFromSGR reads a background colour from SGR codes such as "48;5;238", "48;2;r;g;b" or "44".
+// bgFromSGR reads a background color from SGR codes such as "48;5;238", "48;2;r;g;b" or "44".
 func bgFromSGR(sgr string) (color.Color, bool) {
 	c, ok := sgrString(sgr)
 	if !ok {
@@ -484,7 +484,7 @@ func bgFromSGR(sgr string) (color.Color, bool) {
 	return lipgloss.Color(c), true
 }
 
-// sgrString is the colour of bgFromSGR as a palette holds it: "#rrggbb", or the number of a terminal colour.
+// sgrString is the color of bgFromSGR as a palette holds it: "#rrggbb", or the number of a terminal color.
 func sgrString(sgr string) (string, bool) {
 	parts := strings.Split(sgr, ";")
 	n := make([]int, 0, len(parts))

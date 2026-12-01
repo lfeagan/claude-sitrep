@@ -34,7 +34,7 @@ Each session has these fields:
 | `needs_input`, `blocked`, `snoozed` | `needs_input` is true for a running session in the `waiting` state: Claude has stopped, and the next move is the user's. It stays true until the user sends a prompt, unless the session is snoozed. It is also true for a session at a permission dialog, whose `blocked` field is `permission` (the field is absent otherwise) and whose `state_label` starts with `blocked`. `sitrep snooze <id>` mutes it until the session next changes (`snoozed` is then true and `needs_input` false), and `sitrep snooze --off <id>` ends the mute at once. |
 | `pid` | The live process of the session, from the registry, or null when it is not known here (another pid space). If a resume left several, the first. A hint only: it can be stale by the time it is used. |
 | `pinned`, `highlight` | Whether the Objective is pinned, and whether the session changed within `highlight_seconds`. |
-| `attn_faded` | Left out unless true: the session needs you (`needs_input`) but has waited longer than `SITREP_ATTN_FADE` seconds, so the dashboard no longer colours it. |
+| `attn_faded` | Left out unless true: the session needs you (`needs_input`) but has waited longer than `SITREP_ATTN_FADE` seconds, so the dashboard no longer colors it. |
 | `dir`, `cwd` | The last part of the working directory, and the whole path. |
 | `objective`, `progress`, `now` | The three lines of the status block. |
 | `context` | How full the context window was when the session's status line last drew: `used_percent` (0 to 100), `window` and `tokens` (the size and what is in it), and `at` (when it last drew, in epoch seconds). `null` for an ended session or one that has not said. The share left is `100 - used_percent`. |

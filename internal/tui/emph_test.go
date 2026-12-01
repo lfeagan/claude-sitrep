@@ -19,9 +19,9 @@ func TestLabelsAndNamesStandOut(t *testing.T) {
 		plain := ansi.Strip(l)
 		switch {
 		case strings.Contains(plain, "Objective:") || strings.Contains(plain, "Progress:") || strings.Contains(plain, "Now:") || strings.Contains(plain, "Queue:"):
-			labels++ // under a header: the label is bold and in the accent colour
+			labels++ // under a header: the label is bold and in the accent color
 			if strings.Contains(l, "48;") || !strings.Contains(l, "\x1b[22;39m") {
-				t.Errorf("a label is bold and in the accent colour: %q", l)
+				t.Errorf("a label is bold and in the accent color: %q", l)
 			}
 		case strings.Contains(plain, " waiting ") || strings.Contains(plain, " working "):
 			heads++ // a header: the name is bold
@@ -39,7 +39,7 @@ func TestEmphasisAddsNoText(t *testing.T) {
 	s := loadFixture(t)
 	for name, th := range map[string]Theme{"default": newTheme(true, "48;5;238"), "light": newTheme(false, "48;5;238")} {
 		o := styledOpts(th)
-		o.NoColour = true // with colour the bars are one glyph, with none a recent card has a · instead
+		o.NoColor = true // with color the bars are one glyph, with none a recent card has a · instead
 		got := ansi.Strip(render(s, tabCards, "", o))
 		want := ansi.Strip(render(s, tabCards, "", styledOpts(plainTheme())))
 		trim := func(x string) string {
@@ -55,14 +55,14 @@ func TestEmphasisAddsNoText(t *testing.T) {
 	}
 }
 
-func TestAPlainThemeHasNoCodesAndMonoNoColours(t *testing.T) {
+func TestAPlainThemeHasNoCodesAndMonoNoColors(t *testing.T) {
 	s := loadFixture(t)
 	if strings.ContainsRune(render(s, tabCards, "", styledOpts(plainTheme())), 0x1b) {
 		t.Error("the plain theme has no escape codes")
 	}
 	frame := render(s, tabCards, "", styledOpts(monoTheme()))
 	if strings.Contains(frame, "38;") || strings.Contains(frame, "48;") {
-		t.Errorf("the mono theme has colours:\n%q", frame)
+		t.Errorf("the mono theme has colors:\n%q", frame)
 	}
 	if !strings.Contains(frame, "\x1b[1m┃") || !strings.Contains(ansi.Strip(frame), " ·") {
 		t.Errorf("mono marks a card that needs you with a bold bar and a recent one with a ·:\n%s", ansi.Strip(frame))
@@ -155,17 +155,17 @@ func TestLabelsAreNeverLouderThanTheirText(t *testing.T) {
 		th := themeFor(true, Settings{Theme: name, HighlightSGR: "48;5;238"})
 		c := contrastRatio(hex(th), "#1e1e1e")
 		if c > 11.3 || c < 4.5 {
-			t.Errorf("%s: the label colour %s has contrast %.1f on a dark terminal", name, hex(th), c)
+			t.Errorf("%s: the label color %s has contrast %.1f on a dark terminal", name, hex(th), c)
 		}
 		if p := presets[name]; strings.HasPrefix(p.accent[1], "#") && contrastRatio(p.accent[1], "#1e1e1e") <= maxHeadContrast && hex(th) != strings.ToLower(p.accent[1]) {
-			t.Errorf("%s: a label colour within the limit is kept, not %s", name, hex(th))
+			t.Errorf("%s: a label color within the limit is kept, not %s", name, hex(th))
 		}
 	}
 	if th := themeFor(true, Settings{Theme: "rainbow", HighlightSGR: "48;5;238"}); hex(th) != strings.ToLower(presets["rainbow"].accent[1]) {
 		t.Errorf("rainbow's labels keep its accent: %s", hex(th))
 	}
 	if th := themeFor(true, Settings{Theme: "punk", Colors: "accent=#ffff00/#ffff00", HighlightSGR: "48;5;238"}); hex(th) != "#ffff00" {
-		t.Errorf("a colour the user chose is kept: %s", hex(th))
+		t.Errorf("a color the user chose is kept: %s", hex(th))
 	}
 }
 
@@ -189,7 +189,7 @@ func TestTheBarAndTheStateReadOnTheTerminalsBackground(t *testing.T) {
 				min float64
 			}{"needs you": {th.Need, 4.5}, "faded": {th.Fade, 3}, "recent": {th.Recent, 3}, "recent state": {th.RecentWord, 4.5}} {
 				if got := contrastRatio(hex(c.st), bg); got < c.min-0.05 {
-					t.Errorf("%s, dark=%v: the %s colour %s has contrast %.1f on %s, want %.1f", name, dark, what, hex(c.st), got, bg, c.min)
+					t.Errorf("%s, dark=%v: the %s color %s has contrast %.1f on %s, want %.1f", name, dark, what, hex(c.st), got, bg, c.min)
 				}
 			}
 		}
@@ -199,7 +199,7 @@ func TestTheBarAndTheStateReadOnTheTerminalsBackground(t *testing.T) {
 	}
 }
 
-func TestTheStateOfARecentCardIsInItsColour(t *testing.T) {
+func TestTheStateOfARecentCardIsInItsColor(t *testing.T) {
 	s := loadFixture(t)
 	th := newTheme(true, "48;5;238")
 	found := false
@@ -207,7 +207,7 @@ func TestTheStateOfARecentCardIsInItsColour(t *testing.T) {
 		if strings.Contains(ansi.Strip(l), "working 1m") {
 			found = true
 			if !strings.Contains(l, sgrOf(th.RecentWord)+"working 1m") {
-				t.Errorf("the state of a recent card is not in its colour: %q", l)
+				t.Errorf("the state of a recent card is not in its color: %q", l)
 			}
 		}
 	}
@@ -292,7 +292,7 @@ func TestTheThreeBarsAreToldApartInEveryTheme(t *testing.T) {
 			th := themeFor(dark, Settings{Theme: name, HighlightSGR: "48;5;238"})
 			need, fade, rec := hex(th.Need), hex(th.Fade), hex(th.Recent)
 			if need == fade || need == rec || fade == rec {
-				t.Errorf("%s dark=%v: two bars have the same colour: needs you %s, faded %s, recent %s", name, dark, need, fade, rec)
+				t.Errorf("%s dark=%v: two bars have the same color: needs you %s, faded %s, recent %s", name, dark, need, fade, rec)
 			}
 			if d := contrastRatio(need, bg) - contrastRatio(fade, bg); d < 0.8 {
 				t.Errorf("%s dark=%v: the faded bar %s is hardly weaker than the fresh one %s (%.1f)", name, dark, fade, need, d)

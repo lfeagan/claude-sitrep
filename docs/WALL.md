@@ -22,7 +22,7 @@ Three sizes, cycled with `S` (`s` sorts, as on the Cards). The default is standa
 | standard | 4 | The label and the state; Now; `N queued: the next item`, or `no queue`; the directory and, when it fits, the context left. |
 | roomy | 6 | The label and the state; Objective; Progress; Now; the queue row; the directory and context. |
 
-A text that does not fit is cut with an ellipsis. Between tile rows there is one blank row (none in compact). The first two columns of a tile are the gutter, which holds the `▶` and the bar of the selected tile, as in Cards. The colours are the ones of the other tabs: the needs-you colour (until it fades), the recent-activity colour, and the plain `●` and `○` marks in the mono theme.
+A text that does not fit is cut with an ellipsis. Between tile rows there is one blank row (none in compact). The first two columns of a tile are the gutter, which holds the `▶` and the bar of the selected tile, as in Cards. The colors are the ones of the other tabs: the needs-you color (until it fades), the recent-activity color, and the plain `●` and `○` marks in the mono theme.
 
 ## Keys
 

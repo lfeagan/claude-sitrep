@@ -37,7 +37,7 @@ The hook prints the line only with the setting on and an item present, never for
 
 ## Rollback
 
-`SITREP_QUEUE_NUDGE` unset or `off` prints nothing, which is today's behaviour.
+`SITREP_QUEUE_NUDGE` unset or `off` prints nothing, which is today's behavior.
 
 ## Questions
 

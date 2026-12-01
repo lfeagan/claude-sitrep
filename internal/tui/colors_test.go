@@ -103,7 +103,7 @@ func ckey(t *testing.T, m colorsModel, keys ...string) colorsModel {
 	return m
 }
 
-// typeColor edits the selected colour to text.
+// typeColor edits the selected color to text.
 func typeColor(t *testing.T, m colorsModel, text string) colorsModel {
 	t.Helper()
 	m = ckey(t, m, "enter", "ctrl+u")
@@ -116,13 +116,13 @@ func typeColor(t *testing.T, m colorsModel, text string) colorsModel {
 func TestColorsStartsFromTheFile(t *testing.T) {
 	m, _ := newColors(t, "A=1\nSITREP_THEME=rainbow\nSITREP_COLORS='attn=#112233/#445566'\n")
 	if m.theme != "rainbow" || m.colorsString() != "attn=#112233/#445566" {
-		t.Errorf("theme %q colours %q", m.theme, m.colorsString())
+		t.Errorf("theme %q colors %q", m.theme, m.colorsString())
 	}
 	if got := m.value("attn")[1]; got != "#445566" {
-		t.Errorf("a set colour: %s", got)
+		t.Errorf("a set color: %s", got)
 	}
 	if got := m.value("dim"); got != presets["rainbow"].dim {
-		t.Errorf("a colour that is not set is the theme's: %v", got)
+		t.Errorf("a color that is not set is the theme's: %v", got)
 	}
 	if m.dirty() {
 		t.Error("nothing is changed yet")
@@ -145,7 +145,7 @@ func TestColorsEditing(t *testing.T) {
 		t.Errorf("equal sides are one value: %q", got)
 	}
 	m = typeColor(t, m, "red")
-	if m.edit == nil || !strings.Contains(m.msg, "not a colour") {
+	if m.edit == nil || !strings.Contains(m.msg, "not a color") {
 		t.Errorf("junk is refused and the field stays: %q", m.msg)
 	}
 	m = ckey(t, m, "esc", "r")
@@ -166,17 +166,17 @@ func TestColorsThemeRow(t *testing.T) {
 		t.Errorf("l is the next theme: %q", m.theme)
 	}
 	if m.colorsString() != "dim=7" {
-		t.Error("a theme change keeps the colours the user set")
+		t.Error("a theme change keeps the colors the user set")
 	}
 	m = ckey(t, m, "h", "h")
 	if m.theme != "mono" {
 		t.Errorf("themes wrap: %q", m.theme)
 	}
 	m = ckey(t, m, "j", "enter")
-	if m.edit != nil || !strings.Contains(m.msg, "mono has no colours") {
+	if m.edit != nil || !strings.Contains(m.msg, "mono has no colors") {
 		t.Errorf("mono cannot be edited: %q", m.msg)
 	}
-	if !strings.Contains(ansi.Strip(m.body()), "mono has no colours") {
+	if !strings.Contains(ansi.Strip(m.body()), "mono has no colors") {
 		t.Error("the rows say so")
 	}
 	m = ckey(t, m, "g", "r")
@@ -311,7 +311,7 @@ func TestColorsPreviewFollowsTheSetting(t *testing.T) {
 	m = ckey(t, m, "j", "j", "j", "j")
 	m = typeColor(t, m, "#00ff00")
 	if m.body() == plain {
-		t.Error("the preview changes with the colour")
+		t.Error("the preview changes with the color")
 	}
 	if !strings.Contains(m.body(), "48;2;0;255;0") {
 		t.Error("the needs-you rows are painted with the chosen background")
@@ -369,7 +369,7 @@ func TestColorsOnlyWriteLeavesTheThemeLineAlone(t *testing.T) {
 	m = typeColor(t, m, "#445566")
 	m = ckey(t, m, "w", "y")
 	if !strings.HasPrefix(f.body, "SITREP_THEME=Mono-from-the-future\nSITREP_THEME=again\nA=1\n") || !strings.Contains(f.body, "SITREP_COLORS=") {
-		t.Errorf("only the colours are changed: %q", f.body)
+		t.Errorf("only the colors are changed: %q", f.body)
 	}
 }
 
@@ -412,11 +412,11 @@ func TestColorsFieldStepsThroughHueLightnessAndChroma(t *testing.T) {
 	for k, name := range map[string]string{"l": "hue", "h": "hue", "k": "light", "j": "light", "L": "chroma", "H": "chroma", "right": "hue", "up": "light"} {
 		after := ckey(t, m, k)
 		if after.edit == nil || after.edit.text == start || normColor(after.edit.text) == "" {
-			t.Errorf("%s (%s) did not move the colour: %q", k, name, after.edit.text)
+			t.Errorf("%s (%s) did not move the color: %q", k, name, after.edit.text)
 		}
 	}
 	if len(m.edit.text) != 7 {
-		t.Fatal("the field is a hex colour")
+		t.Fatal("the field is a hex color")
 	}
 	// the preview shows the candidate before it is accepted
 	before := m.body()
@@ -431,7 +431,7 @@ func TestColorsFieldStepsThroughHueLightnessAndChroma(t *testing.T) {
 	if m.body() != newColorsPreview(t) {
 		t.Error("esc puts the preview back")
 	}
-	// a number is walked with up and down; l turns the hue of that colour as hex
+	// a number is walked with up and down; l turns the hue of that color as hex
 	m = ckey(t, m, "enter", "ctrl+u", "1", "9", "6")
 	m = ckey(t, m, "down")
 	if m.edit.text != "197" {
@@ -449,7 +449,7 @@ func newColorsPreview(t *testing.T) string {
 	return m.body()
 }
 
-func TestColorsFieldTurnsRoundAndBackToTheSameColour(t *testing.T) {
+func TestColorsFieldTurnsRoundAndBackToTheSameColor(t *testing.T) {
 	m, _ := newColors(t, "")
 	m = ckey(t, m, "j", "j", "j", "j")
 	m = ckey(t, m, "enter", "ctrl+u", "#", "7", "a", "6", "f", "d", "8")
@@ -459,11 +459,11 @@ func TestColorsFieldTurnsRoundAndBackToTheSameColour(t *testing.T) {
 	if a, d := channels("#7a6fd8"), channels(m.edit.text); a != d && (a[0]-d[0] > 1 || d[0]-a[0] > 1 || a[1]-d[1] > 1 || d[1]-a[1] > 1 || a[2]-d[2] > 1 || d[2]-a[2] > 1) {
 		t.Errorf("a full turn of the hue gave %s", m.edit.text)
 	}
-	// typing a new colour starts from what was typed, not from the earlier steps
+	// typing a new color starts from what was typed, not from the earlier steps
 	m = ckey(t, m, "ctrl+u", "#", "0", "0", "f", "f", "0", "0")
 	m = ckey(t, m, "k")
 	if k := hexToOKLCH(m.edit.text); math.Abs(k.h-hexToOKLCH("#00ff00").h) > 3 {
-		t.Errorf("a typed colour is the new start: %s", m.edit.text)
+		t.Errorf("a typed color is the new start: %s", m.edit.text)
 	}
 }
 
@@ -477,7 +477,7 @@ func colorsDash(t *testing.T, readOnly bool) (model, *memFile) {
 	return m, f
 }
 
-func TestCKeyOpensTheColourToolOverTheDashboardAndReturns(t *testing.T) {
+func TestCKeyOpensTheColorToolOverTheDashboardAndReturns(t *testing.T) {
 	m, f := colorsDash(t, false)
 	m, _ = press(t, m, "C")
 	if m.colors == nil {
@@ -486,7 +486,7 @@ func TestCKeyOpensTheColourToolOverTheDashboardAndReturns(t *testing.T) {
 	if m.colors.snap.Sessions[0].ID != m.snap.Sessions[0].ID {
 		t.Error("the preview is made of the dashboard's own sessions")
 	}
-	if !strings.Contains(m.View().Content, "Colours") {
+	if !strings.Contains(m.View().Content, "Colors") {
 		t.Error("the tool is on screen")
 	}
 	sel := m.selID
@@ -549,10 +549,10 @@ func TestColorsMarksAreAboutTheFile(t *testing.T) {
 		return ""
 	}
 	if got := row(m, "dim"); !strings.HasSuffix(strings.TrimRight(got, " "), "set") {
-		t.Errorf("a colour the file holds is marked set: %q", got)
+		t.Errorf("a color the file holds is marked set: %q", got)
 	}
 	if got := row(m, "hot"); strings.Contains(got, "*") || strings.Contains(got, "set") {
-		t.Errorf("the theme's own colour has no mark: %q", got)
+		t.Errorf("the theme's own color has no mark: %q", got)
 	}
 	m = ckey(t, m, "j", "j", "j") // hot
 	m = typeColor(t, m, "#445566")
@@ -594,11 +594,11 @@ func TestColorsResultIsInTheFooter(t *testing.T) {
 	// a field that is refused says why where the eyes are, and the next key clears it
 	m = ckey(t, m, "j")
 	m = typeColor(t, m, "red")
-	if got := lastLine(m); !strings.Contains(got, "not a colour") {
+	if got := lastLine(m); !strings.Contains(got, "not a color") {
 		t.Errorf("%q", got)
 	}
 	m = ckey(t, m, "a")
-	if got := lastLine(m); strings.Contains(got, "not a colour") || !strings.Contains(got, "enter keeps") {
+	if got := lastLine(m); strings.Contains(got, "not a color") || !strings.Contains(got, "enter keeps") {
 		t.Errorf("%q", got)
 	}
 }
@@ -653,16 +653,16 @@ func TestColorsThemeGallery(t *testing.T) {
 	}
 }
 
-func TestColorsGalleryShowsEachThemeInItsOwnColours(t *testing.T) {
+func TestColorsGalleryShowsEachThemeInItsOwnColors(t *testing.T) {
 	m, _ := newColors(t, "SITREP_COLORS=attn=#00ff00\n")
 	m = ckey(t, m, "enter")
 	raw := m.body()
 	if strings.Contains(raw, "48;2;0;255;0") {
-		t.Error("a colour you set is not part of a theme's sample")
+		t.Error("a color you set is not part of a theme's sample")
 	}
 	lines := strings.Split(raw, "\n")
 	if len(lines) != m.height || lines[1] == lines[2] {
-		t.Errorf("one line each, in different colours: %d lines", len(lines))
+		t.Errorf("one line each, in different colors: %d lines", len(lines))
 	}
 	before := raw
 	m = ckey(t, m, "t")
@@ -749,16 +749,16 @@ func TestColorsTabSwitchesThePreview(t *testing.T) {
 	}
 }
 
-func TestTypingAColourInTheFieldReplacesWhatItHolds(t *testing.T) {
+func TestTypingAColorInTheFieldReplacesWhatItHolds(t *testing.T) {
 	m, _ := newColors(t, "")
 	m = ckey(t, m, "j", "enter")
 	for _, r := range "#00ff00" {
 		m = ckey(t, m, string(r))
 	}
 	if m.edit == nil || m.edit.text != "#00ff00" {
-		t.Fatalf("a typed colour takes the place of the one in the field, with no ctrl+u: %+v", m.edit)
+		t.Fatalf("a typed color takes the place of the one in the field, with no ctrl+u: %+v", m.edit)
 	}
-	// once typing has begun, h and the other letters are text again, and steps only when the field holds a colour
+	// once typing has begun, h and the other letters are text again, and steps only when the field holds a color
 	m = ckey(t, m, "ctrl+u", "1", "9", "6")
 	if m.edit.text != "196" {
 		t.Errorf("a number: %q", m.edit.text)
@@ -775,7 +775,7 @@ func TestColorsWriteQuestionDoesNotPromiseABackupOfAnEmptyFile(t *testing.T) {
 	}
 }
 
-func TestTheColourToolFollowsTheLanguageInUse(t *testing.T) {
+func TestTheColorToolFollowsTheLanguageInUse(t *testing.T) {
 	defer i18n.Use("en")
 	i18n.Use("zh-Hans")
 	m, _ := newColors(t, "SITREP_COLORS='attn=#112233/#445566'\n")
@@ -825,7 +825,7 @@ func TestTheColourToolFollowsTheLanguageInUse(t *testing.T) {
 	}
 }
 
-func TestXExitsTheProgramFromTheColourToolAndAsksAboutAnUnwrittenChange(t *testing.T) {
+func TestXExitsTheProgramFromTheColorToolAndAsksAboutAnUnwrittenChange(t *testing.T) {
 	isQuit := func(cmd tea.Cmd) bool {
 		if cmd == nil {
 			return false
@@ -858,7 +858,7 @@ func TestXExitsTheProgramFromTheColourToolAndAsksAboutAnUnwrittenChange(t *testi
 	// in a field x is text
 	f := ckey(t, m, "j", "enter")
 	if _, cmd := f.Update(tea.KeyPressMsg{Code: 'x', Text: "x"}); isQuit(cmd) {
-		t.Error("x is text in a colour field")
+		t.Error("x is text in a color field")
 	}
 	// opened over the dashboard, x exits the dashboard too
 	dash := loaded(t, tabCards)

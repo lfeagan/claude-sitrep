@@ -9,7 +9,7 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/tui"
 )
 
-// colorsFile is sitrep.conf, as the colour tool reads and writes it.
+// colorsFile is sitrep.conf, as the color tool reads and writes it.
 type colorsFile struct {
 	c   conf.Conf
 	now func() time.Time
@@ -30,7 +30,7 @@ func (f colorsFile) Read() (string, error)              { return f.c.ReadBody() 
 func (f colorsFile) Write(out, original string) error   { return f.c.WriteBody(out, original) }
 func (f colorsFile) Backup(body string) (string, error) { return f.c.Backup(body, f.now()) }
 
-// cmdColors is the colour tool: a preview of every use of colour, and a picker for each setting.
+// cmdColors is the color tool: a preview of every use of color, and a picker for each setting.
 func cmdColors(e Env, args []string) error {
 	fs := e.flags("colors")
 	light := fs.Bool("light", false, "preview a light terminal, without asking the terminal which it is")
@@ -59,7 +59,7 @@ func cmdColors(e Env, args []string) error {
 	return tui.RunColors(opts)
 }
 
-// colorNotes are what the colour tool says when it opens: a setting that the environment overrides, a value in the file that the dashboard
+// colorNotes are what the color tool says when it opens: a setting that the environment overrides, a value in the file that the dashboard
 // ignores, NO_COLOR.
 func (e Env) colorNotes() []string {
 	var notes []string
@@ -69,10 +69,10 @@ func (e Env) colorNotes() []string {
 		}
 	}
 	if f := e.conf(); !conf.ValidColors(f.FromFile("SITREP_COLORS")) || !conf.ValidTheme(strings.ToLower(f.FromFile("SITREP_THEME"))) {
-		notes = append(notes, "sitrep.conf has a theme or colours the dashboard ignores (too long, or a character it does not read): they are not shown here.")
+		notes = append(notes, "sitrep.conf has a theme or colors the dashboard ignores (too long, or a character it does not read): they are not shown here.")
 	}
 	if e.Getenv("NO_COLOR") != "" {
-		notes = append(notes, "NO_COLOR is set: the terminal may show no colour.")
+		notes = append(notes, "NO_COLOR is set: the terminal may show no color.")
 	}
 	return notes
 }

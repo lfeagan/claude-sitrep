@@ -18,7 +18,7 @@ Another tool's setup, such as Claude HUD's, can replace the status line, and the
 
 The Cards mark a session by its state with a heavy bracket down the card (`┏`, `┃`, `┗`), and the selection by an arrow and a rail that stops half a line short of it. The half-bar form was tried first: `▖` on the first line and `▌` down the rest, with the rail the full length. Both forms look right; the bracket was chosen. The glyphs are one table in `internal/tui/cards.go` (`cardMarks`), so a second form would be a second table.
 
-Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel to the dashboard in the snapshot's `settings`, an additive change to the `ls --json` format. Setting it from `sitrep colors` would take a third known key in invariant 9 of `AGENTS.md` (the tool writes two lines of `sitrep.conf` today), and a row in the tool that previews the card. The tool would then set more than colours, and could be renamed `style`, with `colors` kept as an alias. Not planned: one form is simpler to keep, document and draw in the README pictures.
+Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel to the dashboard in the snapshot's `settings`, an additive change to the `ls --json` format. Setting it from `sitrep colors` would take a third known key in invariant 9 of `AGENTS.md` (the tool writes two lines of `sitrep.conf` today), and a row in the tool that previews the card. The tool would then set more than colors, and could be renamed `style`, with `colors` kept as an alias. Not planned: one form is simpler to keep, document and draw in the README pictures.
 
 ## A hint to adopt
 

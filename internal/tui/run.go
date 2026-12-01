@@ -37,7 +37,7 @@ type Options struct {
 	NoHints    bool // the bottom row is empty until something happens
 	Mouse      bool // a click selects a row and a double click jumps
 	QuitOnJump bool
-	Colors     *ColorsOptions // what the C key opens; nil when the colour tool is not on offer here
+	Colors     *ColorsOptions // what the C key opens; nil when the color tool is not on offer here
 }
 
 func tabByName(name string) (int, error) {
@@ -144,16 +144,16 @@ func contextFrom(c *snapshot.Context) *Context {
 	return &Context{UsedPercent: c.UsedPercent, Window: c.Window, Tokens: c.Tokens, At: c.At}
 }
 
-// RunColors shows the colour tool until the user quits.
+// RunColors shows the color tool until the user quits.
 func RunColors(opts ColorsOptions) error {
 	if opts.File == nil {
-		return errors.New("the colour tool has no file")
+		return errors.New("the color tool has no file")
 	}
 	_, err := tea.NewProgram(newColorsModel(opts)).Run()
 	return err
 }
 
-// ShotFrame draws one frame of a tab with colours, as the dashboard would show it on a dark or a light terminal, for the pictures of the
+// ShotFrame draws one frame of a tab with colors, as the dashboard would show it on a dark or a light terminal, for the pictures of the
 // README (see docs/theme-shots). sel is the id of the selected session, or "".
 func ShotFrame(s snapshot.Snapshot, tab string, width, height int, theme string, dark bool, sel string, demo bool) (string, error) {
 	t, err := tabByName(tab)

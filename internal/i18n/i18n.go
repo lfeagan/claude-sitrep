@@ -19,8 +19,12 @@ import (
 //go:embed lang/*.json
 var files embed.FS
 
-// Shipped are the languages that have a catalog, by the tag of its file. English is first, and is the source.
-var Shipped = []string{"en", "zh-Hans"}
+// Shipped are the languages that have a catalog, by the tag of its file. English (American) is first, and is the source.
+var Shipped = []string{"en", "en-GB", "zh-Hans"}
+
+// Overlay says whether a language is a regional form of English: its catalog holds only the texts that differ (spelling), and the rest
+// comes from English.
+func Overlay(tag string) bool { return tag == "en-GB" }
 
 // A message is one text, or one text for each plural category of the language: zero, one, two, few, many and other. "other" is always there.
 type message map[string]string
@@ -135,6 +139,13 @@ func fromLocale(v string) string {
 		return "en"
 	}
 	switch parts[0] {
+	case "en":
+		for _, p := range parts[1:] {
+			if p == "gb" || p == "au" || p == "nz" || p == "ie" { // the countries that spell with our, ise and gray
+				return "en-GB"
+			}
+		}
+		return "en"
 	case "zh":
 		for _, p := range parts[1:] {
 			if p == "hant" || p == "tw" || p == "hk" || p == "mo" { // Traditional Chinese has no catalog yet
@@ -184,9 +195,9 @@ func find(key string, n int) string {
 	return key
 }
 
-// category is the plural category of n in a language: English has one and other, and Chinese only other.
+// category is the plural category of n in a language: English, in any region, has one and other, and Chinese only other.
 func category(tag string, n int) string {
-	if tag == "en" && n == 1 {
+	if (tag == "en" || strings.HasPrefix(tag, "en-")) && n == 1 {
 		return "one"
 	}
 	return "other"

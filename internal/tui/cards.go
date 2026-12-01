@@ -20,8 +20,8 @@ func gutter(id string, o viewOpts) string {
 }
 
 // selectBlock gives the selected session's lines a solid two-column bar in the gutter, over the whole block, with an arrow on the first
-// line. The bar uses the style of the status bar's keys (white on the accent colour) so it shows against the pink and grey row colours;
-// without colour the arrow is followed by a vertical line.
+// line. The bar uses the style of the status bar's keys (white on the accent color) so it shows against the pink and gray row colors;
+// without color the arrow is followed by a vertical line.
 func selectBlock(lines []string, x Session, o viewOpts) []string {
 	if o.Width < 20 || x.ID == "" || x.ID != o.Sel {
 		return lines
@@ -106,8 +106,8 @@ func fieldWith(e emph, label string, lw int, text string, width, maxLines int) [
 }
 
 // emph sets the words that head a card (the labels, the numbers of a queue, the session's name) off from the text. It is made of raw
-// terminal codes that end with the ones that began them and reset nothing else, so that it can sit inside a line that has a colour, as a
-// full reset would end it. The labels take the accent colour and are bold, the name only bold.
+// terminal codes that end with the ones that began them and reset nothing else, so that it can sit inside a line that has a color, as a
+// full reset would end it. The labels take the accent color and are bold, the name only bold.
 type emph struct{ lead, trail, boldOn, boldOff string }
 
 // newEmph is the emphasis the theme gives: none in the plain theme.
@@ -194,15 +194,15 @@ func paint(lines []string, st lipgloss.Style, width int) []string {
 	return out
 }
 
-// mark colours a session's lines: pink-red when it waits for the user, which beats the
-// grey of recent activity. A session that has waited long (AttnFaded) keeps a weaker tint, so the one that has waited longest is not the
-// quietest, unless recent activity colours it.
+// mark colors a session's lines: pink-red when it waits for the user, which beats the
+// gray of recent activity. A session that has waited long (AttnFaded) keeps a weaker tint, so the one that has waited longest is not the
+// quietest, unless recent activity colors it.
 func mark(lines []string, x Session, o viewOpts) []string {
 	if st, ok := rowStyle(x, o); ok {
 		return paint(lines, st, o.Width)
 	}
 	switch {
-	case x.Snoozed && x.Running && len(lines) > 0: // only the mark and the state word, in the colour the theme gives them
+	case x.Snoozed && x.Running && len(lines) > 0: // only the mark and the state word, in the color the theme gives them
 		out := append([]string(nil), lines...)
 		st := stateText(x)
 		out[0] = strings.Replace(out[0], st, o.Theme.Snooze.Render(st), 1)
@@ -211,7 +211,7 @@ func mark(lines []string, x Session, o viewOpts) []string {
 	return lines
 }
 
-// rowStyle is the colour a session's whole row is painted in, and whether it is painted at all.
+// rowStyle is the color a session's whole row is painted in, and whether it is painted at all.
 func rowStyle(x Session, o viewOpts) (lipgloss.Style, bool) {
 	switch {
 	case x.NeedsInput && x.Running && !x.AttnFaded:
@@ -245,12 +245,12 @@ func cardKind(x Session) int {
 }
 
 // markGlyphs are the characters of the three columns in front of a card, in one place. The mark column is a bracket down the card in the
-// colour of its state: a top corner on the first line, a bar on the lines between and a bottom corner on the last. The selection column is
+// color of its state: a top corner on the first line, a bar on the lines between and a bottom corner on the last. The selection column is
 // an arrow on the first line, a rail down the card and half a line where it ends, so that it stops short of the bracket.
 type markGlyphs struct {
 	top, bar, bottom string // the mark column
 	arrow, rail, end string // the selection column
-	recent           string // the mark of a recent card on the first line, where there is no colour to show it
+	recent           string // the mark of a recent card on the first line, where there is no color to show it
 }
 
 var cardMarks = markGlyphs{top: "┏", bar: "┃", bottom: "┗", arrow: "▶", rail: "│", end: "╵", recent: "·"}
@@ -278,7 +278,7 @@ func (g markGlyphs) selection(first, last bool) string {
 }
 
 // cardGutter is the three columns before a line of a card (first and last say which line it is): the mark, the selection, and a space. Every
-// card has a bracket, in the colour of what it is: needs you, needed you long ago, recent, or a quiet grey for the rest. With no colour to
+// card has a bracket, in the color of what it is: needs you, needed you long ago, recent, or a quiet gray for the rest. With no color to
 // show that, a card that needs you has a bold bracket, and a recent one a · on its first line, in the space before its name. A screen under
 // 20 columns wide has no gutter.
 func cardGutter(x Session, o viewOpts, first, last bool) string {
@@ -286,7 +286,7 @@ func cardGutter(x Session, o viewOpts, first, last bool) string {
 		return ""
 	}
 	g, th := cardMarks, o.Theme
-	bare := th.Plain || th.Mono || o.NoColour
+	bare := th.Plain || th.Mono || o.NoColor
 	style, gap := th.Quiet, " "
 	switch cardKind(x) {
 	case markNeed:
@@ -311,8 +311,8 @@ func cardGutter(x Session, o viewOpts, first, last bool) string {
 	return style.Render(g.mark(first, last)) + sel + gap
 }
 
-// stateCell is the state of a session, padded to w columns. The state of one that needs you is bold in the colour of its bar, that of a
-// recent one is in its colour, and that of a snoozed one in the snooze colour.
+// stateCell is the state of a session, padded to w columns. The state of one that needs you is bold in the color of its bar, that of a
+// recent one is in its color, and that of a snoozed one in the snooze color.
 func stateCell(x Session, w int, o viewOpts) string {
 	text := stateText(x)
 	pad := strings.Repeat(" ", max(w-ansi.StringWidth(text), 0))
@@ -348,10 +348,10 @@ func roomLimit(room cardRoom, setting int) int {
 	return room.items
 }
 
-// recentMark puts a · in the gutter of a recently active session when there is no colour to show it (the mono theme, NO_COLOR): bold alone
+// recentMark puts a · in the gutter of a recently active session when there is no color to show it (the mono theme, NO_COLOR): bold alone
 // is easy to miss. A session that needs you has its own mark, and the selected one its arrow.
 func recentMark(lines []string, x Session, o viewOpts) []string {
-	if !(o.NoColour || o.Theme.Mono) || !x.Highlight || !x.Running || x.NeedsInput || o.Width < 20 || len(lines) == 0 || !strings.HasPrefix(lines[0], "  ") {
+	if !(o.NoColor || o.Theme.Mono) || !x.Highlight || !x.Running || x.NeedsInput || o.Width < 20 || len(lines) == 0 || !strings.HasPrefix(lines[0], "  ") {
 		return lines
 	}
 	out := append([]string(nil), lines...)

@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ansi2png as a
 
 CW, CH, FS, PAD, BAR, GAP = a.CW, a.CH, a.FS, 14, 30, 22
-DOTS = [(255, 95, 87), (254, 188, 46), (40, 200, 64)] # the window's dots are small, and still have to keep their colours
+DOTS = [(255, 95, 87), (254, 188, 46), (40, 200, 64)] # the window's dots are small, and still have to keep their colors
 FONT = "Menlo, DejaVu Sans Mono, monospace"
 
 def window(parts, x0, y0, lines, label, dfg, dbg, m, page):
@@ -116,7 +116,7 @@ def read_png(path):
     return w, h, rows
 
 def palette(counts, n):
-    """Median cut: n colours that stand for the colours of the picture, weighted by how many pixels have them."""
+    """Median cut: n colors that stand for the colors of the picture, weighted by how many pixels have them."""
     boxes = [list(counts.items())]
     while len(boxes) < n:
         boxes.sort(key=lambda b: -sum(c for _, c in b) * (len(b) > 1))
@@ -130,14 +130,14 @@ def palette(counts, n):
         boxes += [box[:cut], box[cut:]]
     return [tuple(round(sum(col[k] * c for col, c in b) / sum(c for _, c in b)) for k in range(3)) for b in boxes]
 
-def shrink(path, colours=96):
-    """Rewrites a PNG as a palette PNG with filtered rows: a picture of text is flat colour, and this is a fraction of the size."""
+def shrink(path, colors=96):
+    """Rewrites a PNG as a palette PNG with filtered rows: a picture of text is flat color, and this is a fraction of the size."""
     w, h, rows = read_png(path)
     counts = Counter(px for r in rows for px in r)
-    # the colours that carry many pixels (background, text, row colours, the dots of the window) are kept exactly; the antialiasing blends share the rest
-    exact = [c for c in DOTS if c in counts] + [c for c, n in counts.most_common(colours // 2) if n >= 150 and c not in DOTS]
+    # the colors that carry many pixels (background, text, row colors, the dots of the window) are kept exactly; the antialiasing blends share the rest
+    exact = [c for c in DOTS if c in counts] + [c for c, n in counts.most_common(colors // 2) if n >= 150 and c not in DOTS]
     rest = Counter({c: n for c, n in counts.items() if c not in exact})
-    pal = exact + (palette(rest, max(colours - len(exact), 1)) if rest else [])
+    pal = exact + (palette(rest, max(colors - len(exact), 1)) if rest else [])
     near = {}
     def idx(px):
         if px not in near: near[px] = min(range(len(pal)), key=lambda i: sum((a - b) ** 2 for a, b in zip(pal[i], px)))

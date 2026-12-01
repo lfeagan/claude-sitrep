@@ -95,7 +95,7 @@ func cmdRestore(e Env, args []string) error {
 	if !plan.Any() {
 		switch {
 		case withConf && len(plan.Conf) == 0 && len(plan.Queues) == 0 && len(plan.Aliases) == 0 && plan.Log == nil:
-			fmt.Fprintln(e.Stdout, "the archive holds no queues or names, and no theme or colours that differ from yours")
+			fmt.Fprintln(e.Stdout, "the archive holds no queues or names, and no theme or colors that differ from yours")
 		case len(plan.Queues) == 0 && len(plan.Aliases) == 0 && plan.Log == nil:
 			fmt.Fprintln(e.Stdout, "the archive holds no queues or names to restore")
 		default:

@@ -347,5 +347,5 @@ func Write(path string, d Doc, original []byte) error {
 // Ours reports whether a command is a sitrep status line: it ends in the tag.
 func Ours(command string) bool { return strings.HasSuffix(command, Tag) }
 
-// Tag ends the status line command sitrep writes. It is how any clone's wrapper is recognised as ours (invariant 6).
+// Tag ends the status line command sitrep writes. It is how any clone's wrapper is recognized as ours (invariant 6).
 const Tag = "# claude-sitrep"

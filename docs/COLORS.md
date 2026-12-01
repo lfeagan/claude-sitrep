@@ -1,10 +1,10 @@
-# The colour tool
+# The color tool
 
 Design note. Built as described, except that the preview starts on the Table tab and `tab` moves it to the Wall and the Cards.
 
 ## What it is
 
-`sitrep colors` is a full-screen tool for choosing the dashboard's colours. It draws a preview of every place a colour is used, and a list of the settings with an editor for each. A change shows in the preview at once. `w` writes the result to `sitrep.conf`, and a running `sitrep dash` shows it at its next refresh.
+`sitrep colors` is a full-screen tool for choosing the dashboard's colors. It draws a preview of every place a color is used, and a list of the settings with an editor for each. A change shows in the preview at once. `w` writes the result to `sitrep.conf`, and a running `sitrep dash` shows it at its next refresh.
 
 It is one Bubble Tea model (`internal/tui/colors.go`). The preview is made by building the `SITREP_COLORS` string the tool would write and passing it, with the theme name, to the dashboard's own `themeFor` and `render`, so there is one path and the preview cannot drift from the dashboard. The preview data is the made-up `--demo` sessions. The command needs no sessions and no install.
 
@@ -13,7 +13,7 @@ The `C` key of `sitrep dash` opens the same model over the dashboard's own sessi
 ## The screen
 
 ```
- Colours        theme: rainbow   preview: dark terminal  (t: light)
+ Colors        theme: rainbow   preview: dark terminal  (t: light)
 ──────────────────────────────────────────────────────────────────
  the Cards, Table and Wall as they draw, with a row for each of:
  needs you, faded, recent activity, snoozed, working, ended; the
@@ -30,19 +30,19 @@ The `C` key of `sitrep dash` opens the same model over the dashboard's own sessi
 ```
 
 - The preview is drawn for one kind of terminal at a time, `dark` or `light`. `t` switches. It starts on what the terminal says it is (the dashboard's `BackgroundColorMsg`), and on `dark` until the terminal answers.
-- A `*` marks a change that is not written yet, and `set` marks a colour that the file holds; a colour with no mark is the theme's own. A colour is set as explicit state: a colour is set when it is in the file (or edited here), even when its value equals the theme's own. That matters, since any name in `SITREP_COLORS` also switches on the chosen text colour for the `hot` and `attn` backgrounds (`custom[name]` in `themeFor`), so `hot=238` is not the same as no `hot`. `r` clears one setting back to the theme's own, and that is the only way an entry leaves the line.
-- Values are shown for the terminal kind on screen. A colour has a light and a dark value. Editing one side writes `light/dark`, with the other side being the value it has now. When the two sides end up equal, one value is written.
-- Under the `mono` theme the colour rows are greyed with the line `mono has no colours; pick another theme`, because `themeFor` ignores `SITREP_COLORS` there. Under `NO_COLOR` the tool starts with `NO_COLOR is set: the preview shows no colour`, and the editing still works.
+- A `*` marks a change that is not written yet, and `set` marks a color that the file holds; a color with no mark is the theme's own. A color is set as explicit state: a color is set when it is in the file (or edited here), even when its value equals the theme's own. That matters, since any name in `SITREP_COLORS` also switches on the chosen text color for the `hot` and `attn` backgrounds (`custom[name]` in `themeFor`), so `hot=238` is not the same as no `hot`. `r` clears one setting back to the theme's own, and that is the only way an entry leaves the line.
+- Values are shown for the terminal kind on screen. A color has a light and a dark value. Editing one side writes `light/dark`, with the other side being the value it has now. When the two sides end up equal, one value is written.
+- Under the `mono` theme the color rows are grayed with the line `mono has no colors; pick another theme`, because `themeFor` ignores `SITREP_COLORS` there. Under `NO_COLOR` the tool starts with `NO_COLOR is set: the preview shows no color`, and the editing still works.
 - When `SITREP_THEME` or `SITREP_COLORS` is set in the environment, the tool starts with a warning that the environment beats the file (`conf.Get` reads it first), so what it writes will not show until the variable is unset. The tool starts from the values the file holds (`FromFile`), never from the environment's, so it never writes the shell's values into the file.
 - On a short screen the preview gives way first: the preview starts on the Table tab, which shows every kind of row in the fewest lines (`tab` switches it to the Wall and the Cards), and it takes what the list and the footer leave. Below 16 rows the tool says the screen is too small.
 
 ## The editor
 
-`enter` on a colour opens a one-line field under the list. It takes `#rrggbb` or a terminal colour number from 0 to 255 (the two forms `parseColors` reads), with `ctrl+u` and `ctrl+w` as in the other prompts. The candidate shows in the preview while it is typed, and an entry that is not a colour is shown as it is and refused at `enter`. `up` and `down` step a number by one, so a colour can be found by walking. The footer shows the lightness, chroma and hue of the colour in the field (`L 65  C 0.04  h 210`); the first hue turn of a grey gives it only a little chroma, so it stays calm. For a colour in hex, `h`/`l` turn the hue, `j`/`k` change the lightness and `H`/`L` the chroma, in the OKLCH model (`internal/tui/oklch.go`): turning the hue keeps the lightness, which HSL does not. A chroma the screen cannot show is kept in the field's state and cut only when drawn, so turning the hue round and back returns the colour. The candidate shows in the preview while the field is open. `enter` accepts and `esc` cancels.
+`enter` on a color opens a one-line field under the list. It takes `#rrggbb` or a terminal color number from 0 to 255 (the two forms `parseColors` reads), with `ctrl+u` and `ctrl+w` as in the other prompts. The candidate shows in the preview while it is typed, and an entry that is not a color is shown as it is and refused at `enter`. `up` and `down` step a number by one, so a color can be found by walking. The footer shows the lightness, chroma and hue of the color in the field (`L 65  C 0.04  h 210`); the first hue turn of a gray gives it only a little chroma, so it stays calm. For a color in hex, `h`/`l` turn the hue, `j`/`k` change the lightness and `H`/`L` the chroma, in the OKLCH model (`internal/tui/oklch.go`): turning the hue keeps the lightness, which HSL does not. A chroma the screen cannot show is kept in the field's state and cut only when drawn, so turning the hue round and back returns the color. The candidate shows in the preview while the field is open. `enter` accepts and `esc` cancels.
 
-`enter` on the theme row opens a gallery of the themes (`ThemeNames`), one line each in its own colours: the bar, recent activity, a session that needs you, a snoozed one, dim text and an error. `j`/`k` move, `enter` chooses, `t` switches between a dark and a light terminal, `esc` goes back. `h` and `l` on the theme row still step through the themes without it. Choosing a theme keeps the user's colours as overrides on top of it.
+`enter` on the theme row opens a gallery of the themes (`ThemeNames`), one line each in its own colors: the bar, recent activity, a session that needs you, a snoozed one, dim text and an error. `j`/`k` move, `enter` chooses, `t` switches between a dark and a light terminal, `esc` goes back. `h` and `l` on the theme row still step through the themes without it. Choosing a theme keeps the user's colors as overrides on top of it.
 
-Not in the first version: a grid of the 256 colours (stepping in OKLCH took its place), contrast ratios, a copy between the light and dark side, and a reset-all key.
+Not in the first version: a grid of the 256 colors (stepping in OKLCH took its place), contrast ratios, a copy between the light and dark side, and a reset-all key.
 
 ## What it writes
 
@@ -75,7 +75,7 @@ A value is checked as `Conf.Colors()` and `Conf.Theme()` check it (the allowed c
 - `internal/conf`: `Put(changes map[string]*string, ...)` replaces, adds or removes named lines by the rules above, and `writeThrough` is the link-following writer that the other four writers use. Tests: a link, a dangling link, a read-only folder, a missing file, the examples block, CRLF, a name twice, a quoted or `export`ed line, a commented example, a value that is too long or has a bad character, a file changed between read and write, a file of 64 KB and more. A test breaks each guard (the changed-file check, the link resolution, the first-line rule) to see it fail.
 - `internal/tui/colors.go`: the model, the editor and the preview, with golden screens at three sizes and tests for the keys.
 - `internal/cli/cli_colors.go`: `sitrep colors [--light|--dark] [--read-only]`. `internal/cli/demo.go`'s snapshot is shared with `dash --demo`.
-- `AGENTS.md`: invariant 2 allows a temporary file next to the resolved file for `sitrep.conf` and `settings.json`. A new invariant says that the colour tool changes two named lines of `sitrep.conf` and nothing else, and recurses over nothing.
+- `AGENTS.md`: invariant 2 allows a temporary file next to the resolved file for `sitrep.conf` and `settings.json`. A new invariant says that the color tool changes two named lines of `sitrep.conf` and nothing else, and recurses over nothing.
 - `docs/SETTINGS.md`, `docs/DASHBOARD.md`, `README.md`, `sitrep help colors`, the completion.
 
 ## Live reload
@@ -89,12 +89,13 @@ Every snapshot builds a fresh `Conf` and reads `sitrep.conf` again, and the dash
 ## Risks
 
 - Writing to a user's dotfile is new. The question, the backup, the write through a link, the compare-before-rename and the read-back check guard it.
-- A colour the terminal cannot show is the user's to see in the preview, which is drawn by the dashboard's own code.
+- A color the terminal cannot show is the user's to see in the preview, which is drawn by the dashboard's own code.
 
-## Reviewing a theme by eye, and for colour blindness
+<a id="reviewing-a-theme-by-eye-and-for-colour-blindness"></a>
+## Reviewing a theme by eye, and for color blindness
 
-`go test ./internal/tui -run TestWriteThemeShots` writes the Table and Wall frames of each theme, with their colour codes, to the folder in `SITREP_SHOTS_DIR` (`SITREP_SHOTS_THEMES=winter,fall` picks themes, and `SITREP_SHOTS_COLORS='attn=#ffb8dc/#6a2a58'` tries a palette on top of a theme without editing it). `python3 docs/theme-shots/ansi2png.py <ans folder> <png folder>` turns them into sheets, one per theme and kind of terminal, that stack the frames as seen with normal sight and then with protanopia, deuteranopia and tritanopia (Machado 2009, full severity). It needs Python 3 and `rsvg-convert`. `CVD_ONLY=normal` makes the normal view only. The sheets are what a reviewer looks at.
+`go test ./internal/tui -run TestWriteThemeShots` writes the Table and Wall frames of each theme, with their color codes, to the folder in `SITREP_SHOTS_DIR` (`SITREP_SHOTS_THEMES=winter,fall` picks themes, and `SITREP_SHOTS_COLORS='attn=#ffb8dc/#6a2a58'` tries a palette on top of a theme without editing it). `python3 docs/theme-shots/ansi2png.py <ans folder> <png folder>` turns them into sheets, one per theme and kind of terminal, that stack the frames as seen with normal sight and then with protanopia, deuteranopia and tritanopia (Machado 2009, full severity). It needs Python 3 and `rsvg-convert`. `CVD_ONLY=normal` makes the normal view only. The sheets are what a reviewer looks at.
 
-The rule that came out of the first review: what needs you must differ from recent activity in lightness, not in hue alone, because red-green and blue-yellow colour blindness take the hue away. On a dark terminal the needs-you background is at least 1.6 times as light as the recent-activity one, and on a light terminal at most 0.8 times (`TestNeedsYouDiffersFromRecentActivityInLightness`, for every theme but `mono`; the default theme's dark recent-activity colour is the documented `238`, so its needs-you colour is lighter than that). Still open: in some themes the error block and the accent bar turn the same yellowish colour under red-green colour blindness; the text in them still tells them apart.
+The rule that came out of the first review: what needs you must differ from recent activity in lightness, not in hue alone, because red-green and blue-yellow color blindness take the hue away. On a dark terminal the needs-you background is at least 1.6 times as light as the recent-activity one, and on a light terminal at most 0.8 times (`TestNeedsYouDiffersFromRecentActivityInLightness`, for every theme but `mono`; the default theme's dark recent-activity color is the documented `238`, so its needs-you color is lighter than that). Still open: in some themes the error block and the accent bar turn the same yellowish color under red-green color blindness; the text in them still tells them apart.
 
 `make screenshots` redraws the pictures of the README (`docs/img`) from the made-up demo sessions: `TestWriteReadmeShots` in `internal/cli` writes the frames (`SITREP_README_DIR`), and `docs/theme-shots/readme_shots.py` draws them in windows and rewrites each as a palette PNG, which is a fraction of the size. Regenerate them only when the look changes, since every new version of a picture stays in the history.

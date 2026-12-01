@@ -16,10 +16,10 @@ type Change struct {
 	Value *string
 }
 
-// Editable are the settings Edit may change: the two that the colour tool owns.
+// Editable are the settings Edit may change: the two that the color tool owns.
 var Editable = []string{"SITREP_THEME", "SITREP_COLORS"}
 
-// ReadBody is the whole of sitrep.conf, as the colour tool edits it: a link is followed, a missing file is empty, and a file over 64 KB is
+// ReadBody is the whole of sitrep.conf, as the color tool edits it: a link is followed, a missing file is empty, and a file over 64 KB is
 // refused.
 func (c Conf) ReadBody() (string, error) { return c.readAll() }
 
@@ -88,7 +88,7 @@ func check(ch Change, names []string) error {
 	case ch.Name == "SITREP_THEME" && !ValidTheme(*ch.Value):
 		return fmt.Errorf("%q is not a theme name", *ch.Value)
 	case ch.Name == "SITREP_COLORS" && !ValidColors(*ch.Value):
-		return errors.New("the colours are too long, or have a character the dashboard does not read")
+		return errors.New("the colors are too long, or have a character the dashboard does not read")
 	}
 	return nil
 }
@@ -104,7 +104,7 @@ func endingOf(l string) string {
 	return ""
 }
 
-// line is the setting as a line; a theme name is bare letters, and the colours are quoted for their spaces and commas. Any other value is
+// line is the setting as a line; a theme name is bare letters, and the colors are quoted for their spaces and commas. Any other value is
 // bare when it holds only letters, digits and ._,-:@ , and quoted otherwise, so that no shell would act on it.
 func line(ch Change, eol string) string {
 	v := *ch.Value

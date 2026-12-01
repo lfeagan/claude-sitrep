@@ -44,7 +44,7 @@ func (m *model) say(text string) {
 	m.msg, m.msgAt, m.msgErr, m.msgUntilKey = text, m.now(), false, false
 }
 
-// sayErr is say for an action that was refused or failed: the status bar draws it in the error colour.
+// sayErr is say for an action that was refused or failed: the status bar draws it in the error color.
 func (m *model) sayErr(text string) {
 	m.say(text)
 	m.msgErr = true
@@ -111,13 +111,13 @@ type model struct {
 	helpAt      int    // the first line of the key list that is shown
 	pending     string // the first key of a two-key command that waits for its second: g (gg, the first row) or d (dd, remove an item)
 	isDark      bool
-	noColour    bool // the terminal shows no colour (NO_COLOR, or a terminal that has none): marks carry what colour would
+	noColor     bool // the terminal shows no color (NO_COLOR, or a terminal that has none): marks carry what color would
 	now         func() time.Time
 	wallSize    int // the tile size of the Wall tab, once s has chosen one
 	wallSet     bool
 	demo        bool           // the sessions are made up
 	colorsOpts  *ColorsOptions // what C opens, or nil
-	colors      *colorsModel   // the colour tool, while it is open over the dashboard
+	colors      *colorsModel   // the color tool, while it is open over the dashboard
 	mouse       bool           // clicks select a row or open a tab, and a double click jumps
 	clickID     string         // the session of the last click, and when it came,
 	clickAt     time.Time      // for the double click
@@ -582,7 +582,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.BackgroundColorMsg:
 		m.isDark = msg.IsDark()
 	case tea.ColorProfileMsg:
-		m.noColour = msg.Profile <= colorprofile.Ascii
+		m.noColor = msg.Profile <= colorprofile.Ascii
 	case snapMsg:
 		m.fetching = false
 		if m.refetch { // this fetch began before a change finished, so it may show the old queue
@@ -903,7 +903,7 @@ func (m model) View() tea.View {
 		if status == "" && (m.filtering || m.filter != "") {
 			status = m.filterStatus()
 		}
-		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, CardsSize: m.cardSize, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, NoHints: m.noHints, NoData: !m.haveSnap, StaleSecs: m.staleSecs(), Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
+		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, CardsSize: m.cardSize, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColor: m.noColor, NoHints: m.noHints, NoData: !m.haveSnap, StaleSecs: m.staleSecs(), Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
 	}
 	if m.colors != nil {
 		body = m.colors.body()

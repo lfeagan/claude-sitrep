@@ -927,7 +927,7 @@ func TestWithConfSaysWhyWhenThereIsNothingToSet(t *testing.T) {
 	}
 	ents, _ := os.ReadDir(dest)
 	arch := filepath.Join(dest, ents[0].Name())
-	if code, out, _ := run(t, t.TempDir(), "restore", "-y", "--with-conf", arch); code != 0 || !strings.Contains(out, "no theme or colours that differ") {
+	if code, out, _ := run(t, t.TempDir(), "restore", "-y", "--with-conf", arch); code != 0 || !strings.Contains(out, "no theme or colors that differ") {
 		t.Errorf("%d %q", code, out)
 	}
 }

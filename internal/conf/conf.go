@@ -67,10 +67,10 @@ func (c Conf) HighlightSeconds() int {
 	return c.number("SITREP_HIGHLIGHT_SECONDS", DefaultHighlightSeconds)
 }
 
-// DefaultAttnFade is how many seconds a session that needs the user keeps the needs-you colour.
+// DefaultAttnFade is how many seconds a session that needs the user keeps the needs-you color.
 const DefaultAttnFade = 600
 
-// AttnFade is how long a session that needs the user keeps the needs-you colour (SITREP_ATTN_FADE), in seconds; 0 never fades.
+// AttnFade is how long a session that needs the user keeps the needs-you color (SITREP_ATTN_FADE), in seconds; 0 never fades.
 func (c Conf) AttnFade() int { return c.number("SITREP_ATTN_FADE", DefaultAttnFade) }
 
 // HighlightSGR is the terminal style of the highlight. Only digits and semicolons are accepted, because the value reaches the terminal.
@@ -247,7 +247,7 @@ func (c Conf) TUIInterval() time.Duration {
 // MaxColors is the longest SITREP_COLORS the dashboard is given.
 const MaxColors = 300
 
-// Theme is the name of the dashboard's colour theme (SITREP_THEME): lowercase letters and hyphens, or "" for the default. What it names is
+// Theme is the name of the dashboard's color theme (SITREP_THEME): lowercase letters and hyphens, or "" for the default. What it names is
 // the dashboard's to know; a name it does not have gives the default theme.
 func (c Conf) Theme() string {
 	v := strings.ToLower(c.Get("SITREP_THEME"))
@@ -270,7 +270,7 @@ func ValidTheme(v string) bool {
 	return true
 }
 
-// ValidColors says whether the dashboard would be given v as the colour overrides: at most MaxColors characters of those a list is made of.
+// ValidColors says whether the dashboard would be given v as the color overrides: at most MaxColors characters of those a list is made of.
 func ValidColors(v string) bool {
 	if len(v) > MaxColors {
 		return false
@@ -283,7 +283,7 @@ func ValidColors(v string) bool {
 	return true
 }
 
-// Colors is the dashboard's colour overrides (SITREP_COLORS), such as "accent=#ff8800,attn=#400020". Only the characters such a list is made
+// Colors is the dashboard's color overrides (SITREP_COLORS), such as "accent=#ff8800,attn=#400020". Only the characters such a list is made
 // of are accepted, and the dashboard reads the entries itself, ignoring each one it cannot use.
 func (c Conf) Colors() string {
 	v := c.Get("SITREP_COLORS")

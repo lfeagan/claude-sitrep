@@ -16,7 +16,7 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 )
 
-// ColorsFile is the file the colour tool reads and writes, which is sitrep.conf.
+// ColorsFile is the file the color tool reads and writes, which is sitrep.conf.
 type ColorsFile interface {
 	Path() string                     // the file a write goes to, with a link followed
 	Values() (theme, colors string)   // what the file holds, whatever the environment says
@@ -25,7 +25,7 @@ type ColorsFile interface {
 	Backup(body string) (string, error)
 }
 
-// ColorsOptions are the colour tool's inputs.
+// ColorsOptions are the color tool's inputs.
 type ColorsOptions struct {
 	Sessions snapshot.Snapshot // what the preview shows
 	File     ColorsFile
@@ -36,20 +36,20 @@ type ColorsOptions struct {
 
 const minColorsHeight = 18
 
-// colorRows are the rows of the list: the theme, then each colour.
+// colorRows are the rows of the list: the theme, then each color.
 var colorRows = append([]string{"theme"}, colorNames...)
 
 type colorEdit struct {
 	name string
 	text string
-	lch  oklch  // where the steps have taken the colour, which may be more than the screen can show
+	lch  oklch  // where the steps have taken the color, which may be more than the screen can show
 	from string // the text lch was made for: when the text is not this, it was typed, and lch is made again
 	// fresh is true while the text is the one the field opened with, which a typed # or digit replaces; h, j, k and l are steps, so
-	// without this a typed colour would need ctrl+u first.
+	// without this a typed color would need ctrl+u first.
 	fresh bool
 }
 
-// colorGallery is the list of themes, each drawn in its own colours.
+// colorGallery is the list of themes, each drawn in its own colors.
 type colorGallery struct{ sel int }
 
 type colorAsk struct {
@@ -64,7 +64,7 @@ type colorsModel struct {
 	opts          ColorsOptions
 	snap          Snapshot
 	theme         string
-	set           map[string][2]string // the colours the user has set: light, dark
+	set           map[string][2]string // the colors the user has set: light, dark
 	dark          bool
 	sel           int
 	edit          *colorEdit
@@ -77,7 +77,7 @@ type colorsModel struct {
 	lastBackup    string
 	savedTheme    string
 	savedColors   string
-	saved         map[string][2]string // the colours the file holds, as of the last write
+	saved         map[string][2]string // the colors the file holds, as of the last write
 	embedded      bool                 // opened from the dashboard: q returns to it instead of quitting
 	done          bool
 	exit          bool // the question of an unwritten change is about leaving the whole program (x), not only the tool (esc)
@@ -103,7 +103,7 @@ func newColorsModelOn(opts ColorsOptions, snap Snapshot) colorsModel {
 	return m
 }
 
-// value is the colour a row has: the one the user set, or the theme's own.
+// value is the color a row has: the one the user set, or the theme's own.
 func (m colorsModel) value(name string) [2]string {
 	if v, ok := m.set[name]; ok {
 		return v
@@ -138,7 +138,7 @@ func (m colorsModel) side() int {
 	return 0
 }
 
-// colorsString is SITREP_COLORS as the file would hold it: the colours that are set, one value when both kinds of terminal share it.
+// colorsString is SITREP_COLORS as the file would hold it: the colors that are set, one value when both kinds of terminal share it.
 func (m colorsModel) colorsString() string { return colorsOf(m.set) }
 
 func colorsOf(set map[string][2]string) string {
@@ -179,7 +179,7 @@ func (m colorsModel) changes() []conf.Change {
 	return out
 }
 
-// previewTheme is the theme as it would be, with the colour being edited at the value in the field.
+// previewTheme is the theme as it would be, with the color being edited at the value in the field.
 func (m colorsModel) previewTheme() Theme {
 	set := m.set
 	if m.edit != nil {
@@ -290,7 +290,7 @@ func (m *colorsModel) cycleTheme(d int) {
 	m.theme = ThemeNames[(i+d+len(ThemeNames))%len(ThemeNames)]
 }
 
-// open starts editing the selected colour, or opens the list of themes.
+// open starts editing the selected color, or opens the list of themes.
 func (m colorsModel) open() (tea.Model, tea.Cmd) {
 	if m.sel == 0 {
 		g := colorGallery{}
@@ -350,7 +350,7 @@ func (m colorsModel) editKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "enter":
 		c := normColor(e.text)
 		if c == "" {
-			m.msg = i18n.T("colors.msg.notcolour")
+			m.msg = i18n.T("colors.msg.notcolor")
 			return m, nil
 		}
 		v := m.value(e.name)
@@ -360,7 +360,7 @@ func (m colorsModel) editKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.edit = nil
 		return m, nil
 	case "up", "down":
-		if n, ok := colorNumber(e.text); ok { // a terminal colour number: walk the 256
+		if n, ok := colorNumber(e.text); ok { // a terminal color number: walk the 256
 			d := 1
 			if k == "up" {
 				d = -1
@@ -408,7 +408,7 @@ func (m colorsModel) editKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// step moves the colour in the field, when the field holds one.
+// step moves the color in the field, when the field holds one.
 func (e *colorEdit) step(hue, light, chroma int) {
 	c := normColor(e.text)
 	if c == "" {
@@ -422,7 +422,7 @@ func (e *colorEdit) step(hue, light, chroma int) {
 	e.from = e.text
 }
 
-// numbers are the lightness, chroma and hue of the colour in the field, which the keys change, as the screen shows it.
+// numbers are the lightness, chroma and hue of the color in the field, which the keys change, as the screen shows it.
 func (e colorEdit) numbers() string {
 	c := normColor(e.text)
 	if c == "" {
@@ -611,7 +611,7 @@ func (m colorsModel) body() string {
 	return strings.Join(out, "\n")
 }
 
-// galleryBody is every theme in its own colours, one to a line: the bar, recent activity, a session that needs you, a snoozed one, dim
+// galleryBody is every theme in its own colors, one to a line: the bar, recent activity, a session that needs you, a snoozed one, dim
 // text and an error, as the dashboard draws them.
 func (m colorsModel) galleryBody(w, h int, kind string) string {
 	out := []string{lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(i18n.T("colors.gallery.head", "kind", kind), w, "…"))}
@@ -669,7 +669,7 @@ func (m colorsModel) list(w int) []string {
 	return out
 }
 
-// mark says how a colour stands against the file: * for a change not written yet, "set" for a colour the file holds, nothing for the theme's own.
+// mark says how a color stands against the file: * for a change not written yet, "set" for a color the file holds, nothing for the theme's own.
 func (m colorsModel) mark(name string) string {
 	v, set := m.set[name]
 	was, saved := m.saved[name]
@@ -753,7 +753,7 @@ func wrapAfterCommas(prefix, text string, w int) []string {
 	return append(out, line)
 }
 
-// colorsOpen opens the colour tool over the dashboard, on the sessions it shows.
+// colorsOpen opens the color tool over the dashboard, on the sessions it shows.
 func (m model) colorsOpen() (tea.Model, tea.Cmd) {
 	if m.colorsOpts == nil {
 		m.say(i18n.T("colors.msg.not_offered"))
@@ -769,8 +769,8 @@ func (m model) colorsOpen() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// colorsUpdate gives the keys to the colour tool while it is open, and the size and background to both. It reports whether the dashboard
-// has nothing more to do with the message. When the tool ends, the dashboard fetches again, so a colour that was written shows at once.
+// colorsUpdate gives the keys to the color tool while it is open, and the size and background to both. It reports whether the dashboard
+// has nothing more to do with the message. When the tool ends, the dashboard fetches again, so a color that was written shows at once.
 func (m model) colorsUpdate(msg tea.Msg) (tea.Model, tea.Cmd, bool) {
 	switch msg := msg.(type) {
 	case tea.KeyPressMsg:

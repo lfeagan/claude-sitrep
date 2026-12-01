@@ -2,7 +2,7 @@
 
 Status: built (`sitrep config`, with completion). The piece after it, a `:set` line in the dashboard, is not planned.
 
-A setting of `sitrep.conf` is changed today by editing the file by hand. The file is easy to read, and `setup` leaves a block of commented examples in it, so this is not a hard job. What is missing is a way to see the whole list with the value each setting has now and where that value comes from, a check of the value before it is written, and completion of the names and the values. The colour tool does this for two settings and shows why it is worth doing: the file is checked, the old and the new line are shown, and nothing else in the file changes.
+A setting of `sitrep.conf` is changed today by editing the file by hand. The file is easy to read, and `setup` leaves a block of commented examples in it, so this is not a hard job. What is missing is a way to see the whole list with the value each setting has now and where that value comes from, a check of the value before it is written, and completion of the names and the values. The color tool does this for two settings and shows why it is worth doing: the file is checked, the old and the new line are shown, and nothing else in the file changes.
 
 ## The command
 
@@ -52,7 +52,7 @@ The getters keep their own tolerant reading, since a hook must never fail. Four 
 
 What is not in the table:
 
-1. `SITREP_THEME` and `SITREP_COLORS` are the colour tool's. `config get` shows them, and `config set` of either says to use `sitrep colors`, which shows the colours before it writes.
+1. `SITREP_THEME` and `SITREP_COLORS` are the color tool's. `config get` shows them, and `config set` of either says to use `sitrep colors`, which shows the colors before it writes.
 2. `SITREP_HUD_CMD` is `setup`'s: it holds a command, and `config` never writes a command or a path (invariant 9).
 3. `SITREP_STATE_DIR` is in the environment only, since the file is inside the folder it would name.
 4. The names that only the build, the screenshots and the tests read: `SITREP_SHOTS_*`, `SITREP_README_DIR`, `SITREP_OLD`, `SITREP_SUMMARIZING`, `SITREP_RENDERING` and `SITREP_SUMMARIZE_TIMEOUT`.
@@ -65,13 +65,13 @@ What is not in the table:
 
 ## Safety (invariant 9, widened on purpose)
 
-Invariant 9 says that the colour tool changes two lines and nothing else. It becomes: the colour tool changes two lines, and `sitrep config` changes one line of a name in `conf.Settings` per call, and both write the same way.
+Invariant 9 says that the color tool changes two lines and nothing else. It becomes: the color tool changes two lines, and `sitrep config` changes one line of a name in `conf.Settings` per call, and both write the same way.
 
-1. `Edit` and `OtherLines` take the list of names that this write may change, where today both read the shared list `Editable`. The colour tool passes its two names (`conf.Editable` stays the colour pair, and the restore check in `internal/backup/plan.go` keeps using it, so that a restore is no less strict), and `config` passes one. `check` asks the table for a config name, and for a colour name as it does now. Without this, a change of `Editable` would make the colour tool refuse its own writes, and `OtherLines` would not protect the lines around the one that `config` changed.
-2. `config` reads the file once (`ReadBody`), makes the new text with `Edit`, checks with `OtherLines` that every other line is the same, saves the bytes it read (`sitrep.conf.bak.<time>`, owner-only, never over an earlier one), and writes only over the bytes it read (`settings.ErrChanged` otherwise). A link is written through, as for the colours.
-3. The colour tool shows the old and the new line and asks. `config set` does not ask: the person typed the exact change, and the answer shows the old and the new value. `--dry-run` shows the answer and writes nothing, for a script that wants to look first.
+1. `Edit` and `OtherLines` take the list of names that this write may change, where today both read the shared list `Editable`. The color tool passes its two names (`conf.Editable` stays the color pair, and the restore check in `internal/backup/plan.go` keeps using it, so that a restore is no less strict), and `config` passes one. `check` asks the table for a config name, and for a color name as it does now. Without this, a change of `Editable` would make the color tool refuse its own writes, and `OtherLines` would not protect the lines around the one that `config` changed.
+2. `config` reads the file once (`ReadBody`), makes the new text with `Edit`, checks with `OtherLines` that every other line is the same, saves the bytes it read (`sitrep.conf.bak.<time>`, owner-only, never over an earlier one), and writes only over the bytes it read (`settings.ErrChanged` otherwise). A link is written through, as for the colors.
+3. The color tool shows the old and the new line and asks. `config set` does not ask: the person typed the exact change, and the answer shows the old and the new value. `--dry-run` shows the answer and writes nothing, for a script that wants to look first.
 4. A `set` to the value that the file has, and an `unset` of a name with no line, change nothing: no write and no backup, and the answer says so (exit 0, so that a script may repeat it).
-5. `ErrChanged` is a check of the bytes before the rename, not a lock, and `sitrep.conf` has no lock (invariant 8 covers the queues). A `set`, a `sitrep colors` and a `setup` that write in the same instant can lose one change. The window is the time between the read and the rename of one small file, and the loss is one line that the user can set again, and the backup holds the bytes of the loser. This is the same for the colour tool today, and this piece does not change it.
+5. `ErrChanged` is a check of the bytes before the rename, not a lock, and `sitrep.conf` has no lock (invariant 8 covers the queues). A `set`, a `sitrep colors` and a `setup` that write in the same instant can lose one change. The window is the time between the read and the rename of one small file, and the loss is one line that the user can set again, and the backup holds the bytes of the loser. This is the same for the color tool today, and this piece does not change it.
 6. The value is written bare when it holds only letters, digits and `._,-:`, and quoted by `conf.Quote` otherwise, and the file reader unquotes it as it does now. Since every value has a kind and a range, nothing that a shell would act on is accepted anyway.
 7. A hook never calls `config`, and a hook still never loads a catalog. No new network use and no new file but the backup.
 
@@ -85,23 +85,23 @@ The help of every setting is in the catalog, as the key `setting.<name without S
 
 ## When a change shows
 
-The status line, the hooks and the commands read `sitrep.conf` on every call, so a change shows at the next one. The dashboard reads its flags once, when it starts (`SITREP_TUI_INTERVAL`, `_READONLY`, `_BELL`, `_HINTS`, `_MOUSE`, and the language), so these need a restart. The values that the snapshot reads at each refresh (`QUEUE_ITEMS`, `HIGHLIGHT_*`, `ATTN_FADE`, `BACKUP_WARN`, the theme and the colours) show in a running dashboard, and building must confirm this before a row says `now`. The row's `Applies` field is what the answer of `set` uses to say so. A dashboard that reloads its flags is a separate piece.
+The status line, the hooks and the commands read `sitrep.conf` on every call, so a change shows at the next one. The dashboard reads its flags once, when it starts (`SITREP_TUI_INTERVAL`, `_READONLY`, `_BELL`, `_HINTS`, `_MOUSE`, and the language), so these need a restart. The values that the snapshot reads at each refresh (`QUEUE_ITEMS`, `HIGHLIGHT_*`, `ATTN_FADE`, `BACKUP_WARN`, the theme and the colors) show in a running dashboard, and building must confirm this before a row says `now`. The row's `Applies` field is what the answer of `set` uses to say so. A dashboard that reloads its flags is a separate piece.
 
 ## The dashboard
 
-Nothing changes in the dashboard. If `:` ever comes back (ROADMAP, "`:` runs a sitrep command"), `:set NAME VALUE` is one of the commands it would run, and it gets the completion from the same table. A settings screen is not planned: most settings are set once, and only a colour has to be seen to be chosen.
+Nothing changes in the dashboard. If `:` ever comes back (ROADMAP, "`:` runs a sitrep command"), `:set NAME VALUE` is one of the commands it would run, and it gets the completion from the same table. A settings screen is not planned: most settings are set once, and only a color has to be seen to be chosen.
 
 ## Tests
 
 1. The four table tests above, and `Check` for every kind: accepted and refused values, the edges of a range, a line break, a value that is too long.
-2. `Edit` with a list of names: a changed line, an added line above the examples block, a commented example kept, a duplicate dropped, `\r\n` kept, a link written through, and the colour tool still working with its own two names.
+2. `Edit` with a list of names: a changed line, an added line above the examples block, a commented example kept, a duplicate dropped, `\r\n` kept, a link written through, and the color tool still working with its own two names.
 3. The command: the list, `get` with and without an environment override and with a line that the reader ignores, `set`, `unset`, a value that is already set, `--dry-run`, a refused value (nothing written, no backup), `THEME` and `HUD_CMD` refused with the right hint, the answer line, `--json`.
 4. Completion: the subcommands, the names, the values of a switch, an enum and a list (with the typed prefix), nothing after the value, and `unset` offering only the names that are in the file.
 
 ## Order of building
 
-0. Before the command: one reader for the switches (`conf.Switch`), built as its own commit. The spelling of colour is a separate item in the queue.
-1. The table and its four tests, with `Edit` and `OtherLines` taking a list of names (the colour tool's tests must stay green).
+0. Before the command: one reader for the switches (`conf.Switch`), built as its own commit. The spelling of color is a separate item in the queue.
+1. The table and its four tests, with `Edit` and `OtherLines` taking a list of names (the color tool's tests must stay green).
 2. The command: `list`, `get`, `set`, `unset`, `--dry-run`, `--json`, help, and the scenario test.
 3. Completion.
 4. `SETTINGS.md`, the README line, invariant 9 in `AGENTS.md`, and the roadmap.

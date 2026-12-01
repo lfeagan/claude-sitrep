@@ -36,7 +36,7 @@ type Addition struct {
 // Options say what a restore may do beyond the merge.
 type Options struct {
 	Replace  bool   // make the queues, and the log, what the archive has, and not only add to them
-	WithConf bool   // set the theme and the colours that the archive has
+	WithConf bool   // set the theme and the colors that the archive has
 	Only     string // restore only the queue of this session of the archive: an id or a prefix of one, its name, or "inbox"; "" for all of them
 }
 
@@ -367,7 +367,7 @@ func planLog(a *Archive) *LogPlan {
 	return lp
 }
 
-// planConf works out which of the two settings that the colour tool owns, the theme and the colours, the archive's sitrep.conf would change.
+// planConf works out which of the two settings that the color tool owns, the theme and the colors, the archive's sitrep.conf would change.
 // Nothing else in the file is read, let alone restored: a line such as SITREP_HUD_CMD is a command that runs.
 func (p *Plan) planConf(st state.Store, a *Archive) error {
 	raw, ok := a.Files["sitrep.conf"]
@@ -546,7 +546,7 @@ func ApplyWith(st state.Store, p Plan, o ApplyOptions) []Outcome {
 	return out
 }
 
-// applyConf changes the theme and the colours in sitrep.conf the way the colour tool does: only those lines, a backup of the file as it was,
+// applyConf changes the theme and the colors in sitrep.conf the way the color tool does: only those lines, a backup of the file as it was,
 // and no write if the file changed since it was read.
 func applyConf(st state.Store, p Plan, o ApplyOptions) Outcome {
 	c := conf.Open(st.Dir)
@@ -559,7 +559,7 @@ func applyConf(st state.Store, p Plan, o ApplyOptions) Outcome {
 		return Outcome{What: "sitrep.conf", Err: err}
 	}
 	if conf.OtherLines(body) != conf.OtherLines(out) {
-		return Outcome{What: "sitrep.conf", Err: errors.New("the change would touch more than the theme and the colours, so it was not made")}
+		return Outcome{What: "sitrep.conf", Err: errors.New("the change would touch more than the theme and the colors, so it was not made")}
 	}
 	if out == body {
 		return Outcome{What: "sitrep.conf: the settings are the same"}

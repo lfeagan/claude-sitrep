@@ -395,7 +395,7 @@ func TestFromFileReadsALineOfAFileWithCRLF(t *testing.T) {
 	os.WriteFile(f, []byte("SITREP_THEME=mono\r\nSITREP_COLORS='dim=7'\r\n"), 0o600)
 	c := Conf{File: f, Getenv: func(string) string { return "" }}
 	if c.Theme() != "mono" || c.Colors() != "dim=7" {
-		t.Errorf("theme %q colours %q", c.Theme(), c.Colors())
+		t.Errorf("theme %q colors %q", c.Theme(), c.Colors())
 	}
 }
 

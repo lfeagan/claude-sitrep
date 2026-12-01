@@ -178,12 +178,12 @@ func noMatch(s Snapshot, o viewOpts) string {
 }
 
 // stateText is the state as drawn: a ● leads the state of a session that needs the user,
-// so it shows in plain text, in screenshots, and for readers who cannot tell the colours apart.
+// so it shows in plain text, in screenshots, and for readers who cannot tell the colors apart.
 func stateText(x Session) string {
 	switch {
 	case x.NeedsInput && x.Running:
 		return "● " + stateLabelText(x)
-	case x.Snoozed && x.Running: // acknowledged: a hollow mark, no colour
+	case x.Snoozed && x.Running: // acknowledged: a hollow mark, no color
 		return "○ " + stateLabelText(x)
 	}
 	return stateLabelText(x)

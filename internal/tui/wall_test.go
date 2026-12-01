@@ -470,7 +470,7 @@ func TestTheWallTilesFollowTheLanguageInUse(t *testing.T) {
 	}
 }
 
-// "more" of the items of a queue counts items (项), and "more" of the sessions counts sessions (个). The colour tool's empty line is a word too.
+// "more" of the items of a queue counts items (项), and "more" of the sessions counts sessions (个). The color tool's empty line is a word too.
 func TestMoreItemsAndNoneFollowTheLanguageInUse(t *testing.T) {
 	defer i18n.Use("en")
 	i18n.Use("zh-Hans")

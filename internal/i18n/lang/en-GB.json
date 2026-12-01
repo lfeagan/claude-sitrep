@@ -1,0 +1,19 @@
+{
+  "help.title.marks": " Marks and colours (default theme)",
+  "help.m.recent.key": "┃ grey",
+  "help.m.recent": "the session changed in the last minute (a · without colour)",
+  "help.m.other.key": "┃ dim grey",
+  "help.k.colors": "choose the colours: a preview, a picker, and a write to sitrep.conf",
+  "colors.too_short": "make the window taller ({rows} rows) to choose colours; esc leaves",
+  "colors.head": " Colours   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch)",
+  "colors.mono": "(mono has no colours)",
+  "colors.msg.mono": "mono has no colours: pick another theme first",
+  "colors.msg.notcolor": "not a colour: use #rrggbb or a number from 0 to 255",
+  "colors.msg.not_offered": "colours: not on offer here; run sitrep colors",
+  "colors.q.slash2": " A side you did not set is the theme's own colour.",
+  "cmd.unpinned": "objective on {label} will be summarised again",
+  "setting.attn_fade": "how long a session that needs you keeps the needs-you colour, in seconds (0 never fades)",
+  "setting.theme": "the dashboard's colour theme",
+  "setting.colors": "single colours of the theme",
+  "setting.tui_readonly": "the dashboard and the colour tool have no key that changes state"
+}

@@ -33,9 +33,9 @@ type viewOpts struct {
 	NoHints       bool        // the user turned the keys off: the bottom row is empty until something happens
 	NoData        bool        // no snapshot has arrived yet, so the counts would be a guess
 	StaleSecs     int         // how old the data on screen is, in seconds, when it is old (0 when it is fresh)
-	Error         bool        // the status text is an error: it is drawn in the error colour
+	Error         bool        // the status text is an error: it is drawn in the error color
 	Demo          bool        // made-up sessions: the status bar says so
-	NoColour      bool        // the terminal shows no colour: a recent session gets a mark in front of it
+	NoColor       bool        // the terminal shows no color: a recent session gets a mark in front of it
 	Hits          *[]string   // when set, filled with the id of the session on each screen row ("" for none), for a mouse click
 	Auto          bool        // no tile size is chosen yet: the Wall picks the one that fits
 	Size          int         // the Wall's tile size (wallStandard, wallRoomy or wallCompact)

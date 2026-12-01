@@ -105,11 +105,11 @@ func helpStep(key string, height int) (int, bool) {
 	return 0, false
 }
 
-// helpLines is the key list: the keys, what the tabs show, and what the colours mean, wrapped and cut to the width.
+// helpLines is the key list: the keys, what the tabs show, and what the colors mean, wrapped and cut to the width.
 func helpLines(width int, readOnly bool) []string { return helpLinesFor(width, readOnly, plainTheme()) }
 
-// helpLinesFor is helpLines with the marks drawn in the colours that the theme gives them, so that the legend shows what the screen shows.
-// The colour names (pink-red, grey) are said only when they are true, in the default theme; another theme says what the mark is for.
+// helpLinesFor is helpLines with the marks drawn in the colors that the theme gives them, so that the legend shows what the screen shows.
+// The color names (pink-red, gray) are said only when they are true, in the default theme; another theme says what the mark is for.
 func helpLinesFor(width int, readOnly bool, th Theme) []string {
 	t := i18n.T
 	// a row is a key (or a word) and what it does, with lines that carry on; the keys stay as they are typed
@@ -131,7 +131,7 @@ func helpLinesFor(width int, readOnly bool, th Theme) []string {
 		}
 		return out
 	}
-	name := func(key string) string { // the colour's name where it is true, else what the mark is for
+	name := func(key string) string { // the color's name where it is true, else what the mark is for
 		if th.Stock {
 			return t(key)
 		}
@@ -164,7 +164,7 @@ func helpLinesFor(width int, readOnly bool, th Theme) []string {
 		{"t, P, U, m", t("help.k.send"), "", true},
 		{"n", t("help.k.name"), "", true},
 		{"z", t("help.k.snooze"), "", true},
-		{"C", t("help.k.colours"), "", false},
+		{"C", t("help.k.colors"), "", false},
 		{"p", t("help.k.prune"), "", true},
 		{"r", t("help.k.refresh"), "", false},
 		{"?", t("help.k.help"), "", false},

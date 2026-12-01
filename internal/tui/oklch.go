@@ -5,9 +5,9 @@ import (
 	"math"
 )
 
-// OKLCH is the colour model the colour tool steps through: lightness, chroma and hue, made so that an equal step looks like an equal step.
+// OKLCH is the color model the color tool steps through: lightness, chroma and hue, made so that an equal step looks like an equal step.
 // Turning the hue keeps the lightness, which HSL does not (a yellow and a blue of the same HSL lightness are far apart to the eye), and the
-// text colour sitrep picks for a background stays right as the hue turns. The matrices are Björn Ottosson's (https://bottosson.github.io/posts/oklab/).
+// text color sitrep picks for a background stays right as the hue turns. The matrices are Björn Ottosson's (https://bottosson.github.io/posts/oklab/).
 
 type oklch struct{ l, c, h float64 } // l 0 to 1, c about 0 to 0.4, h in degrees
 
@@ -42,7 +42,7 @@ func hexToOKLCH(c string) oklch {
 	return oklch{L, math.Hypot(a, bb), h}
 }
 
-// linearRGB is the colour as linear red, green and blue, which may lie outside 0 to 1 when it is outside the screen's range.
+// linearRGB is the color as linear red, green and blue, which may lie outside 0 to 1 when it is outside the screen's range.
 func (k oklch) linearRGB() (r, g, b float64) {
 	a, bb := k.c*math.Cos(k.h*math.Pi/180), k.c*math.Sin(k.h*math.Pi/180)
 	l := k.l + 0.3963377774*a + 0.2158037573*bb
@@ -59,7 +59,7 @@ func inGamut(r, g, b float64) bool {
 	return r >= -eps && r <= 1+eps && g >= -eps && g <= 1+eps && b >= -eps && b <= 1+eps
 }
 
-// hex is the colour as #rrggbb. A colour the screen cannot show loses chroma, never lightness or hue, until it fits.
+// hex is the color as #rrggbb. A color the screen cannot show loses chroma, never lightness or hue, until it fits.
 func (k oklch) hex() string {
 	k.l = math.Min(math.Max(k.l, 0), 1)
 	k.c = math.Max(k.c, 0)
@@ -87,13 +87,13 @@ const (
 	stepHue    = 10.0
 	stepLight  = 0.03
 	stepChroma = 0.02
-	greyChroma = 0.02 // below this a colour is grey and has no hue to turn; the first turn gives it a little, so that a grey stays calm
+	grayChroma = 0.02 // below this a color is gray and has no hue to turn; the first turn gives it a little, so that a gray stays calm
 )
 
-// stepped moves a colour by whole steps of hue, lightness and chroma. It keeps what the screen cannot show (a chroma too big for its
-// hue), so that turning the hue round and back gives the colour it began with; hex() is where it is cut to fit.
+// stepped moves a color by whole steps of hue, lightness and chroma. It keeps what the screen cannot show (a chroma too big for its
+// hue), so that turning the hue round and back gives the color it began with; hex() is where it is cut to fit.
 func (k oklch) stepped(hue, light, chroma int) oklch {
-	if hue != 0 && k.c < greyChroma {
+	if hue != 0 && k.c < grayChroma {
 		k.c = 0.04
 	}
 	k.h = math.Mod(k.h+float64(hue)*stepHue+360, 360)
@@ -102,7 +102,7 @@ func (k oklch) stepped(hue, light, chroma int) oklch {
 	return k
 }
 
-// stepColor moves a colour (#rrggbb or a terminal colour number) by whole steps and returns #rrggbb.
+// stepColor moves a color (#rrggbb or a terminal color number) by whole steps and returns #rrggbb.
 func stepColor(c string, hue, light, chroma int) string {
 	return hexToOKLCH(c).stepped(hue, light, chroma).hex()
 }

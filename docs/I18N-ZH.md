@@ -120,23 +120,23 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 
 | Key | English | 中文 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
-| `help.title.marks` |  Marks and colours (default theme) |  标记与颜色（默认主题） | A heading of the help screen. | |
+| `help.title.marks` |  Marks and colors (default theme) |  标记与颜色（默认主题） | A heading of the help screen. | |
 | `help.title.keys` |  Keys |  键位 | A heading of the help screen. | |
 | `help.title.tabs` |  Tabs |  标签页 | A heading of the help screen. | |
 | `help.readonly` | This dashboard is read-only. | 此看板为只读。 | Last line, when the dashboard is read-only. | |
-| `help.m.attn.key` | ┃ ● pink-red | ┃ ● 粉红 | The marks and colours, with the colour name in the first column. | |
-| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude 已停下，轮到你了，直到你回复 | The marks and colours, with the colour name in the first column. | |
-| `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | 10 分钟后竖条逐渐变淡（SITREP_ATTN_FADE）；● 保留 | The marks and colours, with the colour name in the first column. | |
-| `help.m.attn.key.role` | ┃ ● needs you | ┃ ● 待审核 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
-| `help.m.recent.key.role` | ┃ recent | ┃ 最近 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
-| `help.m.other.key.role` | ┃ other | ┃ 其他 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
-| `help.m.snoozed` | snoozed: waiting, but you said it can wait | 已暂缓：仍在等待，但你说可以等 | The marks and colours, with the colour name in the first column. | |
-| `help.m.selected` | the selected session: an arrow and a rail down its card | 当前选中的会话：一个箭头，和卡片旁的竖线 | The marks and colours, with the colour name in the first column. | |
-| `help.m.recent.key` | ┃ grey | ┃ 灰色 | The marks and colours, with the colour name in the first column. | |
-| `help.m.recent` | the session changed in the last minute (a · without colour) | 会话在最近一分钟内有变化（无颜色时显示 ·） | The marks and colours, with the colour name in the first column. | |
-| `help.m.other.key` | ┃ dim grey | ┃ 暗灰 | The marks and colours, with the colour name in the first column. | |
-| `help.m.other` | any other session: the bracket shows where its card is | 其他会话：括号标出它的卡片位置 | The marks and colours, with the colour name in the first column. | |
-| `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | 正在工作，但已安静 10 分钟：可能被中断了 | The marks and colours, with the colour name in the first column. | |
+| `help.m.attn.key` | ┃ ● pink-red | ┃ ● 粉红 | The marks and colors, with the color name in the first column. | |
+| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude 已停下，轮到你了，直到你回复 | The marks and colors, with the color name in the first column. | |
+| `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | 10 分钟后竖条逐渐变淡（SITREP_ATTN_FADE）；● 保留 | The marks and colors, with the color name in the first column. | |
+| `help.m.attn.key.role` | ┃ ● needs you | ┃ ● 待审核 | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
+| `help.m.recent.key.role` | ┃ recent | ┃ 最近 | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
+| `help.m.other.key.role` | ┃ other | ┃ 其他 | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
+| `help.m.snoozed` | snoozed: waiting, but you said it can wait | 已暂缓：仍在等待，但你说可以等 | The marks and colors, with the color name in the first column. | |
+| `help.m.selected` | the selected session: an arrow and a rail down its card | 当前选中的会话：一个箭头，和卡片旁的竖线 | The marks and colors, with the color name in the first column. | |
+| `help.m.recent.key` | ┃ gray | ┃ 灰色 | The marks and colors, with the color name in the first column. | |
+| `help.m.recent` | the session changed in the last minute (a · without color) | 会话在最近一分钟内有变化（无颜色时显示 ·） | The marks and colors, with the color name in the first column. | |
+| `help.m.other.key` | ┃ dim gray | ┃ 暗灰 | The marks and colors, with the color name in the first column. | |
+| `help.m.other` | any other session: the bracket shows where its card is | 其他会话：括号标出它的卡片位置 | The marks and colors, with the color name in the first column. | |
+| `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | 正在工作，但已安静 10 分钟：可能被中断了 | The marks and colors, with the color name in the first column. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | 移动选择（▶ 箭头和竖条） | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | 同上，与 vi 和 top 相同 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
@@ -155,7 +155,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | 取出收件箱条目；固定、取消固定；m 转到其他队列 | A key, and what it does. | |
 | `help.k.name` | name the selected session (an alias); empty clears it | 为所选会话命名（别名）；留空则清除 | A key, and what it does. | |
 | `help.k.snooze` | snooze it until it changes; z again ends it | 暂缓到它有变化为止；再按 z 取消 | A key, and what it does. | |
-| `help.k.colours` | choose the colours: a preview, a picker, and a write to sitrep.conf | 选择颜色：预览、选择器，并写入 sitrep.conf | A key, and what it does. | |
+| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | 选择颜色：预览、选择器，并写入 sitrep.conf | A key, and what it does. | |
 | `help.k.prune` | prune the sessions that are gone (asks first) | 清理已结束的会话（先询问） | A key, and what it does. | |
 | `help.k.refresh` | refresh now | 立即刷新 | A key, and what it does. | |
 | `help.k.help` | this list, from any screen | 此列表，任何界面都可打开 | A key, and what it does. | |
@@ -164,16 +164,16 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.t.table` | one line per session (CTX: context left) | 每个会话一行（CTX：剩余上下文） | What each tab shows. | |
 | `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | 会话以相同大小的卡片平铺，一屏多个，待审核的在前 | What each tab shows. | |
 
-### The colour tool (`sitrep colors`, and `C` in the dashboard)
+### The color tool (`sitrep colors`, and `C` in the dashboard)
 
-The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `snoozed`) are the names that are written in the settings file, so they stay in English; the tool shows them as they are. Everything else around them is translated. Where a line has {path}, {err}, {name} or {saved}, that part is filled in by the program (a file name, a system message) and may be English.
+The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `snoozed`) are the names that are written in the settings file, so they stay in English; the tool shows them as they are. Everything else around them is translated. Where a line has {path}, {err}, {name} or {saved}, that part is filled in by the program (a file name, a system message) and may be English.
 
 | Key | English | 中文 (draft) | Your correction |
 | --- | --- | --- | --- |
-| `colors.too_short` | make the window taller ({rows} rows) to choose colours; esc leaves | 请把窗口调高（至少 {rows} 行）以选择颜色；按 esc 离开 | |
+| `colors.too_short` | make the window taller ({rows} rows) to choose colors; esc leaves | 请把窗口调高（至少 {rows} 行）以选择颜色；按 esc 离开 | |
 | `colors.kind.light` | light | 浅色 | |
 | `colors.kind.dark` | dark | 深色 | |
-| `colors.head` |  Colours   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch) |  颜色   主题：{theme}   预览：{tab}，{kind}终端（tab、t 切换） | |
+| `colors.head` |  Colors   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch) |  颜色   主题：{theme}   预览：{tab}，{kind}终端（tab、t 切换） | |
 | `colors.sample_error` | error: a sample error (showing data from 12s ago) | 错误：这是一条示例错误（显示的是 12 秒前的数据） | |
 | `colors.gallery.head` |  Themes   preview: {kind} terminal (t switches) |  主题   预览：{kind}终端（t 切换） | |
 | `colors.gallery.footer` |  j/k move  enter choose  t light/dark  esc back   ✓ is the theme now |  j/k 移动  enter 选择  t 浅色/深色  esc 返回   ✓ 是当前主题 | |
@@ -183,14 +183,14 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 | `colors.gallery.snoozed` | ○ snoozed | ○ 已暂缓 | |
 | `colors.gallery.dim` | dim | 暗淡 | |
 | `colors.gallery.error` |  error  |  错误  | |
-| `colors.mono` | (mono has no colours) | （mono 主题没有颜色） | |
+| `colors.mono` | (mono has no colors) | （mono 主题没有颜色） | |
 | `colors.footer.quit` |  quit without writing?  y/n |  不写入就退出吗？  y/n | |
 | `colors.footer.write` |  y write these lines  n cancel |  y 写入这些行  n 取消 | |
 | `colors.footer.edit` |  {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name}（{kind}终端）：{text}▏{numbers}  h/l 色相  j/k 明度  H/L 色度  enter 确定  esc 取消 | |
 | `colors.footer.rows` |  j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit |  j/k 移动  enter 编辑  r 重置  t 浅色/深色  w 写入  esc 离开  x 退出 | |
 | `colors.footer.theme` |  j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave  x exit |  j/k 移动  enter 选主题  h/l 上/下一个主题  r 重置  t 浅色/深色  w 写入  esc 离开  x 退出 | |
-| `colors.msg.mono` | mono has no colours: pick another theme first | mono 没有颜色：请先选择其他主题 | |
-| `colors.msg.notcolour` | not a colour: use #rrggbb or a number from 0 to 255 | 不是颜色：请用 #rrggbb，或 0 到 255 的数字 | |
+| `colors.msg.mono` | mono has no colors: pick another theme first | mono 没有颜色：请先选择其他主题 | |
+| `colors.msg.notcolor` | not a color: use #rrggbb or a number from 0 to 255 | 不是颜色：请用 #rrggbb，或 0 到 255 的数字 | |
 | `colors.msg.readonly` | read-only: nothing is written | 只读：不会写入 | |
 | `colors.msg.cannot_read` | cannot read {path}: {err} | 无法读取 {path}：{err} | |
 | `colors.msg.changed_looking` | the file changed while you looked: check the lines again | 文件在你查看时被改动了：请重新检查这些行 | |
@@ -200,14 +200,14 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 | `colors.msg.written_unread` | written, but the file could not be read back to check it ({saved}) | 已写入，但无法读回文件进行核对（{saved}） | |
 | `colors.msg.written_bad` | written, but the file is not as it should be: check it ({saved}) | 已写入，但文件内容不对：请检查（{saved}） | |
 | `colors.msg.written` | written ({saved}); sitrep dash shows it at its next refresh | 已写入（{saved}）；sitrep dash 会在下次刷新时显示 | |
-| `colors.msg.not_offered` | colours: not on offer here; run sitrep colors | 颜色：此处不可用；请运行 sitrep colors | |
+| `colors.msg.not_offered` | colors: not on offer here; run sitrep colors | 颜色：此处不可用；请运行 sitrep colors | |
 | `colors.saved.empty` | no backup, the file was empty | 无备份，文件原本为空 | |
 | `colors.saved.backup` | backup {name} | 备份 {name} | |
 | `colors.q.title` |  Write to {path}: |  写入 {path}： | |
 | `colors.q.was` |    was   |    原来   | |
 | `colors.q.now` |    now   |    现在   | |
 | `colors.q.slash1` |  In a/b: a is for a light terminal, b for a dark one. |  a/b 中：a 用于浅色终端，b 用于深色终端。 | |
-| `colors.q.slash2` |  A side you did not set is the theme's own colour. |  你没有设置的一侧使用主题自带的颜色。 | |
+| `colors.q.slash2` |  A side you did not set is the theme's own color. |  你没有设置的一侧使用主题自带的颜色。 | |
 | `colors.q.dropped` |  {n} later line(s) of the same setting are removed: the first one counts |  同一设置之后的 {n} 行将被删除：以第一行为准 | |
 | `colors.q.empty` |  Everything else stays as it is. The file is empty, so there is nothing to back up. |  其余内容保持不变。文件是空的，因此无需备份。 | |
 | `colors.q.backup` |  Everything else stays as it is. A backup is made first. |  其余内容保持不变。写入前会先做备份。 | |
@@ -494,7 +494,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `1-9 取出` and `t` in the inbox | 取出 | 移入 | 取出 reads as taking an item out of the session, which is the reverse; the help already says 放入所选会话, and the question says 移到 |
 | The Wall's tab name | 看板 | 总览 (done, the reviewer agrees) | 看板 means a kanban board, and the Wall is an overview |
 | The Table's column for the Now line | 当前 | 现在 (not done: the reviewer prefers 当前) | 当前 can mean the current session, and the cards say 现在 for the same field |
-| Sort by activity | 活动 | 最近活动 | The colour gallery already says 最近活动 |
+| Sort by activity | 活动 | 最近活动 | The color gallery already says 最近活动 |
 | The label's colon | `目标： …` | `目标：…` | Chinese puts no space after a fullwidth colon; a space stays between a Latin word or number and Chinese |
 | Stranded | 滞留 | no better word found (被遗留, 待迁移) | Understood, a little stiff |
 | Help line for `?` | 此列表，任何界面都可打开 | 显示本帮助，任何界面都可打开 | 此列表 reads like a translation |

@@ -99,7 +99,7 @@ func TestThemes(t *testing.T) {
 	mono := themeFor(true, Settings{Theme: "mono"})
 	for name, st := range map[string]string{"attn": mono.Attn.Render("x"), "hot": mono.Hot.Render("x"), "status": mono.Status.Render("x"), "bar": mono.StatusKey.Render("x")} {
 		if strings.Contains(st, "38;") || strings.Contains(st, "48;") {
-			t.Errorf("mono %s has a colour: %q", name, st)
+			t.Errorf("mono %s has a color: %q", name, st)
 		}
 		if st == "x" {
 			t.Errorf("mono %s has no style at all", name)
@@ -150,14 +150,14 @@ func TestTextReadsOnAChosenBackground(t *testing.T) {
 	if got := night.Hot.Render("x"); !strings.Contains(got, "38;2;255;255;255") {
 		t.Errorf("light text on a dark highlight: %q", got)
 	}
-	// the built-in backgrounds keep the terminal's own text colour
+	// the built-in backgrounds keep the terminal's own text color
 	def := themeFor(true, Settings{HighlightSGR: "48;5;238"})
 	if strings.Contains(def.Attn.Render("x"), "38;") || strings.Contains(def.Hot.Render("x"), "38;") {
-		t.Errorf("the default theme sets text colours: %q %q", def.Attn.Render("x"), def.Hot.Render("x"))
+		t.Errorf("the default theme sets text colors: %q %q", def.Attn.Render("x"), def.Hot.Render("x"))
 	}
 }
 
-// contrast is the WCAG contrast ratio of two colours given as #rrggbb or a terminal colour number.
+// contrast is the WCAG contrast ratio of two colors given as #rrggbb or a terminal color number.
 func contrast(a, b string) float64 {
 	lum := func(c string) float64 {
 		r, g, bl := rgbOf(c)
@@ -187,7 +187,7 @@ func TestRainbowSetsItsOwnTextAndPastelDoesNot(t *testing.T) {
 	if strings.Contains(themeFor(true, st).Attn.Render("x"), "38;") {
 		t.Errorf("pastel keeps the terminal's own text: %q", themeFor(true, st).Attn.Render("x"))
 	}
-	// no background of a colourful theme is brown: red must not be far above green and blue together
+	// no background of a colorful theme is brown: red must not be far above green and blue together
 	for _, name := range []string{"pastel", "rainbow"} {
 		p := presets[name]
 		for _, bg := range []string{p.attn[1], p.hot[1]} {
@@ -199,9 +199,9 @@ func TestRainbowSetsItsOwnTextAndPastelDoesNot(t *testing.T) {
 	}
 }
 
-func TestColourfulThemes(t *testing.T) {
+func TestColorfulThemes(t *testing.T) {
 	for _, name := range []string{"pastel", "rainbow", "ocean", "forest", "homebrew", "red-sands", "novel", "nord", "solarized", "winter", "spring", "summer", "fall", "eighties", "blues", "reggae", "opera", "metal", "bossa-nova", "hip-hop", "disco", "punk", "vaporwave", "desert-night", "tokyo", "arctic", "volcano", "tropical", "sunset", "candy", "coffee", "terminal-amber", "paper", "gameboy", "cvd-safe"} {
-		checkColourfulTheme(t, name)
+		checkColorfulTheme(t, name)
 	}
 }
 
@@ -236,11 +236,11 @@ func TestNeedsYouDiffersFromRecentActivityInLightness(t *testing.T) {
 	}
 }
 
-func checkColourfulTheme(t *testing.T, name string) {
+func checkColorfulTheme(t *testing.T, name string) {
 	p := presets[name]
 	d := presets["default"]
 	if p.accent == d.accent || p.attn == d.attn || p.hot == d.hot {
-		t.Errorf("%s must have colours of its own", name)
+		t.Errorf("%s must have colors of its own", name)
 	}
 	for side, mode := range []string{"light", "dark"} {
 		who := name + " " + mode
@@ -252,7 +252,7 @@ func checkColourfulTheme(t *testing.T, name string) {
 		if p.attn[side] == p.hot[side] {
 			t.Errorf("%s: attn and hot are the same", who)
 		}
-		// the terminal's own text colour (near black on light, near white on dark) must read on both backgrounds
+		// the terminal's own text color (near black on light, near white on dark) must read on both backgrounds
 		for role, bg := range map[string]string{"hot": p.hot[side], "attn": p.attn[side]} {
 			text := map[int]string{0: "#1a1a1a", 1: "#e6e6e6"}[side]
 			if solidThemes[name] {
@@ -262,7 +262,7 @@ func checkColourfulTheme(t *testing.T, name string) {
 				t.Errorf("%s %s: terminal text has contrast %.1f", who, role, c)
 			}
 		}
-		// the error and dim colours are text on the terminal's background
+		// the error and dim colors are text on the terminal's background
 		bgTerm := map[int]string{0: "#ffffff", 1: "#1e1e1e"}[side]
 		if c := contrast(p.errc[side], bgTerm); c < 3 {
 			t.Errorf("%s: error text has contrast %.1f", who, c)
@@ -280,7 +280,7 @@ func checkColourfulTheme(t *testing.T, name string) {
 	}
 }
 
-// The default theme is the one most people run, and its recent-activity colour must read on a light terminal too, where the terminal's own
+// The default theme is the one most people run, and its recent-activity color must read on a light terminal too, where the terminal's own
 // text is dark.
 func TestDefaultThemeIsReadableOnALightTerminal(t *testing.T) {
 	p := presets["default"]

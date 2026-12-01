@@ -80,7 +80,7 @@ const (
 
 // ctxCell is the share of the context window left, rounded down, in ctxWidth columns: "62%", "!9%" at 10% or less (so the plain text carries
 // the warning, as the ● does for a session that needs you), and "-" where nothing is known. At 20% or less it is bold, but not on a row
-// that is already coloured: a colour reset inside such a row would end its colour.
+// that is already colored: a color reset inside such a row would end its color.
 func ctxCell(x Session, o viewOpts) string {
 	if x.Context == nil || !x.Running {
 		return padRight("-", ctxWidth)

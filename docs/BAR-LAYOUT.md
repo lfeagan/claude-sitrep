@@ -16,13 +16,13 @@ The dashboard is used in two kinds of pane: a tall, narrow one beside a Claude C
 
 ## The rules
 
-1. The state of the world is one cluster, on the top row, after the tabs, with a dim `│` and a space on each side between them. The tabs come first and keep their places, so that a click on a name (`--mouse`) and the habit of looking for one never meet a tab that has moved. The tabs are 20 columns in a coloured theme and 23 in a plain one or in `mono`, so the cluster starts at column 23 or 26, and `● 1 need you` (12 columns) fits from a width of 35 or 38. Below that the cluster is left out, and the tabs are cut as they are today.
+1. The state of the world is one cluster, on the top row, after the tabs, with a dim `│` and a space on each side between them. The tabs come first and keep their places, so that a click on a name (`--mouse`) and the habit of looking for one never meet a tab that has moved. The tabs are 20 columns in a colored theme and 23 in a plain one or in `mono`, so the cluster starts at column 23 or 26, and `● 1 need you` (12 columns) fits from a width of 35 or 38. Below that the cluster is left out, and the tabs are cut as they are today.
 2. The cluster is in this order: `DEMO`, `● N need you`, `N running`, `N ended`, then `! data Ns old`, `N stranded (p)` and `backup Nd old`. At a width that is short it drops from the end, one whole item at a time, and never with a `…`. `need you` is the last to go. The `DEMO` note comes before the counts and outranks them, because a demo that is not said can be taken for real sessions: it shortens to `DEMO` when there is not room for the whole note, and the counts give way to it. `ended` goes before `running`, as it is the less useful of the two.
-3. Stale data outranks `running` and the other exceptions: it goes first in the list of exceptions and is dropped after them, and it replaces `running` when there is room for only one. It is in the error colour, with a `!` that survives a capture without colour, and it says what is stale. It is worked out from the time of the last good snapshot (`lastOK`), and not from an error, so that a fetch that is slow, and one that failed, are both said. When there has been no good snapshot yet, the cluster says `waiting for sitrep…` and no counts, where today it shows `0 running` as if it were known.
+3. Stale data outranks `running` and the other exceptions: it goes first in the list of exceptions and is dropped after them, and it replaces `running` when there is room for only one. It is in the error color, with a `!` that survives a capture without color, and it says what is stale. It is worked out from the time of the last good snapshot (`lastOK`), and not from an error, so that a fetch that is slow, and one that failed, are both said. When there has been no good snapshot yet, the cluster says `waiting for sitrep…` and no counts, where today it shows `0 running` as if it were known.
 4. The two lines under the list that say `+2 ended, . unhides them` and `N items stranded in ended sessions (sitrep prune)` go, and so does the row they take, which the sessions get. `ended` and `stranded` are said in the cluster, and the key is said in the hints, as `. show ended` while they are hidden and `. hide ended` while they are shown, and in `?`. The stranded line counts the items of ended sessions that the snapshot has left out, and the dashboard never has any: it builds its snapshot with every session in it, so the line shows only in the test fixtures. The count `N stranded (p)` is the one place that says it, and `N ended` the one that says how many sessions the list hides, and it stays when `.` shows them.
 5. The list says only what is about the list: `+N more` and the lines of the sessions.
 6. The bottom row is for what is happening now. It is left-aligned, as the vi command line is, so that on a wide pane it is under the list and not at the far edge. A prompt, a question, an answer or an unbound key replaces the hints in the same place. The help of a prompt comes before the cursor, as a label, so that it does not move as the text is typed. When nothing is happening it shows the hints, unless the user has turned them off.
-7. Weight and colour. The counts keep their coloured bar, but only `need you` is bold in the cluster, and the active tab is marked and not bold, so that a tab is not read as an alert. The hints are dim and plain, with no bar. Where a terminal has no dim style the hints are plain text, with two spaces in front. An error of a command is in the error colour.
+7. Weight and color. The counts keep their colored bar, but only `need you` is bold in the cluster, and the active tab is marked and not bold, so that a tab is not read as an alert. The hints are dim and plain, with no bar. Where a terminal has no dim style the hints are plain text, with two spaces in front. An error of a command is in the error color.
 8. The screens that have no tabs keep what they have: the queue, the detail view, the help list and the prune screen draw their own bar (`th.Status`) with their own hints, and the queue screen keeps showing the error of a failed refresh, in its own bar. They never showed the counts, and still do not: someone who is in a queue sees neither `need you` nor stale data, as now.
 9. The empty bottom row, with hints off and nothing happening, is margin: the plain background, with no rule above it.
 
@@ -53,7 +53,7 @@ With stale data (the width is short, so `running` and `ended` go):
 
 The Table and the Wall had a line under the tabs, with the states of the running sessions (`1 working, 1 waiting, 1 idle?`), the inbox (`inbox 3 items`) and, on the Wall, the tile size. It is gone, and so is its row: the states are in the rows, the tile size in the tiles, and the inbox is a count in the cluster on those two tabs (`inbox 3`, after `ended`), because the Cards have a block for it. On the Cards the inbox block is left as it is.
 
-The `DEMO: made-up sessions` note is the first item of the cluster, in the warning colour, and shortens to `DEMO`.
+The `DEMO: made-up sessions` note is the first item of the cluster, in the warning color, and shortens to `DEMO`.
 
 ## The bottom row
 
@@ -69,7 +69,7 @@ the name prompt       name for api (2f3a): enter sets, empty clears, esc cancels
 a question            y/n  move item 2 to api?
 an answer             snoozed api until it changes
 an unbound key        x is not bound, ? for help        (gone at the next key)
-a failed command      remove: queue changed; run 'sitrep ls inbox'     (in the error colour)
+a failed command      remove: queue changed; run 'sitrep ls inbox'     (in the error color)
 ```
 
 The hints are in the order of what the screen does not already show: `tab switch` is last before `? help`, because the tabs are on the screen. They go from the end, and `? help` stays as long as the row has room for it; below that the row is empty.
@@ -91,20 +91,20 @@ In this version the bottom row is always there, empty when the hints are off and
 3. The line under the tabs of the Table and the Wall goes (`summary()`, `fitSummary` and `withInbox`), and the Wall's `size:` note with it.
 4. The two lines under the list go, and with them the `ended` and `stranded` arguments of `fitBlocks` and its `foot`, in `cardBlocks`, `topBody`, `wallSizeFor` and `wallBody` (`+N more` keeps its row). The stranded line never shows in a real run, but the ended one does, so every screen with ended sessions gets one more row of sessions, and every height that was computed with `foot` changes (`listPage`, `wallNow` and `wallPage` use constants that were made with it).
 5. `render` is given the age of the data as a number, from `lastOK` and the time now, and not text; `errText()` keeps the message and the cluster says the age.
-6. The colour tool's preview (`colors.go`) draws its sample with an old-data exception and a backup and stranded items, so that the colours of the new items can be seen, and the `error` colour demonstration moves from the bar to the top row.
+6. The color tool's preview (`colors.go`) draws its sample with an old-data exception and a backup and stranded items, so that the colors of the new items can be seen, and the `error` color demonstration moves from the bar to the top row.
 7. `conf`, `--no-hints`, `tui.Options`, `completion.go`, `help.go`, `examples.go` and `docs/SETTINGS.md` change for the setting, and `docs/DASHBOARD.md`, `docs/KEYS.md` and the README, where they say `the status bar`, for the new places, as `AGENTS.md` asks.
 8. The goldens of every tab change, and each is reviewed as carefully as code.
 
 ## Tests
 
-1. The cluster at 200, 80, 60, 40, 35, 30 and 10 columns, in a coloured and a plain theme, with each exception on and off: it drops from the end, one whole item at a time, `need you` is last to go, nothing is cut in the middle, and the width is worked out with `ansi.StringWidth`, never `len`, so that `●` and wide characters count right.
+1. The cluster at 200, 80, 60, 40, 35, 30 and 10 columns, in a colored and a plain theme, with each exception on and off: it drops from the end, one whole item at a time, `need you` is last to go, nothing is cut in the middle, and the width is worked out with `ansi.StringWidth`, never `len`, so that `●` and wide characters count right.
 2. The tabs are in the same columns whatever the counts say (1, 12, 120, and with every exception), and a click on a name still selects its tab, and a click on the cluster does nothing.
 3. Each state of the bottom row at 80 and 60 columns, the hints in order, cut from the end with `? help` last, a row that is empty when even `? help` does not fit, and `SITREP_TUI_HINTS` with `off`, `0`, `no`, `false`, `on` and unset, with nothing happening and with each state in turn. A prompt does not move the help text as the text is typed.
 4. Old data: `! data Ns old` is in the cluster from `lastOK`, the last good counts stay, a prompt that is open does not hide it, `waiting for sitrep…` shows before the first snapshot, and the queue screen still shows the error.
 5. The two lines under the list are gone, a screen with ended sessions has one more row of sessions, and the page keys and the Wall's rows are right.
 6. The Table and the Wall have no line under the tabs, their cluster has the inbox, and the Cards do not say it twice.
 7. `sitrep status` and `dash --once` print no bottom row, at a height of 1 the row is the cluster, and at heights of 2 and 3 the top row and the body are right.
-8. The colour preview, the queue, the detail view, the help list and the prune screen keep their bars.
+8. The color preview, the queue, the detail view, the help list and the prune screen keep their bars.
 
 ## Not doing
 

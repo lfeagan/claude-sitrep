@@ -27,14 +27,14 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # The inbox count is part of the queue line. A value with no known name shows all four.
 # SITREP_STATUS_LINES=objective,progress,now,queue
 #
-# Seconds a session that needs you keeps its needs-you colour, counted from when it began to wait. After that it has a
+# Seconds a session that needs you keeps its needs-you color, counted from when it began to wait. After that it has a
 # weaker tint, though it still counts as needing you (the dot, the count and the bell are the same). 0 never fades.
 # SITREP_ATTN_FADE=600
 #
-# Seconds a session counts as recently active (the dashboard colours it). 0 turns it off.
+# Seconds a session counts as recently active (the dashboard colors it). 0 turns it off.
 # SITREP_HIGHLIGHT_SECONDS=60
 #
-# That colour as terminal SGR codes (digits and semicolons only). SITREP_COLORS below wins over it.
+# That color as terminal SGR codes (digits and semicolons only). SITREP_COLORS below wins over it.
 # SITREP_HIGHLIGHT_SGR=48;5;238
 #
 # Seconds between summaries of a session. A value that is not a number turns the wait off.
@@ -51,12 +51,12 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # Look once a day for a newer release. off turns it off.
 # SITREP_CHECK_UPDATES=on
 #
-# The dashboard's colours: a theme, and changes to single colours. The themes are default (purple, with a
-# pink-red for what needs you), pastel (soft lavender, mint and peach), rainbow (a colour of the spectrum
+# The dashboard's colors: a theme, and changes to single colors. The themes are default (purple, with a
+# pink-red for what needs you), pastel (soft lavender, mint and peach), rainbow (a color of the spectrum
 # for each role: green accent, blue text, orange for recent activity, yellow for what needs you, red for
-# errors), high-contrast, mono (no colour), and ocean, forest, homebrew, red-sands, novel, nord, solarized, winter,
+# errors), high-contrast, mono (no color), and ocean, forest, homebrew, red-sands, novel, nord, solarized, winter,
 # spring, summer, fall and twenty-two more (music, places, things you can hold) (see docs/SETTINGS.md; sitrep colors shows each).
-# A colour is #rrggbb or a terminal colour number from 0 to 255, or light/dark for each kind of terminal.
+# A color is #rrggbb or a terminal color number from 0 to 255, or light/dark for each kind of terminal.
 # The names are accent, dim, hot (recent activity), attn (needs you), error and snoozed (the ○ mark).
 # SITREP_THEME=default
 # SITREP_COLORS='accent=#d9480f,attn=#c8f0c8/#52b35d,hot=236,dim=244,error=#b3261e'

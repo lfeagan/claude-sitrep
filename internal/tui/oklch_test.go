@@ -29,7 +29,7 @@ func TestOKLCHRoundTrip(t *testing.T) {
 
 func hex2(v int) string { return string("0123456789abcdef"[v>>4]) + string("0123456789abcdef"[v&15]) }
 
-func TestOKLCHKnownColours(t *testing.T) {
+func TestOKLCHKnownColors(t *testing.T) {
 	if k := hexToOKLCH("#ffffff"); math.Abs(k.l-1) > 0.001 || k.c > 0.001 {
 		t.Errorf("white: %+v", k)
 	}
@@ -50,7 +50,7 @@ func TestOKLCHHueTurnsKeepTheLightness(t *testing.T) {
 			t.Fatalf("step %d: lightness moved from %.3f to %.3f", i, start.l, got.l)
 		}
 	}
-	// a full turn comes back to the colour it began with, even though some hues in between could not show all its chroma
+	// a full turn comes back to the color it began with, even though some hues in between could not show all its chroma
 	if got := k.hex(); got != "#7a6fd8" && got != "#7a6fd9" && got != "#7a6ed8" && got != "#7b6fd8" {
 		a, d := channels("#7a6fd8"), channels(got)
 		for i := range a {
@@ -91,12 +91,12 @@ func TestOKLCHLightnessAndChromaStayOnTheScreen(t *testing.T) {
 }
 
 func TestOKLCHGreyGainsAHueOnTheFirstTurn(t *testing.T) {
-	grey := "#808080"
-	if got := stepColor(grey, 1, 0, 0); got == grey {
-		t.Error("a hue step on a grey must show")
+	gray := "#808080"
+	if got := stepColor(gray, 1, 0, 0); got == gray {
+		t.Error("a hue step on a gray must show")
 	}
-	if got := stepColor(grey, 0, 1, 0); channels(got)[0] != channels(got)[1] {
-		t.Errorf("lightness alone keeps a grey grey: %s", got)
+	if got := stepColor(gray, 0, 1, 0); channels(got)[0] != channels(got)[1] {
+		t.Errorf("lightness alone keeps a gray gray: %s", got)
 	}
 }
 
@@ -109,6 +109,6 @@ func TestOKLCHTerminalNumbersConvert(t *testing.T) {
 func TestOKLCHFirstTurnFromAGreyStaysQuiet(t *testing.T) {
 	k := hexToOKLCH(stepColor("#8b8b96", 1, 0, 0))
 	if k.c > 0.06 {
-		t.Errorf("a grey turned to a loud colour: chroma %.3f", k.c)
+		t.Errorf("a gray turned to a loud color: chroma %.3f", k.c)
 	}
 }

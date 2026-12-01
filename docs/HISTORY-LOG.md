@@ -32,7 +32,7 @@ An entry records the outcome, not the command, so that it still means something 
 
 - **Items by text, with positions as facts.** `queue.rm` carries the removed item's text. `queue.reorder` carries the text, `from` and `to`. `sitrep top 3` is recorded as a `queue.reorder` with `from` 3 and `to` 1, so it is still in the log, as what it did.
 - **One entry for one change.** `queue.move` is a single entry with both queues, `id` and `dest`, and not a removal followed by an addition, so a reader never sees an item vanish and appear. `queue.edit` carries the old and the new text, which lets a reader follow an item through an edit.
-- **A repeated entry is recognisable.** If an append fails partway and is retried, or a hook runs twice, the same line can appear twice. A reader drops a line whose `e` it has already seen. Each file has one writer, so sync cannot make a copy.
+- **A repeated entry is recognizable.** If an append fails partway and is retried, or a hook runs twice, the same line can appear twice. A reader drops a line whose `e` it has already seen. Each file has one writer, so sync cannot make a copy.
 - **Nothing is replayed.** The log is a history. No code applies its entries to state, so none of them needs to be safe to apply twice.
 
 The limit is that an item has no identity beyond its text. Two items with the same text look alike, and a reader following "how long did this wait in the inbox" matches on text and the edit chain, and can be wrong. Giving each item an id would fix it, but it changes the queue format, which is a bigger decision than this proposal should make.

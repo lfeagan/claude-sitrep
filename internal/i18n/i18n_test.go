@@ -43,7 +43,7 @@ func TestEveryLanguageHasTheKeysAndPlaceholdersOfEnglish(t *testing.T) {
 	for _, tag := range Shipped[1:] {
 		c, _ := load(tag)
 		for k := range en {
-			if _, ok := c[k]; !ok {
+			if _, ok := c[k]; !ok && !Overlay(tag) { // an overlay holds only what differs
 				t.Errorf("%s lacks %q", tag, k)
 			}
 		}
@@ -164,6 +164,16 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 	}{
 		{nil, "en"},
 		{map[string]string{"LANG": "en_US.UTF-8"}, "en"},
+		{map[string]string{"LANG": "en_GB.UTF-8"}, "en-GB"},
+		{map[string]string{"LANG": "en_AU"}, "en-GB"},
+		{map[string]string{"LANG": "en_NZ.UTF-8"}, "en-GB"},
+		{map[string]string{"LANG": "en-IE"}, "en-GB"},
+		{map[string]string{"LANG": "en_CA"}, "en"},
+		{map[string]string{"LANG": "en_IN"}, "en"},
+		{map[string]string{"LANG": "en"}, "en"},
+		{map[string]string{"LANG": "C", "SITREP_LANG": "en-GB"}, "en-GB"},
+		{map[string]string{"LANG": "en_GB", "SITREP_LANG": "en"}, "en"},
+		{map[string]string{"LANG": "en_GB", "SITREP_LANG": "zh"}, "zh-Hans"},
 		{map[string]string{"LANG": "zh_CN.UTF-8"}, "zh-Hans"},
 		{map[string]string{"LANG": "zh_SG"}, "zh-Hans"},
 		{map[string]string{"LANG": "zh"}, "zh-Hans"},
@@ -232,5 +242,71 @@ func TestTheEnglishCatalogIsNotLoadedUntilATextIsAskedFor(t *testing.T) {
 	cmd.Env = append(os.Environ(), "I18N_LAZY_HELPER=1")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
+	}
+}
+
+func texts(m message) []string {
+	var out []string
+	for _, t := range m {
+		out = append(out, t)
+	}
+	return out
+}
+
+// The American catalog is the source, so it holds no British spelling, and the overlay holds a text only where it differs from English, and
+// holds no American spelling. Where a word is a name that must not change (sitrep colors, SITREP_COLORS) it is left as it is.
+var (
+	british  = regexp.MustCompile(`(?i)colou|\bgrey|summaris|recognis|behaviour|\bcentre`)
+	american = regexp.MustCompile(`\b[Cc]olor|\b[Gg]ray|summariz|recogniz|behavior|\bcenter`)
+	command  = strings.NewReplacer("sitrep colors", "", "SITREP_COLORS", "")
+)
+
+func TestEnglishIsAmericanAndTheBritishOverlayDiffersFromItInSpelling(t *testing.T) {
+	en, _ := load("en")
+	gb, err := load("en-GB")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k, m := range en {
+		for _, text := range texts(m) {
+			if british.MatchString(text) {
+				t.Errorf("en %q is spelled the British way: %q", k, text)
+			}
+		}
+	}
+	for k, m := range gb {
+		e := en[k]
+		if strings.Join(texts(m), "|") == strings.Join(texts(e), "|") {
+			t.Errorf("en-GB %q is the same as English, so it does not belong in the overlay", k)
+		}
+		for _, text := range texts(m) {
+			if american.MatchString(command.Replace(text)) {
+				t.Errorf("en-GB %q is spelled the American way: %q", k, text)
+			}
+			if !british.MatchString(text) {
+				t.Errorf("en-GB %q has no British spelling, so it is not a difference of spelling: %q", k, text)
+			}
+		}
+	}
+}
+
+func TestBritishEnglishFallsBackToAmericanAndSpellsItsOwnWords(t *testing.T) {
+	defer Use("en")
+	Use("en-GB")
+	if got := T("colors.mono"); got != "(mono has no colours)" {
+		t.Errorf("a key of the overlay: %q", got)
+	}
+	if got := T("tab.cards"); got != "Cards" {
+		t.Errorf("a key that is not in the overlay comes from English: %q", got)
+	}
+	if got := N("count.items", 1); !strings.Contains(got, "1") || strings.Contains(got, "count.items") {
+		t.Errorf("a count in en-GB is English's one and other: %q", got)
+	}
+	if Language() != "en-GB" {
+		t.Errorf("the language in use: %q", Language())
+	}
+	Use("en")
+	if got := T("colors.mono"); got != "(mono has no colors)" {
+		t.Errorf("American: %q", got)
 	}
 }

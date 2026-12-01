@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// TestWriteThemeShots writes frames of the dashboard in every theme, with their colour codes, for a script that turns them into pictures
+// TestWriteThemeShots writes frames of the dashboard in every theme, with their color codes, for a script that turns them into pictures
 // (to look at a theme, or to show it to a reviewer). It does nothing unless SITREP_SHOTS_DIR names a folder, and
 // SITREP_SHOTS_THEMES (a comma-separated list) picks the themes, and SITREP_SHOTS_COLORS is a SITREP_COLORS value applied on top, to try
 // a palette without editing the theme.

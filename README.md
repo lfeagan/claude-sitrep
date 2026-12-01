@@ -45,7 +45,7 @@ More detail is in `docs/`: [Install and update](docs/INSTALL.md), [the queue](do
 
 ## What It Looks Like
 
-Under each prompt in Claude Code, sitrep draws a short report of the session, in your terminal's own colours (the picture under "Why sitrep" above). It works as follows:
+Under each prompt in Claude Code, sitrep draws a short report of the session, in your terminal's own colors (the picture under "Why sitrep" above). It works as follows:
 
 1. Objective starts as the first prompt (a resumed session is seeded from its transcript), so the raw prompt shows until the first turn finishes. A short title written by the same Haiku call that writes Progress and Now then replaces it. A pinned Objective (`+pin` or `sitrep pin`) stays until you run `sitrep unpin`.
 2. Progress and Now are rewritten after each turn by a short Haiku call that reads the tail of the transcript.
@@ -59,7 +59,7 @@ Wall shows the sessions as tiles, many to a screen, with those that need you fir
 
 ![The Wall tab: tiles of one size, the sessions that need you first](docs/img/wall.png)
 
-There are more than 25 colour themes, most with a dark and a light form, and `sitrep colors` is a tool for choosing one or making your own. [The themes page](docs/THEMES.md) shows some of them, and the colour-blind view of `cvd-safe`.
+There are more than 25 color themes, most with a dark and a light form, and `sitrep colors` is a tool for choosing one or making your own. [The themes page](docs/THEMES.md) shows some of them, and the color-blind view of `cvd-safe`.
 
 ## Install
 
@@ -78,7 +78,7 @@ You need Go 1.26 or newer (`go version`) and the `claude` CLI. Go is needed only
 
 A session "needs you" when Claude has stopped and the next move is yours, or when it waits at a permission dialog. It has a `●` before its state, and the dashboard puts it first.
 
-Start on Cards for a few sessions, Table for many, and Wall when you have more than fit on a screen. The `Inbox` line is work you queued for no session yet. `enter` jumps to the terminal that shows the selected session, `z` snoozes one that can wait (it then shows a `○` instead of the `●`, and the snooze ends by itself when the session changes), and `n` gives a session a name. The colour of a row that needs you fades after ten minutes, and the `●` stays.
+Start on Cards for a few sessions, Table for many, and Wall when you have more than fit on a screen. The `Inbox` line is work you queued for no session yet. `enter` jumps to the terminal that shows the selected session, `z` snoozes one that can wait (it then shows a `○` instead of the `●`, and the snooze ends by itself when the session changes), and `n` gives a session a name. The color of a row that needs you fades after ten minutes, and the `●` stays.
 
 ### Updating
 
@@ -148,9 +148,9 @@ The queue does not feed work to Claude automatically. With `SITREP_QUEUE_NUDGE=o
 2. **Table** is one line per session, with its state, queue size, the share of its context window left (CTX) and what it is doing now.
 3. **Wall** lays the sessions out as tiles of one size, in as many columns as the width holds, for twenty sessions at once. The sessions that need you come first, `h` `l` `j` `k` move between tiles, `s` sorts them, and `S` changes the tile size.
 
-A session that needs you, meaning Claude has stopped and the next move is yours, or it waits at a permission dialog, has a `●` before its state and a coloured bar down its card (a coloured row in the Table and the Wall), and the status bar leads with `● 2 need you`. The colour fades after ten minutes (`SITREP_ATTN_FADE`, see [docs/SETTINGS.md](docs/SETTINGS.md)) and the `●` stays. The terminal bell rings once when a session starts needing you.
+A session that needs you, meaning Claude has stopped and the next move is yours, or it waits at a permission dialog, has a `●` before its state and a colored bar down its card (a colored row in the Table and the Wall), and the status bar leads with `● 2 need you`. The color fades after ten minutes (`SITREP_ATTN_FADE`, see [docs/SETTINGS.md](docs/SETTINGS.md)) and the `●` stays. The terminal bell rings once when a session starts needing you.
 
-`sitrep colors` is a tool for choosing the colours: it previews every use of colour on made-up sessions, lets you pick each one, and writes the two settings to `sitrep.conf` when you say so (see [the dashboard](docs/DASHBOARD.md#colours)); `C` in the dashboard opens it too.
+`sitrep colors` is a tool for choosing the colors: it previews every use of color on made-up sessions, lets you pick each one, and writes the two settings to `sitrep.conf` when you say so (see [the dashboard](docs/DASHBOARD.md#colors)); `C` in the dashboard opens it too.
 
 The keys you need first:
 
@@ -164,23 +164,23 @@ The keys you need first:
 | `q` `i` | The selected session's queue, and the inbox. |
 | `n` | Name the selected session. |
 | `z` | Snooze a session that can wait. |
-| `?` | Every key and colour. `esc` goes back, `x` exits (`ctrl+c` too). |
+| `?` | Every key and color. `esc` goes back, `x` exits (`ctrl+c` too). |
 
-The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=off`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, and a double click jump. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colours are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
+The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=off`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, and a double click jump. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colors are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ## Settings
 
 Defaults live in `~/.claude/sitrep/sitrep.conf` or the environment, and the environment wins. `sitrep setup` keeps a block of commented examples at the end of the file. `sitrep config` lists every setting with the value in use and where it comes from, and `sitrep config set queue_items 3` checks a value and changes one line of the file (the old file is saved first; `unset` removes the line, `--dry-run` shows the change, and tab completes the names and the values). The ones most people want:
 
-1. `SITREP_THEME=<name>` picks the dashboard's colours: `default`, `pastel`, `rainbow`, `high-contrast`, `mono`, or one of thirty-three more (`ocean`, `forest`, `eighties`, `blues`, `reggae`, `tokyo`, `coffee`, `cvd-safe` and others, listed in [docs/SETTINGS.md](docs/SETTINGS.md#the-themes)); `sitrep colors` shows them all.
+1. `SITREP_THEME=<name>` picks the dashboard's colors: `default`, `pastel`, `rainbow`, `high-contrast`, `mono`, or one of thirty-three more (`ocean`, `forest`, `eighties`, `blues`, `reggae`, `tokyo`, `coffee`, `cvd-safe` and others, listed in [docs/SETTINGS.md](docs/SETTINGS.md#the-themes)); `sitrep colors` shows them all.
 2. `SITREP_STATUS_LINES=<names>` chooses which lines of the status line show: any of `objective`, `progress`, `now` and `queue` (default all four).
 3. `SITREP_QUEUE_ITEMS=<items>` is the queue list limit (default 5).
 4. `SITREP_CHECK_UPDATES=<on|off>` lets sitrep look once a day for a newer release (default on). It is the only setting that uses the network, and `off` turns it off.
 5. `SITREP_LOG=on` turns on the history log (default off), which keeps the text of your items.
 
-The rest (single colours, how long a session that needs you keeps its colour, refresh, debounce, a state folder of your own and the log limits) are in [docs/SETTINGS.md](docs/SETTINGS.md).
+The rest (single colors, how long a session that needs you keeps its color, refresh, debounce, a state folder of your own and the log limits) are in [docs/SETTINGS.md](docs/SETTINGS.md).
 
-**Other languages.** Text in any language is shown as you wrote it, and double-width characters (Chinese, Japanese, Korean) and emoji are counted in the layout. The summaries (Objective, Progress and Now) come out in the language of your messages, or in the one that `SITREP_SUMMARY_LANG` names (`zh-Hans`, `ja`, `pt-BR`). Session names (aliases) are letters, digits and hyphens only, so that they are safe to type and to print: a name in your language belongs in the Objective, which is free text. The dashboard's own words (the tabs, the states, the counts, the keys, the `?` help, the queue screens and the colour tool) are in English, and in Simplified Chinese when `SITREP_LANG=zh_CN` is set, as a first draft that no native reader has checked yet: send a correction as an issue on GitHub, using the list in [docs/I18N-ZH.md](docs/I18N-ZH.md). `sitrep help`, the errors and `sitrep ls` stay in English on purpose; [docs/I18N.md](docs/I18N.md) says what is translated and how to add a language. Invisible joiners inside emoji sequences and bidirectional controls are removed on purpose, so a family emoji is shown as its parts. Arabic and Hebrew are shown in logical order and the terminal decides how to draw them.
+**Other languages.** Text in any language is shown as you wrote it, and double-width characters (Chinese, Japanese, Korean) and emoji are counted in the layout. The summaries (Objective, Progress and Now) come out in the language of your messages, or in the one that `SITREP_SUMMARY_LANG` names (`zh-Hans`, `ja`, `pt-BR`). Session names (aliases) are letters, digits and hyphens only, so that they are safe to type and to print: a name in your language belongs in the Objective, which is free text. The dashboard's own words (the tabs, the states, the counts, the keys, the `?` help, the queue screens and the color tool) are in American English (British spelling with `SITREP_LANG=en-GB`, or from an `en_GB`, `en_AU`, `en_NZ` or `en_IE` locale), and in Simplified Chinese when `SITREP_LANG=zh_CN` is set, as a first draft that no native reader has checked yet: send a correction as an issue on GitHub, using the list in [docs/I18N-ZH.md](docs/I18N-ZH.md). `sitrep help`, the errors and `sitrep ls` stay in English on purpose; [docs/I18N.md](docs/I18N.md) says what is translated and how to add a language. Invisible joiners inside emoji sequences and bidirectional controls are removed on purpose, so a family emoji is shown as its parts. Arabic and Hebrew are shown in logical order and the terminal decides how to draw them.
 
 ## For Programs
 
@@ -198,7 +198,7 @@ On a machine where the sessions are gone, the items of their queues arrive in th
 
 `sitrep backup <folder>` writes one archive, `sitrep-<host>-<time>-<hex>.tar.gz`, in a folder that already exists (a mounted NAS share, say). It takes the lock that queue changes take for as long as it takes to read the files, so that an item being moved between two queues is in the archive once, and it changes nothing in the state folder but the time of the last backup. `sitrep backup -` writes the archive to standard output for a pipe. The status line and the dashboard tell you when the last backup is more than `SITREP_BACKUP_WARN` days old (2 by default), but only if you have made one, and `sitrep backup --last` is the same check for a script. Run it from `cron` or `launchd`, not from a hook. The archive holds your queue text and the folders you work in, so keep it where only you can read it.
 
-`sitrep restore <archive>` adds the queue items that a queue lacks at its end, sets the names of sessions that have none, and never removes or overwrites anything, so it is safe to run twice. `--only <session>` restores one queue, `--summary` says what an archive holds, `--with-conf` also sets the theme and the colours, and `--replace` makes the queues and the history log exactly the archive's instead: it saves the present state first, prints how to undo it, marks the queues of running sessions, and always asks, even with `-y`, which is why a program that means it says `--yes-replace` as well. The archive is not trusted, so the plan shows the text of every item it would add before it asks. Restore only archives you made. Backup is one-way, not a way to keep two machines the same. [docs/BACKUP.md](docs/BACKUP.md) has recipes for `cron`, `launchd`, an ssh pipe, keeping the newest thirty, signing and `age`.
+`sitrep restore <archive>` adds the queue items that a queue lacks at its end, sets the names of sessions that have none, and never removes or overwrites anything, so it is safe to run twice. `--only <session>` restores one queue, `--summary` says what an archive holds, `--with-conf` also sets the theme and the colors, and `--replace` makes the queues and the history log exactly the archive's instead: it saves the present state first, prints how to undo it, marks the queues of running sessions, and always asks, even with `-y`, which is why a program that means it says `--yes-replace` as well. The archive is not trusted, so the plan shows the text of every item it would add before it asks. Restore only archives you made. Backup is one-way, not a way to keep two machines the same. [docs/BACKUP.md](docs/BACKUP.md) has recipes for `cron`, `launchd`, an ssh pipe, keeping the newest thirty, signing and `age`.
 
 ## Privacy And Safety
 
