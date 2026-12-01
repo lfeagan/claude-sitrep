@@ -269,18 +269,47 @@ func queueWord(n int) string {
 
 // field lays out "    Label:   text" with a hanging indent, in at most maxLines lines.
 func field(label, text string, width, maxLines int) []string {
-	return fieldWith(emph{}, label, text, width, maxLines)
+	return fieldWith(emph{}, label, wideLabels.w, text, width, maxLines)
+}
+
+// cardLabels are the words that head the lines of a card, and the width of the column that holds them. There are three sets, by the width
+// of the screen, so that a narrow screen gives the text the room: the words, then Obj:, Prog:, Now: and Queue:, then O:, P:, N: and Q:.
+type cardLabels struct {
+	obj, prog, now, queue string
+	w                     int // the column, with the space after the longest label
+}
+
+var (
+	wideLabels   = cardLabels{"Objective:", "Progress:", "Now:", "Queue:", 11}
+	mediumLabels = cardLabels{"Obj:", "Prog:", "Now:", "Queue:", 7}
+	narrowLabels = cardLabels{"O:", "P:", "N:", "Q:", 3}
+)
+
+// The widths below which a card uses the shorter labels. 0 means no limit, as for --once, and is wide.
+const (
+	narrowCards = 48
+	mediumCards = 72
+)
+
+func labelsFor(width int) cardLabels {
+	switch {
+	case width <= 0 || width >= mediumCards:
+		return wideLabels
+	case width >= narrowCards:
+		return mediumLabels
+	}
+	return narrowLabels
 }
 
 // fieldWith is field with the label set off by e.
-func fieldWith(e emph, label, text string, width, maxLines int) []string {
-	prefix := "    " + padRight(label, 11)
+func fieldWith(e emph, label string, lw int, text string, width, maxLines int) []string {
+	prefix := "    " + padRight(label, lw)
 	avail := max(width-ansi.StringWidth(prefix), 10)
 	lines := wrapText(text, avail, maxLines)
 	out := make([]string, len(lines))
 	for i, l := range lines {
 		if i == 0 {
-			out[i] = "    " + e.label(padRight(label, 11)) + l
+			out[i] = "    " + e.label(padRight(label, lw)) + l
 		} else {
 			out[i] = strings.Repeat(" ", ansi.StringWidth(prefix)) + l
 		}
@@ -333,11 +362,11 @@ func (e emph) bold(s string) string {
 // queueLines lists numbered items, the first under label, each wrapped to maxLines. Items
 // sit under the label column, or at indent when there is no label.
 func queueLines(label string, q Queue, width, maxLines, indent, limit int) []string {
-	return queueLinesWith(emph{}, label, q, width, maxLines, indent, limit)
+	return queueLinesWith(emph{}, label, wideLabels.w, q, width, maxLines, indent, limit)
 }
 
 // queueLinesWith is queueLines with the label and the numbers set off by e.
-func queueLinesWith(e emph, label string, q Queue, width, maxLines, indent, limit int) []string {
+func queueLinesWith(e emph, label string, lw int, q Queue, width, maxLines, indent, limit int) []string {
 	if limit >= 0 && len(q.Items) > limit { // sitrep sends every item; the setting says how many to list
 		q.Items = q.Items[:limit]
 	}
@@ -347,14 +376,14 @@ func queueLinesWith(e emph, label string, q Queue, width, maxLines, indent, limi
 		num := fmt.Sprintf("%d. ", i+1)
 		prefix := pad + num
 		if i == 0 && label != "" {
-			prefix = "    " + padRight(label, 11) + num
+			prefix = "    " + padRight(label, lw) + num
 		}
 		avail := max(width-ansi.StringWidth(prefix), 10)
 		for j, l := range wrapText(it, avail, maxLines) {
 			if j == 0 {
 				lead := pad + e.label(strings.TrimRight(num, " ")) + " "
 				if i == 0 && label != "" {
-					lead = "    " + e.label(padRight(label, 11)) + e.label(strings.TrimRight(num, " ")) + " "
+					lead = "    " + e.label(padRight(label, lw)) + e.label(strings.TrimRight(num, " ")) + " "
 				}
 				out = append(out, lead+l)
 			} else {
@@ -634,7 +663,7 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 			note = ""
 		}
 		if !room.compact {
-			head = append(head, queueLinesWith(newEmph(o), "", s.Inbox, o.Width, room.item, 4, s.Settings.QueueItems)...)
+			head = append(head, queueLinesWith(newEmph(o), "", wideLabels.w, s.Inbox, o.Width, room.item, 4, s.Settings.QueueItems)...)
 		}
 	}
 	if note != "" { // no inbox line to carry it, or no room on it
@@ -650,19 +679,20 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 	for _, x := range list {
 		ids = append(ids, x.ID)
 		e := newEmph(o)
+		lb := labelsFor(o.Width)
 		row := fmt.Sprintf("%s  %s  %s  %s", e.bold(idCell(x.RowLabel(), iw)), padRight(x.Dir, dw), stateCell(x, sw, o), queueWord(x.Queue.Count))
 		block := []string{ansi.Truncate(cardGutter(x, o, true, false)+row, o.Width, "…")}
 		if room.compact {
-			now, label := x.Now, "Now:"
+			now, label := x.Now, lb.now
 			if now == "" {
-				now, label = x.Objective, "Objective:"
+				now, label = x.Objective, lb.obj
 			}
-			block = append(block, fieldWith(e, label, now, o.Width, 1)...)
+			block = append(block, fieldWith(e, label, lb.w, now, o.Width, 1)...)
 		} else {
-			block = append(block, fieldWith(e, "Objective:", x.Objective, o.Width, room.field)...)
-			block = append(block, fieldWith(e, "Progress:", x.Progress, o.Width, room.field)...)
-			block = append(block, fieldWith(e, "Now:", x.Now, o.Width, room.field)...)
-			block = append(block, queueLinesWith(e, "Queue:", x.Queue, o.Width, room.item, 4+11, s.Settings.QueueItems)...)
+			block = append(block, fieldWith(e, lb.obj, lb.w, x.Objective, o.Width, room.field)...)
+			block = append(block, fieldWith(e, lb.prog, lb.w, x.Progress, o.Width, room.field)...)
+			block = append(block, fieldWith(e, lb.now, lb.w, x.Now, o.Width, room.field)...)
+			block = append(block, queueLinesWith(e, lb.queue, lb.w, x.Queue, o.Width, room.item, 4+lb.w, s.Settings.QueueItems)...)
 		}
 		for i := 1; i < len(block); i++ { // the lines under the header start with the indent that the gutter replaces
 			if g := cardGutter(x, o, false, i == len(block)-1); g != "" && strings.HasPrefix(block[i], "    ") {

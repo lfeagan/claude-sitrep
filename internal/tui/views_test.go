@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -978,7 +979,7 @@ func TestCardsAreCompactWhenManySessionsDoNotFit(t *testing.T) {
 	// few sessions keep the whole card, and scroll
 	few := wallSnap(3)
 	few.Inbox = s.Inbox
-	if got := render(few, tabCards, "", viewOpts{Width: 70, Height: 12, Theme: plainTheme()}); !strings.Contains(got, "Objective:") || strings.Contains(got, "(i)") {
+	if got := render(few, tabCards, "", viewOpts{Width: 70, Height: 12, Theme: plainTheme()}); !strings.Contains(got, " Obj:") || strings.Contains(got, "(i)") {
 		t.Errorf("a few sessions keep whole cards:\n%s", got)
 	}
 	// and the selection stays on screen in the compact form
@@ -1304,5 +1305,48 @@ func TestTheFilterFindsASessionByTheItemsOfItsQueue(t *testing.T) {
 	}
 	if got := filterSessions(list, "no such item anywhere"); len(got) != 0 {
 		t.Errorf("an item that is nowhere: %d", len(got))
+	}
+}
+
+func TestCardLabelsHaveThreeSizes(t *testing.T) {
+	s := loadFixture(t)
+	words := func(l cardLabels) []string { return []string{l.obj, l.prog, l.now, l.queue} }
+	for _, c := range []struct {
+		width int
+		want  cardLabels
+	}{{20, narrowLabels}, {narrowCards - 1, narrowLabels}, {narrowCards, mediumLabels}, {56, mediumLabels}, {mediumCards - 1, mediumLabels}, {mediumCards, wideLabels}, {100, wideLabels}, {0, wideLabels}} {
+		if got := labelsFor(c.width); got != c.want {
+			t.Errorf("width %d: %v", c.width, words(got))
+		}
+	}
+	for _, l := range []cardLabels{narrowLabels, mediumLabels, wideLabels} {
+		for _, w := range words(l) {
+			if len(w)+1 > l.w {
+				t.Errorf("%q does not fit the column of %d", w, l.w)
+			}
+		}
+	}
+	// drawn, the text of Objective, Progress and Now starts in one column, and the words are the set's
+	for _, c := range []struct {
+		width int
+		l     cardLabels
+	}{{narrowCards - 1, narrowLabels}, {60, mediumLabels}, {100, wideLabels}} {
+		out := render(s, tabCards, "", viewOpts{Width: c.width, Height: 0, Theme: plainTheme()})
+		for _, w := range words(c.l) {
+			if !strings.Contains(out, " "+w) {
+				t.Errorf("width %d: no %s:\n%s", c.width, w, out)
+			}
+		}
+		cols := map[int]bool{}
+		text := regexp.MustCompile(`(?m)^(.{3} ?(?:` + regexp.QuoteMeta(c.l.obj) + `|` + regexp.QuoteMeta(c.l.prog) + `|` + regexp.QuoteMeta(c.l.now) + `) +)\S`)
+		for _, m := range text.FindAllStringSubmatch(out, -1) {
+			cols[len([]rune(m[1]))] = true
+		}
+		if len(cols) != 1 {
+			t.Errorf("width %d: the text starts in one column: %v\n%s", c.width, cols, out)
+		}
+	}
+	if once := render(s, tabCards, "", viewOpts{Width: 0, Height: 0, Theme: plainTheme()}); strings.Contains(once, "Obj:") {
+		t.Error("no width, no limit: the words")
 	}
 }
