@@ -113,3 +113,50 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `label.progress.s` | P: | 进度： | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.now.s` | N: | 现在： | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.queue.s` | Q: | 队列： | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+
+### The ? help screen
+
+The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `ctrl+d`, `:q`) stay as they are typed, and only what each one does is translated. A line that ends in `.more` is the second line of the one before it.
+
+| Key | English | 中文 (draft) | Where it appears | Your correction |
+| --- | --- | --- | --- | --- |
+| `help.title.marks` |  Marks and colours (default theme) |  标记与颜色（默认主题） | A heading of the help screen. | |
+| `help.title.keys` |  Keys |  键位 | A heading of the help screen. | |
+| `help.title.tabs` |  Tabs |  标签页 | A heading of the help screen. | |
+| `help.readonly` | This dashboard is read-only. | 此看板为只读。 | Last line, when the dashboard is read-only. | |
+| `help.m.attn.key` | ┃ ● pink-red | ┃ ● 粉红 | The marks and colours, with the colour name in the first column. | |
+| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude 已停下，轮到你了，直到你回复 | The marks and colours, with the colour name in the first column. | |
+| `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | 10 分钟后竖条逐渐变淡（SITREP_ATTN_FADE）；● 保留 | The marks and colours, with the colour name in the first column. | |
+| `help.m.snoozed` | snoozed: waiting, but you said it can wait | 已暂缓：仍在等待，但你说可以等 | The marks and colours, with the colour name in the first column. | |
+| `help.m.selected` | the selected session: an arrow and a rail down its card | 当前选中的会话：一个箭头，和卡片旁的竖线 | The marks and colours, with the colour name in the first column. | |
+| `help.m.recent.key` | ┃ grey | ┃ 灰色 | The marks and colours, with the colour name in the first column. | |
+| `help.m.recent` | the session changed in the last minute (a · without colour) | 会话在最近一分钟内有变化（无颜色时显示 ·） | The marks and colours, with the colour name in the first column. | |
+| `help.m.other.key` | ┃ dim grey | ┃ 暗灰 | The marks and colours, with the colour name in the first column. | |
+| `help.m.other` | any other session: the bracket shows where its card is | 其他会话：括号标出它的卡片位置 | The marks and colours, with the colour name in the first column. | |
+| `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | 正在工作，但已安静 10 分钟：可能被中断了 | The marks and colours, with the colour name in the first column. | |
+| `help.k.move` | move the selection (the ▶ arrow and bar) | 移动选择（▶ 箭头和竖条） | A key, and what it does. | |
+| `help.k.arrows` | the same, as in vi and top | 同上，与 vi 和 top 相同 | A key, and what it does. | |
+| `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
+| `help.k.copy` | copy the id, or its claude --resume command | 复制会话 id，或它的 claude --resume 命令 | A key, and what it does. | |
+| `help.k.view` | the selected session in full (esc closes; q, i: queues) | 完整查看所选会话（esc 关闭；q、i：队列） | A key, and what it does. | |
+| `help.k.tabs` | switch tab (left and right too) | 切换标签页（也可用左右键） | A key, and what it does. | |
+| `help.k.wall` | on the Wall: the tile left, right, above, below | 在看板中：向左、右、上、下选择卡片 | A key, and what it does. | |
+| `help.k.wall.more` | (left of the first and right of the last: the tab) | （在第一个的左边、最后一个的右边：切换标签页） | A key, and what it does. | |
+| `help.k.take` | take that inbox item into the selected session | 把该收件箱条目取出，放入所选会话 | A key, and what it does. | |
+| `help.k.ended` | show or hide ended sessions | 显示或隐藏已结束的会话 | A key, and what it does. | |
+| `help.k.sort` | cycle the sort of the Cards or the Table, or the Wall's tile size | 切换卡片或表格的排序，或看板的卡片大小 | A key, and what it does. | |
+| `help.k.filter` | filter the sessions; enter keeps it, esc clears it | 筛选会话；enter 保留，esc 清除 | A key, and what it does. | |
+| `help.k.line` | in a line you type: clear it, or its last word | 在输入行中：清空，或删除最后一个词 | A key, and what it does. | |
+| `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | 收件箱，或该会话的队列；在队列中切换到另一个 | A key, and what it does. | |
+| `help.k.edit` | add, edit, remove (asks), move up, down, top | 添加、编辑、删除（会确认）、上移、下移、置顶 | A key, and what it does. | |
+| `help.k.send` | take an inbox item; pin, unpin; m sends it on | 取出收件箱条目；固定、取消固定；m 转到其他队列 | A key, and what it does. | |
+| `help.k.name` | name the selected session (an alias); empty clears it | 为所选会话命名（别名）；留空则清除 | A key, and what it does. | |
+| `help.k.snooze` | snooze it until it changes; z again ends it | 暂缓到它有变化为止；再按 z 取消 | A key, and what it does. | |
+| `help.k.colours` | choose the colours: a preview, a picker, and a write to sitrep.conf | 选择颜色：预览、选择器，并写入 sitrep.conf | A key, and what it does. | |
+| `help.k.prune` | prune the sessions that are gone (asks first) | 清理已结束的会话（先询问） | A key, and what it does. | |
+| `help.k.refresh` | refresh now | 立即刷新 | A key, and what it does. | |
+| `help.k.help` | this list, from any screen | 此列表，任何界面都可打开 | A key, and what it does. | |
+| `help.k.quit` | quit (:q on the tabs; ctrl+c anywhere); esc goes back | 退出（标签页用 :q；任何地方 ctrl+c）；esc 返回 | A key, and what it does. | |
+| `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | 每个会话一块：目标、进度、现在和队列 | What each tab shows. | |
+| `help.t.table` | one line per session (CTX: context left) | 每个会话一行（CTX：剩余上下文） | What each tab shows. | |
+| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | 会话以相同大小的卡片平铺，一屏多个，需要你的在前 | What each tab shows. | |
