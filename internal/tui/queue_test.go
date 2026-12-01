@@ -27,7 +27,7 @@ func queueModel(t *testing.T, kind int) (model, *fake) {
 	m.run = f.run
 	k := "i"
 	if kind == qSession {
-		k = "e"
+		k = "q"
 	}
 	m, _ = press(t, m, k)
 	return m, f
@@ -62,7 +62,7 @@ func TestQueueOpensAndCloses(t *testing.T) {
 	for _, c := range []struct {
 		kind int
 		k    string
-	}{{qInbox, "esc"}, {qInbox, "i"}, {qInbox, "backspace"}, {qSession, "esc"}, {qSession, "e"}} {
+	}{{qInbox, "esc"}, {qInbox, "i"}, {qInbox, "backspace"}, {qSession, "esc"}, {qSession, "q"}} {
 		m2, _ := queueModel(t, c.kind)
 		if m2, _ = press(t, m2, c.k); m2.queue {
 			t.Errorf("%s closes kind %d", c.k, c.kind)
@@ -72,12 +72,12 @@ func TestQueueOpensAndCloses(t *testing.T) {
 		if m2, _ = press(t, m2, "i"); !m2.queue || m2.qKind != qInbox {
 			t.Error("i inside a session queue switches to the inbox")
 		}
-		if m2, _ = press(t, m2, "e"); !m2.queue || m2.qKind != qSession {
-			t.Error("e inside the inbox switches to the session's queue")
+		if m2, _ = press(t, m2, "q"); !m2.queue || m2.qKind != qSession {
+			t.Error("q inside the inbox switches to the session's queue")
 		}
 	}
-	if back, cmd := press(t, m, "q"); cmd != nil || back.queue {
-		t.Errorf("q goes back from the queue and does not quit: queue %v", back.queue)
+	if back, cmd := press(t, m, "esc"); cmd != nil || back.queue {
+		t.Errorf("esc goes back from the queue and does not quit: queue %v", back.queue)
 	}
 	if _, cmd := press(t, m, "ctrl+c"); cmd == nil {
 		t.Error("ctrl+c quits from the queue")
@@ -90,9 +90,9 @@ func TestQueueOpensAndCloses(t *testing.T) {
 
 func TestQueueNeedsASessionToOpen(t *testing.T) {
 	m := newModel("x", 0, tabCards)
-	m, _ = press(t, m, "e")
+	m, _ = press(t, m, "q")
 	if m.queue || !strings.Contains(m.statusText(), "no session is selected") {
-		t.Errorf("e with nothing selected says so: %q", m.statusText())
+		t.Errorf("q with nothing selected says so: %q", m.statusText())
 	}
 	m, _ = press(t, m, "i")
 	if !m.queue {
@@ -444,9 +444,9 @@ func TestQueueSelectionFollowsItsItemEvenWithDuplicates(t *testing.T) {
 func TestQueueKeyInOtherModes(t *testing.T) {
 	m := loaded(t, tabCards)
 	m, _ = press(t, m, "/")
-	m, _ = press(t, m, "e")
-	if m.queue || m.filter != "e" {
-		t.Errorf("e is text while filtering: queue %v filter %q", m.queue, m.filter)
+	m, _ = press(t, m, "q")
+	if m.queue || m.filter != "q" {
+		t.Errorf("q is text while filtering: queue %v filter %q", m.queue, m.filter)
 	}
 	m = loaded(t, tabCards)
 	m, _ = press(t, m, "?")
@@ -455,8 +455,8 @@ func TestQueueKeyInOtherModes(t *testing.T) {
 		t.Error("i in the key list only closes it")
 	}
 	m, _ = press(t, m, "v")
-	if m, _ = press(t, m, "e"); !m.queue || !m.detail || m.qKind != qSession {
-		t.Error("e opens the session's queue from the detail pane, which stays open under it")
+	if m, _ = press(t, m, "q"); !m.queue || !m.detail || m.qKind != qSession {
+		t.Error("q opens the session's queue from the detail pane, which stays open under it")
 	}
 }
 
@@ -586,7 +586,7 @@ func TestQueueStatusSitsBesideTheHints(t *testing.T) {
 }
 
 func TestLeavingAQueueDropsItsMessage(t *testing.T) {
-	for _, leave := range []string{"q", "esc", "e"} {
+	for _, leave := range []string{"q", "esc"} {
 		m, _ := queueModel(t, qSession)
 		m.say("edited")
 		if m.statusText() != "edited" {

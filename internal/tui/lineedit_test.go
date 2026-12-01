@@ -67,7 +67,7 @@ func TestDetailFooterShowsJumpSnoozeAndCopy(t *testing.T) {
 	m.width, m.height = 140, 30
 	m, _ = press(t, m, "v")
 	v := m.View().Content
-	for _, want := range []string{"enter jump", "z snooze", "y copy id", "e queue"} {
+	for _, want := range []string{"enter jump", "z snooze", "y copy id", "q queue"} {
 		if !strings.Contains(v, want) {
 			t.Errorf("the detail footer should say %q:\n%s", want, v)
 		}
@@ -86,8 +86,8 @@ func TestQueueFooterNamesTheOtherQueue(t *testing.T) {
 	}
 	m, _ = queueModel(t, qInbox)
 	m.width, m.height = 140, 30
-	if v := m.View().Content; !strings.Contains(v, "e session queue") {
-		t.Errorf("the inbox says e goes to the session's queue:\n%s", v)
+	if v := m.View().Content; !strings.Contains(v, "q session queue") {
+		t.Errorf("the inbox says q goes to the session's queue:\n%s", v)
 	}
 }
 
@@ -95,16 +95,16 @@ func TestSwitchingQueuesKeepsTheDetailViewUnderneath(t *testing.T) {
 	m := loaded(t, tabCards)
 	m, _ = press(t, m, "v")
 	id := m.selID
-	m, _ = press(t, m, "e")
+	m, _ = press(t, m, "q")
 	m, _ = press(t, m, "i")
 	if !m.queue || m.qKind != qInbox || !m.detail || m.qTo != id {
 		t.Errorf("i switches to the inbox: queue %v kind %d detail %v to %q", m.queue, m.qKind, m.detail, m.qTo)
 	}
-	m, _ = press(t, m, "e")
+	m, _ = press(t, m, "q")
 	if !m.queue || m.qKind != qSession || !m.detail || m.qTo != id {
-		t.Errorf("e switches back: queue %v kind %d detail %v to %q", m.queue, m.qKind, m.detail, m.qTo)
+		t.Errorf("q switches back: queue %v kind %d detail %v to %q", m.queue, m.qKind, m.detail, m.qTo)
 	}
-	m, _ = press(t, m, "e")
+	m, _ = press(t, m, "q")
 	if m.queue || !m.detail {
 		t.Error("the key of the open queue closes it, back to the detail view")
 	}

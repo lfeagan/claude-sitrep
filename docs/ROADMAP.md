@@ -20,6 +20,10 @@ The Cards mark a session by its state with a heavy bracket down the card (`┏`,
 
 Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel to the dashboard in the snapshot's `settings`, an additive change to the `ls --json` format. Setting it from `sitrep colors` would take a third known key in invariant 9 of `AGENTS.md` (the tool writes two lines of `sitrep.conf` today), and a row in the tool that previews the card. The tool would then set more than colours, and could be renamed `style`, with `colors` kept as an alias. Not planned: one form is simpler to keep, document and draw in the README pictures.
 
+## Ideas
+
+- **A command line in the dashboard.** The `:` line knows only how to quit. It could run a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`), through the same fixed argument lists that the dashboard uses now, so that it would still change state only by running the program's commands. Undecided, because it turns a read-only view into a place to type commands, and the CLI already does that.
+
 ## Documented elsewhere
 
 - Whether a `Stop` hook should hand over the next queued item on its own is undecided: [docs/QUEUE-NEXT.md](QUEUE-NEXT.md), option 2.

@@ -150,18 +150,19 @@ terminal it prints one frame, as ` + "`sitrep status`" + ` does.
 
 Keys: up, down, j and k move the selection, gg and G go to the first and last session, and
 ctrl+d, ctrl+u, pgdn and pgup move by a page; enter jumps to the session's tmux pane or cmux
-surface; v or space opens the session in full (e and i open its queue and the inbox there); tab, shift-tab, h, l, left and right switch
+surface; v or space opens the session in full (q and i open its queue and the inbox there); tab, shift-tab, h, l, left and right switch
 tabs; a number from 1 to 9 asks whether to move that inbox item into the selected session
 (y or n); . shows or hides ended sessions; s sorts Table, or sizes the Wall tiles; n names the session (an alias); y or
 Y copies the session id or its resume command; z snoozes a session until it changes; / filters
-the sessions (enter keeps the filter, esc clears it); i opens the inbox and e the selected
+the sessions (enter keeps the filter, esc clears it); i opens the inbox and q the selected
 session's queue: there o (or a) adds an item (typed), enter (or E) edits the selected one, x
 removes one after a y or n (dd; x and delete work too), K and J move it up and down, T moves it to the front, m sends it to
 another queue (a list of the inbox and the running sessions: j and k, then enter), P pins the
 Objective and U unpins it, and in the inbox t takes the selected item into the session that was
 selected, after a y or n, to the end of its queue; p prunes sessions that are gone, after a
-preview and a y or n; r refreshes; ? lists the keys on every screen; q goes back from a screen
-and quits from the tabs, and ctrl+c quits from anywhere.
+preview and a y or n; r refreshes; ? lists the keys on every screen; esc goes back from a screen,
+:q quits from the tabs (a colon opens a line, as in vi, and :wq and :x do the same), and ctrl+c quits
+from anywhere.
 
 --once prints one frame as plain text and exits, --quit-on-jump leaves the dashboard after
 a good jump, for a tmux popup, --read-only (or SITREP_TUI_READONLY) turns off p, z and every

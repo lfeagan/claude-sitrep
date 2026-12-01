@@ -98,14 +98,60 @@ func TestKeyDotShowsEnded(t *testing.T) {
 }
 
 func TestQuit(t *testing.T) {
-	for _, k := range []string{"q", "ctrl+c"} {
-		_, cmd := press(t, newModel("x", time.Second, tabCards), k)
+	for _, keys := range [][]string{{"ctrl+c"}, {":", "q", "enter"}, {":", "w", "q", "enter"}, {":", "x", "enter"}, {":", "q", "!", "enter"}} {
+		m := newModel("x", time.Second, tabCards)
+		var cmd tea.Cmd
+		for _, k := range keys {
+			m, cmd = press(t, m, k)
+		}
 		if cmd == nil {
-			t.Fatalf("%s should quit", k)
+			t.Fatalf("%v should quit", keys)
 		}
 		if _, ok := cmd().(tea.QuitMsg); !ok {
-			t.Errorf("%s should produce a quit message", k)
+			t.Errorf("%v should produce a quit message", keys)
 		}
+	}
+}
+
+func TestBareQDoesNotQuit(t *testing.T) {
+	m := loaded(t, tabCards)
+	if m2, cmd := press(t, m, "q"); cmd != nil || !m2.queue {
+		t.Errorf("q opens the session's queue on the tabs: queue %v", m2.queue)
+	}
+}
+
+func TestTheColonLineQuitsAndNothingElseHappens(t *testing.T) {
+	m := loaded(t, tabCards)
+	m, _ = press(t, m, ":")
+	if m.prompt == nil || m.prompt.verb != "ex" || !strings.Contains(m.View().Content, ":▏") {
+		t.Fatalf("a colon opens a line: %+v", m.prompt)
+	}
+	for _, k := range []string{"q", "u", "i", "t"} { // the keys of the tabs are text on this line
+		m, _ = press(t, m, k)
+	}
+	if m.prompt.text != "quit" || m.queue {
+		t.Errorf("text: %q", m.prompt.text)
+	}
+	m, _ = press(t, m, "ctrl+u")
+	for _, k := range []string{"z", "z"} {
+		m, _ = press(t, m, k)
+	}
+	m, cmd := press(t, m, "enter")
+	if cmd != nil || m.prompt != nil || m.statusText() != "not a command: zz; :q quits" {
+		t.Errorf("an unknown command says so and does not quit: %q", m.statusText())
+	}
+	m, _ = press(t, m, ":")
+	if _, cmd := press(t, m, "esc"); cmd != nil {
+		t.Error("esc cancels the line")
+	}
+	m, _ = press(t, m, "enter")
+	if m.prompt != nil || m.statusText() != "" {
+		t.Errorf("an empty line does nothing: %q", m.statusText())
+	}
+	// not on the other screens, which say where it works
+	d, _ := press(t, loaded(t, tabCards), "v")
+	if d, _ = press(t, d, ":"); d.prompt != nil || !strings.Contains(d.statusText(), "works on the tabs") {
+		t.Errorf("detail: %q", d.statusText())
 	}
 }
 
@@ -490,8 +536,8 @@ func TestDetailQuitAndRefresh(t *testing.T) {
 	if _, cmd := press(t, m, "ctrl+c"); cmd == nil {
 		t.Errorf("ctrl+c quits from the detail pane")
 	}
-	if back, cmd := press(t, m, "q"); cmd != nil || back.detail {
-		t.Errorf("q goes back from the detail pane and does not quit: detail %v", back.detail)
+	if back, cmd := press(t, m, "esc"); cmd != nil || back.detail {
+		t.Errorf("esc goes back from the detail pane and does not quit: detail %v", back.detail)
 	}
 	next, _ := m.Update(snapMsg{snap: loadFixture(t)}) // a refresh must not close it
 	if !next.(model).detail {

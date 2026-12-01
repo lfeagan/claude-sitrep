@@ -374,7 +374,7 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
-	case "q", "esc", "v", "backspace": // q goes back; only ctrl+c quits from here
+	case "esc", "v", "backspace": // esc goes back; only ctrl+c quits from here
 		m.detail = false
 	case "enter":
 		if cmd := m.jumpCmd(); cmd != nil {
@@ -402,7 +402,7 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.help = true
 	case "i":
 		return m.queueOpen(qInbox) // closing the queue comes back to the detail view
-	case "e":
+	case "q":
 		return m.queueOpen(qSession)
 	default:
 		m.unbound(msg)
@@ -414,6 +414,11 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 // screen only (esc, tab, the arrows) are said nothing about, and the second key of gg and dd never gets here.
 func (m *model) unbound(msg tea.KeyPressMsg) {
 	r := []rune(msg.Text)
+	if len(r) == 1 && r[0] == ':' { // the quit prompt is on the tabs only
+		m.say(": works on the tabs; esc goes back")
+		m.msgUntilKey = true
+		return
+	}
 	if len(r) != 1 || r[0] <= ' ' || r[0] > '~' || msg.Mod&(tea.ModCtrl|tea.ModAlt) != 0 {
 		return
 	}
@@ -694,8 +699,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.detailKey(msg)
 		}
 		switch msg.String() {
-		case "q", "ctrl+c":
+		case "ctrl+c":
 			return m, tea.Quit
+		case ":":
+			m.msg = "" // an older message would hide the prompt
+			m.prompt = &promptState{verb: "ex"}
 		case "tab":
 			m.tab = (m.tab + 1) % tabCount
 		case "shift+tab":
@@ -744,7 +752,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.aliasOpen()
 		case "i":
 			return m.queueOpen(qInbox)
-		case "e":
+		case "q":
 			return m.queueOpen(qSession)
 		case "esc":
 			if m.filter != "" { // a filter left on is cleared by esc
@@ -858,6 +866,9 @@ func (m model) View() tea.View {
 		status := m.statusText()
 		if m.prompt != nil && m.prompt.verb == "alias" {
 			status = m.aliasStatus()
+		}
+		if m.prompt != nil && m.prompt.verb == "ex" {
+			status = ":" + m.prompt.text + "▏  :q quits, esc cancels"
 		}
 		if m.ask != nil {
 			status = m.takeStatus()

@@ -401,8 +401,11 @@ func TestStatusBarHints(t *testing.T) {
 		lines := strings.Split(render(loadFixture(t), tabCards, "", opts(w, 20)), "\n")
 		return lines[len(lines)-1]
 	}
-	if got := last(80); !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") || !strings.Contains(got, "● 1 need you") || !strings.Contains(got, "4 stranded (p)") {
-		t.Errorf("at 80 columns the Cards bar keeps who needs you, the stranded items and the first key hints: %q", got)
+	if got := last(80); !strings.Contains(got, ":q quit") || !strings.Contains(got, "? help") || !strings.Contains(got, "● 1 need you") || !strings.Contains(got, "4 stranded (p)") {
+		t.Errorf("at 80 columns the Cards bar keeps who needs you, the stranded items, how to quit and the help: %q", got)
+	}
+	if got := last(90); !strings.Contains(got, "enter jump") || !strings.Contains(got, ":q quit") {
+		t.Errorf("at 90 columns it also has enter jump: %q", got)
 	}
 	if got := last(100); !strings.Contains(got, "s sort") {
 		t.Errorf("with room, the Cards bar has the sort: %q", got)
@@ -810,7 +813,7 @@ func TestHelpWrapsInsteadOfCuttingOnANarrowScreen(t *testing.T) {
 			}
 		}
 		flat := strings.Join(strings.Fields(out), " ")
-		for _, want := range []string{"the selected session in full (q closes; e, i: queues)", "snooze it until it changes; z again ends it", "the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays", "any key closes"} {
+		for _, want := range []string{"the selected session in full (esc closes; q, i: queues)", "snooze it until it changes; z again ends it", "the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays", "any key closes"} {
 			if !strings.Contains(flat, want) {
 				t.Errorf("width %d: the help lost %q", w, want)
 			}
@@ -1107,9 +1110,9 @@ func TestRecentSessionGetsADotWhenThereIsNoColour(t *testing.T) {
 func TestStatusBarHintsAreQuietAndTheCountKeepsTheAccent(t *testing.T) {
 	s := loadFixture(t)
 	th := newTheme(true, "48;5;238")
-	bar := statusBar(s, 100, "", false, tabCards, false, false, false, th)
+	bar := statusBar(s, 110, "", false, tabCards, false, false, false, th)
 	const accent = "48;2;167;139;250"
-	i := strings.Index(bar, "q quit")
+	i := strings.Index(bar, ":q quit")
 	if i < 0 {
 		t.Fatalf("no hints: %q", bar)
 	}
@@ -1119,8 +1122,8 @@ func TestStatusBarHintsAreQuietAndTheCountKeepsTheAccent(t *testing.T) {
 	if strings.Contains(bar[strings.Index(bar, "tab switch")-40:], accent) {
 		t.Errorf("the key hints carry the accent: %q", bar)
 	}
-	if got := ansi.StringWidth(bar); got != 100 {
-		t.Errorf("the bar is %d columns, want 100", got)
+	if got := ansi.StringWidth(bar); got != 110 {
+		t.Errorf("the bar is %d columns, want 110", got)
 	}
 }
 

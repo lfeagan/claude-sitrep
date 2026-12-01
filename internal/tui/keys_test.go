@@ -660,9 +660,9 @@ func TestEAndIOpenQueuesFromTheDetailView(t *testing.T) {
 		t.Fatal("v opens the detail view")
 	}
 	id := m.selID
-	m, _ = press(t, m, "e")
+	m, _ = press(t, m, "q")
 	if !m.queue || m.qKind != qSession || m.qTo != id || !m.detail {
-		t.Fatalf("e opens the session's queue, with the detail view under it: queue %v kind %d to %q detail %v", m.queue, m.qKind, m.qTo, m.detail)
+		t.Fatalf("q opens the session's queue, with the detail view under it: queue %v kind %d to %q detail %v", m.queue, m.qKind, m.qTo, m.detail)
 	}
 	if v := m.View().Content; !strings.Contains(v, "Queue ") {
 		t.Errorf("the queue is drawn:\n%s", v)
@@ -680,9 +680,9 @@ func TestEAndIOpenQueuesFromTheDetailView(t *testing.T) {
 	if m.queue || !m.detail {
 		t.Errorf("q from the queue returns to the detail view: queue %v detail %v", m.queue, m.detail)
 	}
-	m, _ = press(t, m, "q")
+	m, _ = press(t, m, "esc")
 	if m.detail || m.queue {
-		t.Error("q again closes the detail view")
+		t.Error("esc closes the detail view")
 	}
 	// the inbox too
 	d, _ := press(t, loaded(t, tabCards), "v")
@@ -693,15 +693,15 @@ func TestEAndIOpenQueuesFromTheDetailView(t *testing.T) {
 	// the detail footer says so
 	e, _ := press(t, loaded(t, tabCards), "v")
 	e.width, e.height = 100, 30
-	if v := e.View().Content; !strings.Contains(v, "e queue") {
-		t.Errorf("the detail bar names e:\n%s", v)
+	if v := e.View().Content; !strings.Contains(v, "q queue") {
+		t.Errorf("the detail bar names q:\n%s", v)
 	}
 }
 
 func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
 	for _, tab := range []int{tabCards, tabTable, tabWall} {
 		m := loaded(t, tab)
-		for _, k := range []string{"x", "u", "a", "H", "0", ":"} { // a adds in a queue and does nothing on a tab
+		for _, k := range []string{"x", "u", "a", "H", "0", "e"} { // a adds in a queue and does nothing on a tab
 			m2, _ := press(t, m, k)
 			if want := k + " is not bound, ? for help"; m2.statusText() != want {
 				t.Errorf("tab %d, %s: %q", tab, k, m2.statusText())

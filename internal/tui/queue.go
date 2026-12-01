@@ -231,7 +231,7 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	last, i := max(len(m.queueItems())-1, 0), m.queueIndex()
 	switch key {
-	case "q", "esc", "backspace": // q goes back; only ctrl+c quits from here
+	case "esc", "backspace": // esc goes back; only ctrl+c quits from here
 		m.queue, m.msg = false, "" // what the queue said is not news on the tabs
 	case "i": // the key of the queue on screen closes it, and the other one switches to its queue
 		if m.qKind == qInbox {
@@ -239,7 +239,7 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		} else {
 			return m.queueOpen(qInbox)
 		}
-	case "e":
+	case "q":
 		if m.qKind == qSession {
 			m.queue, m.msg = false, ""
 		} else {
@@ -619,10 +619,26 @@ func (m model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// exSubmit runs the line typed after a colon. Only the vi ways of leaving are commands: nothing is written by this program, so :wq and :x
+// are :q, and the others that vi has are not here.
+func (m model) exSubmit(text string) (tea.Model, tea.Cmd) {
+	switch strings.TrimPrefix(text, ":") {
+	case "":
+		return m, nil
+	case "q", "q!", "qa", "qa!", "quit", "wq", "wq!", "wqa", "x", "x!", "xa":
+		return m, tea.Quit
+	}
+	m.sayErr(fmt.Sprintf("not a command: %s; :q quits", clean(text)))
+	return m, nil
+}
+
 func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 	p := *m.prompt
 	m.prompt = nil
 	text := strings.TrimSpace(p.text)
+	if p.verb == "ex" {
+		return m.exSubmit(text)
+	}
 	if p.verb == "alias" {
 		x := m.session(p.qid)
 		if why := m.aliasCheck(x); why != "" {
@@ -805,13 +821,13 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 	case v.Hints != nil:
 		hints = v.Hints
 	case v.ReadOnly:
-		hints = []string{"q back", "j/k move", "(read-only)", "? help"}
+		hints = []string{"esc back", "j/k move", "(read-only)", "? help"}
 	case v.Inbox && v.Target != "":
-		hints = []string{"q back", "t take into " + v.Target, "o add", "enter edit", "dd remove", "m send", "K J T move", "e session queue", "? help"}
+		hints = []string{"esc back", "t take into " + v.Target, "o add", "enter edit", "dd remove", "m send", "K J T move", "q session queue", "? help"}
 	case v.Inbox:
-		hints = []string{"q back", "o add", "enter edit", "dd remove", "m send", "K J T move", "(no session to take into)", "? help"}
+		hints = []string{"esc back", "o add", "enter edit", "dd remove", "m send", "K J T move", "(no session to take into)", "? help"}
 	default:
-		hints = []string{"q back", "o add", "enter edit", "dd remove", "m send", "K J T move", "P pin", "U unpin", "i inbox", "? help"}
+		hints = []string{"esc back", "o add", "enter edit", "dd remove", "m send", "K J T move", "P pin", "U unpin", "i inbox", "? help"}
 	}
 	hint := fitHints(hints, width)
 	switch {

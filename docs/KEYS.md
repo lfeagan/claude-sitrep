@@ -11,16 +11,16 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 1. One meaning for a key on every screen, unless the screen itself differs (a list against a line of text). Where a key does differ, the footer of that screen shall show it.
 2. Movement is vi's, everywhere there is a list: `j` `k` and the arrows, `g` `g` and `G` for the first and last row, `ctrl+d` `ctrl+u` for half a page and `ctrl+f` `ctrl+b` for a page.
 3. A change to a queue is vi's too: open a line (`o`, `O`), delete a line (`dd`), yank a line (`yy`), change a line (`enter`). Anything that deletes asks first, as it does now.
-4. The list itself follows top: `q` quits, `?` helps, `/` filters, `s` sorts, `ctrl+l` redraws, and `r` refreshes. Keys that rewrite state use a capital letter or two keys, so a slip cannot do it.
-5. `ctrl+c` quits from everywhere, and `esc` always means cancel or go back one step. `q` goes back from a sub-screen and quits from the tabs.
+4. The list itself follows top: `:q` quits (it was `q`, before `q` became the queue), `?` helps, `/` filters, `s` sorts, `ctrl+l` redraws, and `r` refreshes. Keys that rewrite state use a capital letter or two keys, so a slip cannot do it.
+5. `ctrl+c` quits from everywhere, and `esc` always means cancel or go back one step, and never quits. `:q` quits from the tabs, and `q` opens the selected session's queue (and closes it in a queue).
 
 ## The Keys Today
 
 | Screen | Keys |
 |---|---|
-| Cards, Table and Wall | `q` quit, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `e` queue, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
-| Detail | `q` `esc` `backspace` back, `enter` `y` `Y` `z`, `j` `k` `↑` `↓` previous or next session, `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `e` `i` the queues |
-| Queue | `q` `esc` `backspace` back, `i` `e` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `x` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
+| Cards, Table and Wall | `:q` quit (`:wq` `:x` `:q!` too), `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
+| Detail | `esc` `backspace` back, `enter` `y` `Y` `z`, `j` `k` `↑` `↓` previous or next session, `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues |
+| Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `x` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
 | Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `q` on a question; the footer of a filter lists these and not the keys of the tab |
 | Mouse (`--mouse`) | a click selects a row, and a double click jumps |
 
@@ -29,7 +29,7 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 1. `a` adds an item in a queue and does nothing on the tabs. Showing the ended sessions is `.`, which nothing else uses (it was `a` before, and `a` in a queue adds). In a queue, `t` outside the inbox and `P` and `U` in the inbox say what they work on, and do nothing else.
 2. `t` takes an inbox item and `T` moves an item to the top, one shift apart, and only `t` asks.
 3. Only the detail view pages. The tabs and the queue have `home` and `end` and nothing between.
-4. The tab footer lists five keys, of which `s sort` does nothing on Cards, and leaves out `enter`, `/`, `n`, `z`, `i` and `e`.
+4. The tab footer lists five keys, of which `s sort` does nothing on Cards, and leaves out `enter`, `/`, `n`, `z`, `i` and `q`.
 5. The help is one flat list in which the screens' different keys look like one set.
 6. Nothing in the queue screen yanks, and `enter` does nothing there.
 
@@ -45,11 +45,12 @@ The review cut the first round to what can be built without a new help state or 
 6. `m` in a queue opens a short list of the places to send the selected item: the inbox (unless the item is in it) and the running sessions other than the one it is in. `j` `k` `gg` `G` choose, `enter` sends it to the end of that queue (`sitrep move`, guarded by the item's text), and `esc` or `q` cancels. It is for the rare move between queues, so it takes two steps and has no key for each place. Added after the review, at the user's request.
 7. `?` opens the help from every screen. The help state is checked first, and any key closes it, so a queue or a detail view that was open is open again after it.
 
-8. `i` and `e` inside a queue switch to the other queue, and the key of the open queue closes it (0.16.1). Before, the other key did nothing, which the help and this document did not say.
+8. `i` and `q` inside a queue switch to the other queue, and the key of the open queue closes it (0.16.1). Before, the other key did nothing, which the help and this document did not say.
 9. `ctrl+u` and `ctrl+w` edit a line of typing, in the filter and in the name and queue prompts (0.16.1). The footer of the filter lists the keys that work while typing, and the detail footer lists `enter`, `z` and `y` (0.16.1).
 10. In the name prompt, the first character typed replaces the current name, and backspace, `ctrl+u` and `ctrl+w` edit it (0.16.3). The help says that `1-9` takes an inbox item, as the footer does, and explains the fade of the `●` colour and `idle?`.
 11. A key that does nothing says so in the status bar (`x is not bound, ? for help`), which the next key press clears when it is a printable character on a tab, in the detail view or in a queue. Escape, modifier keys, the arrows and the second key of `gg` and `dd` say nothing, and neither does text in a prompt, a filter or the colour field. The filter hides what does not match, so `j` and `k` are the matches and there is no `n` for the next one.
-12. In the colour tool's field, a typed `#` or digit as the first key replaces the colour, as in the name prompt; `h` `j` `k` `l` step the colour, so other letters cannot start a value. On the Wall, `j` and `k` move only when there is a row of tiles in that direction.
+12. `q` opens the selected session's queue on a tab and in the detail view, and in a queue it closes that queue (`i` does the same for the inbox); `e` was this key and is unbound now. `:` on a tab opens a line in the status bar, and `:q` (also `:q!`, `:qa`, `:quit`, `:wq`, `:x`) quits; anything else says it is not a command, `esc` cancels, and on the detail and queue screens a colon says it works on the tabs. `esc` never quits. `ctrl+c` quits from everywhere.
+13. In the colour tool's field, a typed `#` or digit as the first key replaces the colour, as in the name prompt; `h` `j` `k` `l` step the colour, so other letters cannot start a value. On the Wall, `j` and `k` move only when there is a row of tiles in that direction.
 
 ## Later
 
@@ -59,7 +60,7 @@ The review cut the first round to what can be built without a new help state or 
 
 ## Not Planned
 
-`ctrl+f` and `ctrl+b` (tmux takes `ctrl+b`, and `pgdn` and `pgup` page), number prefixes such as `5j` (the keys `1` and `2` are tabs), `H` `M` `L` and `zz`, top's `k` for kill and `W` for writing a configuration.
+`ctrl+f` and `ctrl+b` (tmux takes `ctrl+b`, and `pgdn` and `pgup` page), number prefixes such as `5j` (the keys `1` and `2` are tabs), `H` `M` `L` and `zz`, top's `k` for kill and `W` for writing a configuration. Also not planned, as they belong to an editor and not to a status dashboard: registers, macros, marks, visual mode and a dot to repeat. The line after `:` knows how to quit and nothing else. Running a sitrep command from it (`:move inbox 2 5` for `sitrep move inbox 2 5`) is an idea in the roadmap, and not built.
 
 ## Exceptions To The Conventions
 

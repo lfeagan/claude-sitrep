@@ -965,12 +965,12 @@ func statusBar(s Snapshot, width int, errText string, isErr bool, tab int, typin
 	if errText != "" {
 		left = " " + errText
 	}
-	hints := []string{"q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
+	hints := []string{":q quit", "enter jump", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	switch tab {
 	case tabTable, tabCards:
-		hints = []string{"q quit", "enter jump", "s sort", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
+		hints = []string{":q quit", "enter jump", "s sort", "tab switch", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	case tabWall:
-		hints = []string{"q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "n name", "1-9 take", ". ended", "? help"}
+		hints = []string{":q quit", "enter jump", "tab switch", "hjkl move", "s size", "/ filter", "n name", "1-9 take", ". ended", "? help"}
 	}
 	if filtered && !typing { // a filter is on: say how to end it, ahead of the keys a narrow screen drops
 		hints = append([]string{hints[0], "esc clear filter"}, hints[1:]...)
@@ -1078,7 +1078,7 @@ func helpLines(width int, readOnly bool) []string {
 		"  arrows, home, end, pgup, pgdn  the same, as in vi and top",
 		"  enter                          jump to its tmux pane or cmux surface",
 		"  y, Y                           copy the id, or its claude --resume command",
-		"  v, space                       the selected session in full (q closes; e, i: queues)",
+		"  v, space                       the selected session in full (esc closes; q, i: queues)",
 		"  tab, shift+tab, h, l           switch tab (left and right too)",
 		"  h, l, j, k, arrows             on the Wall: the tile left, right, above, below",
 		"                                 (left of the first and right of the last: the tab)",
@@ -1087,7 +1087,7 @@ func helpLines(width int, readOnly bool) []string {
 		"  s                              cycle the sort of the Cards or the Table, or the Wall's tile size",
 		"  /                              filter the sessions; enter keeps it, esc clears it",
 		"  ctrl+u, ctrl+w                 in a line you type: clear it, or its last word",
-		"  i, e                           the inbox, or the session's queue; in a queue, the other one",
+		"  i, q                           the inbox, or the session's queue; in a queue, the other one",
 		"  o, enter, dd, K J T            add, edit, remove (asks), move up, down, top",
 		"  t, P, U, m                     take an inbox item; pin, unpin; m sends it on",
 		"  n                              name the selected session (an alias); empty clears it",
@@ -1096,7 +1096,7 @@ func helpLines(width int, readOnly bool) []string {
 		"  p                              prune the sessions that are gone (asks first)",
 		"  r                              refresh now",
 		"  ?                              this list, from any screen",
-		"  q                              back; quit on the tabs (ctrl+c: anywhere)",
+		"  :q, ctrl+c                     quit (:q on the tabs; ctrl+c anywhere); esc goes back",
 		"",
 		" Tabs",
 		"",

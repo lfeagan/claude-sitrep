@@ -154,9 +154,9 @@ func detailScreenKeys(x Session, width, height, scroll int, pending, readOnly bo
 	end := min(scroll+body, len(lines))
 	view := append([]string{}, lines[scroll:end]...)
 	title := th.Label.Render(ansi.Truncate(fmt.Sprintf(" %s  %s", x.Label(), x.Dir), max(width, 1), "…"))
-	hints := []string{"q back", "j/k session", "enter jump", "z snooze", "e queue", "space/b scroll", "gg/G ends", "y copy id", "? help"}
+	hints := []string{"esc back", "j/k session", "enter jump", "z snooze", "q queue", "space/b scroll", "gg/G ends", "y copy id", "? help"}
 	if readOnly { // z is off
-		hints = []string{"q back", "j/k session", "enter jump", "e queue", "space/b scroll", "gg/G ends", "y copy id", "? help"}
+		hints = []string{"esc back", "j/k session", "enter jump", "q queue", "space/b scroll", "gg/G ends", "y copy id", "? help"}
 	}
 	if len(lines) > body {
 		hints = append([]string{fmt.Sprintf("lines %d-%d of %d", scroll+1, end, len(lines))}, hints...)
