@@ -146,7 +146,7 @@ The queue does not feed work to Claude automatically. With `SITREP_QUEUE_NUDGE=o
 
 1. **Cards** shows Objective, Progress, Now and the queue of each session.
 2. **Table** is one line per session, with its state, queue size, the share of its context window left (CTX) and what it is doing now.
-3. **Wall** lays the sessions out as tiles of one size, in as many columns as the width holds, for twenty sessions at once. The sessions that need you come first, `h` `l` `j` `k` move between tiles, and `s` changes the tile size.
+3. **Wall** lays the sessions out as tiles of one size, in as many columns as the width holds, for twenty sessions at once. The sessions that need you come first, `h` `l` `j` `k` move between tiles, `s` sorts them, and `S` changes the tile size.
 
 A session that needs you, meaning Claude has stopped and the next move is yours, or it waits at a permission dialog, has a `●` before its state and a coloured bar down its card (a coloured row in the Table and the Wall), and the status bar leads with `● 2 need you`. The colour fades after ten minutes (`SITREP_ATTN_FADE`, see [docs/SETTINGS.md](docs/SETTINGS.md)) and the `●` stays. The terminal bell rings once when a session starts needing you.
 

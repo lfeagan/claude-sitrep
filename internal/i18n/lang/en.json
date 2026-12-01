@@ -21,7 +21,7 @@
   "hint.quit": "x exit",
   "hint.jump": "enter jump",
   "hint.sort": "s sort",
-  "hint.size": "s size",
+  "hint.size": "S size",
   "hint.move": "hjkl move",
   "hint.name": "n name",
   "hint.filter": "/ filter",
@@ -78,7 +78,7 @@
   "help.k.wall.more": "(left of the first and right of the last: the tab)",
   "help.k.take": "take that inbox item into the selected session",
   "help.k.ended": "show or hide ended sessions",
-  "help.k.sort": "cycle the sort of the Cards or the Table, or the Wall's tile size",
+  "help.k.sort": "cycle the sort of the sessions (Cards and Wall together, the Table on its own)",
   "help.k.filter": "filter the sessions; enter keeps it, esc clears it",
   "help.k.line": "in a line you type: clear it, or its last word",
   "help.k.queues": "the inbox, or the session's queue; in a queue, the other one",
@@ -260,5 +260,14 @@
   "dhint.lines": "lines {a}-{b} of {c}",
   "help.m.attn.key.role": "┃ ● needs you",
   "help.m.recent.key.role": "┃ recent",
-  "help.m.other.key.role": "┃ other"
+  "help.m.other.key.role": "┃ other",
+  "size.label": "size: {name}",
+  "size.full": "full",
+  "size.medium": "medium",
+  "size.short": "short",
+  "size.compact": "compact",
+  "size.standard": "standard",
+  "size.roomy": "roomy",
+  "say.table_no_size": "the Table has no size",
+  "help.k.size": "size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size"
 }

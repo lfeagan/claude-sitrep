@@ -1,5 +1,6 @@
  Cards   Table  [Wall]  │  ● 6 need you   11 running   inbox 2 
 ────────────────────────────────────────────────────────────────────────────────────────────────────
+size: standard
   s000  ● waiting 3m               s002  ● waiting 40m              s004  ● waiting 3m            
   now 0 日本語のテキスト           now 2 日本語のテキスト           now 4 日本語のテキスト        
   no queue                         3 queued: the next item of 2,…   5 queued: the next item of 4,…
@@ -22,5 +23,4 @@
 
 
 
-
- x exit  enter jump  hjkl move  s size  n name  / filter  1-9 take  . show ended  ? help            
+ x exit  enter jump  hjkl move  s sort  S size  n name  / filter  1-9 take  . show ended  ? help    

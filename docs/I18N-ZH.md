@@ -65,7 +65,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `hint.quit` | x exit | x 退出 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.jump` | enter jump | enter 跳转 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.sort` | s sort | s 排序 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
-| `hint.size` | s size | s 大小 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.size` | S size | S 大小 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.move` | hjkl move | hjkl 移动 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.name` | n name | n 命名 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.filter` | / filter | / 筛选 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
@@ -147,7 +147,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.wall.more` | (left of the first and right of the last: the tab) | （在第一个的左边、最后一个的右边：切换标签页） | A key, and what it does. | |
 | `help.k.take` | take that inbox item into the selected session | 把该收件箱条目取出，放入所选会话 | A key, and what it does. | |
 | `help.k.ended` | show or hide ended sessions | 显示或隐藏已结束的会话 | A key, and what it does. | |
-| `help.k.sort` | cycle the sort of the Cards or the Table, or the Wall's tile size | 切换卡片或表格的排序，或看板的卡片大小 | A key, and what it does. | |
+| `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | 切换会话的排序（卡片和看板一起，表格单独） | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | 筛选会话；enter 保留，esc 清除 | A key, and what it does. | |
 | `help.k.line` | in a line you type: clear it, or its last word | 在输入行中：清空，或删除最后一个词 | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | 收件箱，或该会话的队列；在队列中切换到另一个 | A key, and what it does. | |
@@ -352,3 +352,19 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.ends` | gg/G ends | gg/G 首尾 | |
 | `dhint.copy` | y copy id | y 复制 id | |
 | `dhint.lines` | lines {a}-{b} of {c} | 第 {a}-{b} 行，共 {c} 行 | |
+
+### Sizes (the S key)
+
+How much each session shows on the Cards (full, medium, short, compact) and the size of a tile on the Wall (standard, roomy, compact). A note `size: …` appears above the list when a size was chosen.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `size.label` | size: {name} | 大小：{name} | |
+| `size.full` | full | 完整 | |
+| `size.medium` | medium | 适中 | |
+| `size.short` | short | 精简 | |
+| `size.compact` | compact | 紧凑 | |
+| `size.standard` | standard | 标准 | |
+| `size.roomy` | roomy | 宽松 | |
+| `say.table_no_size` | the Table has no size | 表格没有大小可调 | |
+| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | 大小：卡片中每个会话显示多少（完整、适中、精简、紧凑），或看板的卡片大小 | |

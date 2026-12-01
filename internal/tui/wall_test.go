@@ -216,20 +216,51 @@ func TestWallKeysMoveAcrossAndDownTheGrid(t *testing.T) {
 	}
 }
 
-func TestSCyclesTheTileSizeOnTheWallOnly(t *testing.T) {
+func TestShiftSSizesTheWallAndSSorts(t *testing.T) {
 	m := wallModel(t, 7)
 	for _, want := range []int{wallRoomy, wallCompact, wallStandard} {
-		m, _ = press(t, m, "s")
+		m, _ = press(t, m, "S")
 		if m.wallSize != want {
-			t.Fatalf("s: size %d, want %d", m.wallSize, want)
+			t.Fatalf("S: size %d, want %d", m.wallSize, want)
 		}
 	}
-	if v := m.View().Content; !strings.Contains(v, "s size") {
-		t.Errorf("the tab says the key:\n%s", v)
+	if v := m.View().Content; !strings.Contains(v, "S size") || !strings.Contains(v, "s sort") {
+		t.Errorf("the tab names both keys:\n%s", v)
+	}
+	// s sorts the Wall, as it sorts the Cards: they share the sort, and the Table has its own
+	by := m.cardsBy
+	m, _ = press(t, m, "s")
+	if m.cardsBy != (by+1)%sortCount || m.wallSize != wallStandard {
+		t.Errorf("s sorts and leaves the size: sort %d size %d", m.cardsBy, m.wallSize)
+	}
+	if note := strings.Split(m.View().Content, "\n")[2]; !strings.Contains(note, "sort: activity") || !strings.Contains(note, "size: standard") {
+		t.Errorf("the Wall says how it is sorted and sized, on a line of its own: %q", note)
 	}
 	top := loaded(t, tabTable)
-	if top2, _ := press(t, top, "s"); top2.wallSize != 0 || top2.sortBy == 0 {
-		t.Error("s on Table sorts and leaves the Wall alone")
+	if top2, _ := press(t, top, "s"); top2.wallSize != 0 || top2.sortBy == 0 || top2.cardsBy != 0 {
+		t.Error("s on the Table sorts the Table alone")
+	}
+	if top3, _ := press(t, top, "S"); top3.statusText() != "the Table has no size" {
+		t.Errorf("S on the Table says it has no size: %q", top3.statusText())
+	}
+}
+
+func TestTheWallSortsByTheKeyAndKeepsItsDefaultOrder(t *testing.T) {
+	m := wallModel(t, 7)
+	first := m.visible()
+	if strings.Contains(m.View().Content, "sort:") {
+		t.Error("the default order says nothing: no row is spent")
+	}
+	for i := 0; i < sortCount; i++ {
+		m, _ = press(t, m, "s")
+	}
+	if got := m.visible(); strings.Join(got, ",") != strings.Join(first, ",") {
+		t.Error("five presses come back to where it began")
+	}
+	// sorted by activity the order is by the time of the last change
+	m, _ = press(t, m, "s")
+	if cardsSort(m.cardsBy) != sortActivity {
+		t.Fatalf("the second sort of the cycle: %d", cardsSort(m.cardsBy))
 	}
 }
 
@@ -345,8 +376,8 @@ func TestWallPicksCompactWhenTheTilesDoNotFit(t *testing.T) {
 	if m.wallNow() != wallCompact {
 		t.Fatalf("the dashboard starts compact: %d", m.wallNow())
 	}
-	if m, _ = press(t, m, "s"); !m.wallSet || m.wallSize != wallStandard {
-		t.Errorf("s moves on from the size shown: set %v size %d", m.wallSet, m.wallSize)
+	if m, _ = press(t, m, "S"); !m.wallSet || m.wallSize != wallStandard {
+		t.Errorf("S moves on from the size shown: set %v size %d", m.wallSet, m.wallSize)
 	}
 }
 

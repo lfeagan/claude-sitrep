@@ -14,7 +14,7 @@ Cards gives each session a block of five to eleven rows, so a 24-row pane shows 
 
 ## A tile
 
-Three sizes, cycled with `s` (the Table's sort key, which Wall does not need). The default is standard.
+Three sizes, cycled with `S` (`s` sorts, as on the Cards). The default is standard.
 
 | Size | Rows | Content |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ On Wall `h`, `l`, `left` and `right` move between tiles and `j`, `k`, `up` and `
 
 ## What the tab line shows
 
-No line of its own: the counts and the inbox are on the top row, beside the tabs, and the tiles start under the rule. The size is not named on the screen: the tiles show it, and `s` changes it.
+No line of its own: the counts and the inbox are on the top row, beside the tabs, and the tiles start under the rule. When the sort or the size is not the default, a line above the tiles says so (`sort: queue   size: roomy`); `s` sorts and `S` changes the size.
 
 ## Not proposed
 

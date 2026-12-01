@@ -1,5 +1,6 @@
  Cards   Table  [Wall]  │  ● 6 need you 
 ────────────────────────────────────────
+size: standard
   s000  ● waiting 3m                   
   now 0 日本語のテキスト               
   no queue                             
@@ -20,5 +21,4 @@
   no queue                             
   project-6                            
 +7 more
-
  x exit  enter jump  hjkl move  ? help  

@@ -21,7 +21,7 @@
   "hint.quit": "x 退出",
   "hint.jump": "enter 跳转",
   "hint.sort": "s 排序",
-  "hint.size": "s 大小",
+  "hint.size": "S 大小",
   "hint.move": "hjkl 移动",
   "hint.name": "n 命名",
   "hint.filter": "/ 筛选",
@@ -78,7 +78,7 @@
   "help.k.wall.more": "（在第一个的左边、最后一个的右边：切换标签页）",
   "help.k.take": "把该收件箱条目取出，放入所选会话",
   "help.k.ended": "显示或隐藏已结束的会话",
-  "help.k.sort": "切换卡片或表格的排序，或看板的卡片大小",
+  "help.k.sort": "切换会话的排序（卡片和看板一起，表格单独）",
   "help.k.filter": "筛选会话；enter 保留，esc 清除",
   "help.k.line": "在输入行中：清空，或删除最后一个词",
   "help.k.queues": "收件箱，或该会话的队列；在队列中切换到另一个",
@@ -254,5 +254,14 @@
   "dhint.lines": "第 {a}-{b} 行，共 {c} 行",
   "help.m.attn.key.role": "┃ ● 需要你",
   "help.m.recent.key.role": "┃ 最近",
-  "help.m.other.key.role": "┃ 其他"
+  "help.m.other.key.role": "┃ 其他",
+  "size.label": "大小：{name}",
+  "size.full": "完整",
+  "size.medium": "适中",
+  "size.short": "精简",
+  "size.compact": "紧凑",
+  "size.standard": "标准",
+  "size.roomy": "宽松",
+  "say.table_no_size": "表格没有大小可调",
+  "help.k.size": "大小：卡片中每个会话显示多少（完整、适中、精简、紧凑），或看板的卡片大小"
 }

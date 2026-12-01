@@ -3,6 +3,7 @@ package tui
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -445,7 +446,7 @@ func TestFooterHintsDropFromTheEndAndKeepTheHelp(t *testing.T) {
 
 func TestHelpScreen(t *testing.T) {
 	out := helpScreen(80, 60, false, 0, plainTheme())
-	for _, want := range []string{"Keys", "switch tab", "ended sessions", "Cards or the Table", "refresh", "exit", "Cards", "Table ", "pink-red", "grey", "any key closes"} {
+	for _, want := range []string{"Keys", "switch tab", "ended sessions", "sort of the sessions", "refresh", "exit", "Cards", "Table ", "pink-red", "grey", "any key closes"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the help should mention %q", want)
 		}
@@ -1498,5 +1499,71 @@ func TestTheHelpLegendIsDrawnInTheColoursOfTheMarks(t *testing.T) {
 		if ansi.StringWidth(l) > 80 {
 			t.Errorf("a line is too wide: %q", l)
 		}
+	}
+}
+
+func TestSChoosesHowMuchACardShows(t *testing.T) {
+	s := loadFixture(t)
+	s.Settings.QueueItems = 10
+	s.Sessions[1].Queue = Queue{Count: 6, Items: []string{"one", "two", "three", "four", "five", "six"}}
+	draw := func(size int) string {
+		return render(s, tabCards, "", viewOpts{Width: 100, Height: 0, Theme: plainTheme(), CardsSize: size})
+	}
+	has := func(out string, what ...string) bool {
+		for _, w := range what {
+			if !strings.Contains(out, w) {
+				return false
+			}
+		}
+		return true
+	}
+	full, medium, short, compact := draw(1), draw(2), draw(3), draw(4)
+	if !has(full, "6. six", "size: full") {
+		t.Errorf("full lists every item up to the setting:\n%s", full)
+	}
+	if !has(medium, "3. three", "+3 more", "size: medium") || has(medium, "4. four") {
+		t.Errorf("medium lists 3 items and says how many more:\n%s", medium)
+	}
+	if !has(short, "+5 more", "size: short") || has(short, "2. two") {
+		t.Errorf("short lists 1 item:\n%s", short)
+	}
+	if !has(compact, "size: compact") || has(compact, "Queue:", "Progress", "1. one") {
+		t.Errorf("compact is the header and the Now line:\n%s", compact)
+	}
+	// the setting is the most that any size lists
+	s.Settings.QueueItems = 2
+	if got := draw(2); !has(got, "2. two", "+4 more") || has(got, "3. three") {
+		t.Errorf("SITREP_QUEUE_ITEMS=2 caps medium at 2:\n%s", got)
+	}
+	// 0 is what fits, as before, and says nothing
+	if auto := draw(0); strings.Contains(auto, "size:") {
+		t.Errorf("what fits needs no note:\n%s", auto)
+	}
+	// the sort and the size share the line
+	both := render(s, tabCards, "", viewOpts{Width: 100, Height: 0, Theme: plainTheme(), CardsSize: 2, CardsSort: 2})
+	if !strings.Contains(both, "sort: ") || !strings.Contains(both, "size: medium") {
+		t.Errorf("both notes:\n%s", both)
+	}
+}
+
+func TestSCyclesTheCardSizesAndComesBackToWhatFits(t *testing.T) {
+	m := loaded(t, tabCards)
+	var seen []int
+	for i := 0; i < len(cardSizes)+1; i++ {
+		m, _ = press(t, m, "S")
+		seen = append(seen, m.cardSize)
+	}
+	if fmt.Sprint(seen) != "[1 2 3 4 0]" {
+		t.Errorf("full, medium, short, compact, then what fits again: %v", seen)
+	}
+	m, _ = press(t, m, "S")
+	if v := m.View().Content; !strings.Contains(v, "S size") {
+		t.Errorf("the Cards name the key:\n%s", v)
+	}
+	// the size is its own: s still sorts, and the Table is not touched
+	by := m.cardsBy
+	m, _ = press(t, m, "s")
+	if m.cardSize != 1 || m.cardsBy == by {
+		t.Errorf("s sorts and keeps the size: size %d, sort %d", m.cardSize, m.cardsBy)
 	}
 }

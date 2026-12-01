@@ -43,7 +43,8 @@ type viewOpts struct {
 	Width, Height int
 	ShowEnded     bool
 	Sort          int
-	CardsSort     int    // the Cards tab's sort, an index into cardsOrder (0, the zero value, puts the sessions that need you first)
+	CardsSort     int    // the sort of the Cards and the Wall, an index into cardsOrder (0, the zero value, puts the sessions that need you first)
+	CardsSize     int    // how much a card shows: 0 is what fits (as the height allows), then full, medium, short and compact
 	Sel           string // the id of the selected session, "" for none
 	Filter        string // only sessions that contain this text are listed
 	Theme         Theme
@@ -80,8 +81,8 @@ func visibleIDsFor(s Snapshot, tab int, showEnded bool, by, cardsBy int, filter 
 		list = sorted(list, by)
 	case tabCards:
 		list = sorted(list, cardsSort(cardsBy))
-	default: // the Wall: the sessions that need you first
-		list = sorted(list, sortState)
+	default: // the Wall sorts as the Cards do: the sessions that need you first, until s changes it
+		list = sorted(list, cardsSort(cardsBy))
 	}
 	ids := make([]string, len(list))
 	for i, x := range list {
@@ -554,10 +555,22 @@ func stateCell(x Session, w int, o viewOpts) string {
 
 // cardsSortNote says how the Cards are sorted when that is not the default order.
 func cardsSortNote(o viewOpts) string {
-	if cardsSort(o.CardsSort) == sortState {
-		return ""
+	note := ""
+	if cardsSort(o.CardsSort) != sortState {
+		note = "   " + sortText(cardsSort(o.CardsSort))
 	}
-	return "   " + sortText(cardsSort(o.CardsSort))
+	if o.CardsSize > 0 {
+		note += "   " + i18n.T("size.label", "name", i18n.T(cardSizeKeys[(o.CardsSize-1)%len(cardSizeKeys)]))
+	}
+	return note
+}
+
+// roomLimit is how many items of a queue a card lists: the most that its size lists, and no more than SITREP_QUEUE_ITEMS says.
+func roomLimit(room cardRoom, setting int) int {
+	if room.items < 0 || (setting >= 0 && setting < room.items) {
+		return setting
+	}
+	return room.items
 }
 
 // recentMark puts a · in the gutter of a recently active session when there is no colour to show it (the mono theme, NO_COLOR): bold alone
@@ -644,11 +657,18 @@ func needYou(s Snapshot) int {
 type cardRoom struct {
 	field, item int
 	compact     bool // only the header and the Now line of a session, and the inbox on one line
+	items       int  // how many items of a queue are listed, at most; -1 is as many as SITREP_QUEUE_ITEMS says
 }
 
 // cardRooms goes from the roomiest to the tightest: the Cards tab uses the first that shows every session whole, so a screen with
 // few sessions gives each its full text, and one with many cuts each to the short form.
-var cardRooms = []cardRoom{{8, 8, false}, {5, 4, false}, {3, 2, false}}
+var cardRooms = []cardRoom{{8, 8, false, -1}, {5, 4, false, -1}, {3, 2, false, -1}}
+
+// cardSizes are the sizes that S chooses, in the order it goes through them after "what fits": full, medium, short and compact. They cut the
+// number of items of a queue as well as the lines of each.
+var cardSizes = []cardRoom{{8, 8, false, -1}, {5, 4, false, 3}, {3, 2, false, 1}, {1, 1, true, 0}}
+
+var cardSizeKeys = []string{"size.full", "size.medium", "size.short", "size.compact"}
 
 // cardsCompactFrom is how many sessions it takes for the Cards tab to give up the Objective and the Progress of each when even the short form
 // does not fit: with fewer, scrolling through whole cards is fine.
@@ -656,6 +676,10 @@ const cardsCompactFrom = 5
 
 // cardsBody is today's multi-line view: a block per session.
 func cardsBody(s Snapshot, o viewOpts) []string {
+	if o.CardsSize > 0 { // a size that was chosen: every session at it, and the list scrolls
+		head, blocks, ids := cardBlocks(s, o, cardSizes[(o.CardsSize-1)%len(cardSizes)])
+		return layBlocks(s, o, head, blocks, ids)
+	}
 	if o.Height > 0 {
 		for _, room := range cardRooms[:len(cardRooms)-1] {
 			head, blocks, ids := cardBlocks(s, o, room)
@@ -703,7 +727,7 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 			note = ""
 		}
 		if !room.compact {
-			head = append(head, queueLinesWith(newEmph(o), "", 0, s.Inbox, o.Width, room.item, 4, s.Settings.QueueItems)...)
+			head = append(head, queueLinesWith(newEmph(o), "", 0, s.Inbox, o.Width, room.item, 4, roomLimit(room, s.Settings.QueueItems))...)
 		}
 	}
 	if note != "" { // no inbox line to carry it, or no room on it
@@ -732,7 +756,7 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 			block = append(block, fieldWith(e, lb.obj, lb.w, x.Objective, o.Width, room.field)...)
 			block = append(block, fieldWith(e, lb.prog, lb.w, x.Progress, o.Width, room.field)...)
 			block = append(block, fieldWith(e, lb.now, lb.w, x.Now, o.Width, room.field)...)
-			block = append(block, queueLinesWith(e, lb.queue, lb.w, x.Queue, o.Width, room.item, 4+lb.w, s.Settings.QueueItems)...)
+			block = append(block, queueLinesWith(e, lb.queue, lb.w, x.Queue, o.Width, room.item, 4+lb.w, roomLimit(room, s.Settings.QueueItems))...)
 		}
 		for i := 1; i < len(block); i++ { // the lines under the header start with the indent that the gutter replaces
 			if g := cardGutter(x, o, false, i == len(block)-1); g != "" && strings.HasPrefix(block[i], "    ") {
@@ -1106,8 +1130,10 @@ func hintsFor(tab int, showEnded bool) []string {
 	t := func(k string) string { return i18n.T("hint." + k) }
 	switch tab {
 	case tabWall:
-		return []string{t("quit"), t("jump"), t("move"), t("size"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
-	case tabTable, tabCards:
+		return []string{t("quit"), t("jump"), t("move"), t("sort"), t("size"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
+	case tabCards:
+		return []string{t("quit"), t("jump"), t("sort"), t("size"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
+	case tabTable:
 		return []string{t("quit"), t("jump"), t("sort"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
 	}
 	return []string{t("quit"), t("jump"), t("name"), t("filter"), t("take"), ended, t("tab"), t("help")}
@@ -1245,6 +1271,7 @@ func helpLinesFor(width int, readOnly bool, th Theme) []string {
 		{"1-9", t("help.k.take"), "", true},
 		{".", t("help.k.ended"), "", false},
 		{"s", t("help.k.sort"), "", false},
+		{"S", t("help.k.size"), "", false},
 		{"/", t("help.k.filter"), "", false},
 		{"ctrl+u, ctrl+w", t("help.k.line"), "", false},
 		{"i, q", t("help.k.queues"), "", false},

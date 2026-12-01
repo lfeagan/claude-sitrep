@@ -106,7 +106,8 @@ type model struct {
 	mover       *moverState  // the open list of places to send an item to, if any
 	scroll      int          // the top line of the detail pane
 	sortBy      int          // the Table's sort
-	cardsBy     int          // the Cards tab's sort, an index into cardsOrder
+	cardsBy     int          // the sort of the Cards and the Wall, an index into cardsOrder
+	cardSize    int          // how much a card shows, once S has chosen: 0 is what fits, then full, medium, short and compact
 	help        bool
 	helpAt      int    // the first line of the key list that is shown
 	pending     string // the first key of a two-key command that waits for its second: g (gg, the first row) or d (dd, remove an item)
@@ -778,16 +779,22 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case ".":
 			m.showEnded = !m.showEnded
 			m.fixSel()
-		case "s":
+		case "s": // sort, on every tab; the Cards and the Wall sort together
 			switch m.tab {
 			case tabTable:
 				m.sortBy = (m.sortBy + 1) % sortCount
-				m.fixSel()
-			case tabCards:
+			default:
 				m.cardsBy = (m.cardsBy + 1) % sortCount
-				m.fixSel()
+			}
+			m.fixSel()
+		case "S": // size, on the tabs that have one
+			switch m.tab {
+			case tabCards:
+				m.cardSize = (m.cardSize + 1) % (len(cardSizes) + 1)
 			case tabWall:
 				m.wallSize, m.wallSet = (m.wallNow()+1)%wallSizes, true
+			default:
+				m.say(sayText("table_no_size"))
 			}
 		case "?":
 			m.help = true
@@ -823,7 +830,7 @@ func (m model) click(c tea.Mouse) (tea.Model, tea.Cmd) {
 	}
 	var hits []string
 	var cells []wallCell
-	render(m.snap, m.tab, "", viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Theme: plainTheme(), Hits: &hits, Cells: &cells})
+	render(m.snap, m.tab, "", viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, CardsSize: m.cardSize, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Theme: plainTheme(), Hits: &hits, Cells: &cells})
 	id := ""
 	if m.tab == tabWall {
 		for _, cell := range cells {
@@ -895,7 +902,7 @@ func (m model) View() tea.View {
 		if status == "" && (m.filtering || m.filter != "") {
 			status = m.filterStatus()
 		}
-		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, NoHints: m.noHints, NoData: !m.haveSnap, StaleSecs: m.staleSecs(), Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
+		body = render(m.snap, m.tab, status, viewOpts{Width: m.width, Height: m.height, ShowEnded: m.showEnded, Sort: m.sortBy, CardsSort: m.cardsBy, CardsSize: m.cardSize, Sel: m.selID, Filter: m.filter, Size: m.wallSize, Auto: !m.wallSet, Demo: m.demo, NoColour: m.noColour, NoHints: m.noHints, NoData: !m.haveSnap, StaleSecs: m.staleSecs(), Error: m.statusIsError() && m.prompt == nil && m.ask == nil && !m.filtering, Theme: theme})
 	}
 	if m.colors != nil {
 		body = m.colors.body()

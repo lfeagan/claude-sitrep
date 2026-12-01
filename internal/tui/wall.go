@@ -20,6 +20,18 @@ const (
 
 var wallSizeNames = [wallSizes]string{"standard", "roomy", "compact"}
 
+// wallNote says how the Wall is sorted and sized when that is not the default, on a line of its own that costs a row only then.
+func wallNote(o viewOpts) string {
+	var parts []string
+	if cardsSort(o.CardsSort) != sortState {
+		parts = append(parts, sortText(cardsSort(o.CardsSort)))
+	}
+	if !o.Auto {
+		parts = append(parts, i18n.T("size.label", "name", i18n.T("size."+wallSizeNames[o.Size%wallSizes])))
+	}
+	return strings.Join(parts, "   ")
+}
+
 // wallRows is the height of a tile of each size.
 var wallRows = [wallSizes]int{4, 6, 2}
 
@@ -122,7 +134,11 @@ func wallSizeFor(s Snapshot, o viewOpts) int {
 	list, _ := shown(s, o.ShowEnded)
 	n := len(filterSessions(list, o.Filter))
 	rows := (n + wallCols(o.Width, n) - 1) / wallCols(o.Width, n)
-	if o.Height > 0 && rows*(wallRows[wallStandard]+wallGap(wallStandard))-wallGap(wallStandard) > o.Height {
+	foot := 0
+	if wallNote(o) != "" {
+		foot = 1
+	}
+	if o.Height > 0 && rows*(wallRows[wallStandard]+wallGap(wallStandard))-wallGap(wallStandard) > o.Height-foot {
 		return wallCompact
 	}
 	return wallStandard
@@ -132,9 +148,12 @@ func wallSizeFor(s Snapshot, o viewOpts) int {
 // screen, and says how many tiles are above and below. o.Cells, when set, gets the place of every tile that is drawn.
 func wallBody(s Snapshot, o viewOpts) []string {
 	list, _ := shown(s, o.ShowEnded)
-	list = sorted(filterSessions(list, o.Filter), sortState)
+	list = sorted(filterSessions(list, o.Filter), cardsSort(o.CardsSort))
 	size := wallSizeFor(s, o)
 	var out []string
+	if note := wallNote(o); note != "" {
+		out = append(out, note)
+	}
 	if len(list) == 0 && strings.TrimSpace(o.Filter) != "" {
 		out = append(out, noMatch(s, o))
 	}
