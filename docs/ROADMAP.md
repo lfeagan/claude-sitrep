@@ -20,6 +20,12 @@ The Cards mark a session by its state with a heavy bracket down the card (`┏`,
 
 Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel to the dashboard in the snapshot's `settings`, an additive change to the `ls --json` format. Setting it from `sitrep colors` would take a third known key in invariant 9 of `AGENTS.md` (the tool writes two lines of `sitrep.conf` today), and a row in the tool that previews the card. The tool would then set more than colours, and could be renamed `style`, with `colors` kept as an alias. Not planned: one form is simpler to keep, document and draw in the README pictures.
 
+## A hint to adopt
+
+`/clear` starts a new session and leaves the old one's items and name behind. `sitrep adopt <from>` moves them in one step, and it is manual on purpose: nothing adopts by itself. A hint could say when it is worth running, and only say it. The status line would show it (and perhaps `sitrep ls` and the dashboard), never a hook's output, which lands in the conversation. It would appear when the current session has no items, no name and no pinned Objective, and another session in the same folder has ended recently (an hour, say) with items or a name: `093b ended with 8 items: sitrep adopt 093b`. With several such sessions it names the one that ended last. It keeps no state, so it goes away when the sessions adopt, when the current one gets its own items or name, or when the old one is old enough; `SITREP_ADOPT_HINT=0` would turn it off. `sitrep ls --json` already counts the items of ended sessions in `hidden.stranded_items`.
+
+The weak point is the guess that a folder means the same work: two sessions in one repository would now and then get a wrong hint, which the time window reduces and does not remove.
+
 ## Ideas
 
 - **A command line in the dashboard.** A `:` line that runs a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`) through the fixed argument lists the dashboard uses now. There was a `:` line for a short time, with `:q` only, and it was taken out: the dashboard has one key to exit (`x`), and a line that is only for that is a second way to do one thing. Undecided, and not wanted for now, because it turns a view into a place to type commands, and the CLI does that.
