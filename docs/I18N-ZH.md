@@ -160,3 +160,53 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | 每个会话一块：目标、进度、现在和队列 | What each tab shows. | |
 | `help.t.table` | one line per session (CTX: context left) | 每个会话一行（CTX：剩余上下文） | What each tab shows. | |
 | `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | 会话以相同大小的卡片平铺，一屏多个，需要你的在前 | What each tab shows. | |
+
+### The colour tool (`sitrep colors`, and `C` in the dashboard)
+
+The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `snoozed`) are the names that are written in the settings file, so they stay in English; the tool shows them as they are. Everything else around them is translated. Where a line has {path}, {err}, {name} or {saved}, that part is filled in by the program (a file name, a system message) and may be English.
+
+| Key | English | 中文 (draft) | Your correction |
+| --- | --- | --- | --- |
+| `colors.too_short` | make the window taller ({rows} rows) to choose colours; q quits | 请把窗口调高（至少 {rows} 行）以选择颜色；按 q 退出 | |
+| `colors.kind.light` | light | 浅色 | |
+| `colors.kind.dark` | dark | 深色 | |
+| `colors.head` |  Colours   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch) |  颜色   主题：{theme}   预览：{tab}，{kind}终端（tab、t 切换） | |
+| `colors.sample_error` | error: a sample error (showing data from 12s ago) | 错误：这是一条示例错误（显示的是 12 秒前的数据） | |
+| `colors.gallery.head` |  Themes   preview: {kind} terminal (t switches) |  主题   预览：{kind}终端（t 切换） | |
+| `colors.gallery.footer` |  j/k move  enter choose  t light/dark  esc back   ✓ is the theme now |  j/k 移动  enter 选择  t 浅色/深色  esc 返回   ✓ 是当前主题 | |
+| `colors.gallery.accent` |  accent  |  主色  | |
+| `colors.gallery.recent` |  recent  |  最近活动  | |
+| `colors.gallery.needs` |  ● needs you  |  ● 需要你  | |
+| `colors.gallery.snoozed` | ○ snoozed | ○ 已暂缓 | |
+| `colors.gallery.dim` | dim | 暗淡 | |
+| `colors.gallery.error` |  error  |  错误  | |
+| `colors.mono` | (mono has no colours) | （mono 主题没有颜色） | |
+| `colors.footer.quit` |  quit without writing?  y/n |  不写入就退出吗？  y/n | |
+| `colors.footer.write` |  y write these lines  n cancel |  y 写入这些行  n 取消 | |
+| `colors.footer.edit` |  {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name}（{kind}终端）：{text}▏{numbers}  h/l 色相  j/k 明度  H/L 色度  enter 确定  esc 取消 | |
+| `colors.footer.rows` |  j/k move  enter edit  r reset  t light/dark  w write  q quit |  j/k 移动  enter 编辑  r 重置  t 浅色/深色  w 写入  q 退出 | |
+| `colors.footer.theme` |  j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  q quit |  j/k 移动  enter 选主题  h/l 上/下一个主题  r 重置  t 浅色/深色  w 写入  q 退出 | |
+| `colors.msg.mono` | mono has no colours: pick another theme first | mono 没有颜色：请先选择其他主题 | |
+| `colors.msg.notcolour` | not a colour: use #rrggbb or a number from 0 to 255 | 不是颜色：请用 #rrggbb，或 0 到 255 的数字 | |
+| `colors.msg.readonly` | read-only: nothing is written | 只读：不会写入 | |
+| `colors.msg.cannot_read` | cannot read {path}: {err} | 无法读取 {path}：{err} | |
+| `colors.msg.changed_looking` | the file changed while you looked: check the lines again | 文件在你查看时被改动了：请重新检查这些行 | |
+| `colors.msg.no_backup` | nothing written, no backup could be made: {err} | 未写入，无法做备份：{err} | |
+| `colors.msg.changed_now` | the file changed just now: nothing was written, try again | 文件刚刚被改动：未写入，请重试 | |
+| `colors.msg.not_written` | nothing written: {err} | 未写入：{err} | |
+| `colors.msg.written_unread` | written, but the file could not be read back to check it ({saved}) | 已写入，但无法读回文件进行核对（{saved}） | |
+| `colors.msg.written_bad` | written, but the file is not as it should be: check it ({saved}) | 已写入，但文件内容不对：请检查（{saved}） | |
+| `colors.msg.written` | written ({saved}); sitrep dash shows it at its next refresh | 已写入（{saved}）；sitrep dash 会在下次刷新时显示 | |
+| `colors.msg.not_offered` | colours: not on offer here; run sitrep colors | 颜色：此处不可用；请运行 sitrep colors | |
+| `colors.saved.empty` | no backup, the file was empty | 无备份，文件原本为空 | |
+| `colors.saved.backup` | backup {name} | 备份 {name} | |
+| `colors.q.title` |  Write to {path}: |  写入 {path}： | |
+| `colors.q.was` |    was   |    原来   | |
+| `colors.q.now` |    now   |    现在   | |
+| `colors.q.slash1` |  In a/b: a is for a light terminal, b for a dark one. |  a/b 中：a 用于浅色终端，b 用于深色终端。 | |
+| `colors.q.slash2` |  A side you did not set is the theme's own colour. |  你没有设置的一侧使用主题自带的颜色。 | |
+| `colors.q.dropped` |  {n} later line(s) of the same setting are removed: the first one counts |  同一设置之后的 {n} 行将被删除：以第一行为准 | |
+| `colors.q.empty` |  Everything else stays as it is. The file is empty, so there is nothing to back up. |  其余内容保持不变。文件是空的，因此无需备份。 | |
+| `colors.q.backup` |  Everything else stays as it is. A backup is made first. |  其余内容保持不变。写入前会先做备份。 | |
+| `colors.q.taller` |  … make the window taller to see all of it |  … 请把窗口调高以看到全部内容 | |
+| `colors.msg.nothing` | nothing to write: the file already holds this | 无需写入：文件已是这些内容 | |

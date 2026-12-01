@@ -11,6 +11,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 
 	"github.com/lfeagan/claude-sitrep/internal/conf"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/settings"
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 )
@@ -294,7 +295,7 @@ func (m colorsModel) open() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if m.theme == "mono" {
-		m.msg = "mono has no colours: pick another theme first"
+		m.msg = i18n.T("colors.msg.mono")
 		return m, nil
 	}
 	name := colorRows[m.sel]
@@ -341,7 +342,7 @@ func (m colorsModel) editKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "enter":
 		c := normColor(e.text)
 		if c == "" {
-			m.msg = "not a colour: use #rrggbb or a number from 0 to 255"
+			m.msg = i18n.T("colors.msg.notcolour")
 			return m, nil
 		}
 		v := m.value(e.name)
@@ -437,15 +438,15 @@ func colorNumber(s string) (int, bool) {
 func (m *colorsModel) beginWrite() {
 	switch {
 	case m.opts.ReadOnly:
-		m.msg = "read-only: nothing is written"
+		m.msg = i18n.T("colors.msg.readonly")
 		return
 	case !m.dirty():
-		m.msg = "nothing to write: the file already holds this"
+		m.msg = i18n.T("colors.msg.nothing")
 		return
 	}
 	body, err := m.opts.File.Read()
 	if err != nil {
-		m.msg = "cannot read " + m.opts.File.Path() + ": " + err.Error()
+		m.msg = i18n.T("colors.msg.cannot_read", "path", m.opts.File.Path(), "err", err.Error())
 		return
 	}
 	m.ask = nil
@@ -455,7 +456,7 @@ func (m *colorsModel) beginWrite() {
 		return
 	}
 	if out == body {
-		m.msg = "nothing to write: the file already holds this"
+		m.msg = i18n.T("colors.msg.nothing")
 		return
 	}
 	a := &colorAsk{kind: "write", body: body, out: out, dropped: dropped}
@@ -512,20 +513,20 @@ func (m colorsModel) write() (tea.Model, tea.Cmd) {
 	f := m.opts.File
 	fresh, err := f.Read()
 	if err != nil {
-		m.msg = "cannot read " + f.Path() + ": " + err.Error()
+		m.msg = i18n.T("colors.msg.cannot_read", "path", f.Path(), "err", err.Error())
 		return m, nil
 	}
 	if fresh != a.body { // the file was edited while the question was open: ask again about what it holds now
 		m.beginWrite()
 		if m.ask != nil {
-			m.msg = "the file changed while you looked: check the lines again"
+			m.msg = i18n.T("colors.msg.changed_looking")
 		}
 		return m, nil
 	}
 	backup := ""
 	if fresh != "" && (fresh != m.backedUp || m.lastBackup == "") { // each write saves the bytes it is about to replace, once
 		if backup, err = f.Backup(fresh); err != nil {
-			m.msg = "nothing written, no backup could be made: " + err.Error()
+			m.msg = i18n.T("colors.msg.no_backup", "err", err.Error())
 			return m, nil
 		}
 		m.backedUp, m.lastBackup = fresh, backup
@@ -533,15 +534,15 @@ func (m colorsModel) write() (tea.Model, tea.Cmd) {
 	if fresh != "" {
 		backup = m.lastBackup
 	}
-	saved := "no backup, the file was empty"
+	saved := i18n.T("colors.saved.empty")
 	if backup != "" {
-		saved = "backup " + filepath.Base(backup)
+		saved = i18n.T("colors.saved.backup", "name", filepath.Base(backup))
 	}
 	if err := f.Write(a.out, fresh); err != nil {
 		if errors.Is(err, settings.ErrChanged) {
-			m.msg = "the file changed just now: nothing was written, try again"
+			m.msg = i18n.T("colors.msg.changed_now")
 		} else {
-			m.msg = "nothing written: " + err.Error()
+			m.msg = i18n.T("colors.msg.not_written", "err", err.Error())
 		}
 		return m, nil
 	}
@@ -552,11 +553,11 @@ func (m colorsModel) write() (tea.Model, tea.Cmd) {
 	}
 	switch {
 	case err != nil:
-		m.msg = "written, but the file could not be read back to check it (" + saved + ")"
+		m.msg = i18n.T("colors.msg.written_unread", "saved", saved)
 	case conf.OtherLines(got) != conf.OtherLines(fresh) || !ours:
-		m.msg = "written, but the file is not as it should be: check it (" + saved + ")"
+		m.msg = i18n.T("colors.msg.written_bad", "saved", saved)
 	default:
-		m.msg = "written (" + saved + "); sitrep dash shows it at its next refresh"
+		m.msg = i18n.T("colors.msg.written", "saved", saved)
 	}
 	m.savedTheme, m.savedColors, m.saved = m.theme, m.colorsString(), cloneSet(m.set)
 	return m, nil
@@ -571,16 +572,16 @@ func (m colorsModel) View() tea.View {
 func (m colorsModel) body() string {
 	w, h := max(m.width, 1), m.height
 	if h < minColorsHeight {
-		return ansi.Truncate(fmt.Sprintf("make the window taller (%d rows) to choose colours; q quits", minColorsHeight), w, "…")
+		return ansi.Truncate(i18n.T("colors.too_short", "rows", minColorsHeight), w, "…")
 	}
-	kind := "light"
+	kind := i18n.T("colors.kind.light")
 	if m.dark {
-		kind = "dark"
+		kind = i18n.T("colors.kind.dark")
 	}
 	if m.gallery != nil {
 		return m.galleryBody(w, h, kind)
 	}
-	head := lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(fmt.Sprintf(" Colours   theme: %s   preview: %s, %s terminal (tab, t switch)", m.theme, tabName(m.tab), kind), w, "…"))
+	head := lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(i18n.T("colors.head", "theme", m.theme, "tab", tabName(m.tab), "kind", kind), w, "…"))
 
 	list := m.list(w)
 	room := h - 2 - len(list) // the header and the footer
@@ -588,7 +589,7 @@ func (m colorsModel) body() string {
 	if m.ask != nil && m.ask.kind == "write" {
 		middle = m.writeQuestion(room, w)
 	} else {
-		middle = strings.Split(render(m.snap, m.tab, "error: a sample error (showing data from 12s ago)", viewOpts{Width: w, Height: room, Error: true, Auto: true, Theme: m.previewTheme()}), "\n")
+		middle = strings.Split(render(m.snap, m.tab, i18n.T("colors.sample_error"), viewOpts{Width: w, Height: room, Error: true, Auto: true, Theme: m.previewTheme()}), "\n")
 	}
 	for len(middle) < room {
 		middle = append(middle, "")
@@ -602,7 +603,7 @@ func (m colorsModel) body() string {
 // galleryBody is every theme in its own colours, one to a line: the bar, recent activity, a session that needs you, a snoozed one, dim
 // text and an error, as the dashboard draws them.
 func (m colorsModel) galleryBody(w, h int, kind string) string {
-	out := []string{lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(fmt.Sprintf(" Themes   preview: %s terminal (t switches)", kind), w, "…"))}
+	out := []string{lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(i18n.T("colors.gallery.head", "kind", kind), w, "…"))}
 	room := max(h-2, 1) // the header and the footer; a screen with fewer rows than themes scrolls to keep the selected one in view
 	first := min(max(m.gallery.sel-room/2, 0), max(len(ThemeNames)-room, 0))
 	for i := first; i < min(first+room, len(ThemeNames)); i++ {
@@ -616,14 +617,14 @@ func (m colorsModel) galleryBody(w, h int, kind string) string {
 			mark = "✓"
 		}
 		th := themeFor(m.dark, Settings{Theme: name})
-		strip := th.Status.Render(" accent ") + " " + th.Hot.Render(" recent ") + " " + th.Attn.Render(" ● needs you ") + " " +
-			th.Snooze.Render("○ snoozed") + " " + th.Dim.Render("dim") + " " + th.Err.Render(" error ")
+		strip := th.Status.Render(i18n.T("colors.gallery.accent")) + " " + th.Hot.Render(i18n.T("colors.gallery.recent")) + " " + th.Attn.Render(i18n.T("colors.gallery.needs")) + " " +
+			th.Snooze.Render(i18n.T("colors.gallery.snoozed")) + " " + th.Dim.Render(i18n.T("colors.gallery.dim")) + " " + th.Err.Render(i18n.T("colors.gallery.error"))
 		out = append(out, ansi.Truncate(fmt.Sprintf("%s%-14s%s %s", cur, name, mark, strip), w, "…"))
 	}
 	for len(out) < h-1 {
 		out = append(out, "")
 	}
-	out = append(out[:min(len(out), h-1)], lipgloss.NewStyle().Reverse(true).Width(w).Render(ansi.Truncate(" j/k move  enter choose  t light/dark  esc back   ✓ is the theme now", w, "")))
+	out = append(out[:min(len(out), h-1)], lipgloss.NewStyle().Reverse(true).Width(w).Render(ansi.Truncate(i18n.T("colors.gallery.footer"), w, "")))
 	return strings.Join(out, "\n")
 }
 
@@ -650,7 +651,7 @@ func (m colorsModel) list(w int) []string {
 		}
 		line := fmt.Sprintf("%s%-8s %-9s%s%s", cur, name, val, swatch, star)
 		if mono && i > 0 {
-			line = dim.Render(fmt.Sprintf("%s%-8s (mono has no colours)", cur, name))
+			line = dim.Render(fmt.Sprintf("%s%-8s %s", cur, name, i18n.T("colors.mono")))
 		}
 		out = append(out, ansi.Truncate(line, w, "…"))
 	}
@@ -675,19 +676,19 @@ func (m colorsModel) footer(w int) string {
 	var text string
 	switch {
 	case m.ask != nil && m.ask.kind == "quit":
-		text = " quit without writing?  y/n"
+		text = i18n.T("colors.footer.quit")
 	case m.ask != nil:
-		text = " y write these lines  n cancel"
+		text = i18n.T("colors.footer.write")
 	case m.edit != nil && m.msg != "": // why the field was refused
 		text = " " + safe(m.msg)
 	case m.edit != nil:
-		text = fmt.Sprintf(" %s (%s terminal): %s▏%s  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels", m.edit.name, map[bool]string{true: "dark", false: "light"}[m.dark], m.edit.text, m.edit.numbers())
+		text = i18n.T("colors.footer.edit", "name", m.edit.name, "kind", map[bool]string{true: i18n.T("colors.kind.dark"), false: i18n.T("colors.kind.light")}[m.dark], "text", m.edit.text, "numbers", m.edit.numbers())
 	case m.msg != "": // what just happened, where the eyes are; the next key brings the hints back
 		text = " " + safe(m.msg)
 	default:
-		text = " j/k move  enter edit  r reset  t light/dark  w write  q quit"
+		text = i18n.T("colors.footer.rows")
 		if m.sel == 0 {
-			text = " j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  q quit"
+			text = i18n.T("colors.footer.theme")
 		}
 	}
 	return bar.Render(ansi.Truncate(text, w, ""))
@@ -697,28 +698,28 @@ func (m colorsModel) footer(w int) string {
 // the user says yes; when the screen is too short for everything, the last line says so.
 func (m colorsModel) writeQuestion(room, w int) []string {
 	a := m.ask
-	out := []string{" Write to " + safe(m.opts.File.Path()) + ":"}
+	out := []string{i18n.T("colors.q.title", "path", safe(m.opts.File.Path()))}
 	slash := false
 	for i := range conf.Editable {
 		if a.old[i] != a.new[i] {
-			out = append(out, wrapAfterCommas("   was  ", safe(a.old[i]), w)...)
-			out = append(out, wrapAfterCommas("   now  ", safe(a.new[i]), w)...)
+			out = append(out, wrapAfterCommas(i18n.T("colors.q.was"), safe(a.old[i]), w)...)
+			out = append(out, wrapAfterCommas(i18n.T("colors.q.now"), safe(a.new[i]), w)...)
 			slash = slash || strings.Contains(a.new[i], "/")
 		}
 	}
 	if slash {
-		out = append(out, " In a/b: a is for a light terminal, b for a dark one.", " A side you did not set is the theme's own colour.")
+		out = append(out, i18n.T("colors.q.slash1"), i18n.T("colors.q.slash2"))
 	}
 	if a.dropped > 0 {
-		out = append(out, fmt.Sprintf(" %d later line(s) of the same setting are removed: the first one counts", a.dropped))
+		out = append(out, i18n.T("colors.q.dropped", "n", a.dropped))
 	}
 	if strings.TrimSpace(a.body) == "" {
-		out = append(out, " Everything else stays as it is. The file is empty, so there is nothing to back up.")
+		out = append(out, i18n.T("colors.q.empty"))
 	} else {
-		out = append(out, " Everything else stays as it is. A backup is made first.")
+		out = append(out, i18n.T("colors.q.backup"))
 	}
 	if len(out) > room && room > 0 {
-		out = append(out[:room-1], " … make the window taller to see all of it")
+		out = append(out[:room-1], i18n.T("colors.q.taller"))
 	}
 	for i, l := range out {
 		out[i] = ansi.Truncate(l, w, "…")
@@ -744,7 +745,7 @@ func wrapAfterCommas(prefix, text string, w int) []string {
 // colorsOpen opens the colour tool over the dashboard, on the sessions it shows.
 func (m model) colorsOpen() (tea.Model, tea.Cmd) {
 	if m.colorsOpts == nil {
-		m.say("colours: not on offer here; run sitrep colors")
+		m.say(i18n.T("colors.msg.not_offered"))
 		return m, nil
 	}
 	opts := *m.colorsOpts

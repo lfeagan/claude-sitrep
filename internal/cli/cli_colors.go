@@ -39,6 +39,7 @@ func cmdColors(e Env, args []string) error {
 	if err := parseFlags(fs, args); err != nil {
 		return err
 	}
+	e.chooseLanguage()
 	if *light && *dark {
 		return usageError("usage: sitrep colors [--light|--dark] [--read-only]")
 	}

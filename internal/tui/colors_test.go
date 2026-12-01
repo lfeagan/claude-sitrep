@@ -11,6 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/lfeagan/claude-sitrep/internal/i18n"
 
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/settings"
@@ -771,5 +772,55 @@ func TestColorsWriteQuestionDoesNotPromiseABackupOfAnEmptyFile(t *testing.T) {
 	m = ckey(t, m, "w")
 	if q := ansi.Strip(m.body()); strings.Contains(q, "A backup is made first") || !strings.Contains(q, "nothing to back up") {
 		t.Errorf("an empty file has no backup:\n%s", q)
+	}
+}
+
+func TestTheColourToolFollowsTheLanguageInUse(t *testing.T) {
+	defer i18n.Use("en")
+	i18n.Use("zh-Hans")
+	m, _ := newColors(t, "SITREP_COLORS='attn=#112233/#445566'\n")
+	m.width, m.height = 100, 30
+	body := ansi.Strip(m.body())
+	for _, want := range []string{"颜色", "主题：", "预览：", "退出"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("no %q:\n%s", want, body)
+		}
+	}
+	m = ckey(t, m, "j", "j", "j", "j", "enter")
+	if f := ansi.Strip(m.footer(100)); !strings.Contains(f, "色相") || !strings.Contains(f, "attn") {
+		t.Errorf("the field: %q", f)
+	}
+	m = ckey(t, m, "esc", "w")
+	if !strings.HasPrefix(ansi.Strip(m.footer(100)), " 无需写入：文件已是这些内容") {
+		t.Errorf("nothing changed: %q", ansi.Strip(m.footer(100)))
+	}
+	m = typeColor(t, m, "#123456")
+	m = ckey(t, m, "w")
+	q := ansi.Strip(m.body())
+	for _, want := range []string{"写入", "原来", "现在", "a/b 中", "备份"} {
+		if !strings.Contains(q, want) {
+			t.Errorf("the write question lacks %q:\n%s", want, q)
+		}
+	}
+	for _, l := range strings.Split(q, "\n") {
+		if ansi.StringWidth(l) > 100 {
+			t.Errorf("a line is wider than the screen: %q", l)
+		}
+	}
+	for _, leak := range []string{"colors."} {
+		if strings.Contains(body+q, leak) {
+			t.Errorf("a key shows on the screen")
+		}
+	}
+	m = ckey(t, m, "n")
+	m.height = 5
+	if got := ansi.Strip(m.body()); !strings.Contains(got, "调高") {
+		t.Errorf("a short window: %q", got)
+	}
+	// the gallery and the messages
+	m.height = 30
+	m = ckey(t, m, "g")
+	if m.msg != "" && strings.Contains(m.msg, "colors.") {
+		t.Errorf("a key as a message: %q", m.msg)
 	}
 }
