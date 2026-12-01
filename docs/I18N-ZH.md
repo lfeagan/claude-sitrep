@@ -6,7 +6,7 @@ You do not need to read any code. Send the corrections as a list (the key, and t
 
 ## What to look at first
 
-1. **"需要你" (need you).** `● 2 个需要你` is the count of sessions that are stopped and waiting for the user. Is this the natural way to say it? Another way would be "待处理" or "等你回复".
+1. **"待审核" (decided; the draft said "需要你", need you).** `● 2 个待审核` is the count of sessions that are stopped and waiting for the user. Is this the natural way to say it? Another way would be "待处理" or "等你回复".
 
 2. **"滞留" (stranded).** Queue items that were left behind when a session ended. Is "滞留" clear, or is there a better word?
 
@@ -47,7 +47,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 
 | Key | English | 中文 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
-| `cluster.need` | ● {n} need you | ● {n} 个需要你 | Top row: how many sessions are waiting for the user. The ● is part of it. | |
+| `cluster.need` | ● {n} need you | ● {n} 个待审核 | Top row: how many sessions are waiting for the user. The ● is part of it. | |
 | `cluster.running` | {n} running | {n} 个运行中 | Top row: how many sessions are running. | |
 | `cluster.ended` | {n} ended | {n} 个已结束 | Top row: how many sessions have ended. | |
 | `cluster.inbox` | inbox {n} | 收件箱 {n} | Top row, on the Table and the Wall: how many items are in the inbox (the list of work that has no session yet). | |
@@ -127,7 +127,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.attn.key` | ┃ ● pink-red | ┃ ● 粉红 | The marks and colours, with the colour name in the first column. | |
 | `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude 已停下，轮到你了，直到你回复 | The marks and colours, with the colour name in the first column. | |
 | `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | 10 分钟后竖条逐渐变淡（SITREP_ATTN_FADE）；● 保留 | The marks and colours, with the colour name in the first column. | |
-| `help.m.attn.key.role` | ┃ ● needs you | ┃ ● 需要你 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
+| `help.m.attn.key.role` | ┃ ● needs you | ┃ ● 待审核 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
 | `help.m.recent.key.role` | ┃ recent | ┃ 最近 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
 | `help.m.other.key.role` | ┃ other | ┃ 其他 | When the theme is not the stock one, the mark is named by what it is for, because the colour name would not be true. | |
 | `help.m.snoozed` | snoozed: waiting, but you said it can wait | 已暂缓：仍在等待，但你说可以等 | The marks and colours, with the colour name in the first column. | |
@@ -162,7 +162,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.quit` | exit the program (esc goes back; ctrl+c works too) | 退出程序（esc 返回；ctrl+c 也可以） | A key, and what it does. | |
 | `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | 每个会话一块：目标、进度、现在和队列 | What each tab shows. | |
 | `help.t.table` | one line per session (CTX: context left) | 每个会话一行（CTX：剩余上下文） | What each tab shows. | |
-| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | 会话以相同大小的卡片平铺，一屏多个，需要你的在前 | What each tab shows. | |
+| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | 会话以相同大小的卡片平铺，一屏多个，待审核的在前 | What each tab shows. | |
 
 ### The colour tool (`sitrep colors`, and `C` in the dashboard)
 
@@ -179,7 +179,7 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 | `colors.gallery.footer` |  j/k move  enter choose  t light/dark  esc back   ✓ is the theme now |  j/k 移动  enter 选择  t 浅色/深色  esc 返回   ✓ 是当前主题 | |
 | `colors.gallery.accent` |  accent  |  主色  | |
 | `colors.gallery.recent` |  recent  |  最近活动  | |
-| `colors.gallery.needs` |  ● needs you  |  ● 需要你  | |
+| `colors.gallery.needs` |  ● needs you  |  ● 待审核  | |
 | `colors.gallery.snoozed` | ○ snoozed | ○ 已暂缓 | |
 | `colors.gallery.dim` | dim | 暗淡 | |
 | `colors.gallery.error` |  error  |  错误  | |
@@ -478,4 +478,4 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | Stranded | 滞留 | no better word found (被遗留, 待迁移) | Understood, a little stiff |
 | Help line for `?` | 此列表，任何界面都可打开 | 显示本帮助，任何界面都可打开 | 此列表 reads like a translation |
 
-The persona kept 需要你, 可能空闲, 队列, 筛选 and 收件箱.
+The persona kept 可能空闲, 队列, 筛选 and 收件箱.
