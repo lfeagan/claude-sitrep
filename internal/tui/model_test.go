@@ -98,7 +98,7 @@ func TestKeyDotShowsEnded(t *testing.T) {
 }
 
 func TestQuit(t *testing.T) {
-	for _, keys := range [][]string{{"ctrl+c"}, {":", "q", "enter"}, {":", "w", "q", "enter"}, {":", "x", "enter"}, {":", "q", "!", "enter"}} {
+	for _, keys := range [][]string{{"ctrl+c"}, {"x"}} {
 		m := newModel("x", time.Second, tabCards)
 		var cmd tea.Cmd
 		for _, k := range keys {
@@ -120,38 +120,42 @@ func TestBareQDoesNotQuit(t *testing.T) {
 	}
 }
 
-func TestTheColonLineQuitsAndNothingElseHappens(t *testing.T) {
-	m := loaded(t, tabCards)
-	m, _ = press(t, m, ":")
-	if m.prompt == nil || m.prompt.verb != "ex" || !strings.Contains(m.View().Content, ":▏") {
-		t.Fatalf("a colon opens a line: %+v", m.prompt)
+func TestXExitsFromEveryScreenThatHasKeysAndNothingElseDoes(t *testing.T) {
+	quits := func(m model, k string) bool {
+		_, cmd := press(t, m, k)
+		if cmd == nil {
+			return false
+		}
+		_, ok := cmd().(tea.QuitMsg)
+		return ok
 	}
-	for _, k := range []string{"q", "u", "i", "t"} { // the keys of the tabs are text on this line
-		m, _ = press(t, m, k)
+	if !quits(loaded(t, tabCards), "x") || !quits(loaded(t, tabWall), "x") {
+		t.Error("x exits from the tabs")
 	}
-	if m.prompt.text != "quit" || m.queue {
-		t.Errorf("text: %q", m.prompt.text)
-	}
-	m, _ = press(t, m, "ctrl+u")
-	for _, k := range []string{"z", "z"} {
-		m, _ = press(t, m, k)
-	}
-	m, cmd := press(t, m, "enter")
-	if cmd != nil || m.prompt != nil || m.statusText() != "not a command: zz; :q quits" {
-		t.Errorf("an unknown command says so and does not quit: %q", m.statusText())
-	}
-	m, _ = press(t, m, ":")
-	if _, cmd := press(t, m, "esc"); cmd != nil {
-		t.Error("esc cancels the line")
-	}
-	m, _ = press(t, m, "enter")
-	if m.prompt != nil || m.statusText() != "" {
-		t.Errorf("an empty line does nothing: %q", m.statusText())
-	}
-	// not on the other screens, which say where it works
 	d, _ := press(t, loaded(t, tabCards), "v")
-	if d, _ = press(t, d, ":"); d.prompt != nil || !strings.Contains(d.statusText(), "works on the tabs") {
-		t.Errorf("detail: %q", d.statusText())
+	if !quits(d, "x") {
+		t.Error("x exits from the detail view")
+	}
+	for _, kind := range []int{qInbox, qSession} {
+		q, _ := queueModel(t, kind)
+		if !quits(q, "x") {
+			t.Errorf("x exits from the queue screen %d", kind)
+		}
+	}
+	// not where a key is text or the answer to a question
+	f, _ := press(t, loaded(t, tabCards), "/")
+	if quits(f, "x") {
+		t.Error("x is text in a filter")
+	}
+	a, _ := queueModel(t, qSession)
+	a, _ = press(t, a, "delete")
+	if quits(a, "x") || a.ask == nil {
+		t.Error("x does not answer a question")
+	}
+	// and a colon is a key like the others: it does nothing, and says so
+	c, _ := press(t, loaded(t, tabCards), ":")
+	if c.statusText() != ": is not bound, ? for help" {
+		t.Errorf("%q", c.statusText())
 	}
 }
 
@@ -221,7 +225,7 @@ func TestViewUsesAltScreenAndShowsTabs(t *testing.T) {
 		t.Errorf("the dashboard should use the alternate screen")
 	}
 	plain := ansi.Strip(v.Content) // the active tab's name is underlined, which the style draws one letter at a time
-	for _, want := range []string{"Cards", "Table", "Wall", "claude-sitrep", "q quit"} {
+	for _, want := range []string{"Cards", "Table", "Wall", "claude-sitrep", "x exit"} {
 		if !strings.Contains(plain, want) {
 			t.Errorf("the view should contain %q", want)
 		}
@@ -752,12 +756,6 @@ func TestPromptsSayTheirHelpBeforeTheText(t *testing.T) {
 	m = typed(t, m, "ab")
 	if got := m.View().Content; !strings.Contains(got, "enter sets, empty clears, esc cancels: ab▏") {
 		t.Errorf("the name prompt:\n%s", got)
-	}
-	m, _ = press(t, m, "esc")
-	m, _ = press(t, m, ":")
-	m = typed(t, m, "qq")
-	if got := m.View().Content; !strings.Contains(got, ":q quits, esc cancels: :qq▏") {
-		t.Errorf("the quit line:\n%s", got)
 	}
 }
 

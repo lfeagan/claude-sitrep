@@ -1,6 +1,6 @@
 # Where the dashboard says what, version 1.1.0
 
-Status: built in three steps. Steps 1 and 2: (the counts on the top row, the lines under the list gone, and the bottom row: the keys at the left, prompts with their help first, `. show ended` and `. hide ended`, no bottom row in a pipe, one row that says the counts, only `need you` bold); step 3 is built too: `! data Ns old` in the cluster, `waiting for sitrep…` before the first snapshot, and `SITREP_TUI_HINTS` with `--no-hints`. Reviewed once, by the designer persona on the mock-ups and by a reader of the code. Changes from the review: each number is said once (the lines under the list that say `+N ended` and `N items stranded` both go, and the cluster has the counts), the line under the list that costs a row on every screen with ended sessions is gone, stale data outranks `running`, the filter keeps its own help, the screens that have their own bars are named, and the setting, the plain output, the height of 1 and the widths at which the first item fits are decided.
+Status: built in three steps (afterwards `:q` was replaced by `x` for exit, and the `:` line was taken out, so the bottom row has no quit line). Steps 1 and 2: (the counts on the top row, the lines under the list gone, and the bottom row: the keys at the left, prompts with their help first, `. show ended` and `. hide ended`, no bottom row in a pipe, one row that says the counts, only `need you` bold); step 3 is built too: `! data Ns old` in the cluster, `waiting for sitrep…` before the first snapshot, and `SITREP_TUI_HINTS` with `--no-hints`. Reviewed once, by the designer persona on the mock-ups and by a reader of the code. Changes from the review: each number is said once (the lines under the list that say `+N ended` and `N items stranded` both go, and the cluster has the counts), the line under the list that costs a row on every screen with ended sessions is gone, stale data outranks `running`, the filter keeps its own help, the screens that have their own bars are named, and the setting, the plain output, the height of 1 and the widths at which the first item fits are decided.
 
 ## Purpose
 
@@ -60,12 +60,11 @@ The `DEMO: made-up sessions` note is the first item of the cluster, in the warni
 Left-aligned, in plain text:
 
 ```
-idle, hints on        :q quit  enter jump  s sort  n name  / filter  1-9 take  . show ended  tab switch  ? help
-idle, 60 wide         :q quit  enter jump  s sort  n name  ? help
+idle, hints on        x exit  enter jump  s sort  n name  / filter  1-9 take  . show ended  tab switch  ? help
+idle, 60 wide         x exit  enter jump  s sort  n name  ? help
 idle, hints off       (an empty row)
 the filter, typed     filter: enter keeps, esc cancels, ctrl+u clears: api▏  (1 of 3)
 the filter, kept      /api  (1 of 3)  esc clears the filter
-the quit line         :q quits, esc cancels: :q▏
 the name prompt       name for api (2f3a): enter sets, empty clears, esc cancels: ▏
 a question            y/n  move item 2 to api?
 an answer             snoozed api until it changes

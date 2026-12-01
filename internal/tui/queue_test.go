@@ -115,7 +115,7 @@ func TestQueueTakeAsksThenMovesTheItemItShowed(t *testing.T) {
 	if cmd == nil || !m.acting || m.ask != nil {
 		t.Fatalf("y runs the move and ends the question: acting %v", m.acting)
 	}
-	for _, k := range []string{"y", "t", "x", "K", "a"} {
+	for _, k := range []string{"y", "t", "delete", "K", "a"} {
 		if m2, again := press(t, m, k); again != nil || m2.prompt != nil || m2.ask != nil {
 			t.Errorf("%s does nothing while a change runs", k)
 		}
@@ -140,7 +140,7 @@ func TestQueueRemoveAsks(t *testing.T) {
 	m, f := queueModel(t, qSession)
 	id := m.qTo
 	m, _ = press(t, m, "down")
-	m, _ = press(t, m, "x")
+	m, _ = press(t, m, "delete")
 	if m.ask == nil || len(f.calls) != 0 || m.ask.item != sq2 {
 		t.Fatalf("x asks first: %+v", m.ask)
 	}
@@ -155,9 +155,9 @@ func TestQueueRemoveAsks(t *testing.T) {
 	if m.qSel != 1 {
 		t.Errorf("the selection stays at the position: %d", m.qSel)
 	}
-	for _, k := range []string{"n", "esc", "q"} {
+	for _, k := range []string{"n", "esc"} {
 		m2, f2 := queueModel(t, qSession)
-		m2, _ = press(t, m2, "x")
+		m2, _ = press(t, m2, "delete")
 		m2, cmd := press(t, m2, k)
 		if m2.ask != nil || cmd != nil || len(f2.calls) != 0 || !m2.queue {
 			t.Errorf("%s cancels the question and nothing runs", k)
@@ -335,7 +335,7 @@ func TestQueueEditKeysAreRefusedWithAReason(t *testing.T) {
 		"the session is gone":        func(m *model) { m.snap.Sessions = m.snap.Sessions[1:] },
 	}
 	for want, set := range cases {
-		for _, k := range []string{"a", "E", "x", "K", "J", "T", "P", "U"} {
+		for _, k := range []string{"a", "E", "delete", "K", "J", "T", "P", "U"} {
 			m, f := queueModel(t, qSession)
 			m, _ = press(t, m, "down")
 			set(&m)
@@ -398,11 +398,11 @@ func TestQueueQuestionIsDroppedWhenTheQueueOrTheTargetChanges(t *testing.T) {
 	if m.ask != nil || !strings.Contains(m.statusText(), "the session is gone") {
 		t.Errorf("an ended target drops it: %q", m.statusText())
 	}
-	m = refresh(ask(qSession, "x"), func(s *Snapshot) { s.Sessions[0].Queue.Items = []string{sq2, sq1, sq3} })
+	m = refresh(ask(qSession, "delete"), func(s *Snapshot) { s.Sessions[0].Queue.Items = []string{sq2, sq1, sq3} })
 	if m.ask != nil || !strings.Contains(m.statusText(), "the queue changed") {
 		t.Errorf("a remove question follows the session's queue: %q", m.statusText())
 	}
-	m = refresh(ask(qSession, "x"), func(s *Snapshot) { s.Sessions = s.Sessions[1:] })
+	m = refresh(ask(qSession, "delete"), func(s *Snapshot) { s.Sessions = s.Sessions[1:] })
 	if m.ask != nil {
 		t.Error("a session that left drops it")
 	}
@@ -603,7 +603,7 @@ func TestLeavingAQueueDropsItsMessage(t *testing.T) {
 func TestQueueRemoveSaysRemoved(t *testing.T) {
 	m, f := queueModel(t, qSession)
 	f.answer = map[string]string{"/x/sitrep rm": sq1 + "\n"}
-	m, _ = press(t, m, "x")
+	m, _ = press(t, m, "delete")
 	m, cmd := press(t, m, "y")
 	m = feed(t, m, cmd)
 	if got := m.statusText(); got != "removed: "+sq1 {
@@ -634,7 +634,7 @@ func TestTheQueueScreensAndTheirMessagesFollowTheLanguageInUse(t *testing.T) {
 	s.width, s.height = 100, 24
 	check("session queue", s.View().Content, "队列", "P 固定", "i 收件箱")
 	// a question, in Chinese
-	s2, _ := press(t, s, "x")
+	s2, _ := press(t, s, "delete")
 	check("remove question", s2.View().Content, "y/n  删除第 1 项？")
 	// a refusal
 	s3, _ := press(t, s, "t")
@@ -652,8 +652,8 @@ func TestTheQueueScreensAndTheirMessagesFollowTheLanguageInUse(t *testing.T) {
 	check("name prompt", c.View().Content, "的名称，enter 确定，留空清除，esc 取消：")
 	// an unbound key and the filter
 	u := loaded(t, tabCards)
-	u, _ = press(t, u, "x")
-	if got := u.statusText(); got != "x 没有功能，按 ? 查看帮助" {
+	u, _ = press(t, u, "w")
+	if got := u.statusText(); got != "w 没有功能，按 ? 查看帮助" {
 		t.Errorf("unbound: %q", got)
 	}
 	f := loaded(t, tabCards)

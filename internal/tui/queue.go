@@ -232,7 +232,9 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	last, i := max(len(m.queueItems())-1, 0), m.queueIndex()
 	switch key {
-	case "esc", "backspace": // esc goes back; only ctrl+c quits from here
+	case "ctrl+c", "x":
+		return m, tea.Quit
+	case "esc", "backspace": // esc goes back; x exits
 		m.queue, m.msg = false, "" // what the queue said is not news on the tabs
 	case "i": // the key of the queue on screen closes it, and the other one switches to its queue
 		if m.qKind == qInbox {
@@ -283,7 +285,7 @@ func (m model) queueKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m.unpinRun()
 		}
 		m.say(sayText("no_pin_inbox", "key", "U"))
-	case "x", "delete": // dd is the way to remove an item; x and the delete key still work
+	case "delete": // dd is the way to remove an item; the delete key works too (x is exit, and means that everywhere)
 		return m.removeStart()
 	case "K", "J", "T":
 		return m.moveStart(key)
@@ -359,7 +361,7 @@ func (m model) askKey(key string) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	case "y":
 		return m.askRun()
-	case "n", "esc", "q":
+	case "n", "esc":
 		m.ask = nil
 	}
 	return m, nil
@@ -438,7 +440,7 @@ func (m model) moverKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
-	case "esc", "q", "backspace":
+	case "esc", "backspace":
 		m.mover = nil
 		return m, nil
 	case "?":
@@ -628,26 +630,10 @@ func (m model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// exSubmit runs the line typed after a colon. Only the vi ways of leaving are commands: nothing is written by this program, so :wq and :x
-// are :q, and the others that vi has are not here.
-func (m model) exSubmit(text string) (tea.Model, tea.Cmd) {
-	switch strings.TrimPrefix(text, ":") {
-	case "":
-		return m, nil
-	case "q", "q!", "qa", "qa!", "quit", "wq", "wq!", "wqa", "x", "x!", "xa":
-		return m, tea.Quit
-	}
-	m.sayErr(sayText("not_command", "text", clean(text)))
-	return m, nil
-}
-
 func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 	p := *m.prompt
 	m.prompt = nil
 	text := strings.TrimSpace(p.text)
-	if p.verb == "ex" {
-		return m.exSubmit(text)
-	}
 	if p.verb == "alias" {
 		x := m.session(p.qid)
 		if why := m.aliasCheck(x); why != "" {

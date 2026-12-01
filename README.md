@@ -74,7 +74,7 @@ You need Go 1.26 or newer (`go version`) and the `claude` CLI. Go is needed only
 
    The first line installs the plugin (the program's source, the hooks and two skills). A plugin cannot build a program or declare a status line, so `/sitrep:setup` builds the program into `~/.claude/sitrep/bin/sitrep`, points the status line at it (an existing status line, such as Claude HUD, is saved and runs first), and links `sitrep` into `~/bin`. Claude Code asks before it changes `~/.claude/settings.json`, which setup backs up first.
 2. Restart your Claude Code sessions, and send a prompt in one. The status block shows under the prompt, and the session appears in the dashboard. With no sessions the dashboard shows only the tabs and `0 running, 0 ended`, and fills in as sessions start.
-3. In any terminal, run `sitrep dash`. Press `?` for the keys and `:q` to quit. Setup links `sitrep` into `~/bin`, so that folder must be on your `PATH`; if the shell says `sitrep: command not found`, add it, or run `~/.claude/sitrep/bin/sitrep dash`.
+3. In any terminal, run `sitrep dash`. Press `?` for the keys and `x` to exit. Setup links `sitrep` into `~/bin`, so that folder must be on your `PATH`; if the shell says `sitrep: command not found`, add it, or run `~/.claude/sitrep/bin/sitrep dash`.
 
 A session "needs you" when Claude has stopped and the next move is yours, or when it waits at a permission dialog. It has a `●` before its state, and the dashboard puts it first.
 
@@ -164,7 +164,7 @@ The keys you need first:
 | `q` `i` | The selected session's queue, and the inbox. |
 | `n` | Name the selected session. |
 | `z` | Snooze a session that can wait. |
-| `?` | Every key and colour. `esc` goes back, `:q` quits (`ctrl+c` too). |
+| `?` | Every key and colour. `esc` goes back, `x` exits (`ctrl+c` too). |
 
 The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=0`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, and a double click jump. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colours are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 

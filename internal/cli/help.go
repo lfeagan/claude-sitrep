@@ -156,13 +156,12 @@ tabs; a number from 1 to 9 asks whether to move that inbox item into the selecte
 Y copies the session id or its resume command; z snoozes a session until it changes; / filters
 the sessions (enter keeps the filter, esc clears it); i opens the inbox and q the selected
 session's queue: there o (or a) adds an item (typed), enter (or E) edits the selected one, x
-removes one after a y or n (dd; x and delete work too), K and J move it up and down, T moves it to the front, m sends it to
+removes one after a y or n (dd, or the delete key), K and J move it up and down, T moves it to the front, m sends it to
 another queue (a list of the inbox and the running sessions: j and k, then enter), P pins the
 Objective and U unpins it, and in the inbox t takes the selected item into the session that was
 selected, after a y or n, to the end of its queue; p prunes sessions that are gone, after a
 preview and a y or n; r refreshes; ? lists the keys on every screen; esc goes back from a screen,
-:q quits from the tabs (a colon opens a line, as in vi, and :wq and :x do the same), and ctrl+c quits
-from anywhere.
+x exits from a screen that has keys, and ctrl+c from anywhere.
 
 --once prints one frame as plain text and exits, --quit-on-jump leaves the dashboard after
 a good jump, for a tmux popup, --read-only (or SITREP_TUI_READONLY) turns off p, z and every

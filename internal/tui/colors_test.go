@@ -264,18 +264,18 @@ func TestColorsReadOnlyAndQuit(t *testing.T) {
 	if m.ask != nil || !strings.Contains(m.msg, "read-only") {
 		t.Errorf("w is off: %q", m.msg)
 	}
-	if _, cmd := m.Update(tea.KeyPressMsg{Code: 'q', Text: "q"}); cmd != nil {
-		t.Error("q with a change asks first")
+	if _, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEscape}); cmd != nil {
+		t.Error("esc with a change asks first")
 	}
-	m = ckey(t, m, "q")
+	m = ckey(t, m, "esc")
 	if m.ask == nil || m.ask.kind != "quit" {
-		t.Fatal("q asks when something is unwritten")
+		t.Fatal("esc asks when something is unwritten")
 	}
 	if _, cmd := m.Update(tea.KeyPressMsg{Code: 'y', Text: "y"}); cmd == nil {
 		t.Error("y quits")
 	}
 	clean, _ := newColors(t, "")
-	if _, cmd := clean.Update(tea.KeyPressMsg{Code: 'q', Text: "q"}); cmd == nil {
+	if _, cmd := clean.Update(tea.KeyPressMsg{Code: tea.KeyEscape}); cmd == nil {
 		t.Error("q quits when nothing is changed")
 	}
 }
@@ -501,9 +501,9 @@ func TestCKeyOpensTheColourToolOverTheDashboardAndReturns(t *testing.T) {
 	if f.body != "A=1\nSITREP_THEME=pastel\n" {
 		t.Fatalf("the write works from the dashboard: %q", f.body)
 	}
-	m, cmd := press(t, m, "q")
+	m, cmd := press(t, m, "esc")
 	if m.colors != nil || cmd == nil {
-		t.Errorf("q returns to the dashboard and fetches again: tool %v cmd %v", m.colors != nil, cmd != nil)
+		t.Errorf("esc returns to the dashboard and fetches again: tool %v cmd %v", m.colors != nil, cmd != nil)
 	}
 	if m.tab != tabTable {
 		t.Error("the dashboard is where it was")
@@ -613,8 +613,8 @@ func TestColorsNoBackupOfAnEmptyFile(t *testing.T) {
 
 func TestColorsTooSmallSaysHowToQuit(t *testing.T) {
 	m, _ := newColors(t, "")
-	m.width, m.height = 60, 10
-	if got := m.body(); !strings.Contains(got, "q quits") {
+	m.width, m.height = 80, 10
+	if got := m.body(); !strings.Contains(got, "esc leaves") {
 		t.Errorf("%q", got)
 	}
 }
@@ -781,7 +781,7 @@ func TestTheColourToolFollowsTheLanguageInUse(t *testing.T) {
 	m, _ := newColors(t, "SITREP_COLORS='attn=#112233/#445566'\n")
 	m.width, m.height = 100, 30
 	body := ansi.Strip(m.body())
-	for _, want := range []string{"颜色", "主题：", "预览：", "退出"} {
+	for _, want := range []string{"颜色", "主题：", "预览：", "离开"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("no %q:\n%s", want, body)
 		}

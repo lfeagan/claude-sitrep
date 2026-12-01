@@ -22,7 +22,7 @@ Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel t
 
 ## Ideas
 
-- **A command line in the dashboard.** The `:` line knows only how to quit. It could run a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`), through the same fixed argument lists that the dashboard uses now, so that it would still change state only by running the program's commands. Undecided, because it turns a read-only view into a place to type commands, and the CLI already does that.
+- **A command line in the dashboard.** A `:` line that runs a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`) through the fixed argument lists the dashboard uses now. There was a `:` line for a short time, with `:q` only, and it was taken out: the dashboard has one key to exit (`x`), and a line that is only for that is a second way to do one thing. Undecided, and not wanted for now, because it turns a view into a place to type commands, and the CLI does that.
 
 ## Documented elsewhere
 

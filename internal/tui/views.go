@@ -1246,7 +1246,7 @@ func helpLines(width int, readOnly bool) []string {
 		{"p", t("help.k.prune"), "", true},
 		{"r", t("help.k.refresh"), "", false},
 		{"?", t("help.k.help"), "", false},
-		{":q, ctrl+c", t("help.k.quit"), "", false},
+		{"x, ctrl+c", t("help.k.quit"), "", false},
 	}
 	tabs := []row{
 		{tabName(tabCards), t("help.t.cards"), "", false},

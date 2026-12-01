@@ -86,7 +86,7 @@ func TestPruneCancelAndIgnoredKeys(t *testing.T) {
 	if len(f.calls) != calls {
 		t.Errorf("no command ran: %v", f.calls)
 	}
-	for _, k := range []string{"esc", "q"} {
+	for _, k := range []string{"esc"} {
 		after, c := press(t, m, k)
 		if after.prune != pruneNone || c != nil || len(after.pruneText) != 0 {
 			t.Errorf("%s cancels without running anything", k)

@@ -177,7 +177,7 @@ func TestStatusBarKeepsTheKeysAt80Columns(t *testing.T) {
 	s := loadFixture(t)
 	lines := strings.Split(render(s, tabCards, "", opts(80, 20)), "\n")
 	first, last := lines[0], lines[len(lines)-1]
-	if !strings.Contains(first, "● 1 need you") || !strings.Contains(last, ":q quit") {
+	if !strings.Contains(first, "● 1 need you") || !strings.Contains(last, "x exit") {
 		t.Errorf("the top row should show who needs you and the bottom row the keys: %q, %q", first, last)
 	}
 }
@@ -414,7 +414,7 @@ func TestStatusBarHints(t *testing.T) {
 	if !strings.Contains(first, "● 1 need you") || !strings.Contains(first, "3 running, 2 ended") || !strings.Contains(first, "4 stranded (p)") {
 		t.Errorf("at 80 columns the top row has who needs you, the counts and the stranded items: %q", first)
 	}
-	if got := last(80); !strings.Contains(got, ":q quit") || !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") {
+	if got := last(80); !strings.Contains(got, "x exit") || !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") {
 		t.Errorf("at 80 columns the bottom row has the keys, which it has the room for now: %q", got)
 	}
 	if got := last(100); !strings.Contains(got, "s sort") {
@@ -445,7 +445,7 @@ func TestFooterHintsDropFromTheEndAndKeepTheHelp(t *testing.T) {
 
 func TestHelpScreen(t *testing.T) {
 	out := helpScreen(80, 60, false, 0, plainTheme())
-	for _, want := range []string{"Keys", "switch tab", "ended sessions", "Cards or the Table", "refresh", "quit", "Cards", "Table ", "pink-red", "grey", "any key closes"} {
+	for _, want := range []string{"Keys", "switch tab", "ended sessions", "Cards or the Table", "refresh", "exit", "Cards", "Table ", "pink-red", "grey", "any key closes"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the help should mention %q", want)
 		}
@@ -1138,7 +1138,7 @@ func TestTheCountsKeepTheAccentOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
 		t.Errorf("the count is on the accent: %q", top)
 	}
 	bar := statusBar(110, "", false, tabCards, false, false, th)
-	if !strings.HasPrefix(ansi.Strip(bar), " :q quit") || strings.Contains(bar, accent) {
+	if !strings.HasPrefix(ansi.Strip(bar), " x exit") || strings.Contains(bar, accent) {
 		t.Errorf("the hints start at the left edge and carry no accent: %q", bar)
 	}
 	if got := ansi.StringWidth(bar); got != 110 {
@@ -1189,7 +1189,7 @@ func TestAHugeFieldIsCutBeforeItIsKept(t *testing.T) {
 func TestTheKeysAreInTheOrderOfWhatTheScreenDoesNotShow(t *testing.T) {
 	for _, tab := range []int{tabCards, tabTable, tabWall} {
 		h := hintsFor(tab, false)
-		if h[0] != ":q quit" || h[len(h)-1] != "? help" || h[len(h)-2] != "tab switch" {
+		if h[0] != "x exit" || h[len(h)-1] != "? help" || h[len(h)-2] != "tab switch" {
 			t.Errorf("tab %d: quit first, then the keys, tab switch last before help: %v", tab, h)
 		}
 		if got := strings.Join(h, " "); !strings.Contains(got, ". show ended") || strings.Contains(got, "hide ended") {
@@ -1222,7 +1222,7 @@ func TestOneRowSaysWhatIsHappeningOrElseTheCounts(t *testing.T) {
 func TestAFrameForAPipeHasNoBottomRow(t *testing.T) {
 	s := loadFixture(t)
 	got := render(s, tabCards, "", viewOpts{Width: 100, Theme: plainTheme(), NoBottomRow: true})
-	if strings.Contains(got, ":q quit") || strings.Contains(got, "? help") {
+	if strings.Contains(got, "x exit") || strings.Contains(got, "? help") {
 		t.Errorf("a pipe has no keys:\n%s", got)
 	}
 	if !strings.Contains(got, "● 1 need you") {
@@ -1289,7 +1289,7 @@ func TestTheKeysCanBeLeftOut(t *testing.T) {
 	if got := statusBar(80, "snoozed api", false, tabCards, false, true, th); !strings.Contains(got, "snoozed api") {
 		t.Errorf("but not a message: %q", got)
 	}
-	if got := statusBar(80, "", false, tabCards, false, false, th); !strings.Contains(got, ":q quit") {
+	if got := statusBar(80, "", false, tabCards, false, false, th); !strings.Contains(got, "x exit") {
 		t.Errorf("by default they are there: %q", got)
 	}
 }
@@ -1443,7 +1443,7 @@ func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 						t.Errorf("%s %d: a line is wider than the screen: %q", tag, w, l)
 					}
 				}
-				for _, key := range []string{"gg", "ctrl+d", ":q, ctrl+c", "shift+tab"} { // the keys are typed as they are, in every language
+				for _, key := range []string{"gg", "ctrl+d", "x, ctrl+c", "shift+tab"} { // the keys are typed as they are, in every language
 					if w >= 60 && !strings.Contains(out, key) {
 						t.Errorf("%s %d: the key %s is missing", tag, w, key)
 					}

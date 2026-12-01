@@ -62,7 +62,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 
 | Key | English | 中文 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
-| `hint.quit` | :q quit | :q 退出 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.quit` | x exit | x 退出 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.jump` | enter jump | enter 跳转 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.sort` | s sort | s 排序 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.size` | s size | s 大小 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
@@ -156,7 +156,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.prune` | prune the sessions that are gone (asks first) | 清理已结束的会话（先询问） | A key, and what it does. | |
 | `help.k.refresh` | refresh now | 立即刷新 | A key, and what it does. | |
 | `help.k.help` | this list, from any screen | 此列表，任何界面都可打开 | A key, and what it does. | |
-| `help.k.quit` | quit (:q on the tabs; ctrl+c anywhere); esc goes back | 退出（标签页用 :q；任何地方 ctrl+c）；esc 返回 | A key, and what it does. | |
+| `help.k.quit` | exit the program (esc goes back; ctrl+c works too) | 退出程序（esc 返回；ctrl+c 也可以） | A key, and what it does. | |
 | `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | 每个会话一块：目标、进度、现在和队列 | What each tab shows. | |
 | `help.t.table` | one line per session (CTX: context left) | 每个会话一行（CTX：剩余上下文） | What each tab shows. | |
 | `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | 会话以相同大小的卡片平铺，一屏多个，需要你的在前 | What each tab shows. | |
@@ -167,7 +167,7 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 
 | Key | English | 中文 (draft) | Your correction |
 | --- | --- | --- | --- |
-| `colors.too_short` | make the window taller ({rows} rows) to choose colours; q quits | 请把窗口调高（至少 {rows} 行）以选择颜色；按 q 退出 | |
+| `colors.too_short` | make the window taller ({rows} rows) to choose colours; esc leaves | 请把窗口调高（至少 {rows} 行）以选择颜色；按 esc 离开 | |
 | `colors.kind.light` | light | 浅色 | |
 | `colors.kind.dark` | dark | 深色 | |
 | `colors.head` |  Colours   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch) |  颜色   主题：{theme}   预览：{tab}，{kind}终端（tab、t 切换） | |
@@ -184,8 +184,8 @@ The names of the colours in the list (`accent`, `dim`, `hot`, `attn`, `error`, `
 | `colors.footer.quit` |  quit without writing?  y/n |  不写入就退出吗？  y/n | |
 | `colors.footer.write` |  y write these lines  n cancel |  y 写入这些行  n 取消 | |
 | `colors.footer.edit` |  {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name}（{kind}终端）：{text}▏{numbers}  h/l 色相  j/k 明度  H/L 色度  enter 确定  esc 取消 | |
-| `colors.footer.rows` |  j/k move  enter edit  r reset  t light/dark  w write  q quit |  j/k 移动  enter 编辑  r 重置  t 浅色/深色  w 写入  q 退出 | |
-| `colors.footer.theme` |  j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  q quit |  j/k 移动  enter 选主题  h/l 上/下一个主题  r 重置  t 浅色/深色  w 写入  q 退出 | |
+| `colors.footer.rows` |  j/k move  enter edit  r reset  t light/dark  w write  esc leave |  j/k 移动  enter 编辑  r 重置  t 浅色/深色  w 写入  esc 离开 | |
+| `colors.footer.theme` |  j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave |  j/k 移动  enter 选主题  h/l 上/下一个主题  r 重置  t 浅色/深色  w 写入  esc 离开 | |
 | `colors.msg.mono` | mono has no colours: pick another theme first | mono 没有颜色：请先选择其他主题 | |
 | `colors.msg.notcolour` | not a colour: use #rrggbb or a number from 0 to 255 | 不是颜色：请用 #rrggbb，或 0 到 255 的数字 | |
 | `colors.msg.readonly` | read-only: nothing is written | 只读：不会写入 | |
@@ -303,12 +303,10 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `say.t_inbox` | t takes an item out of the inbox: i opens it | t 把条目从收件箱取出：按 i 打开收件箱 | |
 | `say.no_pin_inbox` | the inbox has no pinned items: {key} works in a session's queue | 收件箱没有固定项：{key} 在会话的队列中使用 | |
 | `say.removed` | removed: {item} | 已删除：{item} | |
-| `say.not_command` | not a command: {text}; :q quits | 不是命令：{text}；:q 退出 | |
 | `say.nothing_to_prune` | nothing to prune | 没有可清理的内容 | |
 | `say.what_id` | session id | 会话 id | |
 | `say.what_command` | command | 命令 | |
 | `say.copied` | copied the {what}: {text} | 已复制{what}：{text} | |
-| `say.colon_tabs` | : works on the tabs; esc goes back | : 只能在标签页使用；按 esc 返回 | |
 | `say.unbound` | {key} is not bound, ? for help | {key} 没有功能，按 ? 查看帮助 | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} 已结束，还留有 {items}：按 p 移到收件箱 | |
 | `filter.nomatch` | no session matches the filter | 没有会话匹配该筛选 | |

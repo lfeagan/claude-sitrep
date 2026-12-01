@@ -39,8 +39,8 @@
   p                              prune the sessions that are gone (asks first)
   r                              refresh now
   ?                              this list, from any screen
-  :q, ctrl+c                     quit (:q on the tabs; ctrl+c anywhere); esc
-                                 goes back
+  x, ctrl+c                      exit the program (esc goes back; ctrl+c works
+                                 too)
 
  Tabs
 

@@ -181,7 +181,7 @@ func (m model) pruneKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "n":
 		m.prune = pruneBusy
 		return m, func() tea.Msg { return runPrune(bin, pruneArgsKeep, pruneTimeout, true, run)() }
-	case "esc", "q":
+	case "esc":
 		m.prune, m.pruneText = pruneNone, nil
 	}
 	return m, nil
@@ -388,9 +388,9 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	m.scroll = min(m.scroll, maxScroll)
 	page := max(detailBody(m.height)-1, 1)
 	switch msg.String() {
-	case "ctrl+c":
+	case "ctrl+c", "x":
 		return m, tea.Quit
-	case "esc", "v", "backspace": // esc goes back; only ctrl+c quits from here
+	case "esc", "v", "backspace": // esc goes back; x exits
 		m.detail = false
 	case "enter":
 		if cmd := m.jumpCmd(); cmd != nil {
@@ -430,11 +430,6 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 // screen only (esc, tab, the arrows) are said nothing about, and the second key of gg and dd never gets here.
 func (m *model) unbound(msg tea.KeyPressMsg) {
 	r := []rune(msg.Text)
-	if len(r) == 1 && r[0] == ':' { // the quit prompt is on the tabs only
-		m.say(sayText("colon_tabs"))
-		m.msgUntilKey = true
-		return
-	}
 	if len(r) != 1 || r[0] <= ' ' || r[0] > '~' || msg.Mod&(tea.ModCtrl|tea.ModAlt) != 0 {
 		return
 	}
@@ -715,11 +710,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.detailKey(msg)
 		}
 		switch msg.String() {
-		case "ctrl+c":
+		case "ctrl+c", "x": // x is exit, here and on every screen that has keys: a key has one meaning
 			return m, tea.Quit
-		case ":":
-			m.msg = "" // an older message would hide the prompt
-			m.prompt = &promptState{verb: "ex"}
 		case "tab":
 			m.tab = (m.tab + 1) % tabCount
 		case "shift+tab":
@@ -895,9 +887,6 @@ func (m model) View() tea.View {
 		status := m.statusText()
 		if m.prompt != nil && m.prompt.verb == "alias" {
 			status = m.aliasStatus()
-		}
-		if m.prompt != nil && m.prompt.verb == "ex" {
-			status = ":q quits, esc cancels: :" + m.prompt.text + "▏"
 		}
 		if m.ask != nil {
 			status = m.takeStatus()

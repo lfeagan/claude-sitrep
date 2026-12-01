@@ -11,16 +11,16 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 1. One meaning for a key on every screen, unless the screen itself differs (a list against a line of text). Where a key does differ, the footer of that screen shall show it.
 2. Movement is vi's, everywhere there is a list: `j` `k` and the arrows, `g` `g` and `G` for the first and last row, `ctrl+d` `ctrl+u` for half a page and `ctrl+f` `ctrl+b` for a page.
 3. A change to a queue is vi's too: open a line (`o`, `O`), delete a line (`dd`), yank a line (`yy`), change a line (`enter`). Anything that deletes asks first, as it does now.
-4. The list itself follows top: `:q` quits (it was `q`, before `q` became the queue), `?` helps, `/` filters, `s` sorts, `ctrl+l` redraws, and `r` refreshes. Keys that rewrite state use a capital letter or two keys, so a slip cannot do it.
-5. `ctrl+c` quits from everywhere, and `esc` always means cancel or go back one step, and never quits. `:q` quits from the tabs, and `q` opens the selected session's queue (and closes it in a queue).
+4. The list itself follows top: `x` exits (it was `q`, before `q` became the queue), `?` helps, `/` filters, `s` sorts, `ctrl+l` redraws, and `r` refreshes. Keys that rewrite state use a capital letter or two keys, so a slip cannot do it.
+5. `ctrl+c` quits from everywhere, and `esc` always means cancel or go back one step, and never quits. `x` exits from every screen that has keys, and `q` opens the selected session's queue (and closes it in a queue).
 
 ## The Keys Today
 
 | Screen | Keys |
 |---|---|
-| Cards, Table and Wall | `:q` quit (`:wq` `:x` `:q!` too), `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
+| Cards, Table and Wall | `x` exit, `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `z` snooze, `/` filter, `n` name, `.` show ended, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `a` ended, `s` sort (Cards and Table) or tile size (Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
 | Detail | `esc` `backspace` back, `enter` `y` `Y` `z`, `j` `k` `↑` `↓` previous or next session, `space` `pgdn` `ctrl+d` and `pgup` `b` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues |
-| Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `x` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
+| Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `delete` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin |
 | Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `q` on a question; the footer of a filter lists these and not the keys of the tab |
 | Mouse (`--mouse`) | a click selects a row, and a double click jumps |
 
@@ -49,18 +49,19 @@ The review cut the first round to what can be built without a new help state or 
 9. `ctrl+u` and `ctrl+w` edit a line of typing, in the filter and in the name and queue prompts (0.16.1). The footer of the filter lists the keys that work while typing, and the detail footer lists `enter`, `z` and `y` (0.16.1).
 10. In the name prompt, the first character typed replaces the current name, and backspace, `ctrl+u` and `ctrl+w` edit it (0.16.3). The help says that `1-9` takes an inbox item, as the footer does, and explains the fade of the `●` colour and `idle?`.
 11. A key that does nothing says so in the status bar (`x is not bound, ? for help`), which the next key press clears when it is a printable character on a tab, in the detail view or in a queue. Escape, modifier keys, the arrows and the second key of `gg` and `dd` say nothing, and neither does text in a prompt, a filter or the colour field. The filter hides what does not match, so `j` and `k` are the matches and there is no `n` for the next one.
-12. `q` opens the selected session's queue on a tab and in the detail view, and in a queue it closes that queue (`i` does the same for the inbox); `e` was this key and is unbound now. `:` on a tab opens a line in the status bar, and `:q` (also `:q!`, `:qa`, `:quit`, `:wq`, `:x`) quits; anything else says it is not a command, `esc` cancels, and on the detail and queue screens a colon says it works on the tabs. `esc` never quits. `ctrl+c` quits from everywhere.
-13. In the colour tool's field, a typed `#` or digit as the first key replaces the colour, as in the name prompt; `h` `j` `k` `l` step the colour, so other letters cannot start a value. On the Wall, `j` and `k` move only when there is a row of tiles in that direction.
+12. `q` opens the selected session's queue on a tab and in the detail view, and in a queue it closes that queue (`i` does the same for the inbox); `e` was this key and is unbound now. `x` exits the program from the tabs, the detail view and the queue screens, and answers nothing when a question is open; in a queue the item is removed by `dd` or the delete key, and `x` no longer does it, so that a key has one meaning. `esc` never exits, and `ctrl+c` exits from everywhere. There is no `:` line: a colon is a key that does nothing, and says so.
+13. A key has one meaning on every screen where it is bound. A question or a list that is open takes `y`, `n` and `esc`, and nothing else, so `q` does not cancel one. Where the same letter is used on two screens for two things, that is a flaw to remove (see the list of such keys in the notes of 1.1.0).
+14. In the colour tool's field, a typed `#` or digit as the first key replaces the colour, as in the name prompt; `h` `j` `k` `l` step the colour, so other letters cannot start a value. On the Wall, `j` and `k` move only when there is a row of tiles in that direction.
 
 ## Later
 
 1. A help with a section for each screen, which wants a scrolling help (it is cut at the screen's height today) and a table of keys that the dispatch and the help both read.
 2. `y` `y`. It clashes with `y` answering yes to a question, for a user who types `dd` and then `yy` out of habit. (`dd` is built: after `d` became free, it removes an item in the queue and asks as `x` does, and `x` and the delete key still work.)
-3. `O`, as above. A `:` line, `u` undo, `<` `>` `R` for the Table sort and `ctrl+l` (it repeats `r`) are possible, and none is needed yet.
+3. `O`, as above. `u` undo, `<` `>` `R` for the Table sort and `ctrl+l` (it repeats `r`) are possible, and none is needed yet.
 
 ## Not Planned
 
-`ctrl+f` and `ctrl+b` (tmux takes `ctrl+b`, and `pgdn` and `pgup` page), number prefixes such as `5j` (the keys `1` and `2` are tabs), `H` `M` `L` and `zz`, top's `k` for kill and `W` for writing a configuration. Also not planned, as they belong to an editor and not to a status dashboard: registers, macros, marks, visual mode and a dot to repeat. The line after `:` knows how to quit and nothing else. Running a sitrep command from it (`:move inbox 2 5` for `sitrep move inbox 2 5`) is an idea in the roadmap, and not built.
+`ctrl+f` and `ctrl+b` (tmux takes `ctrl+b`, and `pgdn` and `pgup` page), number prefixes such as `5j` (the keys `1` and `2` are tabs), `H` `M` `L` and `zz`, top's `k` for kill and `W` for writing a configuration. Also not planned, as they belong to an editor and not to a status dashboard: registers, macros, marks, visual mode and a dot to repeat.
 
 ## Exceptions To The Conventions
 

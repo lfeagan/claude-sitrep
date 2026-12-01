@@ -61,7 +61,7 @@ func TestGIsTextWhereTextIsTyped(t *testing.T) {
 	}
 	// during a question g does nothing
 	m3, _ := queueModel(t, qSession)
-	m3, _ = press(t, m3, "x")
+	m3, _ = press(t, m3, "delete")
 	if m3.ask == nil {
 		t.Fatal("x asks")
 	}
@@ -277,7 +277,7 @@ func TestANumberAsksToTakeAnInboxItem(t *testing.T) {
 }
 
 func TestTheTakeQuestionAnswers(t *testing.T) {
-	for _, k := range []string{"n", "esc", "q"} {
+	for _, k := range []string{"n", "esc"} {
 		m, f := takeModel(t, tabCards)
 		m, _ = press(t, m, "1")
 		m, cmd := press(t, m, k)
@@ -446,7 +446,7 @@ func TestTheMoveListIsModal(t *testing.T) {
 			t.Errorf("%q must do nothing while the list is open", k)
 		}
 	}
-	for _, k := range []string{"esc", "q", "backspace"} {
+	for _, k := range []string{"esc", "backspace"} {
 		after, cmd := press(t, m, k)
 		if after.mover != nil || cmd != nil || !after.queue || len(f.calls) != 0 {
 			t.Errorf("%s cancels and stays in the queue", k)
@@ -611,7 +611,7 @@ func TestDIsNotPendingWhereItDoesNothing(t *testing.T) {
 	}
 	// the question and the list of places are modal
 	q, _ := queueModel(t, qSession)
-	q, _ = press(t, q, "x")
+	q, _ = press(t, q, "delete")
 	q, _ = press(t, q, "d")
 	if q.pending != "" || q.ask == nil {
 		t.Errorf("d during a question: %q %v", q.pending, q.ask)
@@ -631,8 +631,8 @@ func TestDIsNotPendingWhereItDoesNothing(t *testing.T) {
 	}
 }
 
-func TestXAndDeleteStillRemove(t *testing.T) {
-	for _, k := range []string{"x", "delete"} {
+func TestDeleteAndDDRemove(t *testing.T) {
+	for _, k := range []string{"delete"} {
 		m, f := queueModel(t, qSession)
 		m, _ = press(t, m, k)
 		if m.ask == nil || m.ask.verb != "remove" || len(f.calls) != 0 {
@@ -640,7 +640,7 @@ func TestXAndDeleteStillRemove(t *testing.T) {
 		}
 	}
 	// read-only refuses all of them
-	for _, keys := range [][]string{{"x"}, {"delete"}, {"d", "d"}} {
+	for _, keys := range [][]string{{"delete"}, {"d", "d"}} {
 		m, f := queueModel(t, qSession)
 		m.readOnly = true
 		for _, k := range keys {
@@ -701,7 +701,7 @@ func TestEAndIOpenQueuesFromTheDetailView(t *testing.T) {
 func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
 	for _, tab := range []int{tabCards, tabTable, tabWall} {
 		m := loaded(t, tab)
-		for _, k := range []string{"x", "u", "a", "H", "0", "e"} { // a adds in a queue and does nothing on a tab
+		for _, k := range []string{"w", "u", "a", "H", "0", "e"} { // a adds in a queue and does nothing on a tab
 			m2, _ := press(t, m, k)
 			if want := k + " is not bound, ? for help"; m2.statusText() != want {
 				t.Errorf("tab %d, %s: %q", tab, k, m2.statusText())
@@ -715,7 +715,7 @@ func TestAKeyThatDoesNothingSaysSo(t *testing.T) {
 	}
 	m := loaded(t, tabCards)
 	m, _ = press(t, m, "g")
-	m, _ = press(t, m, "x")
+	m, _ = press(t, m, "w")
 	if strings.Contains(m.statusText(), "not bound") {
 		t.Errorf("the key after g is swallowed, as in vim: %q", m.statusText())
 	}
@@ -750,7 +750,7 @@ func TestAKeyOfTheOtherQueueSaysWhatItWorksOn(t *testing.T) {
 
 func TestTheUnboundKeyMessageGoesWithTheNextKey(t *testing.T) {
 	m := loaded(t, tabCards)
-	m, _ = press(t, m, "x")
+	m, _ = press(t, m, "w")
 	if m.statusText() == "" {
 		t.Fatal("no message")
 	}
@@ -762,7 +762,7 @@ func TestTheUnboundKeyMessageGoesWithTheNextKey(t *testing.T) {
 	}
 	// a message about an action is not cleared by a key: it keeps its five seconds
 	n, _ := queueModel(t, qSession)
-	n, _ = press(t, n, "x")
+	n, _ = press(t, n, "delete")
 	n.say("edited")
 	if n2, _ := press(t, n, "j"); n2.statusText() != "edited" {
 		t.Errorf("an ordinary message stays for its time: %q", n2.statusText())

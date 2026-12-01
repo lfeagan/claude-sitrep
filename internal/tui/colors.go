@@ -223,7 +223,7 @@ func (m colorsModel) key(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	m.msg = ""
 	switch k {
-	case "q", "esc":
+	case "esc":
 		if m.dirty() {
 			m.ask = &colorAsk{kind: "quit"}
 			return m, nil
@@ -320,7 +320,7 @@ func (m colorsModel) galleryKey(k string) (tea.Model, tea.Cmd) {
 	case "enter":
 		m.theme, m.gallery = ThemeNames[g.sel], nil
 		return m, nil
-	case "esc", "q":
+	case "esc":
 		m.gallery = nil
 		return m, nil
 	}
@@ -500,7 +500,7 @@ func (m colorsModel) askKey(k string) (tea.Model, tea.Cmd) {
 			return m.leave()
 		}
 		return m.write()
-	case "n", "esc", "q":
+	case "n", "esc":
 		m.ask = nil
 	}
 	return m, nil
