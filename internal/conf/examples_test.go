@@ -152,7 +152,7 @@ func TestExamplesAreComments(t *testing.T) {
 	c := exConf(t, "")
 	c.PutExamples()
 	for _, name := range []string{"SITREP_QUEUE_ITEMS", "SITREP_HIGHLIGHT_SECONDS", "SITREP_HIGHLIGHT_SGR", "SITREP_DEBOUNCE", "SITREP_CHECK_UPDATES", "SITREP_THEME",
-		"SITREP_COLORS", "SITREP_TUI_INTERVAL", "SITREP_TUI_READONLY", "SITREP_TUI_BELL", "SITREP_SUMMARY_LANG", "SITREP_HUD_CMD"} {
+		"SITREP_COLORS", "SITREP_TUI_INTERVAL", "SITREP_TUI_READONLY", "SITREP_TUI_BELL", "SITREP_SUMMARY_LANG", "SITREP_LANG", "SITREP_HUD_CMD"} {
 		if got := c.Get(name); got != "" {
 			t.Errorf("%s reads %q from a comment", name, got)
 		}

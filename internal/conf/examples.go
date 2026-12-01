@@ -40,6 +40,10 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # Seconds between summaries of a session. A value that is not a number turns the wait off.
 # SITREP_DEBOUNCE=45
 #
+# The language of the dashboard's own words (tabs, states, the keys, the headings). zh is Simplified Chinese.
+# Unset, the locale (LC_ALL, LC_MESSAGES, LANG) decides, and anything that is not shipped is English.
+# SITREP_LANG=zh
+#
 # The language of the three lines of a summary (Objective, Progress, Now). By default it is the language of your
 # messages. A language tag chooses one: en, ja, zh-Hans, pt-BR. Anything that is not a tag is ignored.
 # SITREP_SUMMARY_LANG=zh-Hans
