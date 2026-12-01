@@ -131,3 +131,17 @@ func TestAdoptIsInTheHelpAndTheCompletion(t *testing.T) {
 		t.Errorf("flags: %v", got)
 	}
 }
+
+func TestAdoptFailureAfterTheItemsDoesNotSayTheNameMoved(t *testing.T) {
+	home, st := adoptHome(t)
+	if err := os.Mkdir(st.Path("dfc08fd7", "pinned"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errs := runAs(t, home, "dfc08fd7", "adopt", "c5d0")
+	if code != 1 || out != "moved 2 items from c5d0 to dfc0\n" || errs == "" {
+		t.Errorf("%d %q %q", code, out, errs)
+	}
+	if st.Alias("c5d05701") != "deck" {
+		t.Error("the name moved")
+	}
+}

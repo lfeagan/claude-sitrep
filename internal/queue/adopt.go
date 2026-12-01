@@ -36,6 +36,13 @@ func (e *ConflictError) Error() string {
 	return fmt.Sprintf("%s already has %s; with --merge it keeps its own name and Objective and gets the items added after its own", Label(e.ID), strings.Join(have, ", "))
 }
 
+// NotEndedError says the session to adopt from has not ended.
+type NotEndedError struct{ ID state.ID }
+
+func (e *NotEndedError) Error() string {
+	return Label(e.ID) + " has not ended, so it keeps its items and its name"
+}
+
 // Adoption is what Adopt moved, or with dry would move.
 type Adoption struct {
 	Items    []textsafe.Text // moved, in order
@@ -48,9 +55,10 @@ type Adoption struct {
 
 // Adopt gives the adopting session the other one's items, name and pinned Objective, in one hold of the lock. The items reach `to` before
 // they leave `from`, so a failure can leave a duplicate but never lose one. Without merge, `to` must have nothing where `from` has
-// something; with it, `to` keeps its own name and Objective, and the items go after its own. With dry, nothing is changed. The caller has
-// checked that `from` has ended. A pinned Objective that is blank counts as none.
-func (q Queue) Adopt(from, to state.ID, merge, dry bool) (Adoption, error) {
+// something; with it, `to` keeps its own name and Objective, and the items go after its own. With dry, nothing is changed. A pinned
+// Objective that is blank counts as none, on either session. ended, when set, is asked under the lock whether `from` has ended, so that a
+// session resumed meanwhile is not adopted from. After an error the result lists only what did move.
+func (q Queue) Adopt(from, to state.ID, merge, dry bool, ended func(state.ID) bool) (Adoption, error) {
 	var r Adoption
 	if from == state.Inbox || to == state.Inbox {
 		return r, errors.New("the inbox cannot adopt, or be adopted")
@@ -72,6 +80,9 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool) (Adoption, error) {
 	if !q.hasFolder(from) || !q.hasFolder(to) {
 		return r, ErrNoSession
 	}
+	if ended != nil && !ended(from) {
+		return r, &NotEndedError{ID: from}
+	}
 	lines, err := q.lines(from)
 	if err != nil {
 		return r, err
@@ -85,16 +96,16 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool) (Adoption, error) {
 	}
 	fromName, toName := q.Store.Alias(from), q.Store.Alias(to)
 	fromPin := textsafe.Clean(n.Get(from, "Objective"), MaxItem)
-	hasFromPin := state.IsRegular(q.Store.Path(from, "pinned")) && strings.TrimSpace(fromPin.String()) != ""
-	hasToPin := state.IsRegular(q.Store.Path(to, "pinned"))
-	r.Before = q.Count(to)
+	hasFromPin := q.pinned(from, n)
+	hasToPin := q.pinned(to, n)
+	before := q.Count(to)
 	if len(items) == 0 && fromName == "" && !hasFromPin {
 		return r, ErrNothingToAdopt
 	}
 	if !merge {
 		c := &ConflictError{ID: to}
 		if len(items) > 0 {
-			c.Items = r.Before
+			c.Items = before
 		}
 		if fromName != "" {
 			c.Name = toName
@@ -104,26 +115,29 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool) (Adoption, error) {
 			return r, c
 		}
 	}
+	// the plan, which a dry run returns whole; a real run fills r with what it has done
+	plan := Adoption{Before: before}
 	for _, it := range items {
-		r.Items = append(r.Items, textsafe.Strip(it))
+		plan.Items = append(plan.Items, textsafe.Strip(it))
 	}
 	switch {
 	case fromName == "":
 	case toName == "":
-		r.Name = fromName
+		plan.Name = fromName
 	default:
-		r.NameKept = fromName
+		plan.NameKept = fromName
 	}
 	switch {
 	case !hasFromPin:
 	case !hasToPin:
-		r.Pin = fromPin
+		plan.Pin = fromPin
 	default:
-		r.PinKept = true
+		plan.PinKept = true
 	}
 	if dry {
-		return r, nil
+		return plan, nil
 	}
+	r.Before = before
 	// the items first: a failure then leaves them on both sessions, and the rest of the work is the less valuable
 	moved := 0
 	var appendErr error
@@ -145,33 +159,41 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool) (Adoption, error) {
 			}
 			seen++
 		}
+		r.Items = plan.Items[:moved]
 		if err := q.write(from, left); err != nil {
 			return r, fmt.Errorf("could not update %s: %w", Label(from), err)
 		}
-		for _, it := range r.Items[:moved] {
+		for _, it := range r.Items {
 			q.Log.Record(histlog.Entry{Op: histlog.QueueMove, ID: from, Dest: to, Text: it})
 		}
 	}
 	if appendErr != nil {
-		r.Items = r.Items[:moved]
 		return r, fmt.Errorf("could not queue everything on %s (%d of %d moved): %w", Label(to), moved, len(items), appendErr)
 	}
-	if r.Pin.String() != "" {
-		if err := n.Pin(to, r.Pin); err != nil {
+	if plan.Pin.String() != "" {
+		if err := n.Pin(to, plan.Pin); err != nil {
 			return r, err
 		}
-		q.Log.Record(histlog.Entry{Op: histlog.Pin, ID: to, Text: r.Pin})
+		q.Log.Record(histlog.Entry{Op: histlog.Pin, ID: to, Text: plan.Pin})
 		if err := n.Unpin(from); err != nil {
 			return r, err
 		}
 		q.Log.Record(histlog.Entry{Op: histlog.Unpin, ID: from})
+		r.Pin = plan.Pin
 	}
-	if r.Name != "" {
+	if plan.Name != "" {
 		if err := q.Store.MoveAlias(from, to); err != nil {
 			return r, err
 		}
-		q.Log.Record(histlog.Entry{Op: histlog.Alias, ID: from, Old: textsafe.Clean(r.Name, 64)})
-		q.Log.Record(histlog.Entry{Op: histlog.Alias, ID: to, Text: textsafe.Clean(r.Name, 64)})
+		q.Log.Record(histlog.Entry{Op: histlog.Alias, ID: from, Old: textsafe.Clean(plan.Name, 64)})
+		q.Log.Record(histlog.Entry{Op: histlog.Alias, ID: to, Text: textsafe.Clean(plan.Name, 64)})
+		r.Name = plan.Name
 	}
+	r.NameKept, r.PinKept = plan.NameKept, plan.PinKept
 	return r, nil
+}
+
+// pinned says whether a session has a pinned Objective that holds text.
+func (q Queue) pinned(id state.ID, n notes.Notes) bool {
+	return state.IsRegular(q.Store.Path(id, "pinned")) && strings.TrimSpace(n.Get(id, "Objective")) != ""
 }

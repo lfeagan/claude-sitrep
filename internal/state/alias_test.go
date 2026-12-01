@@ -271,3 +271,20 @@ func TestGiveAliasNamesOnlyAnUnnamedSessionThatIsThere(t *testing.T) {
 		t.Error("the inbox has no alias")
 	}
 }
+
+func TestMoveAliasKeepsTheNameOnFromWhenTheWriteFails(t *testing.T) {
+	s := Open(t.TempDir())
+	s.EnsureSession("old")
+	s.EnsureSession("new")
+	s.WriteFile(s.Path("old", "alias"), []byte("deck\n"))
+	if err := os.Mkdir(s.Path("new", "alias"), 0o700); err != nil { // a folder in the way makes the write fail
+		t.Fatal(err)
+	}
+	if err := s.MoveAlias("old", "new"); err == nil || s.Alias("old") != "deck" {
+		t.Errorf("%v, old %q", err, s.Alias("old"))
+	}
+	os.Remove(s.Path("new", "alias"))
+	if err := s.MoveAlias("old", "new"); err != nil || s.Alias("new") != "deck" || s.Alias("old") != "" {
+		t.Errorf("%v, new %q old %q", err, s.Alias("new"), s.Alias("old"))
+	}
+}

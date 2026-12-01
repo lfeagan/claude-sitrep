@@ -48,11 +48,8 @@ func cmdAdopt(e Env, args []string) error {
 	if from == to {
 		return errors.New("from and to are the same session")
 	}
-	if !e.endedFunc()(from) {
-		return fmt.Errorf("%s has not ended, so it keeps its items and its name", queue.Label(from))
-	}
-	r, err := e.queue().Adopt(from, to, merge, dry)
-	if err != nil && len(r.Items) == 0 {
+	r, err := e.queue().Adopt(from, to, merge, dry, e.endedFunc())
+	if err != nil && len(r.Items) == 0 && r.Name == "" && r.Pin.String() == "" {
 		return err
 	}
 	verb, kept := "moved", "kept"

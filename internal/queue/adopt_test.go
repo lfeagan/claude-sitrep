@@ -3,6 +3,7 @@ package queue
 import (
 	"errors"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -28,7 +29,7 @@ func adoptQueue(t *testing.T) Queue {
 func TestAdoptMovesItemsNameAndPin(t *testing.T) {
 	q := adoptQueue(t)
 	q.Store.WriteFile(q.Store.Path("new", "queue"), nil)
-	r, err := q.Adopt("old", "new", false, false)
+	r, err := q.Adopt("old", "new", false, false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,14 +46,14 @@ func TestAdoptMovesItemsNameAndPin(t *testing.T) {
 	if n.Get("new", "Objective") != "ship it" || !state.IsRegular(q.Store.Path("new", "pinned")) || state.IsRegular(q.Store.Path("old", "pinned")) {
 		t.Errorf("pin: %q", n.Get("new", "Objective"))
 	}
-	if _, err := q.Adopt("old", "new", false, false); !errors.Is(err, ErrNothingToAdopt) {
+	if _, err := q.Adopt("old", "new", false, false, nil); !errors.Is(err, ErrNothingToAdopt) {
 		t.Errorf("a second adopt: %v", err)
 	}
 }
 
 func TestAdoptDryRunChangesNothing(t *testing.T) {
 	q := adoptQueue(t)
-	r, err := q.Adopt("old", "new", false, true)
+	r, err := q.Adopt("old", "new", false, true, nil)
 	if err != nil || len(r.Items) != 3 || r.Name != "deck" || r.Pin.String() != "ship it" {
 		t.Fatalf("%+v, %v", r, err)
 	}
@@ -65,7 +66,7 @@ func TestAdoptRefusesWhereBothHaveSomething(t *testing.T) {
 	q := adoptQueue(t)
 	q.Add("new", textsafe.Clean("mine", 0))
 	var c *ConflictError
-	if _, err := q.Adopt("old", "new", false, false); !errors.As(err, &c) || c.Items != 1 || c.Name != "" || !strings.Contains(err.Error(), "--merge") {
+	if _, err := q.Adopt("old", "new", false, false, nil); !errors.As(err, &c) || c.Items != 1 || c.Name != "" || !strings.Contains(err.Error(), "--merge") {
 		t.Fatalf("items: %v", err)
 	}
 	if read(t, q, "old") != "a\nb\n\nc\n" {
@@ -74,12 +75,12 @@ func TestAdoptRefusesWhereBothHaveSomething(t *testing.T) {
 	// a name on new only conflicts with a name on old
 	q = adoptQueue(t)
 	q.Store.WriteFile(q.Store.Path("new", "alias"), []byte("mine\n"))
-	if _, err := q.Adopt("old", "new", false, false); !errors.As(err, &c) || c.Name != "mine" {
+	if _, err := q.Adopt("old", "new", false, false, nil); !errors.As(err, &c) || c.Name != "mine" {
 		t.Fatalf("name: %v", err)
 	}
 	q = adoptQueue(t)
 	(notes.Notes{Store: q.Store}).Pin("new", textsafe.Clean("mine", 0))
-	if _, err := q.Adopt("old", "new", false, false); !errors.As(err, &c) || !c.Pin {
+	if _, err := q.Adopt("old", "new", false, false, nil); !errors.As(err, &c) || !c.Pin {
 		t.Fatalf("pin: %v", err)
 	}
 }
@@ -88,7 +89,7 @@ func TestAdoptWithoutAConflictKeepsWhatNewHas(t *testing.T) {
 	q := newQueue(t, "old", "a\n")
 	q.Store.EnsureSession("new")
 	q.Store.WriteFile(q.Store.Path("new", "alias"), []byte("mine\n"))
-	if _, err := q.Adopt("old", "new", false, false); err != nil {
+	if _, err := q.Adopt("old", "new", false, false, nil); err != nil {
 		t.Fatal(err)
 	}
 	if q.Store.Alias("new") != "mine" || read(t, q, "new") != "a\n" {
@@ -102,7 +103,7 @@ func TestAdoptMergeKeepsTheNewOnesNameAndPin(t *testing.T) {
 	q.Store.WriteFile(q.Store.Path("new", "alias"), []byte("mine\n"))
 	n := notes.Notes{Store: q.Store}
 	n.Pin("new", textsafe.Clean("my goal", 0))
-	r, err := q.Adopt("old", "new", true, false)
+	r, err := q.Adopt("old", "new", true, false, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,11 +121,11 @@ func TestAdoptMergeKeepsTheNewOnesNameAndPin(t *testing.T) {
 func TestAdoptRefusals(t *testing.T) {
 	q := adoptQueue(t)
 	for _, c := range []struct{ from, to state.ID }{{"old", "old"}, {"inbox", "new"}, {"old", "inbox"}} {
-		if _, err := q.Adopt(c.from, c.to, true, false); err == nil {
+		if _, err := q.Adopt(c.from, c.to, true, false, nil); err == nil {
 			t.Errorf("%v: no error", c)
 		}
 	}
-	if _, err := q.Adopt("old", "nobody", true, false); !errors.Is(err, ErrNoSession) {
+	if _, err := q.Adopt("old", "nobody", true, false, nil); !errors.Is(err, ErrNoSession) {
 		t.Errorf("no folder: %v", err)
 	}
 	if _, err := os.Stat(q.Store.SessionDir("nobody")); err == nil {
@@ -132,7 +133,7 @@ func TestAdoptRefusals(t *testing.T) {
 	}
 	q = newQueue(t, "bare", "")
 	q.Store.EnsureSession("new")
-	if _, err := q.Adopt("bare", "new", false, false); !errors.Is(err, ErrNothingToAdopt) {
+	if _, err := q.Adopt("bare", "new", false, false, nil); !errors.Is(err, ErrNothingToAdopt) {
 		t.Errorf("bare: %v", err)
 	}
 }
@@ -143,7 +144,7 @@ func TestAdoptIgnoresABlankPin(t *testing.T) {
 	q.Store.EnsureSession("new")
 	f, _ := state.OpenRegular(q.Store.Path("old", "pinned"), os.O_WRONLY|os.O_CREATE, state.FileMode)
 	f.Close()
-	r, err := q.Adopt("old", "new", false, false)
+	r, err := q.Adopt("old", "new", false, false, nil)
 	if err != nil || r.Pin.String() != "" || state.IsRegular(q.Store.Path("new", "pinned")) {
 		t.Errorf("%+v %v", r, err)
 	}
@@ -156,7 +157,7 @@ func TestAdoptFullQueueLeavesTheRestBehind(t *testing.T) {
 	if err := os.WriteFile(q.file("new"), []byte(strings.Repeat("x", MaxFileBytes-3)+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	r, err := q.Adopt("old", "new", true, false)
+	r, err := q.Adopt("old", "new", true, false, nil)
 	if !errors.Is(err, ErrFull) || len(r.Items) != 1 {
 		t.Fatalf("%+v, %v", r, err)
 	}
@@ -165,5 +166,74 @@ func TestAdoptFullQueueLeavesTheRestBehind(t *testing.T) {
 	}
 	if got := read(t, q, "new"); !strings.HasSuffix(got, "\na\n") {
 		t.Errorf("new ends %q", got[len(got)-4:])
+	}
+}
+
+func TestAdoptAsksIfFromHasEndedUnderTheLock(t *testing.T) {
+	q := adoptQueue(t)
+	var asked []state.ID
+	_, err := q.Adopt("old", "new", false, false, func(id state.ID) bool { asked = append(asked, id); return false })
+	var ne *NotEndedError
+	if !errors.As(err, &ne) || !reflect.DeepEqual(asked, []state.ID{"old"}) {
+		t.Fatalf("%v, asked %v", err, asked)
+	}
+	if read(t, q, "old") != "a\nb\n\nc\n" || q.Store.Alias("old") != "deck" || q.Count("new") != 0 {
+		t.Error("a session that has not ended was adopted from")
+	}
+}
+
+// A pinned file with no Objective on the adopting session is no pin: it neither conflicts nor is kept.
+func TestAdoptTargetWithABlankPin(t *testing.T) {
+	q := adoptQueue(t)
+	f, _ := state.OpenRegular(q.Store.Path("new", "pinned"), os.O_WRONLY|os.O_CREATE, state.FileMode)
+	f.Close()
+	r, err := q.Adopt("old", "new", false, false, nil)
+	if err != nil || r.Pin.String() != "ship it" || r.PinKept {
+		t.Fatalf("%+v %v", r, err)
+	}
+	if got := (notes.Notes{Store: q.Store}).Get("new", "Objective"); got != "ship it" {
+		t.Errorf("Objective %q", got)
+	}
+}
+
+func TestAdoptConflictOnTheNameAloneAndThePinAlone(t *testing.T) {
+	var c *ConflictError
+	q := newQueue(t, "old", "")
+	q.Store.EnsureSession("new")
+	q.Store.WriteFile(q.Store.Path("old", "alias"), []byte("deck\n"))
+	q.Store.WriteFile(q.Store.Path("new", "alias"), []byte("mine\n"))
+	if _, err := q.Adopt("old", "new", false, false, nil); !errors.As(err, &c) || c.Name != "mine" || c.Items != 0 || c.Pin {
+		t.Errorf("name: %v", err)
+	}
+	q = newQueue(t, "old", "")
+	q.Store.EnsureSession("new")
+	n := notes.Notes{Store: q.Store}
+	n.Pin("old", textsafe.Clean("a", 0))
+	n.Pin("new", textsafe.Clean("b", 0))
+	if _, err := q.Adopt("old", "new", false, false, nil); !errors.As(err, &c) || !c.Pin || c.Name != "" || c.Items != 0 {
+		t.Errorf("pin: %v", err)
+	}
+}
+
+// The result of a failed run names only what moved, so that no one is told that a name or an Objective went when it did not.
+func TestAdoptFailureAfterTheItemsReportsOnlyTheItems(t *testing.T) {
+	q := adoptQueue(t)
+	if err := os.Mkdir(q.Store.Path("new", "pinned"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	r, err := q.Adopt("old", "new", false, false, nil)
+	if err == nil {
+		t.Fatal("no error")
+	}
+	if len(r.Items) != 3 || r.Name != "" || r.Pin.String() != "" {
+		t.Errorf("%+v", r)
+	}
+	if read(t, q, "new") != "a\nb\nc\n" || read(t, q, "old") != "" || q.Store.Alias("old") != "deck" || q.Store.Alias("new") != "" {
+		t.Error("state after the failure")
+	}
+	// a retry has the name and the Objective still to move
+	os.Remove(q.Store.Path("new", "pinned"))
+	if r, err := q.Adopt("old", "new", false, false, nil); err != nil || r.Name != "deck" || r.Pin.String() != "ship it" || len(r.Items) != 0 {
+		t.Errorf("retry: %+v %v", r, err)
 	}
 }

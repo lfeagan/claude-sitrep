@@ -129,17 +129,20 @@ func (s Store) SetAliasFrom(id ID, name string, mayTake func(holder ID) bool) (c
 	return true, from, s.WriteFile(s.Path(id, "alias"), []byte(name+"\n"))
 }
 
-// MoveAlias gives the name that from holds to to, which has none. from loses it first, as SetAliasFrom does. The caller holds Lock and has
-// checked both sessions, so this does neither.
+// MoveAlias gives the name that from holds to to, which has none. The name is written to to before from loses it, so that a failure leaves
+// it on both and never on neither. The caller holds Lock and has checked both sessions, so this does neither.
 func (s Store) MoveAlias(from, to ID) error {
 	name := s.Alias(from)
 	if name == "" {
 		return nil
 	}
+	if err := s.WriteFile(s.Path(to, "alias"), []byte(name+"\n")); err != nil {
+		return err
+	}
 	if err := os.Remove(s.Path(from, "alias")); err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	return s.WriteFile(s.Path(to, "alias"), []byte(name+"\n"))
+	return nil
 }
 
 // ErrHasAlias says a session has a name already, and a caller that only names the unnamed would not change it.
