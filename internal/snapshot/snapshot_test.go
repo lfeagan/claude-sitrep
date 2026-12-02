@@ -686,10 +686,11 @@ func TestTheWindowOfAResumedConversationFoldsIntoIt(t *testing.T) {
 	}
 	w.file(oldID+".queue", "", 0)
 	snap = b.Build(context.Background(), Options{Cap: 5})
-	if byID(snap, oldID) != nil {
-		t.Error("an empty window is shown as the session it shows")
+	if byID(snap, oldID) != nil || snap.Hidden.Ended != 1 {
+		t.Errorf("an empty window counts as ended: %+v", snap.Hidden)
 	}
-	if byID(b.Build(context.Background(), Options{Cap: 5, All: true}), oldID) == nil {
-		t.Error("-a lists the window too")
+	// the dashboard asks for every session and hides those that are not running
+	if s := byID(b.Build(context.Background(), Options{Cap: 5, All: true}), oldID); s == nil || s.Running || s.State != "ended" || s.WindowOf != newID {
+		t.Errorf("-a lists the window as ended, naming the session it shows: %+v", s)
 	}
 }

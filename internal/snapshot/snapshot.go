@@ -95,14 +95,16 @@ type Session struct {
 	Background   bool     `json:"background,omitempty"`
 	Clients      []int    `json:"clients,omitempty"`
 	// ContinuedFrom is the session whose terminal shows this background session after a resume moved the conversation here
-	ContinuedFrom state.ID      `json:"continued_from,omitempty"`
-	Dir           textsafe.Text `json:"dir"`
-	Cwd           textsafe.Text `json:"cwd"`
-	Objective     textsafe.Text `json:"objective"`
-	Progress      textsafe.Text `json:"progress"`
-	Now           textsafe.Text `json:"now"`
-	Queue         Queue         `json:"queue"`
-	Context       *Context      `json:"context"` // how full the context window was at the last status line, or null
+	ContinuedFrom state.ID `json:"continued_from,omitempty"`
+	// WindowOf is, for a session shown as ended although its terminal is open, the background session that its conversation went on as
+	WindowOf  state.ID      `json:"window_of,omitempty"`
+	Dir       textsafe.Text `json:"dir"`
+	Cwd       textsafe.Text `json:"cwd"`
+	Objective textsafe.Text `json:"objective"`
+	Progress  textsafe.Text `json:"progress"`
+	Now       textsafe.Text `json:"now"`
+	Queue     Queue         `json:"queue"`
+	Context   *Context      `json:"context"` // how full the context window was at the last status line, or null
 }
 
 // Context is how full a session's context window is, as its status line last said.
@@ -174,18 +176,21 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 	for _, f := range b.sessions(now, set) {
 		id := state.ID(f.id)
 		word := live.Word(b.Store, f.id)
-		dead := live.Dead(set, f.id, word, f.changed, now)
+		// a window that holds nothing of its own is over under its old id: the conversation goes on as the session it shows. One with items or a
+		// name stays until they are adopted.
+		_, window := windowOf[f.id]
+		folded := window && q.Count(id) == 0 && b.Store.Alias(id) == "" && !state.IsRegular(b.Store.Path(id, "pinned"))
+		dead := folded || live.Dead(set, f.id, word, f.changed, now)
 		if dead && !opt.All {
 			snap.Hidden.Ended++
 			snap.Hidden.StrandedItems += q.Count(id)
 			continue
 		}
-		// a window that holds nothing of its own is shown as the session it shows; one with items or a name stays until they are adopted
-		if _, ok := windowOf[f.id]; ok && !opt.All && q.Count(id) == 0 && b.Store.Alias(id) == "" && !state.IsRegular(b.Store.Path(id, "pinned")) {
-			continue
-		}
 		age := now - f.changed
 		s := Session{ID: id, Short: shortOf(f.id), Alias: b.Store.Alias(id), Running: !dead, State: word, Age: age, StateChanged: f.changed}
+		if folded {
+			s.WindowOf = state.ID(windowOf[f.id])
+		}
 		if c, ok := b.Store.Context(id); ok && !dead { // an ended session shows no window
 			s.Context = &Context{UsedPercent: c.UsedPercent, Window: c.Window, Tokens: c.Tokens, At: c.At}
 		}
