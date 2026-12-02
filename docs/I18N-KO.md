@@ -143,6 +143,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.other.key` | ┃ dim gray | ┃ 어두운 회색 | The marks and colors, with the color name in the first column. | |
 | `help.m.other` | any other session: the bracket shows where its card is | 그 밖의 세션: 괄호가 카드의 위치를 보여 줌 | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | 작업 중이지만 10분째 조용함: 중단되었을 수 있음 | The marks and colors, with the color name in the first column. | |
+| `help.m.branch` | a Branch: ⑂ names the session it was forked from, and └ sits under it | 분기: ⑂ 뒤는 분기한 원래 세션, └ 는 그 아래에 표시 | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | 선택 이동 (▶ 화살표와 막대) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | 같은 기능, vi나 top처럼 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
@@ -328,6 +329,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | 한국어 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | 세션 |  | |
+| `detail.label.branch` | Branch of | 분기 원본 | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | 디렉터리 |  | |
 | `detail.label.state` | State | 상태 |  | |
 | `detail.label.process` | Process | 프로세스 |  | |

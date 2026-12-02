@@ -54,7 +54,7 @@ func cmdAdopt(e Env, args []string) error {
 	ended := e.endedFunc()
 	gone := func(id state.ID) bool { return ended(id) || live.Continues(e.configDir(), string(id), string(to)) }
 	r, err := e.queue().Adopt(from, to, merge, dry, gone)
-	if err != nil && len(r.Items) == 0 && r.Name == "" && r.Pin.String() == "" {
+	if err != nil && len(r.Items) == 0 && r.Name == "" && r.Pin.String() == "" && r.Parent == "" {
 		return err
 	}
 	verb, kept := "moved", "kept"
@@ -73,6 +73,12 @@ func cmdAdopt(e Env, args []string) error {
 	}
 	if r.Pin.String() != "" {
 		fmt.Fprintf(e.Stdout, "%s the pinned Objective from %s to %s\n", verb, f, t)
+	}
+	if r.Parent != "" {
+		fmt.Fprintf(e.Stdout, "%s the link to the parent %s from %s to %s\n", verb, queue.Label(r.Parent), f, t)
+	}
+	if r.ParentKept != "" {
+		fmt.Fprintf(e.Stdout, "%s the link to the parent %s on %s, as %s has its own or is above it\n", kept, queue.Label(r.ParentKept), f, t)
 	}
 	if r.PinKept {
 		fmt.Fprintf(e.Stdout, "%s the pinned Objective on %s, as %s has its own\n", kept, f, t)

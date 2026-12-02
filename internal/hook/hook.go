@@ -84,6 +84,26 @@ type session struct {
 	tp        string // the transcript, when it may be read
 	obj       string // the Objective in the notes, a placeholder counted as unset
 	prog, now string
+	branched  bool // this event made the session a Branch
+}
+
+// takeBranch makes a fork that `sitrep branch` started a Branch: it takes the pending record, writes the parent, and pins the topic as the
+// Objective, or leaves the Objective empty for the Branch's first prompt. A fork with no record, or with a record whose parent has no notes,
+// stays an ordinary session.
+func (s *session) takeBranch() bool {
+	parent, topic, ok := s.Store.TakeBranch(s.id)
+	if !ok || s.Store.Parent(s.id) != "" || !state.IsRegular(s.Store.Path(parent, "notes")) {
+		return false
+	}
+	if s.Store.SetParent(s.id, parent) != nil {
+		return false
+	}
+	if t := textsafe.Sane(topic, state.MaxTopic).String(); strings.TrimSpace(t) != "" && s.pin() == nil {
+		_ = s.write(t, "-", "-")
+	} else {
+		s.ensureNotes()
+	}
+	return true
 }
 
 func (s *session) notes() notes.Notes { return notes.Notes{Store: s.Store} }
@@ -180,6 +200,9 @@ func (s *session) run() {
 		cwd = textsafe.Sane(s.ev.Cwd+"\n", 300).String() // the newline is part of the bash output, and becomes a space
 	}
 	_ = s.Store.WriteFile(s.Store.Path(s.id, "cwd"), []byte(cwd))
+	if s.ev.HookEventName == EventSessionStart && s.ev.Source == "fork" {
+		s.branched = s.takeBranch() // before the notes are read, so that start does not seed them from the parent's first prompt
+	}
 	s.obj, s.prog, s.now = s.notes().Get(s.id, "Objective"), s.notes().Get(s.id, "Progress"), s.notes().Get(s.id, "Now")
 	if placeholder(s.obj) {
 		s.obj = ""
@@ -235,7 +258,7 @@ func (s *session) prompt() {
 	s.nudge(false)
 	s.setState("working") // only a prompt that goes to Claude starts work
 	obj := s.obj
-	if obj == "" {
+	if obj == "" && s.Store.Parent(s.id) == "" { // a Branch's transcript starts with its parent's prompts
 		obj = textsafe.Sane(transcript.FirstPrompt(s.tp), 160).String()
 	}
 	if wrapped(prompt) { // a notification Claude Code sent, not something the user said: it says nothing about what is happening
@@ -360,7 +383,7 @@ func (s *session) start() {
 		s.setState("waiting")
 		s.Log.Record(histlog.Entry{Op: histlog.SessionStart, ID: s.id})
 	}
-	if s.obj != "" || s.tp == "" {
+	if s.obj != "" || s.tp == "" || s.branched || s.Store.Parent(s.id) != "" { // a Branch's transcript starts with its parent's prompts
 		return
 	}
 	obj := textsafe.Sane(transcript.FirstPrompt(s.tp), 160).String()

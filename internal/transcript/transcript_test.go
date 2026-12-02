@@ -149,3 +149,35 @@ func TestRecentTailsAt6000BytesOnACharacterBoundary(t *testing.T) {
 		t.Errorf("cut inside a character: %q", got[:8])
 	}
 }
+
+func TestFindLooksInEveryProject(t *testing.T) {
+	cfg := t.TempDir()
+	for _, p := range []string{"a", "b"} {
+		os.MkdirAll(filepath.Join(cfg, "projects", p), 0o700)
+	}
+	want := filepath.Join(cfg, "projects", "b", "s1.jsonl")
+	os.WriteFile(want, []byte("{}\n"), 0o600)
+	os.Symlink(want, filepath.Join(cfg, "projects", "a", "s2.jsonl"))
+	if got := Find(cfg, "s1"); got != want {
+		t.Errorf("Find = %q", got)
+	}
+	if got := Find(cfg, "s2"); got != "" {
+		t.Errorf("a link was found: %q", got)
+	}
+	if got := Find(cfg, "none"); got != "" {
+		t.Errorf("Find = %q", got)
+	}
+}
+
+func TestCwdIsTheFirstFolderNamed(t *testing.T) {
+	p := write(t, `not json "cwd"`, `{"type":"mode"}`, `{"type":"user","cwd":"/work/a"}`, `{"type":"user","cwd":"/work/b"}`)
+	if got := Cwd(p); got != "/work/a" {
+		t.Errorf("Cwd = %q", got)
+	}
+	if got := Cwd(write(t, `{"type":"user"}`)); got != "" {
+		t.Errorf("Cwd = %q", got)
+	}
+	if got := Cwd(filepath.Join(t.TempDir(), "none")); got != "" {
+		t.Errorf("Cwd = %q", got)
+	}
+}

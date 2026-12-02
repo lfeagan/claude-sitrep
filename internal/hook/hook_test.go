@@ -162,6 +162,101 @@ func TestSessionStartSeedsAndSummarizes(t *testing.T) {
 	}
 }
 
+// forkRig has a parent session mom with notes, and a fork kid whose transcript starts with mom's prompts.
+func forkRig(t *testing.T) (*rig, string) {
+	r := newRig(t)
+	statetest.Put(t, r.h.Store, "mom.txt", "Objective: the parent's work\nProgress:  -\nNow:       -\n", 0)
+	tp := r.transcript("kid", `{"type":"user","message":{"content":"the parent's first prompt"}}`)
+	return r, tp
+}
+
+func (r *rig) forkStart(source, tp string) {
+	r.fire(`{"session_id":"kid","hook_event_name":"SessionStart","source":"` + source + `","transcript_path":"` + tp + `"}`)
+}
+
+func TestAForkWithARecordBecomesABranchWithItsTopicPinned(t *testing.T) {
+	r, tp := forkRig(t)
+	r.h.Store.WriteBranch("kid", "mom", "why is x \x1b[31mslow")
+	r.forkStart("fork", tp)
+	if p := r.h.Store.Parent("kid"); p != "mom" {
+		t.Errorf("parent %q", p)
+	}
+	if got := r.file("kid.txt"); got != "Objective: why is x [31mslow\nProgress:  -\nNow:       -\n" {
+		t.Errorf("notes %q", got)
+	}
+	if !state.IsRegular(r.h.Store.Path("kid", "pinned")) {
+		t.Error("the topic is not pinned")
+	}
+	if len(r.spawns) != 0 {
+		t.Errorf("a Branch with a topic is not summarized from its parent's prompts: %v", r.spawns)
+	}
+	if _, err := os.Lstat(filepath.Join(r.h.Store.BranchesDir(), "kid")); err == nil {
+		t.Error("the record stayed")
+	}
+	r.fire(`{"session_id":"kid","hook_event_name":"UserPromptSubmit","prompt":"+pin my own"}`)
+	r.forkStart("fork", tp) // no record now: a later start changes nothing
+	if !strings.HasPrefix(r.file("kid.txt"), "Objective: my own\n") {
+		t.Errorf("a later start changed the pin: %q", r.file("kid.txt"))
+	}
+}
+
+func TestABranchWithoutATopicTakesItsObjectiveFromItsOwnFirstPrompt(t *testing.T) {
+	r, tp := forkRig(t)
+	r.h.Store.WriteBranch("kid", "mom", "")
+	r.forkStart("fork", tp)
+	if got := r.file("kid.txt"); got != "Objective: -\nProgress:  -\nNow:       -\n" {
+		t.Errorf("notes %q", got)
+	}
+	if state.IsRegular(r.h.Store.Path("kid", "pinned")) || len(r.spawns) != 0 {
+		t.Errorf("pinned or summarized: %v", r.spawns)
+	}
+	r.fire(`{"session_id":"kid","hook_event_name":"UserPromptSubmit","prompt":"a side question","transcript_path":"` + tp + `"}`)
+	if got := r.file("kid.txt"); !strings.HasPrefix(got, "Objective: a side question\n") {
+		t.Errorf("notes %q", got)
+	}
+}
+
+func TestOnlyAForkTakesARecord(t *testing.T) {
+	for _, source := range []string{"startup", "resume", "clear", "compact", ""} {
+		r, tp := forkRig(t)
+		r.h.Store.WriteBranch("kid", "mom", "topic")
+		r.forkStart(source, tp)
+		if p := r.h.Store.Parent("kid"); p != "" {
+			t.Errorf("%s: parent %q", source, p)
+		}
+		if _, err := os.Lstat(filepath.Join(r.h.Store.BranchesDir(), "kid")); err != nil {
+			t.Errorf("%s: the record was taken", source)
+		}
+	}
+}
+
+func TestAForkWithoutAUsableRecordIsAnOrdinarySession(t *testing.T) {
+	for name, setup := range map[string]func(r *rig){
+		"no record":  func(r *rig) {},
+		"no parent":  func(r *rig) { r.h.Store.WriteBranch("kid", "dad", "topic") },
+		"bad record": func(r *rig) { statetest.Put(t, r.h.Store, "branches/kid", "../../x\ntopic\n", 0) },
+		"a link": func(r *rig) {
+			os.MkdirAll(r.h.Store.BranchesDir(), 0o700)
+			os.Symlink("/etc/hosts", filepath.Join(r.h.Store.BranchesDir(), "kid"))
+		},
+		"a folder":     func(r *rig) { os.MkdirAll(filepath.Join(r.h.Store.BranchesDir(), "kid"), 0o700) },
+		"names itself": func(r *rig) { statetest.Put(t, r.h.Store, "branches/kid", "kid\ntopic\n", 0) },
+	} {
+		r, tp := forkRig(t)
+		setup(r)
+		r.forkStart("fork", tp)
+		if p := r.h.Store.Parent("kid"); p != "" {
+			t.Errorf("%s: parent %q", name, p)
+		}
+		if got := r.file("kid.txt"); !strings.HasPrefix(got, "Objective: the parent's first prompt\n") || len(r.spawns) != 1 {
+			t.Errorf("%s: an ordinary fork is seeded and summarized as a resume is: %q %v", name, got, r.spawns)
+		}
+		if r.out.Len() != 0 && !strings.HasPrefix(r.out.String(), "sitrep:") {
+			t.Errorf("%s: output %q", name, r.out)
+		}
+	}
+}
+
 func TestSessionStartAfterACompactionLeavesTheState(t *testing.T) {
 	r := newRig(t)
 	statetest.Put(t, r.h.Store, ".sess5.state", "working\n", 0)
@@ -1022,5 +1117,15 @@ func TestHooksJSONNamesTheEventsTheHookHandles(t *testing.T) {
 		if !want[e] {
 			t.Errorf("hooks/hooks.json names %s, and the hook does not handle it", e)
 		}
+	}
+}
+
+func TestAnUntitledBranchResumedBeforeItsFirstPromptIsNotSeededFromItsParent(t *testing.T) {
+	r, tp := forkRig(t)
+	r.h.Store.WriteBranch("kid", "mom", "")
+	r.forkStart("fork", tp)
+	r.forkStart("resume", tp)
+	if got := r.file("kid.txt"); got != "Objective: -\nProgress:  -\nNow:       -\n" || len(r.spawns) != 0 {
+		t.Errorf("notes %q, spawns %v", got, r.spawns)
 	}
 }

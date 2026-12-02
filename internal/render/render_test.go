@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
+	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
@@ -159,5 +160,32 @@ func TestAliasWidensTheFirstColumn(t *testing.T) {
 	// without an alias the column is four wide, as before
 	if got := Frame(snapshot.Snapshot{Sessions: []snapshot.Session{a}}, Opts{Cols: 100}); !strings.HasPrefix(got[0], "ID    DIRECTORY") {
 		t.Errorf("%q", got)
+	}
+}
+
+func TestFrameListsABranchUnderItsParent(t *testing.T) {
+	mk := func(id string, parent state.ID) snapshot.Session {
+		s := session(id, "proj", "working 5m", queueOf())
+		s.ID, s.Parent = state.ID(id+"-full"), parent
+		return s
+	}
+	kid := mk("kidd", "mom0-full")
+	kid.Alias = "why-slow"
+	snap := snapshot.Snapshot{Sessions: []snapshot.Session{kid, mk("othr", ""), mk("mom0", ""), mk("orph", "gone-full"), mk("gkid", "kidd-full")}}
+	out := strings.Join(Frame(snap, Opts{Cols: 100}), "\n")
+	row := func(label string) string {
+		return label + strings.Repeat(" ", 17-len([]rune(label))) + "  proj       working 5m  empty"
+	}
+	want := []string{row("othr"), row("mom0"), row("└ why-slow (kidd)"), row("  └ gkid"), row("orph") + "\n    Branch of: gone\n    Objective: obj orph"}
+	last := -1
+	for _, w := range want {
+		i := strings.Index(out, w)
+		if i < 0 || i < last {
+			t.Fatalf("missing or out of order %q in\n%s", w, out)
+		}
+		last = i
+	}
+	if strings.Count(out, "Branch of:") != 1 {
+		t.Errorf("a Branch under its parent says nothing more:\n%s", out)
 	}
 }

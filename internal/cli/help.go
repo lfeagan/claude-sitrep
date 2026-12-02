@@ -77,11 +77,28 @@ is after its first prompt.
 It refuses when both sessions have something of the same kind: <to> has items, a name or a
 pinned Objective already, and so has <from>. --merge keeps the name and the Objective that
 <to> has (those of <from> stay where they are, and are said), and adds the items after its
-own. The Objective that the summarizer wrote is not moved; only a pinned one is. --dry-run
-says what would move, and changes nothing.
+own. The Objective that the summarizer wrote is not moved; only a pinned one is. A Branch's
+link to its parent moves too, to a session that has none. --dry-run says what would move,
+and changes nothing.
 
   sitrep adopt 093b
   sitrep adopt 093b fe68 --merge
+`,
+	"branch": `usage: sitrep branch <id> [topic] [--plan] [--print]
+
+Start a Branch of a session in this terminal: a new session with the whole conversation of
+<id> so far, for a question that would only clutter it. The parent is not changed. Run it
+in a new tab or pane; it becomes claude, resuming <id> as a fork, in the folder of the
+parent. sitrep records the parent, lists the Branch under it, and pins the topic as the
+Branch's Objective. A Branch and its parent share one folder, so a Branch that edits files
+can trip over its parent.
+
+--plan starts the Branch in plan mode. --print records the Branch and prints the command
+to paste into a terminal within a day, and starts nothing; without it, sitrep branch needs
+a terminal.
+
+  sitrep branch sitrep why-is-the-hook-slow
+  sitrep branch 093b --plan
 `,
 	"config": `usage: sitrep config [list] [--json]
        sitrep config get <name>
@@ -359,6 +376,7 @@ const helpAll = `usage: sitrep <command> [args]
   reorder <id> <from> <to>   move an item to another position
   move <from> <to> [n]       hand an item to another queue (--item <text> guards it)
   adopt <from> [<to>]        take the items, name and pinned Objective of an ended session
+  branch <id> [topic]        start a side session with the conversation of <id> so far
   config [get|set|unset]     show the settings of sitrep.conf, or change one of them
   pin <id> <text>            fix a session's Objective
   unpin <id>                 let the summarizer rewrite the Objective

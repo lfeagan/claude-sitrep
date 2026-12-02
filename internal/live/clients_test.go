@@ -22,6 +22,8 @@ func TestResumeTarget(t *testing.T) {
 		{[]string{"/opt/homebrew/bin/claude", "-r", oldID}, oldID},
 		{[]string{"claude", "--model", "x", "--resume=" + oldID}, oldID},
 		{[]string{"claude", "--resume"}, ""},
+		{[]string{"claude", "--resume", oldID, "--fork-session", "--session-id", newID}, ""},
+		{[]string{"claude", "--fork-session", "-r", oldID}, ""},
 		{[]string{"claude", "attach", oldID}, ""},
 		{[]string{"vim", "--resume", oldID}, ""},
 		{nil, ""},

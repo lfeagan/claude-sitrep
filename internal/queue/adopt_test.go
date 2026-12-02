@@ -237,3 +237,36 @@ func TestAdoptFailureAfterTheItemsReportsOnlyTheItems(t *testing.T) {
 		t.Errorf("retry: %+v %v", r, err)
 	}
 }
+
+func TestAdoptCarriesTheParentOfABranch(t *testing.T) {
+	q := adoptQueue(t)
+	q.Store.SetParent("old", "mom")
+	if r, err := q.Adopt("old", "new", false, true, nil); err != nil || r.Parent != "mom" || q.Store.Parent("new") != "" {
+		t.Fatalf("dry run: %+v %v", r, err)
+	}
+	r, err := q.Adopt("old", "new", false, false, nil)
+	if err != nil || r.Parent != "mom" || q.Store.Parent("new") != "mom" || q.Store.Parent("old") != "" {
+		t.Fatalf("%+v %v, new %q old %q", r, err, q.Store.Parent("new"), q.Store.Parent("old"))
+	}
+	// a Branch that has nothing else is adopted for its link alone
+	q.Store.EnsureSession("next")
+	if r, err := q.Adopt("new", "next", true, false, nil); err != nil || r.Parent != "mom" || q.Store.Parent("next") != "mom" {
+		t.Errorf("the link alone: %+v %v", r, err)
+	}
+}
+
+func TestAdoptLeavesTheParentOfABranchThatHasOne(t *testing.T) {
+	for name, setup := range map[string]func(q Queue){
+		"to has its own":   func(q Queue) { q.Store.SetParent("old", "mom"); q.Store.SetParent("new", "dad") },
+		"to is the parent": func(q Queue) { q.Store.SetParent("old", "new") },
+		"to is above it":   func(q Queue) { q.Store.SetParent("old", "mid"); q.Store.SetParent("mid", "new") },
+	} {
+		q := adoptQueue(t)
+		setup(q)
+		want := q.Store.Parent("new")
+		r, err := q.Adopt("old", "new", false, false, nil)
+		if err != nil || r.Parent != "" || r.ParentKept != q.Store.Parent("old") || q.Store.Parent("new") != want || q.Store.Parent("old") == "" {
+			t.Errorf("%s: %+v %v, new %q old %q", name, r, err, q.Store.Parent("new"), q.Store.Parent("old"))
+		}
+	}
+}

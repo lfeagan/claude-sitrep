@@ -15,6 +15,7 @@ The state folder `~/.claude/sitrep` holds eight or more files per session in one
   last-backup            when and where the last `sitrep backup` reached a folder: one line, epoch seconds and the archive's name (see BACKUP.md)
   inbox.queue            the inbox is no session, so it stays here
   .queue.lock            the lock every queue change takes (one for the folder)
+  branches/<id>          the pending record of a Branch that has not started yet: its parent and topic (see BRANCH.md)
   sessions/
     <session id>/
       notes              was <id>.txt: Objective, Progress, Now
@@ -31,6 +32,7 @@ The state folder `~/.claude/sitrep` holds eight or more files per session in one
       context            how full the context window is, from the status line: four numbers
       blocked            when the session began to wait at a permission dialog
       alias              a name for the session, one line (0.6.0; see ALIASES.md)
+      parent             the session this Branch was forked from, one id (see BRANCH.md)
 ```
 
 1. Modes are unchanged: folders `0700`, files `0600`. The `sessions` folder and each session folder are `0700`.

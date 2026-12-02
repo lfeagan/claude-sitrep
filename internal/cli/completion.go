@@ -33,6 +33,7 @@ var specs = map[string]spec{
 	"reorder": {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0}},
 	"move":    {flags: []string{"--item"}, values: map[string][]string{"--item": nil}, ids: []int{0, 1}},
 	"adopt":   {flags: []string{"--merge", "--dry-run"}, ids: []int{0, 1}, noInbox: true},
+	"branch":  {flags: []string{"--plan", "--print"}, ids: []int{0}, noInbox: true},
 	"config":  {flags: []string{"--dry-run", "--json"}},
 	"pin":     {ids: []int{0}, noInbox: true},
 	"unpin":   {ids: []int{0}, noInbox: true},

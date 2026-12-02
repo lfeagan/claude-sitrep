@@ -61,7 +61,7 @@ func FromSnapshot(s snapshot.Snapshot) Snapshot {
 		out.Sessions = append(out.Sessions, Session{
 			ID: string(x.ID), Short: x.Short, Alias: x.Alias, Dir: x.Dir.String(), Cwd: x.Cwd.String(), Running: x.Running, State: x.State, StateLabel: x.StateLabel,
 			Age: x.Age, StateChanged: x.StateChanged, Idle: x.Idle, NeedsInput: x.NeedsInput, Blocked: x.Blocked, Snoozed: x.Snoozed, QuietSecs: x.QuietSecs, PID: pidFrom(x.PID),
-			Pinned: x.Pinned, Highlight: x.Highlight, AttnFaded: x.AttnFaded, Background: x.Background, Clients: x.Clients, Objective: x.Objective.String(), Progress: x.Progress.String(), Now: x.Now.String(), Queue: queueFrom(x.Queue), Context: contextFrom(x.Context)})
+			Pinned: x.Pinned, Highlight: x.Highlight, AttnFaded: x.AttnFaded, Background: x.Background, Clients: x.Clients, Objective: x.Objective.String(), Progress: x.Progress.String(), Now: x.Now.String(), Queue: queueFrom(x.Queue), Context: contextFrom(x.Context), Parent: string(x.Parent)})
 	}
 	out.sanitize()
 	return out

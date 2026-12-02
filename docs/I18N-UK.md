@@ -141,6 +141,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.other.key` | ┃ dim gray | ┃ темно-сірий | The marks and colors, with the color name in the first column. | |
 | `help.m.other` | any other session: the bracket shows where its card is | будь-яка інша сесія: дужка показує, де її картка | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | працює, але мовчить 10 хвилин: можливо, її перервали | The marks and colors, with the color name in the first column. | |
+| `help.m.branch` | a Branch: ⑂ names the session it was forked from, and └ sits under it | гілка: ⑂ називає сесію, від якої вона відгалузилася, а └ стоїть під нею | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | рухати вибір (стрілка ▶ і смуга) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | те саме, що й у vi та top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | перейти до її панелі tmux або поверхні cmux | A key, and what it does. | |
@@ -326,6 +327,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | Українська (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | Сесія |  | |
+| `detail.label.branch` | Branch of | Гілка від | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | Тека |  | |
 | `detail.label.state` | State | Стан |  | |
 | `detail.label.process` | Process | Процес |  | |

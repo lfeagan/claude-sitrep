@@ -64,10 +64,27 @@ type Hidden struct {
 // RowLabel is what the first column of a row holds: the short id, or, for a session with a name, the name (cut with an ellipsis) and the short
 // id in brackets, as `sitrep ls` shows it, so that the id to type for a command is never hidden by the name.
 func (x Session) RowLabel() string {
+	mark := ""
+	if x.Depth > 0 { // a Branch listed under its parent
+		mark = strings.Repeat("  ", x.Depth-1) + "└ "
+	}
+	return mark + x.baseLabel() + x.ParentMark()
+}
+
+// baseLabel is the short id, or the name (cut with an ellipsis) and the short id in brackets.
+func (x Session) baseLabel() string {
 	if x.Alias == "" {
 		return x.Short
 	}
 	return ansi.Truncate(x.Alias, 12, "…") + " (" + x.Short + ")"
+}
+
+// ParentMark names the parent of a Branch after the fork sign, whatever the sort, unless the Branch is drawn under its parent.
+func (x Session) ParentMark() string {
+	if x.Parent == "" || x.Depth > 0 {
+		return ""
+	}
+	return " ⑂ " + ansi.Truncate(x.ParentLabel, 12, "…")
 }
 
 func (x Session) Label() string {
@@ -104,6 +121,9 @@ type Session struct {
 	Now          string   `json:"now"`
 	Queue        Queue    `json:"queue"`
 	Context      *Context `json:"context"`
+	Parent       string   `json:"parent"` // the session a Branch was forked from
+	ParentLabel  string   `json:"-"`      // the parent's label, for the detail view
+	Depth        int      `json:"-"`      // how many parents above it a sort that lists Branches under them put it
 }
 
 // Context is how full the context window of a session was at its last status line.
@@ -172,6 +192,21 @@ func (s *Snapshot) sanitize() {
 			}
 		}
 		x.Queue.sanitize()
+		if !state.SessionID(x.Parent) || x.Parent == x.ID {
+			x.Parent = ""
+		}
+		x.Depth = 0
+	}
+	labels := map[string]string{}
+	for _, x := range s.Sessions {
+		labels[x.ID] = x.Label()
+	}
+	for i := range s.Sessions {
+		if p := s.Sessions[i].Parent; p != "" {
+			if s.Sessions[i].ParentLabel = labels[p]; s.Sessions[i].ParentLabel == "" {
+				s.Sessions[i].ParentLabel = p[:min(len(p), 4)]
+			}
+		}
 	}
 }
 

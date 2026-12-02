@@ -97,7 +97,9 @@ type Session struct {
 	// ContinuedFrom is the session whose terminal shows this background session after a resume moved the conversation here
 	ContinuedFrom state.ID `json:"continued_from,omitempty"`
 	// WindowOf is, for a session shown as ended although its terminal is open, the background session that its conversation went on as
-	WindowOf  state.ID      `json:"window_of,omitempty"`
+	WindowOf state.ID `json:"window_of,omitempty"`
+	// Parent is, for a Branch, the session it was forked from: the listed session that conversation went on as after a resume, when there is one
+	Parent    state.ID      `json:"parent,omitempty"`
 	Dir       textsafe.Text `json:"dir"`
 	Cwd       textsafe.Text `json:"cwd"`
 	Objective textsafe.Text `json:"objective"`
@@ -251,9 +253,31 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 		s.Queue = readQueue(b.Store.Path(id, "queue"), opt.Cap)
 		snap.Sessions = append(snap.Sessions, s)
 	}
+	b.parents(snap.Sessions)
 	// newest first by what each did last, the state change or a live transcript; a tie keeps the order of the state changes
 	sort.SliceStable(snap.Sessions, func(i, j int) bool { return last[snap.Sessions[i].ID] > last[snap.Sessions[j].ID] })
 	return snap
+}
+
+// parents fills in the parent of each Branch. A parent that was resumed under a new id is named by the newest id that is listed.
+func (b Builder) parents(list []Session) {
+	listed := map[state.ID]bool{}
+	for _, s := range list {
+		listed[s.ID] = true
+	}
+	for i := range list {
+		p := b.Store.Parent(list[i].ID)
+		for id, hop := p, 0; p != "" && !listed[id] && hop < 8; hop++ {
+			next, ok := live.ContinuedIn(b.ConfigDir, string(id))
+			if !ok {
+				break
+			}
+			if id = state.ID(next); listed[id] {
+				p = id
+			}
+		}
+		list[i].Parent = p
+	}
 }
 
 // clients finds the terminals that show the live background sessions. known is false when that could not be found out, and then no

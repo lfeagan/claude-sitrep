@@ -181,6 +181,43 @@ func cutRunes(s string, n int) string {
 	return s
 }
 
+// Find is the transcript of a session, under any project of <configDir>/projects, or "" when there is none that Valid accepts. The caller
+// has checked that id is a session id, so it cannot leave the folder.
+func Find(configDir, id string) string {
+	projects, _ := os.ReadDir(configDir + "/projects")
+	for _, p := range projects {
+		if path := configDir + "/projects/" + p.Name() + "/" + id + ".jsonl"; Valid(path, configDir) {
+			return path
+		}
+	}
+	return ""
+}
+
+// Cwd is the folder the conversation was started in: the first cwd field of a line, within the first part of the transcript. It is
+// untrusted: the caller checks it.
+func Cwd(path string) string {
+	f, err := open(path)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	r := bufio.NewReaderSize(io.LimitReader(f, maxScan), 256<<10)
+	for {
+		raw, tooLong, err := readLine(r)
+		if len(raw) > 0 && !tooLong && bytes.Contains(raw, []byte(`"cwd"`)) {
+			var l struct {
+				Cwd string `json:"cwd"`
+			}
+			if json.Unmarshal(raw, &l) == nil && l.Cwd != "" {
+				return l.Cwd
+			}
+		}
+		if err != nil {
+			return ""
+		}
+	}
+}
+
 const continuedMax = 1 << 20 // the link is written at the end, so only the end is read
 
 // ContinuedIn is the id of the session that a resume moved this conversation into, from the last "continued-in" line at the end of the

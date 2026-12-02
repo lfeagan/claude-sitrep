@@ -1,6 +1,6 @@
 # Branches -- a side session that starts from where you are
 
-Status: a design, reviewed once and not built. Changes from the review: the link to the parent is a pending record that `sitrep branch` writes, not an environment variable; a link follows the parent through a resume or an adopt; a fork is not taken for a client of its parent; the folder comes from the transcript, not the `cwd` file; the Branch's Objective is the user's topic or nothing, with "Branch of" drawn from the catalog; the command refuses to run without a terminal and quotes what `--print` prints; `--read-only` became `--plan`; and the Report names the Branch by a longer id and is read as data.
+Status: phase 1 is built (1.6.0): `sitrep branch`, the record of the parent, the liveness fix, the listing and `adopt`. Phases 2 and 3 are not. A review of the code added: a `branches` folder that is a link is never read or pruned through; the ID column is wide enough for the deepest Branch; an untitled Branch that is resumed before its first prompt is not seeded from its parent; `sitrep branch` refuses a parent that sitrep has not seen, as the hook would drop the link; `--print` quotes a word that zsh would expand; and `adopt` never makes a loop of parents, and says when it keeps a link. Changes from the review of the design: the link to the parent is a pending record that `sitrep branch` writes, not an environment variable; a link follows the parent through a resume or an adopt; a fork is not taken for a client of its parent; the folder comes from the transcript, not the `cwd` file; the Branch's Objective is the user's topic or nothing, with "Branch of" drawn from the catalog; the command refuses to run without a terminal and quotes what `--print` prints; `--read-only` became `--plan`; and the Report names the Branch by a longer id and is read as data.
 
 ## Purpose
 
@@ -35,7 +35,7 @@ The interactive form was not tried and should behave the same.
 3. It finds the parent's transcript under `<config>/projects/*/<id>.jsonl` through `internal/transcript`, and takes the folder from the transcript's `cwd` field, as `claude --resume` finds a conversation only from the folder it was started in. The `cwd` file is no use here: the hook stores it cleaned and cut for display. A parent with no transcript, or a folder that is not a directory, is refused.
 4. It makes a new UUID for the Branch and writes the Pending Record (below).
 5. It runs `claude --resume <parent> --fork-session --session-id <uuid>`, with `-n <topic>` as its own argument when a topic is given and `--permission-mode plan` with `--plan`, from the parent's folder, by `exec.LookPath` and `syscall.Exec`, so the terminal belongs to the Branch and no sitrep process waits behind it. The exec sits behind a seam with a stub for other systems, as `internal/tui/proc_other.go` does.
-6. `--print` prints the `cd` and the command line, every word quoted for a POSIX shell, and writes nothing. A topic can hold `$(…)` or `;`, which `textsafe.Clean` keeps.
+6. `--print` writes the Pending Record and prints the `cd` and the command line, every word quoted for a POSIX shell, and starts nothing. A Branch started from that line within a day is recorded. A topic can hold `$(…)` or `;`, which `textsafe.Clean` keeps.
 
 The topic is the user's own text, cleaned (`textsafe.Clean`, at most 80 characters) before it goes anywhere. A Branch of a Branch works the same way. `--plan` starts the Branch in plan mode, from which the user may leave: it is a habit, not a guarantee.
 
@@ -60,12 +60,12 @@ A fork writes no `continued-in` line into the parent's transcript, so the links 
 
 ## Where It Shows
 
-1. `sitrep ls` lists each Branch right below its parent, indented with `└`, while the parent is listed. A Branch whose parent has ended or is hidden is listed in its own place, with `branch of 11b0` after its label.
-2. The dashboard does the same in its table and Cards, and the detail view names the parent and the Branches.
-3. `ls --json` gains `parent`, an id or empty. A new field needs no new version of the document.
-4. The status line of a Branch says whose Branch it is, so Claude in the Branch knows where a Report goes.
+1. `sitrep ls` lists each Branch right below its parent, its label led by `└` (indented once more for each Branch above it), while the parent is listed. A Branch whose parent is not listed stays in its own place, with a line `Branch of: 11b0` above its Objective. `ls` is English, as the rest of its text is.
+2. The dashboard does the same when it sorts by activity: the Table's default, and one of the sorts that `s` cycles on the Cards and the Wall. The other sorts put what they sort by first, so a Branch goes where its own state or name puts it, and there its label is followed by `⑂` and its parent's label (`cf7e ⑂ unifi`), on the Cards, the Table and the Wall. The sign is no word, so it needs no catalog; the `?` legend explains it (`help.m.branch`). The ID column is as wide as the longest name plus that mark, so the short id is never cut. A first version marked a Branch only when it sat under its parent, and on the Cards, whose default sort puts the sessions that need you first, a Branch looked like any other session. The detail view has a row `Branch of` (`detail.label.branch`, in every catalog) with the parent's label.
+3. `ls --json` gains `parent`, an id or left out. A new field needs no new version of the document, and the order of `sessions` does not change.
+4. The status line of a Branch says nothing of its parent yet. Claude in the Branch needs to know where a Report goes, so it comes with the Report in phase 2, as new variants of the queue line in every catalog.
 
-Each of these is a sentence with a placeholder in the catalog (`{parent}`), in every language, and the status line's queue line gains a variant with the parent for each of its forms. The hook writes no word of its own (it loads no catalog), so nothing in the state says "Branch of".
+The hook writes no word of its own (it loads no catalog), so nothing in the state says "Branch of".
 
 ## Reporting Back
 
@@ -95,7 +95,7 @@ The parent's context grows only when the user chooses to take the item, and only
 
 ## Tests
 
-1. The command line `sitrep branch` builds, with and without a topic and `--plan`, the folder it changes to, a parent that was resumed under a new id, and refusals: no terminal, the inbox, an unknown id, no transcript, a missing folder, an ambiguous prefix. `--print` writes nothing and quotes a hostile topic so that a shell runs nothing from it.
+1. The command line `sitrep branch` builds, with and without a topic and `--plan`, the folder it changes to, a parent that was resumed under a new id, and refusals: no terminal, the inbox, an unknown id, no transcript, a missing folder, an ambiguous prefix. `--print` writes the record and quotes a hostile topic so that a shell runs nothing from it.
 2. The hook: a record with the source `fork` writes `parent` and the pin and is removed; the same record with any other source, and a fork with no record, write nothing; a malformed record, a link, a path-like id and a missing parent write nothing and exit 0; a stale record is removed by the next `sitrep branch`.
 3. `Store.Parent` with a link, a pipe, a huge file and a bad id, each read as no parent; `adopt` carries `parent`.
 4. `live`: a `claude --resume <id> --fork-session` process is not a client.
@@ -106,7 +106,7 @@ The parent's context grows only when the user chooses to take the item, and only
 ## Phases
 
 1. `sitrep branch`, the Pending Record, the hook, `parent`, the liveness fix and the listing.
-2. The Report, `sitrep report` and the skill.
+2. The Report, `sitrep report`, the skill and the status line.
 3. The dashboard key that copies the command, then opening a pane.
 
 ## Questions

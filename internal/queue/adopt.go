@@ -3,6 +3,7 @@ package queue
 import (
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
@@ -11,7 +12,7 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
-// ErrNothingToAdopt says the session has no items, no name and no pinned Objective.
+// ErrNothingToAdopt says the session has no items, no name, no pinned Objective and no parent.
 var ErrNothingToAdopt = errors.New("nothing to adopt")
 
 // ConflictError says what the adopting session has already, in the places where the other session has something too. Merge keeps what it has.
@@ -50,7 +51,10 @@ type Adoption struct {
 	NameKept string          // the name left on the other session, because the adopting one has its own
 	Pin      textsafe.Text   // the pinned Objective that went to the adopting session
 	PinKept  bool            // a pinned Objective left on the other session, because the adopting one has its own
-	Before   int             // items the adopting session held before
+	Parent   state.ID        // the parent of a Branch, whose link went to the adopting session, which had none
+	// ParentKept is the parent of a Branch whose link stayed on the other session, because the adopting one has its own or is above it
+	ParentKept state.ID
+	Before     int // items the adopting session held before
 }
 
 // Adopt gives the adopting session the other one's items, name and pinned Objective, in one hold of the lock. The items reach `to` before
@@ -99,7 +103,11 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool, ended func(state.ID) bo
 	hasFromPin := q.pinned(from, n)
 	hasToPin := q.pinned(to, n)
 	before := q.Count(to)
-	if len(items) == 0 && fromName == "" && !hasFromPin {
+	fromParent, parentKept := q.Store.Parent(from), state.ID("")
+	if fromParent != "" && (q.Store.Parent(to) != "" || q.above(to, fromParent)) { // a Branch keeps its own parent, and parents make no loop
+		fromParent, parentKept = "", fromParent
+	}
+	if len(items) == 0 && fromName == "" && !hasFromPin && fromParent == "" {
 		return r, ErrNothingToAdopt
 	}
 	if !merge {
@@ -134,6 +142,7 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool, ended func(state.ID) bo
 	default:
 		plan.PinKept = true
 	}
+	plan.Parent, plan.ParentKept = fromParent, parentKept
 	if dry {
 		return plan, nil
 	}
@@ -189,8 +198,28 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool, ended func(state.ID) bo
 		q.Log.Record(histlog.Entry{Op: histlog.Alias, ID: to, Text: textsafe.Clean(plan.Name, 64)})
 		r.Name = plan.Name
 	}
-	r.NameKept, r.PinKept = plan.NameKept, plan.PinKept
+	if plan.Parent != "" { // written to to before it leaves from, as the name is
+		if err := q.Store.SetParent(to, plan.Parent); err != nil {
+			return r, err
+		}
+		if err := os.Remove(q.Store.Path(from, "parent")); err != nil && !os.IsNotExist(err) {
+			return r, err
+		}
+		r.Parent = plan.Parent
+	}
+	r.NameKept, r.PinKept, r.ParentKept = plan.NameKept, plan.PinKept, plan.ParentKept
 	return r, nil
+}
+
+// above says whether id is p or one of p's parents, followed as far as a hand-edited loop allows.
+func (q Queue) above(id, p state.ID) bool {
+	for hop := 0; p != "" && hop < 64; hop++ {
+		if p == id {
+			return true
+		}
+		p = q.Store.Parent(p)
+	}
+	return false
 }
 
 // pinned says whether a session has a pinned Objective that holds text.

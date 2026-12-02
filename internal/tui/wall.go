@@ -74,7 +74,7 @@ func wallPage(width, height, size int) int {
 
 // tileRows is the text of one tile, one string per row and each cut to cw columns. Every size has the same rows for every session.
 func tileRows(x Session, size, cw int) []string {
-	head := x.Label() + "  " + stateText(x)
+	head := x.Label() + x.ParentMark() + "  " + stateText(x)
 	now := x.Now
 	if now == "" {
 		now = x.Objective

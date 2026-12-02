@@ -211,6 +211,16 @@ func (s Store) WriteFile(path string, data []byte) error {
 	dir := filepath.Dir(path)
 	switch {
 	case dir == s.Dir:
+	case dir == s.BranchesDir():
+		if err := s.Ensure(); err != nil {
+			return err
+		}
+		if err := os.Mkdir(dir, DirMode); err != nil && !os.IsExist(err) {
+			return err
+		}
+		if fi, err := os.Lstat(dir); err != nil || !fi.IsDir() {
+			return fmt.Errorf("%s is not a folder", filepath.Base(dir)) // never written through a link
+		}
 	case filepath.Dir(dir) == s.SessionsDir() && SessionID(filepath.Base(dir)):
 		if err := s.EnsureSession(ID(filepath.Base(dir))); err != nil {
 			return err

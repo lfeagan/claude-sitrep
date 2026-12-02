@@ -38,6 +38,10 @@ type Env struct {
 	Alive      func(pid int) bool               // whether a process exists; nil means ask the system
 	TermSize   func() (rows, cols int, ok bool) // the size of the terminal on standard output; nil or !ok means there is none
 	Hostname   func() (string, error)           // the name of this machine, for the history log; nil means "host"
+	// Interactive says whether standard input and output are a terminal; nil means they are not.
+	Interactive func() bool
+	// ExecClaude replaces this program with `claude <args>` run from dir, and returns only when it could not; nil means it cannot.
+	ExecClaude func(dir string, args []string) error
 
 	located *state.Store // the state folder, as Run found it
 }
@@ -45,7 +49,8 @@ type Env struct {
 // OSEnv is the real process environment.
 func OSEnv() Env {
 	home, _ := os.UserHomeDir()
-	return Env{Home: home, Getenv: os.Getenv, Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Clock: clock.Real{}, Runner: runner.Exec{}, TTY: openTTY, TermSize: termSize, Hostname: os.Hostname, Spawn: spawnSelf, Executable: os.Executable}
+	return Env{Home: home, Getenv: os.Getenv, Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Clock: clock.Real{}, Runner: runner.Exec{}, TTY: openTTY, TermSize: termSize, Hostname: os.Hostname, Spawn: spawnSelf, Executable: os.Executable,
+		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) }, ExecClaude: execClaude}
 }
 
 func termSize() (int, int, bool) {
@@ -118,7 +123,7 @@ var commands map[string]command
 
 func init() {
 	commands = map[string]command{
-		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "adopt": cmdAdopt, "config": cmdConfig, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
+		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "adopt": cmdAdopt, "branch": cmdBranch, "config": cmdConfig, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
 		"backup": cmdBackup, "restore": cmdRestore, "setup": cmdSetup, "migrate": cmdMigrate, "version": cmdVersion, "completion": cmdCompletion, "__complete": cmdComplete, "dash": cmdDash, "colors": cmdColors, "status": cmdStatus, "hook": cmdHook, "statusline": cmdStatusline, "hook-summarize": cmdHookSummarize, "update-check": cmdUpdateCheck, "help": cmdHelp, "-h": cmdHelp, "--help": cmdHelp,
 	}
 }

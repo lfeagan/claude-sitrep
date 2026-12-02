@@ -159,3 +159,22 @@ func TestAdoptFromTheOldIdOfAResumedConversation(t *testing.T) {
 		t.Errorf("the conversation went on as dfc0: %d %q %q", code, out, errs)
 	}
 }
+
+func TestAdoptTakesTheLinkOfABranchThatHasNothingElse(t *testing.T) {
+	home := t.TempDir()
+	st := state.Open(home)
+	for _, id := range []string{"c5d05701", "dfc08fd7", "aaaa0001"} {
+		st.WriteFile(st.Path(state.ID(id), "notes"), []byte("Objective: x\n"))
+	}
+	st.WriteFile(st.Path("c5d05701", "state"), []byte("ended\n"))
+	st.SetParent("c5d05701", "aaaa0001")
+	if code, out, errs := runAs(t, home, "dfc08fd7", "adopt", "c5d0", "--dry-run"); code != 0 || out != "would move the link to the parent aaaa from c5d0 to dfc0\n" || st.Parent("dfc08fd7") != "" {
+		t.Fatalf("dry run: %d %q %q", code, out, errs)
+	}
+	if code, out, errs := runAs(t, home, "dfc08fd7", "adopt", "c5d0"); code != 0 || out != "moved the link to the parent aaaa from c5d0 to dfc0\n" || st.Parent("dfc08fd7") != "aaaa0001" {
+		t.Fatalf("adopt: %d %q %q", code, out, errs)
+	}
+	if code, _, errs := runAs(t, home, "dfc08fd7", "adopt", "c5d0"); code != 1 || errs != "sitrep: nothing to adopt\n" {
+		t.Errorf("again: %d %q", code, errs)
+	}
+}

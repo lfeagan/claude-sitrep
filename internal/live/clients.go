@@ -54,9 +54,10 @@ func AttachClients(procs []Proc, sessionID string) []int {
 	return pids
 }
 
-// resumeTarget is the session id that `claude --resume <id>` (or -r, or --resume=<id>) names, and "" for any other command.
+// resumeTarget is the session id that `claude --resume <id>` (or -r, or --resume=<id>) names, and "" for any other command. A fork
+// (`--fork-session`, as `sitrep branch` runs) is a session of its own and shows nothing of the one it names.
 func resumeTarget(args []string) string {
-	if len(args) < 2 || filepath.Base(args[0]) != "claude" {
+	if len(args) < 2 || filepath.Base(args[0]) != "claude" || slices.Contains(args[1:], "--fork-session") {
 		return ""
 	}
 	for i, a := range args[1:] {

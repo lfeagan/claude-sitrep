@@ -2,6 +2,7 @@ package tui
 
 import (
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 	"sort"
 	"strings"
 )
@@ -144,7 +145,16 @@ func sorted(list []Session, by int) []Session {
 		}
 		return false
 	})
-	return out
+	if by != sortActivity { // the other sorts put what they sort by first, and a Branch goes where its own state or name puts it
+		return out
+	}
+	order, depth := snapshot.Tree(len(out), func(i int) string { return out[i].ID }, func(i int) string { return out[i].Parent })
+	tree := make([]Session, len(out))
+	for k, i := range order {
+		tree[k] = out[i]
+		tree[k].Depth = depth[k]
+	}
+	return tree
 }
 
 // shown returns the sessions to list, and how many finished ones are left out.

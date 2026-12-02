@@ -19,7 +19,7 @@ The state folder on the author's machine is 8.7 MB, of which 8.2 MB is `bin/` (t
 | `sitrep.conf` | Never restored, except `SITREP_THEME` and `SITREP_COLORS`, and only with `--with-conf`. |
 | `log/current.jsonl`, `log/previous.jsonl` | Saved when the log folder exists, unless `--no-log`. Never merged. Put back only by `--replace`, line by line through the log's own reader (see below). |
 
-Not saved: `bin/`, `update`, `sitrep.conf.bak.*`, and the files that describe a moment that has passed: `state`, `count`, `stamp`, `pending`, `lock`, `nudge`, `context`, `blocked` and `snooze`.
+Not saved: `bin/`, `update`, `sitrep.conf.bak.*`, `branches/`, and the files that describe a moment that has passed: `state`, `count`, `stamp`, `pending`, `lock`, `nudge`, `context`, `blocked`, `snooze` and `parent` (a Branch's link to the session it was forked from, see BRANCH.md).
 
 Every folder of `sessions/` with a valid id is saved, with or without a `notes` file: a queue can be added to a session that no hook has seen yet, and its items must not be missed. Two ids that differ only in case are saved once (a restore refuses an archive that has both, since they are one folder on a disk that ignores case), and the second is reported. A backup of a state folder that is still in the old flat layout is refused, with a pointer to `sitrep migrate`.
 

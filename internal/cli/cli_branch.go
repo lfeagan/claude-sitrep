@@ -1,0 +1,127 @@
+package cli
+
+import (
+	"crypto/rand"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/lfeagan/claude-sitrep/internal/live"
+	"github.com/lfeagan/claude-sitrep/internal/state"
+	"github.com/lfeagan/claude-sitrep/internal/textsafe"
+	"github.com/lfeagan/claude-sitrep/internal/transcript"
+)
+
+// branchRecordAge is how long a pending record waits for its Branch to start.
+const branchRecordAge = 24 * time.Hour
+
+// cmdBranch starts a Branch of a session: a fork of its conversation under a new id, in this terminal (docs/BRANCH.md).
+func cmdBranch(e Env, args []string) error {
+	const usage = "usage: sitrep branch <id> [topic] [--plan] [--print]"
+	var words []string
+	var plan, print bool
+	for _, a := range args {
+		switch a {
+		case "--plan":
+			plan = true
+		case "--print":
+			print = true
+		default:
+			if strings.HasPrefix(a, "--") || strings.HasPrefix(a, "-") && len(words) < 1 { // a topic may hold "-x", never an unknown flag
+
+				return usageError(usage)
+			}
+			words = append(words, a)
+		}
+	}
+	if len(words) < 1 {
+		return usageError(usage)
+	}
+	if !print && (e.Interactive == nil || !e.Interactive()) {
+		return errors.New("a branch takes over a terminal, and this is none; run 'sitrep branch --print' and paste the command into one")
+	}
+	parent, err := e.resolve(words[0])
+	if err != nil {
+		return err
+	}
+	if parent == state.Inbox {
+		return errors.New("the inbox is no session to branch")
+	}
+	// a resume moves the conversation to a new id, and the newest one is the conversation to fork
+	for hop := 0; hop < 8; hop++ {
+		next, ok := live.ContinuedIn(e.configDir(), string(parent))
+		if !ok {
+			break
+		}
+		parent = state.ID(next)
+	}
+	if !state.IsRegular(e.store().Path(parent, "notes")) { // the hook links a Branch only to a session it has seen
+		return fmt.Errorf("sitrep has not seen %s yet; it can be branched after its first prompt", e.label(parent))
+	}
+	tp := transcript.Find(e.configDir(), string(parent))
+	if tp == "" {
+		return fmt.Errorf("%s has no transcript to fork", e.label(parent))
+	}
+	dir := transcript.Cwd(tp)
+	if fi, err := os.Stat(dir); dir == "" || !filepath.IsAbs(dir) || err != nil || !fi.IsDir() {
+		return fmt.Errorf("the folder of %s is gone: '%s'", e.label(parent), textsafe.Clean(dir, 300))
+	}
+	topic := textsafe.Clean(strings.Join(words[1:], " "), state.MaxTopic).String()
+	branch, err := newSessionID()
+	if err != nil {
+		return err
+	}
+	claude := []string{"--resume", string(parent), "--fork-session", "--session-id", string(branch)}
+	if strings.TrimSpace(topic) != "" {
+		claude = append(claude, "-n", topic)
+	}
+	if plan {
+		claude = append(claude, "--permission-mode", "plan")
+	}
+	st := e.store()
+	if e.Clock != nil {
+		st.PruneBranches(e.Clock.Now(), branchRecordAge)
+	}
+	if err := st.WriteBranch(branch, parent, topic); err != nil {
+		return fmt.Errorf("cannot record the branch: %w", err)
+	}
+	if print {
+		q := make([]string, len(claude))
+		for i, a := range claude {
+			q[i] = shellQuote(a)
+		}
+		fmt.Fprintf(e.Stdout, "cd %s && claude %s\n", shellQuote(dir), strings.Join(q, " "))
+		return nil
+	}
+	fmt.Fprintf(e.Stderr, "sitrep: a branch of %s, as %s\n", e.label(parent), branch[:4])
+	if e.ExecClaude == nil {
+		return errors.New("cannot start claude from here")
+	}
+	return e.ExecClaude(dir, claude)
+}
+
+// newSessionID is a random UUID (version 4), the form Claude Code requires of --session-id.
+func newSessionID() (state.ID, error) {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return "", err
+	}
+	b[6] = b[6]&0x0f | 0x40
+	b[8] = b[8]&0x3f | 0x80
+	return state.ParseID(fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16]))
+}
+
+// plainWord is a word that bash and zsh read back as it is. zsh expands a word that starts with = into the path of a command.
+var plainWord = regexp.MustCompile(`^[A-Za-z0-9_./-][A-Za-z0-9_./:=@%+,-]*$`)
+
+// shellQuote makes a word that a POSIX shell, or zsh, reads back as it is, so that a topic with $(…) or ; runs nothing when pasted.
+func shellQuote(s string) string {
+	if plainWord.MatchString(s) {
+		return s
+	}
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}

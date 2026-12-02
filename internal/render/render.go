@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/lfeagan/claude-sitrep/internal/snapshot"
+	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
@@ -39,6 +40,14 @@ func idLabel(s snapshot.Session) string {
 		return s.Short
 	}
 	return textsafe.Fit(text(s.Alias), 12).String() + " (" + s.Short + ")"
+}
+
+// branchMark leads the label of a Branch listed under its parent, indented by how deep it is.
+func branchMark(depth int) string {
+	if depth == 0 {
+		return ""
+	}
+	return strings.Repeat("  ", depth-1) + "└ "
 }
 
 // idCell is a session's label cut to the column and padded to its width.
@@ -105,9 +114,13 @@ func stateCell(s snapshot.Session) textsafe.Text {
 
 // Frame draws the listing, one string per line. It is empty when there is nothing to show.
 func Frame(snap snapshot.Snapshot, o Opts) []string {
+	order, depth := snapshot.Tree(len(snap.Sessions), func(i int) string { return string(snap.Sessions[i].ID) }, func(i int) string { return string(snap.Sessions[i].Parent) })
+	listed := map[string]snapshot.Session{}
 	dirW, stateW, idW := 9, 5, 4
-	for _, s := range snap.Sessions {
-		idW = min(max(idW, textsafe.Width(text(idLabel(s)))), MaxLabelWidth)
+	for k, i := range order {
+		s := snap.Sessions[i]
+		listed[string(s.ID)] = s
+		idW = min(max(idW, textsafe.Width(text(branchMark(depth[k])+idLabel(s)))), MaxLabelWidth+2*depth[k])
 		stateW = max(stateW, textsafe.Width(stateCell(s)))
 		dirW = max(dirW, textsafe.Width(s.Dir))
 	}
@@ -126,8 +139,12 @@ func Frame(snap snapshot.Snapshot, o Opts) []string {
 		out = append(out, fmt.Sprintf("%s  %s  %s  %s", idCell("ID", idW), pad(text("DIRECTORY"), dirW), pad(text("STATE"), stateW), "QUEUE"))
 	}
 	avail := max(10, o.Cols-idW-dirW-stateW-6)
-	for _, s := range snap.Sessions {
-		out = append(out, fmt.Sprintf("%s  %s  %s  %s", idCell(idLabel(s), idW), pad(s.Dir, dirW), pad(stateCell(s), stateW), fit(summary(s.Queue, o.List()), avail)))
+	for k, i := range order {
+		s := snap.Sessions[i]
+		out = append(out, fmt.Sprintf("%s  %s  %s  %s", idCell(branchMark(depth[k])+idLabel(s), idW), pad(s.Dir, dirW), pad(stateCell(s), stateW), fit(summary(s.Queue, o.List()), avail)))
+		if s.Parent != "" && depth[k] == 0 { // a parent that is listed has its Branches under it
+			out = append(out, "    Branch of: "+parentLabel(s.Parent, listed))
+		}
 		out = append(out, "    Objective: "+s.Objective.String())
 		if o.Verbose {
 			out = append(out, "    Progress:  "+s.Progress.String())
@@ -144,4 +161,12 @@ func Frame(snap snapshot.Snapshot, o Opts) []string {
 		out = append(out, fmt.Sprintf("%d items stranded in ended sessions (sitrep prune)", snap.Hidden.StrandedItems))
 	}
 	return out
+}
+
+// parentLabel names the parent of a Branch that is not listed under it: by its label when it is listed elsewhere, else by its short id.
+func parentLabel(id state.ID, listed map[string]snapshot.Session) string {
+	if p, ok := listed[string(id)]; ok {
+		return idLabel(p)
+	}
+	return string(id[:min(len(id), 4)])
 }

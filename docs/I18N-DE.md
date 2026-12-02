@@ -139,6 +139,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.other.key` | ┃ dim gray | ┃ dunkelgrau | The marks and colors, with the color name in the first column. | |
 | `help.m.other` | any other session: the bracket shows where its card is | jede andere Sitzung: die Klammer zeigt, wo ihre Karte ist | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | arbeitet, ist aber seit 10 Minuten still: vielleicht unterbrochen | The marks and colors, with the color name in the first column. | |
+| `help.m.branch` | a Branch: ⑂ names the session it was forked from, and └ sits under it | ein Zweig: ⑂ nennt die Sitzung, von der er abgezweigt wurde, und └ steht darunter | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | die Auswahl bewegen (der Pfeil ▶ und der Balken) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | dasselbe wie in vi und top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | zu ihrem tmux-Pane oder ihrer cmux-Surface springen | A key, and what it does. | |
@@ -324,6 +325,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | Deutsch (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | Sitzung |  | |
+| `detail.label.branch` | Branch of | Zweig von | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | Verzeichnis |  | |
 | `detail.label.state` | State | Status |  | |
 | `detail.label.process` | Process | Prozess |  | |

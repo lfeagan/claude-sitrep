@@ -694,3 +694,27 @@ func TestTheWindowOfAResumedConversationFoldsIntoIt(t *testing.T) {
 		t.Errorf("-a lists the window as ended, naming the session it shows: %+v", s)
 	}
 }
+
+func TestABranchNamesItsParentAndFollowsItsResume(t *testing.T) {
+	w := newWorld(t)
+	w.session("mom", "waiting", time.Minute)
+	w.session("kid", "working", 2*time.Minute)
+	w.session("kid2", "working", 3*time.Minute)
+	w.session("plain", "working", 4*time.Minute)
+	w.s.SetParent("kid", "mom")
+	w.s.SetParent("kid2", "old") // a parent resumed as mom: its transcript says so
+	dir := filepath.Join(w.cfg, "projects", "p")
+	os.MkdirAll(dir, 0o700)
+	os.WriteFile(filepath.Join(dir, "old.jsonl"), []byte(`{"type":"continued-in","continuedInSessionId":"mom"}`+"\n"), 0o600)
+	snap := w.build(Options{})
+	for id, want := range map[string]state.ID{"kid": "mom", "kid2": "mom", "plain": "", "mom": ""} {
+		if got := byID(snap, id).Parent; got != want {
+			t.Errorf("%s: parent %q, want %q", id, got, want)
+		}
+	}
+	var doc bytes.Buffer
+	Encode(&doc, snap)
+	if !strings.Contains(doc.String(), `"parent": "mom"`) || strings.Count(doc.String(), `"parent"`) != 2 {
+		t.Errorf("json: %s", doc.String())
+	}
+}

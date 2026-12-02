@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -96,5 +97,34 @@ func TestRunNeedsAnEngine(t *testing.T) {
 	}
 	if err := Run(Options{Tab: "bogus"}, Engine{}); err == nil || !strings.Contains(err.Error(), "unknown tab") {
 		t.Errorf("%v", err)
+	}
+}
+
+// TestFromSnapshotAgreesWithTheDocument keeps the two ways in from drifting apart: the dashboard reads a snapshot in its own process, or
+// decodes `ls --json`, and a field that one copies and the other does not is shown by only one of them.
+func TestFromSnapshotAgreesWithTheDocument(t *testing.T) {
+	s := sample()
+	parent := s.Sessions[0]
+	parent.ID, parent.Short, parent.Alias = "mom01234", "mom0", "mom"
+	s.Sessions[0].Parent, s.Sessions[0].Blocked, s.Sessions[0].Background, s.Sessions[0].Clients = "mom01234", "permission", true, []int{7}
+	s.Sessions = append(s.Sessions, parent)
+	var doc strings.Builder
+	if err := snapshot.Encode(&doc, s); err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := decode(strings.NewReader(doc.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	direct := FromSnapshot(s)
+	for i := range direct.Sessions {
+		got, _ := json.Marshal(direct.Sessions[i])
+		want, _ := json.Marshal(decoded.Sessions[i])
+		if string(got) != string(want) || direct.Sessions[i].ParentLabel != decoded.Sessions[i].ParentLabel {
+			t.Errorf("session %d differs:\nin process %s\ndecoded    %s", i, got, want)
+		}
+	}
+	if direct.Sessions[0].ParentLabel != "mom" {
+		t.Errorf("parent label %q", direct.Sessions[0].ParentLabel)
 	}
 }

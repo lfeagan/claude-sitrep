@@ -144,6 +144,7 @@ func helpLinesFor(width int, readOnly bool, th Theme) []string {
 		{th.Recent.Render(name("help.m.recent.key")), t("help.m.recent"), "", false},
 		{th.Quiet.Render(name("help.m.other.key")), t("help.m.other"), "", false},
 		{stateWord("idle?"), t("help.m.idle"), "", false},
+		{"⑂ └", t("help.m.branch"), "", false},
 	}
 	keys := []row{
 		{"j, k, gg, G, ctrl+d, ctrl+u", t("help.k.move"), "", false},

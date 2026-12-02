@@ -2,8 +2,11 @@ package tui
 
 import (
 	"fmt"
+	"slices"
+
 	"github.com/charmbracelet/x/ansi"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/snapshot"
 	"strings"
 )
 
@@ -66,10 +69,12 @@ const maxLabelWidth = 19 // a name of 12 columns, a space, and the short id in b
 // maxLabelWidth.
 func idWidth(s Snapshot) int {
 	w := 4
-	for _, x := range s.Sessions {
-		w = max(w, min(ansi.StringWidth(x.RowLabel()), maxLabelWidth))
+	for _, x := range s.Sessions { // the cap is on the name: a Branch's mark of its parent comes on top
+		w = max(w, min(ansi.StringWidth(x.baseLabel()), maxLabelWidth)+ansi.StringWidth(x.ParentMark()))
 	}
-	return w
+	// a Branch under its parent is led by its mark, two columns for each parent above it, so that the short id is never cut
+	_, depth := snapshot.Tree(len(s.Sessions), func(i int) string { return s.Sessions[i].ID }, func(i int) string { return s.Sessions[i].Parent })
+	return w + 2*slices.Max(append(depth, 0))
 }
 
 // idCell is a label cut to the column and padded to its width.
