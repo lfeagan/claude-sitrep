@@ -26,9 +26,9 @@ Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel t
 
 The weak point is the guess that a folder means the same work: two sessions in one repository would now and then get a wrong hint, which the time window reduces and does not remove.
 
-## Branches
+## A Branch in other terminals
 
-A side session that starts with the whole conversation of the session it came from, for a question that would only clutter that one: `sitrep branch <id> [topic]` forks it with `claude --resume --fork-session`, records the parent, lists the Branch under it, and lets the Branch send a short Report back to the parent's queue. The design is [docs/BRANCH.md](BRANCH.md).
+`b` in the dashboard opens a Branch in a new tab beside its parent in tmux, cmux and iTerm2 (built in 1.6.0 to 1.6.2). Terminal.app can only open a new window, and WezTerm, kitty, Zellij and the rest get the command copied. A setting that names a program of the user's own, as the jump setting above plans, would cover them without code for each: see "Terminal.app and Others" in [docs/BRANCH.md](BRANCH.md), which also lists what a Branch does not do (start from a summary, keep its own files apart in a worktree).
 
 ## Ideas
 
