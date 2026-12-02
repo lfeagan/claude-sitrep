@@ -6,19 +6,19 @@ You do not need to read any code. Send the corrections as a list (the key, and t
 
 ## What to look at first
 
-1. **No particle after a name or a value.** A placeholder such as `{label}`, `{name}` or `{to}` is filled in when the program runs, so the draft cannot know whether 이/가, 을/를, 은/는 or (으)로 fits after it. Those lines put a colon or a particle that does not change (에, 의, 에서) after the placeholder, or move it to the end: `종료됨: {name}`, `{label}의 이름: 이제 {name}`, `{n}번 항목을 {to}에 옮길까요?`. The one exception is `ask.name`, which writes `{item}(으)로`. Say where a line reads stiff, and how you would write it without a particle after the placeholder.
+1. **No particle after a name or a value.** A placeholder such as `{label}`, `{name}` or `{to}` is filled in when the program runs, so the draft cannot know whether 이/가, 을/를, 은/는 or (으)로 fits after it. Those lines put a colon or a particle that does not change (에, 의, 에서) after the placeholder, or move it to the end: `종료됨: {name}`, `{label}의 이름: 이제 {name}`, `{n}번 항목을 {to} 대기열로 옮길까요?`. Say where a line reads stiff, and how you would write it without a particle after the placeholder.
 
 2. **The speech level.** States and messages end in a noun form (`삭제함`, `바뀜`, `읽기 전용임`), the hints at the bottom are nouns (`이동`, `정렬`), questions are polite (`삭제할까요?`), and a line that asks the user to do something is polite too (`고르세요`). Say if the noun forms read too terse.
 
-3. **Native words where Korean software has one, loanwords where it does not.** `대기열` for the queue (as in 인쇄 대기열), `받은 편지함` for the inbox (as in Gmail and Outlook), and the loanwords `세션`, `토큰`, `컨텍스트` and `프롬프트`. Would `큐` be clearer than `대기열` to a developer?
+3. **Native words where Korean software has one, loanwords where it does not.** `대기열` for the queue (as in 인쇄 대기열), `받은 편지함` for the inbox (as in Gmail and Outlook), and the loanwords `세션`, `토큰`, `컨텍스트` and `프롬프트`. Would `큐` be clearer than `대기열` to a developer? A first review suggested `수신함` (as in Notion) for the inbox, which is about half as wide; say which you prefer.
 
 4. **"권한 대기" for blocked.** A session is blocked only while it waits at a permission dialog, so the draft says that and not `차단됨`, which reads as refused.
 
 5. **"응답 필요" for needs you**, in the top row (`● 응답 필요 1`) and in the help.
 
-6. **"타일" for the Wall tab** (a screen of tiles), **"가져오기"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue), **"미루기"** for snooze, **"바로 가기"** for jump, and **"고정" and "고정 해제"** for pin and unpin.
+6. **"타일" for the Wall tab** (a screen of tiles), **"가져오기"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue), **"미루기"** for snooze, **"점프"** for jump (`바로 가기` reads as a shortcut icon), and **"고정" and "고정 해제"** for pin and unpin.
 
-7. **The labels of a card** are `목표:`, `진행:`, `현재:`, `대기열:` at every size, except that the narrowest cards write `대기:`.
+7. **The labels of a card** are `목표:`, `진행:`, `현재:`, `대기열:` at every size, except that the narrowest cards write `큐:` (`대기:` would read as the waiting state).
 
 8. **Counts use 개** (`항목 3개`, `세션 2개`), and Korean has no plural, so there is one text for every number.
 
@@ -60,7 +60,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.stranded` | {n} stranded (p) | 남은 항목 {n}개 (p) | Top row: items left in the queues of ended sessions. (p) is the key that moves them to the inbox. | |
 | `cluster.backup` | backup {n}d old | 백업 {n}일 전 | Top row: the last backup is {n} days old. | |
 | `cluster.stale` | ! data {age} old | ! {age} 전 데이터 | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
-| `cluster.waiting` | waiting for sitrep… | sitrep 기다리는 중… | Top row, at start: nothing has been read yet. | |
+| `cluster.waiting` | waiting for sitrep… | sitrep을 기다리는 중… | Top row, at start: nothing has been read yet. | |
 | `cluster.demo` | DEMO: made-up sessions | 데모: 가상의 세션 | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | 데모 | Top row, when the sessions are made up for a demo. | |
 
@@ -69,15 +69,15 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | Key | English | 한국어 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
 | `hint.quit` | x exit | x 종료 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
-| `hint.jump` | enter jump | enter 바로 가기 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.jump` | enter jump | enter 점프 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.sort` | s sort | s 정렬 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.size` | S size | S 크기 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.move` | hjkl move | hjkl 이동 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.name` | n name | n 이름 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.filter` | / filter | / 필터 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.take` | 1-9 take | 1-9 가져오기 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
-| `hint.show_ended` | . show ended | . 종료 표시 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
-| `hint.hide_ended` | . hide ended | . 종료 숨김 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.show_ended` | . show ended | . 종료 세션 보기 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.hide_ended` | . hide ended | . 종료 세션 숨기기 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.tab` | tab switch | tab 전환 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.help` | ? help | ? 도움말 | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 
@@ -118,7 +118,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `label.objective.s` | O: | 목표: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.progress.s` | P: | 진행: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.now.s` | N: | 현재: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
-| `label.queue.s` | Q: | 대기: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+| `label.queue.s` | Q: | 큐: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 
 ### The ? help screen
 
@@ -131,7 +131,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.title.tabs` | Tabs |  탭 | A heading of the help screen. | |
 | `help.readonly` | This dashboard is read-only. | 이 대시보드는 읽기 전용입니다. | Last line, when the dashboard is read-only. | |
 | `help.m.attn.key` | ┃ ● pink-red | ┃ ● 분홍빛 빨강 | The marks and colors, with the color name in the first column. | |
-| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude가 멈췄고, 답할 때까지 다음 차례는 나 | The marks and colors, with the color name in the first column. | |
+| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude가 멈춤: 답할 때까지 내 차례 | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | 10분이 지나면 막대가 옅어짐 (SITREP_ATTN_FADE); ●는 남음 | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.key.role` | ┃ ● needs you | ┃ ● 응답 필요 | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.recent.key.role` | ┃ recent | ┃ 최근 | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
@@ -145,7 +145,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | 작업 중이지만 10분째 조용함: 중단되었을 수 있음 | The marks and colors, with the color name in the first column. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | 선택 이동 (▶ 화살표와 막대) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | 같은 기능, vi나 top처럼 | A key, and what it does. | |
-| `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux 창이나 cmux 화면으로 바로 가기 | A key, and what it does. | |
+| `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | ID 또는 claude --resume 명령 복사 | A key, and what it does. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 선택한 세션 전체 보기 (esc로 닫기; q, i: 대기열) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 탭 전환 (왼쪽, 오른쪽 키도 가능) | A key, and what it does. | |
@@ -157,12 +157,12 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | 세션 필터; enter로 유지, esc로 해제 | A key, and what it does. | |
 | `help.k.line` | in a line you type: clear it, or its last word | 입력 줄에서: 모두 지우기, 또는 마지막 단어 지우기 | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | 받은 편지함, 또는 세션의 대기열; 대기열 안에서는 다른 쪽으로 | A key, and what it does. | |
-| `help.k.edit` | add, edit, remove (asks), move up, down, top | 추가, 편집, 삭제 (확인함), 위로, 아래로, 맨 위로 | A key, and what it does. | |
+| `help.k.edit` | add, edit, remove (asks), move up, down, top | 추가, 편집, 삭제 (먼저 물어봄), 위로, 아래로, 맨 위로 | A key, and what it does. | |
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | 받은 편지함 항목 가져오기; 고정, 고정 해제; m으로 다른 대기열에 보내기 | A key, and what it does. | |
 | `help.k.name` | name the selected session (an alias); empty clears it | 선택한 세션에 이름(별칭) 붙이기; 비우면 해제 | A key, and what it does. | |
 | `help.k.snooze` | snooze it until it changes; z again ends it | 바뀔 때까지 미루기; z를 다시 누르면 해제 | A key, and what it does. | |
 | `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | 색 고르기: 미리 보기, 선택기, sitrep.conf에 쓰기 | A key, and what it does. | |
-| `help.k.prune` | prune the sessions that are gone (asks first) | 사라진 세션 정리 (먼저 확인함) | A key, and what it does. | |
+| `help.k.prune` | prune the sessions that are gone (asks first) | 사라진 세션 정리 (먼저 물어봄) | A key, and what it does. | |
 | `help.k.refresh` | refresh now | 지금 새로 고침 | A key, and what it does. | |
 | `help.k.help` | this list, from any screen | 이 목록, 어느 화면에서나 | A key, and what it does. | |
 | `help.k.quit` | exit the program (esc goes back; ctrl+c works too) | 프로그램 종료 (esc는 뒤로; ctrl+c도 가능) | A key, and what it does. | |
@@ -190,22 +190,22 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.gallery.dim` | dim | 흐림 |  | |
 | `colors.gallery.error` | error |  오류  |  | |
 | `colors.mono` | (mono has no colors) | (mono에는 색이 없음) |  | |
-| `colors.footer.quit` | quit without writing?  y/n |  쓰지 않고 끝낼까요?  y/n |  | |
+| `colors.footer.quit` | quit without writing?  y/n |  저장하지 않고 끝낼까요?  y/n |  | |
 | `colors.footer.write` | y write these lines  n cancel |  y 이 줄 쓰기  n 취소 |  | |
 | `colors.footer.edit` | {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name} ({kind} 터미널): {text}▏{numbers}  h/l 색상  j/k 명도  H/L 채도  enter 유지  esc 취소 |  | |
 | `colors.footer.rows` | j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit |  j/k 이동  enter 편집  r 초기화  t 밝게/어둡게  w 쓰기  esc 뒤로  x 종료 |  | |
 | `colors.footer.theme` | j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave  x exit |  j/k 이동  enter 테마 목록  h/l 다음 테마  r 초기화  t 밝게/어둡게  w 쓰기  esc 뒤로  x 종료 |  | |
 | `colors.msg.mono` | mono has no colors: pick another theme first | mono에는 색이 없음: 먼저 다른 테마를 고르세요 |  | |
 | `colors.msg.notcolor` | not a color: use #rrggbb or a number from 0 to 255 | 색이 아님: #rrggbb 또는 0에서 255 사이의 숫자를 쓰세요 |  | |
-| `colors.msg.readonly` | read-only: nothing is written | 읽기 전용: 아무것도 쓰지 않음 |  | |
+| `colors.msg.readonly` | read-only: nothing is written | 읽기 전용: 아무것도 저장하지 않음 |  | |
 | `colors.msg.cannot_read` | cannot read {path}: {err} | 읽을 수 없음: {path}: {err} |  | |
 | `colors.msg.changed_looking` | the file changed while you looked: check the lines again | 보는 동안 파일이 바뀜: 줄을 다시 확인하세요 |  | |
-| `colors.msg.no_backup` | nothing written, no backup could be made: {err} | 쓰지 않음, 백업을 만들 수 없음: {err} |  | |
-| `colors.msg.changed_now` | the file changed just now: nothing was written, try again | 파일이 방금 바뀜: 쓰지 않았으니 다시 시도하세요 |  | |
-| `colors.msg.not_written` | nothing written: {err} | 쓰지 않음: {err} |  | |
-| `colors.msg.written_unread` | written, but the file could not be read back to check it ({saved}) | 썼지만, 확인하려고 파일을 다시 읽을 수 없음 ({saved}) |  | |
-| `colors.msg.written_bad` | written, but the file is not as it should be: check it ({saved}) | 썼지만, 파일 내용이 예상과 다름: 확인하세요 ({saved}) |  | |
-| `colors.msg.written` | written ({saved}); sitrep dash shows it at its next refresh | 씀 ({saved}); sitrep dash가 다음 새로 고침 때 반영함 |  | |
+| `colors.msg.no_backup` | nothing written, no backup could be made: {err} | 저장하지 않음, 백업을 만들 수 없음: {err} |  | |
+| `colors.msg.changed_now` | the file changed just now: nothing was written, try again | 파일이 방금 바뀜: 저장하지 않았으니 다시 시도하세요 |  | |
+| `colors.msg.not_written` | nothing written: {err} | 저장하지 않음: {err} |  | |
+| `colors.msg.written_unread` | written, but the file could not be read back to check it ({saved}) | 저장했지만, 확인하려고 파일을 다시 읽을 수 없음 ({saved}) |  | |
+| `colors.msg.written_bad` | written, but the file is not as it should be: check it ({saved}) | 저장했지만, 파일 내용이 예상과 다름: 확인하세요 ({saved}) |  | |
+| `colors.msg.written` | written ({saved}); sitrep dash shows it at its next refresh | 저장함 ({saved}); sitrep dash가 다음 새로 고침 때 반영함 |  | |
 | `colors.msg.not_offered` | colors: not on offer here; run sitrep colors | 색: 여기서는 쓸 수 없음; sitrep colors를 실행하세요 |  | |
 | `colors.saved.empty` | no backup, the file was empty | 백업 없음, 파일이 비어 있었음 |  | |
 | `colors.saved.backup` | backup {name} | 백업 {name} |  | |
@@ -218,16 +218,16 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.q.empty` | Everything else stays as it is. The file is empty, so there is nothing to back up. |  나머지는 그대로 둡니다. 파일이 비어 있어 백업할 것이 없습니다. |  | |
 | `colors.q.backup` | Everything else stays as it is. A backup is made first. |  나머지는 그대로 둡니다. 먼저 백업을 만듭니다. |  | |
 | `colors.q.taller` | … make the window taller to see all of it |  … 전부 보려면 창을 더 높게 |  | |
-| `colors.msg.nothing` | nothing to write: the file already holds this | 쓸 내용 없음: 파일에 이미 들어 있음 |  | |
+| `colors.msg.nothing` | nothing to write: the file already holds this | 저장할 내용 없음: 파일에 이미 들어 있음 |  | |
 
 ### The inbox and the queue screens, and their questions
 
 | Key | English | 한국어 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  {who}의 이름을 {item}(으)로 할까요? 종료된 {from}에서 가져옵니다 |  | |
-| `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to}에 옮길까요?  {item} |  | |
+| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  {who}의 새 이름: {item}  (종료된 {from}에서 가져올까요?) |  | |
+| `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to} 대기열로 옮길까요?  {item} |  | |
 | `ask.remove` | remove item {n}? | {n}번 항목을 삭제할까요? |  | |
-| `ask.move` | move item {n} to {to}? | {n}번 항목을 {to}에 옮길까요? |  | |
+| `ask.move` | move item {n} to {to}? | {n}번 항목을 {to} 대기열로 옮길까요? |  | |
 | `queue.inbox` | Inbox | 받은 편지함 |  | |
 | `queue.title` | Queue {label} {dir} | 대기열 {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | 대기열 (세션이 사라짐) |  | |
@@ -236,12 +236,12 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.back` | esc back | esc 뒤로 |  | |
 | `qhint.move` | j/k move | j/k 이동 |  | |
 | `qhint.readonly` | (read-only) | (읽기 전용) |  | |
-| `qhint.take` | t take into {target} | t {target}에 가져오기 |  | |
+| `qhint.take` | t take into {target} | t {target}에 넣기 |  | |
 | `qhint.add` | o add | o 추가 |  | |
 | `qhint.edit` | enter edit | enter 편집 |  | |
 | `qhint.remove` | dd remove | dd 삭제 |  | |
 | `qhint.send` | m send | m 보내기 |  | |
-| `qhint.reorder` | K J T move | K J T 이동 |  | |
+| `qhint.reorder` | K J T move | K J T 순서 |  | |
 | `qhint.session` | q session queue | q 세션 대기열 |  | |
 | `qhint.notarget` | (no session to take into) | (가져올 세션 없음) |  | |
 | `qhint.pin` | P pin | P 고정 |  | |
@@ -293,12 +293,12 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.queue_empty` | the queue is empty | 대기열이 비어 있음 |  | |
 | `why.no_inbox_item` | no inbox item {n} | 받은 편지함에 {n}번 항목이 없음 |  | |
 | `why.no_other_queue` | there is no other queue to send it to | 보낼 다른 대기열이 없음 |  | |
-| `why.first` | already first | 이미 처음 |  | |
-| `why.last` | already last | 이미 마지막 |  | |
+| `why.first` | already first | 이미 맨 위 |  | |
+| `why.last` | already last | 이미 맨 아래 |  | |
 | `why.past_shown` | the next place is past the items shown | 다음 자리가 표시된 항목 밖에 있음 |  | |
-| `why.nothing_to` | nothing to {verb} | 할 것 없음: {verb} |  | |
+| `why.nothing_to` | nothing to {verb} | {verb}: 대상 없음 |  | |
 | `why.unchanged` | unchanged | 바뀐 것 없음 |  | |
-| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | 이름은 영어 소문자, 숫자, 하이픈으로 되고 영문자로 시작함 (최대 32자) |  | |
+| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | 이름: 영문 소문자·숫자·하이픈, 영문자로 시작 (최대 32자) |  | |
 | `why.nothing_to_set` | nothing to set | 정할 것 없음 |  | |
 | `why.alias_running` | {text} is the name of {label}, which is running | {text}: 실행 중인 {label}의 이름 |  | |
 | `why.registry` | Claude Code's live-session registry cannot be read | Claude Code의 실행 중 세션 목록을 읽을 수 없음 |  | |
@@ -319,7 +319,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.unbound` | {key} is not bound, ? for help | {key} 키에는 기능이 없음, ?로 도움말 |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | 종료된 {who}에 {items} 남음: p로 받은 편지함에 옮기기 |  | |
 | `filter.nomatch` | no session matches the filter | 필터에 맞는 세션 없음 |  | |
-| `filter.ended_hidden` | ({n} ended hidden, press .) |  (종료된 세션 {n}개 숨김, . 누르기) |  | |
+| `filter.ended_hidden` | ({n} ended hidden, press .) |  (종료된 세션 {n}개 숨김, . 키로 보기) |  | |
 
 ### The detail view (`v` or space on a session)
 
@@ -331,7 +331,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.label.directory` | Directory | 디렉터리 |  | |
 | `detail.label.state` | State | 상태 |  | |
 | `detail.label.process` | Process | 프로세스 |  | |
-| `detail.label.quiet` | Quiet | 조용함 |  | |
+| `detail.label.quiet` | Quiet | 무활동 |  | |
 | `detail.label.context` | Context | 컨텍스트 |  | |
 | `detail.label.pinned` | Pinned | 고정 |  | |
 | `detail.label.objective` | Objective | 목표 |  | |
@@ -348,10 +348,10 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.ctx.text` | {used} / {window} tokens  ({pct}% used, {left}% left) | {used} / {window} 토큰  (사용 {pct}%, 남음 {left}%) |  | |
 | `detail.ctx.now` | seen now |   방금 확인 |  | |
 | `detail.ctx.ago` | seen {age} ago |   {age} 전 확인 |  | |
-| `detail.ctx.none` | not reported yet (the status line records it) | 아직 보고 없음 (상태 줄이 기록함) |  | |
+| `detail.ctx.none` | not reported yet (the status line records it) | 아직 보고 없음 (상태 표시줄이 기록함) |  | |
 | `dhint.back` | esc back | esc 뒤로 |  | |
 | `dhint.session` | h/l session | h/l 세션 |  | |
-| `dhint.jump` | enter jump | enter 바로 가기 |  | |
+| `dhint.jump` | enter jump | enter 점프 |  | |
 | `dhint.snooze` | z snooze | z 미루기 |  | |
 | `dhint.queue` | q queue | q 대기열 |  | |
 | `dhint.scroll` | j/k scroll | j/k 스크롤 |  | |
@@ -368,12 +368,12 @@ How much each session shows on the Cards (full, medium, short, compact) and the 
 | `size.label` | size: {name} | 크기: {name} |  | |
 | `size.full` | full | 전체 |  | |
 | `size.medium` | medium | 중간 |  | |
-| `size.short` | short | 짧게 |  | |
-| `size.compact` | compact | 간단히 |  | |
+| `size.short` | short | 짧음 |  | |
+| `size.compact` | compact | 간략 |  | |
 | `size.standard` | standard | 표준 |  | |
-| `size.roomy` | roomy | 넉넉히 |  | |
+| `size.roomy` | roomy | 넓음 |  | |
 | `say.table_no_size` | the Table has no size | 표에는 크기가 없음 |  | |
-| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | 크기: 카드에 세션마다 얼마나 보일지 (전체, 중간, 짧게, 간단히), 또는 타일의 크기 |  | |
+| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | 크기: 카드에 세션마다 얼마나 보일지 (전체, 중간, 짧음, 간략), 또는 타일의 크기 |  | |
 
 ### The answers of the commands
 
@@ -383,9 +383,9 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 | --- | --- | --- | --- |
 | `cmd.queued` | queued on {label} (now {n}) | {label}의 대기열에 추가함 (지금 {n}개) |  | |
 | `cmd.item` | item {n} on {label}: {text} | {label}의 {n}번 항목: {text} |  | |
-| `cmd.moved` | moved to {label}: {item} | {label}에 옮김: {item} |  | |
+| `cmd.moved` | moved to {label}: {item} | {label} 대기열로 옮김: {item} |  | |
 | `cmd.pinned` | objective set on {label} | {label}의 목표를 고정함 |  | |
-| `cmd.unpinned` | objective on {label} will be summarized again | {label}의 목표를 다시 요약함 |  | |
+| `cmd.unpinned` | objective on {label} will be summarized again | {label}의 목표 고정 해제: 다음에 다시 요약됨 |  | |
 | `cmd.alias.set` | {label} is now called {name} | {label}의 이름: 이제 {name} |  | |
 | `cmd.alias.same` | {label} is already called {name} | {label}의 이름: 이미 {name} |  | |
 | `cmd.alias.taken` | {label} is now called {name}, taken from {from}, which has ended | {label}의 이름: 이제 {name} (종료된 {from}에서 가져옴) |  | |
@@ -411,7 +411,7 @@ The lines of Objective, Progress and Now use the labels `label.objective`, `labe
 | `status.queue.next` | Queue [id {name}]: {count}, next: {next} | 대기열 [id {name}]: {count}, 다음: {next} |  | |
 | `status.queue.inbox` | Queue [id {name}]: {count}  Inbox: {inbox} | 대기열 [id {name}]: {count}  받은 편지함: {inbox} |  | |
 | `status.queue.next.inbox` | Queue [id {name}]: {count}, next: {next}  Inbox: {inbox} | 대기열 [id {name}]: {count}, 다음: {next}  받은 편지함: {inbox} |  | |
-| `status.update` | Update: sitrep {latest} is out (you have {current}); see the README, Updating | 업데이트: sitrep {latest} 출시 (지금 {current}); README의 Updating 참고 |  | |
+| `status.update` | Update: sitrep {latest} is out (you have {current}); see the README, Updating | 업데이트: sitrep {latest} 출시 (현재 {current}); README의 Updating 참고 |  | |
 | `status.backup` | one: Backup: the last one was {n} day ago (sitrep backup) / other: Backup: the last one was {n} days ago (sitrep backup) | 백업: 마지막 백업은 {n}일 전 (sitrep backup) |  | |
 
 ### The filter
@@ -446,25 +446,25 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 
 | Key | English | 한국어 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `jump.done` | jumped to {label} | 바로 감: {label} |  | |
+| `jump.done` | jumped to {label} | 이동함: {label} |  | |
 | `jump.not_installed` | {name} is not installed | 설치되어 있지 않음: {name} |  | |
 | `jump.cmd_msg` | {name}: {msg} | {name}: {msg} |  | |
 | `jump.cmd_failed` | {name} failed | 실패: {name} |  | |
-| `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | tmux, cmux, iTerm2, Terminal 중 어디에서도 실행 중이 아님: 바로 가려면 그중 하나에서 대시보드를 실행하세요 |  | |
+| `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | tmux, cmux, iTerm2, Terminal 중 어디에서도 실행 중이 아님: 점프하려면 그중 하나에서 대시보드를 실행하세요 |  | |
 | `jump.no_process` | sitrep does not know this session's process | sitrep이 이 세션의 프로세스를 모름 |  | |
 | `jump.several` | several terminals are attached to this session | 이 세션에 연결된 터미널이 여러 개임 |  | |
-| `jump.nopane` | not in a pane here | 여기에는 이 세션의 창이 없음 |  | |
-| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | 여기에는 이 세션의 창이 없음; 백그라운드에서 실행 중이면 여는 명령: claude attach {id} |  | |
-| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | 여기에는 이 세션의 창이 없음; cmux의 응답: {err} |  | |
-| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | 여기에는 이 세션의 창이 없음; 백그라운드에서 실행 중이면 여는 명령: claude attach {id}; cmux의 응답: {err} |  | |
+| `jump.nopane` | not in a pane here | 여기에는 이 세션의 pane이 없음 |  | |
+| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | 여기에는 이 세션의 pane이 없음; 백그라운드에서 실행 중이면 여는 명령: claude attach {id} |  | |
+| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | 여기에는 이 세션의 pane이 없음; cmux의 응답: {err} |  | |
+| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | 여기에는 이 세션의 pane이 없음; 백그라운드에서 실행 중이면 여는 명령: claude attach {id}; cmux의 응답: {err} |  | |
 | `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS가 이 터미널의 {app} 제어를 허용하지 않음: 시스템 설정 > 개인정보 보호 및 보안 > 자동화에서 허용하세요 |  | |
-| `jump.ask_failed` | could not ask {app}: {err} | {app}에 물어볼 수 없음: {err} |  | |
+| `jump.ask_failed` | could not ask {app}: {err} | {app}에 요청할 수 없음: {err} |  | |
 | `setting.queue_items` | how many queue items a listing shows | 목록에 보일 대기열 항목의 수 |  | |
-| `setting.status_lines` | which lines of the status line's block show | 상태 줄 블록에 보일 줄 |  | |
+| `setting.status_lines` | which lines of the status line's block show | 상태 표시줄 블록에 보일 줄 |  | |
 | `setting.highlight_seconds` | how long a session counts as recently active, in seconds (0 turns the highlight off) | 세션을 최근 활동으로 볼 시간, 초 단위 (0이면 강조 없음) |  | |
 | `setting.highlight_sgr` | the highlight, as terminal SGR codes | 강조 표시, 터미널 SGR 코드로 |  | |
 | `setting.attn_fade` | how long a session that needs you keeps the needs-you color, in seconds (0 never fades) | 응답이 필요한 세션이 그 색을 유지하는 시간, 초 단위 (0이면 옅어지지 않음) |  | |
-| `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | 한 세션의 두 요약 사이의 초 (0이면 기다리지 않음) |  | |
+| `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | 한 세션의 요약 사이 최소 간격, 초 단위 (0이면 기다리지 않음) |  | |
 | `setting.check_updates` | look once a day for a newer release | 하루에 한 번 새 버전 확인 |  | |
 | `setting.theme` | the dashboard's color theme | 대시보드의 색 테마 |  | |
 | `setting.colors` | single colors of the theme | 테마의 개별 색 |  | |
@@ -487,7 +487,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | --- | --- | --- | --- |
 | `msg.error` | error: {err} | 오류: {err} |  | |
 | `msg.error.old` | error: {err} (showing data from {secs}s ago) | 오류: {err} ({secs}초 전 데이터 표시 중) |  | |
-| `verb.jump` | jump | 바로 가기 |  | |
+| `verb.jump` | jump | 점프 |  | |
 | `help.bar` | keys   any key closes this list |  키   아무 키나 누르면 이 목록이 닫힘 |  | |
 | `help.bar.scroll` | keys   j/k scroll ({a}-{b} of {c})   any other key closes |  키   j/k 스크롤 ({a}-{b} / {c}줄)   다른 키를 누르면 닫힘 |  | |
 
