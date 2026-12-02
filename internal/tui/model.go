@@ -87,9 +87,11 @@ type model struct {
 	bell        bool                                        // ring the terminal bell when a session starts needing the user
 	prune       int                                         // the phase of the prune screen
 	pruneText   []string
-	acting      bool   // a jump is running, so another is ignored
-	quitJump    bool   // leave the dashboard after a good jump, for a popup
-	msg         string // the last thing an action said
+	acting      bool           // a jump is running, so another is ignored
+	quitJump    bool           // leave the dashboard after a good jump, for a popup
+	env         func() jumpEnv // where the dashboard runs, for b; nil asks the system (currentEnv)
+	program     func() string  // the sitrep a new tab runs; nil finds it (branchProgram)
+	msg         string         // the last thing an action said
 	msgAt       time.Time
 	detail      bool         // the detail pane is open for the selected session
 	queue       bool         // the queue view is open
@@ -396,6 +398,8 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 	case "y", "Y":
 		return m.copyKey(msg.String() == "Y")
+	case "b":
+		return m.branchKey()
 	case "z":
 		return m.snoozeKey()
 	case "left", "h":
@@ -410,7 +414,7 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.scroll = min(m.scroll+1, maxScroll)
 	case "pgdown", "space", " ", "ctrl+d":
 		m.scroll = min(m.scroll+page, maxScroll)
-	case "pgup", "b", "ctrl+u":
+	case "pgup", "ctrl+u": // b is branch, on the tabs and here, and tmux takes ctrl+b
 		m.scroll = max(m.scroll-page, 0)
 	case "home":
 		m.scroll = 0
@@ -626,6 +630,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.fetching, m.started = true, m.started+1
 			return m, m.fetchCmd()
 		}
+	case branchMsg:
+		return m.branchDone(msg)
 	case jumpMsg:
 		m.acting = false
 		m.msgAt = m.now()
@@ -752,6 +758,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		case "y", "Y":
 			return m.copyKey(msg.String() == "Y")
+		case "b":
+			return m.branchKey()
 		case "z":
 			return m.snoozeKey()
 		case "/":
@@ -891,7 +899,14 @@ func (m model) View() tea.View {
 	case m.queue:
 		body = queueScreen(m.queueView(), m.width, m.height, theme)
 	case m.detail && m.selected() != nil:
-		body = detailScreenKeys(*m.selected(), m.width, m.height, m.scroll, m.pending == "g", m.readOnly, theme)
+		note := ""
+		switch {
+		case m.ask != nil:
+			note = m.takeStatus()
+		case m.msg != "" && m.now().Sub(m.msgAt) < messageTTL:
+			note = m.msg
+		}
+		body = detailScreenKeys(*m.selected(), m.width, m.height, m.scroll, m.pending == "g", m.readOnly, note, theme)
 	case m.haveSnap || m.err != nil:
 		status := m.statusText()
 		if m.prompt != nil && m.prompt.verb == "alias" {

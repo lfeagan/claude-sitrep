@@ -148,6 +148,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | 같은 기능, vi나 top처럼 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | ID 또는 claude --resume 명령 복사 | A key, and what it does. | |
+| `help.k.branch` | start a Branch of the session in a new cmux tab beside it, after a y/n; elsewhere copy the command: sitrep branch | y/n 후 세션의 분기를 옆의 새 cmux 탭에서 시작; 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 선택한 세션 전체 보기 (esc로 닫기; q, i: 대기열) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 탭 전환 (왼쪽, 오른쪽 키도 가능) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 타일 화면에서: 왼쪽, 오른쪽, 위, 아래 타일로 | A key, and what it does. | |
@@ -229,6 +230,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to} 대기열로 옮길까요?  {item} |  | |
 | `ask.remove` | remove item {n}? | {n}번 항목을 삭제할까요? |  | |
 | `ask.move` | move item {n} to {to}? | {n}번 항목을 {to} 대기열로 옮길까요? |  | |
+| `ask.branch` | y/n  start a branch of {name} in a new tab beside it? | y/n  {name}의 분기를 옆의 새 탭에서 시작할까요? | New with Branches (1.6.0); not reviewed yet. | |
 | `queue.inbox` | Inbox | 받은 편지함 |  | |
 | `queue.title` | Queue {label} {dir} | 대기열 {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | 대기열 (세션이 사라짐) |  | |
@@ -277,6 +279,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `verb.edit` | edit | 편집 |  | |
 | `verb.queue` | queue | 대기열에 추가 |  | |
 | `verb.copy` | copy | 복사 |  | |
+| `verb.branch` | branch | 분기 | New with Branches (1.6.0); not reviewed yet. | |
 | `verb.snooze` | snooze | 미루기 |  | |
 | `verb.prune` | prune | 정리 |  | |
 | `msg.refuse` | {verb}: {why} | {verb}: {why} |  | |
@@ -285,6 +288,9 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.readonly` | the dashboard is read-only | 대시보드가 읽기 전용임 |  | |
 | `why.gone` | the session is gone | 세션이 사라짐 |  | |
 | `why.ended` | {name} has ended | 종료됨: {name} |  | |
+| `why.branch_no_tab` | no tab of {name} was found | {name}의 탭을 찾지 못함 | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_path` | the path of sitrep cannot be quoted for every shell | sitrep 경로를 모든 셸에 맞게 인용할 수 없음 | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_no_cmux` | the dashboard is not inside cmux | 대시보드가 cmux 안에 없음 | New with Branches (1.6.0); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | 이 세션의 ID가 특이해서 건드리지 않음 |  | |
 | `why.queue_changed` | the queue changed | 대기열이 바뀜 |  | |
 | `why.sessions_changed` | the sessions changed | 세션이 바뀜 |  | |
@@ -317,6 +323,9 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.what_id` | session id | 세션 ID |  | |
 | `say.what_command` | command | 명령 |  | |
 | `say.copied` | copied the {what}: {text} | 복사함 ({what}): {text} |  | |
+| `say.branch_copied` | copied the command, as {why}: {text} | 명령을 복사함 ({why}): {text} | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_opened` | opened a branch of {name} in a new tab | 새 탭에서 {name}의 분기를 열었음 | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_maybe` | cmux took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | cmux 응답이 너무 늦어 {name}의 분기 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요 | New with Branches (1.6.0); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} 키에는 기능이 없음, ?로 도움말 |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | 종료된 {who}에 {items} 남음: p로 받은 편지함에 옮기기 |  | |
 | `filter.nomatch` | no session matches the filter | 필터에 맞는 세션 없음 |  | |
@@ -359,6 +368,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.scroll` | j/k scroll | j/k 스크롤 |  | |
 | `dhint.ends` | gg/G ends | gg/G 처음/끝 |  | |
 | `dhint.copy` | y copy id | y ID 복사 |  | |
+| `dhint.branch` | b branch | b 분기 | New with Branches (1.6.0); not reviewed yet. | |
 | `dhint.lines` | lines {a}-{b} of {c} | {a}-{b}줄 / 전체 {c}줄 |  | |
 
 ### Sizes (the S key)

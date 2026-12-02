@@ -126,7 +126,7 @@ func helpKeys() map[string]bool {
 
 // notInTheHelp are keys that a screen handles and that the ? help leaves out on purpose: they repeat a key it names.
 var notInTheHelp = map[string]string{
-	"a": "the same as o", "E": "the same as enter", "b": "page up in the detail view, with ctrl+u and pgup",
+	"a": "the same as o", "E": "the same as enter",
 }
 
 func TestTheHelpNamesTheKeysEachScreenHandles(t *testing.T) {

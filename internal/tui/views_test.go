@@ -908,7 +908,7 @@ func TestHelpScrolls(t *testing.T) {
 	if !strings.Contains(long, "snoozed") {
 		t.Errorf("the marks are above the fold:\n%s", long)
 	}
-	if tall := helpScreen(60, 80, false, 5, plainTheme()); !strings.Contains(tall, "any key closes") {
+	if tall := helpScreen(60, 100, false, 5, plainTheme()); !strings.Contains(tall, "any key closes") {
 		t.Errorf("a list that fits does not scroll:\n%s", tall)
 	}
 }

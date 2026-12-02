@@ -159,25 +159,29 @@ func detailMax(x Session, width, height int) int {
 
 // detailScreen draws the title, the visible part of the detail, and a bar with the keys.
 func detailScreen(x Session, width, height, scroll int, th Theme) string {
-	return detailScreenKeys(x, width, height, scroll, false, false, th)
+	return detailScreenKeys(x, width, height, scroll, false, false, "", th)
 }
 
-// detailScreenKeys is detailScreen, and says on the bar that a g is waiting for its second key when pending is set.
-func detailScreenKeys(x Session, width, height, scroll int, pending, readOnly bool, th Theme) string {
+// detailScreenKeys is detailScreen, and says on the bar that a g is waiting for its second key when pending is set. A note, a question or what
+// a key just did, takes the bar's place, as the view has no status bar of its own.
+func detailScreenKeys(x Session, width, height, scroll int, pending, readOnly bool, note string, th Theme) string {
 	lines := detailLines(x, width)
 	body := detailBody(height)
 	scroll = min(max(scroll, 0), max(len(lines)-body, 0))
 	end := min(scroll+body, len(lines))
 	view := append([]string{}, lines[scroll:end]...)
 	title := th.Label.Render(ansi.Truncate(fmt.Sprintf(" %s  %s", x.Label(), x.Dir), max(width, 1), "…"))
-	hints := []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.snooze"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("hint.help")}
+	hints := []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.snooze"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("dhint.branch"), i18n.T("hint.help")}
 	if readOnly { // z is off
-		hints = []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("hint.help")}
+		hints = []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("dhint.branch"), i18n.T("hint.help")}
 	}
 	if len(lines) > body {
 		hints = append([]string{i18n.T("dhint.lines", "a", scroll+1, "b", end, "c", len(lines))}, hints...)
 	}
 	hint := fitHints(hints, max(width, 1))
+	if note != "" {
+		hint = " " + note
+	}
 	if pending {
 		hint = " g- "
 	}

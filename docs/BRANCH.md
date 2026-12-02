@@ -1,6 +1,6 @@
 # Branches -- a side session that starts from where you are
 
-Status: phases 1 and 2 are built (1.6.0). Phase 2 is `sitrep report`, the `report` skill and the parent in a Branch's status line. Phase 1: `sitrep branch`, the record of the parent, the liveness fix, the listing and `adopt`. Phase 3 is not. A review of the code added: a `branches` folder that is a link is never read or pruned through; the ID column is wide enough for the deepest Branch; an untitled Branch that is resumed before its first prompt is not seeded from its parent; `sitrep branch` refuses a parent that sitrep has not seen, as the hook would drop the link; `--print` quotes a word that zsh would expand; and `adopt` never makes a loop of parents, and says when it keeps a link. Changes from the review of the design: the link to the parent is a pending record that `sitrep branch` writes, not an environment variable; a link follows the parent through a resume or an adopt; a fork is not taken for a client of its parent; the folder comes from the transcript, not the `cwd` file; the Branch's Objective is the user's topic or nothing, with "Branch of" drawn from the catalog; the command refuses to run without a terminal and quotes what `--print` prints; `--read-only` became `--plan`; and the Report names the Branch by a longer id and is read as data.
+Status: phases 1 and 2 are built (1.6.0). Phase 2 is `sitrep report`, the `report` skill and the parent in a Branch's status line. Phase 1: `sitrep branch`, the record of the parent, the liveness fix, the listing and `adopt`. Phase 3 is built for cmux: `b` (1.6.0) and opening the Branch in a tab beside its parent (1.6.0); tmux and the terminal applications are not. A review of the code added: a `branches` folder that is a link is never read or pruned through; the ID column is wide enough for the deepest Branch; an untitled Branch that is resumed before its first prompt is not seeded from its parent; `sitrep branch` refuses a parent that sitrep has not seen, as the hook would drop the link; `--print` quotes a word that zsh would expand; and `adopt` never makes a loop of parents, and says when it keeps a link. Changes from the review of the design: the link to the parent is a pending record that `sitrep branch` writes, not an environment variable; a link follows the parent through a resume or an adopt; a fork is not taken for a client of its parent; the folder comes from the transcript, not the `cwd` file; the Branch's Objective is the user's topic or nothing, with "Branch of" drawn from the catalog; the command refuses to run without a terminal and quotes what `--print` prints; `--read-only` became `--plan`; and the Report names the Branch by a longer id and is read as data.
 
 ## Purpose
 
@@ -82,12 +82,70 @@ The skill says three things to Claude. In the Branch, the forked history holds t
 
 The parent's context grows only when the user chooses to take the item, and only by the Report, never by the Branch's conversation. `prune` marks a Branch ended and keeps its folder, so the Report stays readable. A backup does not save the Report (`report` is not saved, as restore has no writer for it; invariant 11), so after a restore the item can name a Report that is not there, and `sitrep report` says so.
 
+## Opening a Branch Beside Its Parent
+
+Status: built for cmux (1.6.0); tmux, iTerm2 and Terminal.app are not. `--hold` waits for tmux, as a cmux tab keeps its shell. The detail view's bar shows the question, and a fresh message, in place of its hints. Today `b` copies `sitrep branch <id>`, and the user opens a tab and pastes it. This step lets `b` open the tab itself, beside the parent, in the terminals that can be driven: cmux first, as the user works in it, then tmux. Changes from the review: no topic is asked for, so no text of the user's reaches a shell; the program's path is checked and quoted in the one way every shell reads alike; a cmux that refuses the dashboard means copying, not an error; the tab holds an error on the screen; `sitrep branch` checks for `claude` before it writes the record; and the question shows on the detail view too.
+
+The user's own layout is the guide: a cmux window with two panes, the sessions as tabs (surfaces) of the left pane and `sitrep dash` in the right. A Branch belongs as a new tab right after its parent's tab, in the parent's pane, and the dashboard stays where it is.
+
+### The Key
+
+1. `b` asks `Start a branch of sitrep-code in a new tab? (y/n)` with the dashboard's question (`m.ask`), as prune does. A Branch starts a Claude with the parent's whole conversation, which costs a turn of a long context, so one key press never starts one. The question names the session by id, kept from the moment `b` was pressed, so a refresh that moves the selection does not change which session is branched; on `y` the session is looked up again, and a session that has gone, or a dashboard that is busy (`acting`), refuses.
+2. No topic is asked for. A topic would be text of the user's in a command line that a shell reads, and the shell is the user's own (bash here, possibly fish, whose quoting differs from sh's). The Branch's Objective comes from its first prompt, as it does for `sitrep branch` without a topic, and `sitrep pin` or Claude's `/rename` names it later.
+3. The question is drawn on the detail view's bottom row too, as that view has no status row today. Otherwise `b` there would ask a question no one sees.
+4. `b` copies the command, as today, and the status bar says why it did not open a tab, when: the dashboard is read-only; there is no backend; the parent has ended; it has no place in a terminal (a background session with no client); cmux refused the dashboard, because the dashboard was not started inside cmux (cmux refuses a process it did not start, as the jump already finds); or the program's path cannot be quoted (below). In read-only mode there is no question.
+5. The new tab takes the focus, as a jump does. With `--quit-on-jump`, the dashboard quits after it.
+
+### What Runs in the Tab
+
+The tab runs `'<sitrep>' branch <full id>` (and `--hold` under tmux), and nothing else:
+
+1. `<sitrep>` is `~/.claude/sitrep/bin/sitrep` when it is there, as `setup` installs it, and else the dashboard's own program (`os.Executable`), which may be a versioned path that an update removes. A path that holds `'` or `\` is not used, and `b` copies instead: with neither, plain single quotes read the same in sh, bash, zsh and fish. The id is a session id, `[A-Za-z0-9_-]`, which every shell reads as it is.
+2. `--hold` is a new flag of `sitrep branch`, passed for tmux only: when it fails before it becomes `claude`, it prints the error and waits for `enter`, so a window that ends with its command does not hide why. A cmux tab keeps its shell (see the checks below).
+3. `sitrep branch` checks that `claude` is on `PATH` (`exec.LookPath`) before it writes the Pending Record, so a tab whose shell lacks `claude` leaves no record. That check is for the command line too.
+4. In the tab, `sitrep branch` finds a terminal, writes the record and becomes `claude`, from the parent's folder, as when the user types it. The dashboard writes nothing itself (decision 3) and passes no folder: `sitrep branch` reads it from the transcript.
+
+### cmux
+
+The parent's place is found as the jump finds it: its process chains, its own and those of its `claude attach` clients, are looked up in `cmux top --all --processes --format tsv`, which gives the window, workspace, pane and surface (`findCmuxPlace`). For a Branch, any client's tab will do, so the first place found is used, where a jump with several clients refuses. Then:
+
+1. `focus-window`, `select-workspace` and `focus-pane` (the first three of `cmuxSteps`), so that a parent in another workspace or window is in front.
+2. `cmux --json new-surface --window W --workspace S --pane P --command <text> --focus true` makes the tab in the parent's pane and starts the command. Its output is searched for a `surface:<n>` ref (`cmuxRefRe`, matched against each field, not the whole line).
+3. `cmux reorder-surface --surface <new> --after <parent's surface> --workspace S --window W` moves it next to the parent. Without a ref in the output, the tab stays where cmux put it, at the end of the pane, and nothing fails.
+
+Every argument is one element of the argument list (no shell); every ref passed back is one cmux printed and `cmuxRefRe` accepts. The calls have a time limit of their own, apart from the jump's three seconds, as there are up to six of them.
+
+### tmux
+
+`tmux new-window -a -t <parent's pane id> <text>` opens a window right after the parent's, from the pane id the jump finds (`list-panes -a`). A window, not a split, as a Claude wants the whole width.
+
+### iTerm2 and Terminal.app
+
+Later, and only if wanted. iTerm2 can make a tab in the parent's window and write the command into it (`osascript`); Terminal.app can only open a new window with `do script`. Both need the permission prompt the jump needs.
+
+### What Changes Elsewhere
+
+1. The catalog, in every language: the question (a long and a short form, as `prompt.name` has), the reasons for copying instead, and the message after opening. `help.k.branch` says that `b` opens a tab, or copies.
+2. `docs/KEYS.md` (the `b` row, and a rule on what `b` does where it cannot open), the `?` help and the footers.
+3. `--print`'s line is for sh, bash and zsh: its `cd` holds a folder from the transcript, quoted for sh. The help says so.
+
+### Checks in a Real cmux
+
+The user ran these in a cmux terminal on 2026-12-02 (cmux's CLI refuses a background Claude session, so they cannot be run from here):
+
+1. `cmux --json new-surface --command <text> --focus true` prints a JSON object with the new tab's `surface_ref` (`"surface_ref" : "surface:1000000025"`), and its `pane_ref`, `workspace_ref` and `window_ref`. The ref is read from that field.
+2. The command is typed into an interactive login shell in the new tab (`$0` was `-/opt/homebrew/bin/bash`), where `sitrep` and `claude` are on `PATH`. When the command ends, the tab keeps its shell, so an error stays on the screen and cmux needs no `--hold`; tmux, whose window ends with its command, does. The command also lands in the shell's history, which is harmless, as it holds only the program's path, an id and a flag.
+3. `cmux reorder-surface --surface <new> --after <old> --workspace <workspace>` puts the new tab right after the other. A ref of a tab that has closed is refused (`Surface not found in window`), so the reorder is best effort, as planned.
+
+### Tests
+
+Fake `cmux` and `tmux` programs that record their arguments, as the jump tests use: the place found from a captured `cmux top` (`testdata/cmux_top.tsv`), the calls and their order, the command line (only the quoted path, the id and `--hold`; a path with `'` copies), the ref found in `--json` output and no `reorder-surface` without one, each reason to copy (read-only, no backend, ended, no place, cmux refused), the question kept on one session through a refresh, the question drawn on the detail view, `--hold`, no record when `claude` is missing, and no catalog key on screen.
+
 ## What Is Not Proposed
 
-1. **A Branch in a new pane by itself.** The dashboard could open one in a new tmux window, cmux split, iTerm2 or Terminal tab, as the jump code already knows these terminals. It is a later step: first a key that copies the `sitrep branch` command for the selected session, as `Y` copies the resume command, then the panes, one backend at a time. The key is not `b`, which pages up in the detail view; it is chosen with `docs/KEYS.md`, and the help and the footers change with it.
-2. **A Branch from a summary.** A fresh session seeded with the parent's Objective, Progress and Now would be cheaper than a full fork for a long parent, and would know far less. The full fork comes first, as it is what Claude Code already does well.
-3. **Isolation of the files.** A Branch and its parent share one working folder, so a Branch that edits files can trip over its parent. `--plan` is the answer for exploring. A Branch that writes code wants a git worktree, and whether `--worktree` can be combined with a fork that is found by its folder is an open question.
-4. **Merging conversations.** Claude Code has no way to join two conversations, and sitrep will not invent one. The Report is the only way back.
+1. **A Branch from a summary.** A fresh session seeded with the parent's Objective, Progress and Now would be cheaper than a full fork for a long parent, and would know far less. The full fork comes first, as it is what Claude Code already does well.
+2. **Isolation of the files.** A Branch and its parent share one working folder, so a Branch that edits files can trip over its parent. `--plan` is the answer for exploring. A Branch that writes code wants a git worktree, and whether `--worktree` can be combined with a fork that is found by its folder is an open question.
+3. **Merging conversations.** Claude Code has no way to join two conversations, and sitrep will not invent one. The Report is the only way back.
 
 ## Invariants
 
@@ -109,7 +167,7 @@ The parent's context grows only when the user chooses to take the item, and only
 
 1. `sitrep branch`, the Pending Record, the hook, `parent`, the liveness fix and the listing.
 2. The Report, `sitrep report`, the skill and the status line.
-3. The dashboard key that copies the command, then opening a pane.
+3. The dashboard key `b` that copies the command (built), then opening a pane.
 
 ## Questions
 

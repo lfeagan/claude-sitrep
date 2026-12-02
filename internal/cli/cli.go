@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -42,6 +43,8 @@ type Env struct {
 	Interactive func() bool
 	// ExecClaude replaces this program with `claude <args>` run from dir, and returns only when it could not; nil means it cannot.
 	ExecClaude func(dir string, args []string) error
+	// FindClaude says whether claude can be run, before anything is written for it; nil does not look.
+	FindClaude func() error
 
 	located *state.Store // the state folder, as Run found it
 }
@@ -50,7 +53,8 @@ type Env struct {
 func OSEnv() Env {
 	home, _ := os.UserHomeDir()
 	return Env{Home: home, Getenv: os.Getenv, Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Clock: clock.Real{}, Runner: runner.Exec{}, TTY: openTTY, TermSize: termSize, Hostname: os.Hostname, Spawn: spawnSelf, Executable: os.Executable,
-		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) }, ExecClaude: execClaude}
+		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) }, ExecClaude: execClaude,
+		FindClaude: func() error { _, err := exec.LookPath("claude"); return err }}
 }
 
 func termSize() (int, int, bool) {

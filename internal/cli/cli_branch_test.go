@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -184,5 +185,18 @@ func TestBranchRefusesAResumeThatSitrepHasNotSeen(t *testing.T) {
 	}
 	if entries, _ := os.ReadDir(st.BranchesDir()); len(entries) != 0 {
 		t.Errorf("a refusal left a record: %v", entries)
+	}
+}
+
+func TestBranchWithoutClaudeWritesNoRecord(t *testing.T) {
+	home, _, st := branchHome(t)
+	var calls []execCall
+	e := branchEnv(home, &calls)
+	e.FindClaude = func() error { return errors.New("not found") }
+	if code, _, errs := runEnv(t, e, "branch", "mom"); code != 1 || !strings.Contains(errs, "claude is not on the PATH") || len(calls) != 0 {
+		t.Errorf("%d %q %v", code, errs, calls)
+	}
+	if entries, _ := os.ReadDir(st.BranchesDir()); len(entries) != 0 {
+		t.Errorf("a record was left: %v", entries)
 	}
 }

@@ -144,6 +144,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | o mesmo, como no vi e no top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | ir para o pane do tmux ou a surface do cmux dela | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | copiar o id, ou o comando claude --resume dela | A key, and what it does. | |
+| `help.k.branch` | start a Branch of the session in a new cmux tab beside it, after a y/n; elsewhere copy the command: sitrep branch | após y/n, iniciar um ramo da sessão em uma nova aba do cmux ao lado; fora disso, copiar o comando: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | a sessão selecionada por inteiro (esc fecha; q, i: filas) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | trocar de aba (esquerda e direita também) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | no Mosaico: o bloco à esquerda, à direita, acima, abaixo | A key, and what it does. | |
@@ -225,6 +226,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  mover o item {n} da caixa de entrada para {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | remover o item {n}? |  | |
 | `ask.move` | move item {n} to {to}? | mover o item {n} para {to}? |  | |
+| `ask.branch` | y/n  start a branch of {name} in a new tab beside it? | y/n  iniciar um ramo de {name} em uma nova aba ao lado? | New with Branches (1.6.0); not reviewed yet. | |
 | `queue.inbox` | Inbox | Caixa de entrada |  | |
 | `queue.title` | Queue {label} {dir} | Fila de {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Fila (a sessão sumiu) |  | |
@@ -273,6 +275,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `verb.edit` | edit | editar |  | |
 | `verb.queue` | queue | enfileirar |  | |
 | `verb.copy` | copy | copiar |  | |
+| `verb.branch` | branch | ramificar | New with Branches (1.6.0); not reviewed yet. | |
 | `verb.snooze` | snooze | adiar |  | |
 | `verb.prune` | prune | limpar |  | |
 | `msg.refuse` | {verb}: {why} | {verb}: {why} |  | |
@@ -281,6 +284,9 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.readonly` | the dashboard is read-only | o painel é somente leitura |  | |
 | `why.gone` | the session is gone | a sessão sumiu |  | |
 | `why.ended` | {name} has ended | {name} foi encerrada |  | |
+| `why.branch_no_tab` | no tab of {name} was found | nenhuma aba de {name} foi encontrada | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_path` | the path of sitrep cannot be quoted for every shell | o caminho do sitrep não pode ser citado para todo shell | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_no_cmux` | the dashboard is not inside cmux | o painel não está dentro do cmux | New with Branches (1.6.0); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | o id desta sessão parece incomum, então ela é deixada de lado |  | |
 | `why.queue_changed` | the queue changed | a fila mudou |  | |
 | `why.sessions_changed` | the sessions changed | as sessões mudaram |  | |
@@ -313,6 +319,9 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.what_id` | session id | id da sessão |  | |
 | `say.what_command` | command | comando |  | |
 | `say.copied` | copied the {what}: {text} | copiado ({what}): {text} |  | |
+| `say.branch_copied` | copied the command, as {why}: {text} | comando copiado, porque {why}: {text} | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_opened` | opened a branch of {name} in a new tab | ramo de {name} aberto em uma nova aba | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_maybe` | cmux took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | o cmux demorou demais para responder, então talvez uma aba para o ramo de {name} tenha aberto; confira antes de tentar de novo | New with Branches (1.6.0); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} não faz nada; ? mostra a ajuda |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} foi encerrada com {items}: p move para a caixa de entrada |  | |
 | `filter.nomatch` | no session matches the filter | nenhuma sessão corresponde ao filtro |  | |
@@ -355,6 +364,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.scroll` | j/k scroll | j/k rolar |  | |
 | `dhint.ends` | gg/G ends | gg/G topo/fim |  | |
 | `dhint.copy` | y copy id | y copiar id |  | |
+| `dhint.branch` | b branch | b ramo | New with Branches (1.6.0); not reviewed yet. | |
 | `dhint.lines` | lines {a}-{b} of {c} | linhas {a}-{b} de {c} |  | |
 
 ### Sizes (the S key)

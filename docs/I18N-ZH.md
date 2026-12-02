@@ -142,6 +142,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | 同上，与 vi 和 top 相同 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | 复制会话 id，或它的 claude --resume 命令 | A key, and what it does. | |
+| `help.k.branch` | start a Branch of the session in a new cmux tab beside it, after a y/n; elsewhere copy the command: sitrep branch | y/n 后在旁边新的 cmux 标签页中开始该会话的分支；否则复制命令：sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 完整查看所选会话（esc 关闭；q、i：队列） | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 切换标签页（也可用左右键） | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 在总览中：向左、右、上、下选择卡片 | A key, and what it does. | |
@@ -223,6 +224,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  把收件箱第 {n} 项移到 {to}？  {item} | |
 | `ask.remove` | remove item {n}? | 删除第 {n} 项？ | |
 | `ask.move` | move item {n} to {to}? | 把第 {n} 项移到 {to}？ | |
+| `ask.branch` | y/n  start a branch of {name} in a new tab beside it? | y/n  在旁边的新标签页中开始 {name} 的分支？ | New with Branches (1.6.0); not reviewed yet. |
 | `queue.inbox` | Inbox | 收件箱 | |
 | `queue.title` | Queue {label} {dir} | 队列 {label} {dir} | |
 | `queue.gone` | Queue (the session is gone) | 队列（会话已不存在） | |
@@ -271,6 +273,7 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `verb.edit` | edit | 编辑 | |
 | `verb.queue` | queue | 队列 | |
 | `verb.copy` | copy | 复制 | |
+| `verb.branch` | branch | 分支 | New with Branches (1.6.0); not reviewed yet. |
 | `verb.snooze` | snooze | 暂缓 | |
 | `verb.prune` | prune | 清理 | |
 | `msg.refuse` | {verb}: {why} | {verb}：{why} | |
@@ -279,6 +282,9 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `why.readonly` | the dashboard is read-only | 看板为只读 | |
 | `why.gone` | the session is gone | 会话已不存在 | |
 | `why.ended` | {name} has ended | {name} 已结束 | |
+| `why.branch_no_tab` | no tab of {name} was found | 未找到 {name} 的标签页 | New with Branches (1.6.0); not reviewed yet. |
+| `why.branch_path` | the path of sitrep cannot be quoted for every shell | sitrep 的路径无法为所有 shell 加引号 | New with Branches (1.6.0); not reviewed yet. |
+| `why.branch_no_cmux` | the dashboard is not inside cmux | 仪表板不在 cmux 中 | New with Branches (1.6.0); not reviewed yet. |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | 此会话的 id 不寻常，所以不处理 | |
 | `why.queue_changed` | the queue changed | 队列已变化 | |
 | `why.sessions_changed` | the sessions changed | 会话已变化 | |
@@ -311,6 +317,9 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `say.what_id` | session id | 会话 id | |
 | `say.what_command` | command | 命令 | |
 | `say.copied` | copied the {what}: {text} | 已复制{what}：{text} | |
+| `say.branch_copied` | copied the command, as {why}: {text} | 已复制命令（{why}）：{text} | New with Branches (1.6.0); not reviewed yet. |
+| `say.branch_opened` | opened a branch of {name} in a new tab | 已在新标签页中打开 {name} 的分支 | New with Branches (1.6.0); not reviewed yet. |
+| `say.branch_maybe` | cmux took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | cmux 响应太慢，{name} 分支的标签页可能已打开；重试前请先查看 | New with Branches (1.6.0); not reviewed yet. |
 | `say.unbound` | {key} is not bound, ? for help | {key} 没有功能，按 ? 查看帮助 | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} 已结束，还留有 {items}：按 p 移到收件箱 | |
 | `filter.nomatch` | no session matches the filter | 没有会话匹配该筛选 | |
@@ -353,6 +362,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.scroll` | j/k scroll | j/k 滚动 | |
 | `dhint.ends` | gg/G ends | gg/G 首尾 | |
 | `dhint.copy` | y copy id | y 复制 id | |
+| `dhint.branch` | b branch | b 分支 | New with Branches (1.6.0); not reviewed yet. |
 | `dhint.lines` | lines {a}-{b} of {c} | 第 {a}-{b} 行，共 {c} 行 | |
 
 ### Sizes (the S key)

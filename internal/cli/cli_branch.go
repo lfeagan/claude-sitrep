@@ -82,6 +82,11 @@ func cmdBranch(e Env, args []string) error {
 	if plan {
 		claude = append(claude, "--permission-mode", "plan")
 	}
+	if !print && e.FindClaude != nil {
+		if err := e.FindClaude(); err != nil { // before the record, so that a terminal without claude leaves none
+			return errors.New("claude is not on the PATH of this terminal")
+		}
+	}
 	st := e.store()
 	if e.Clock != nil {
 		st.PruneBranches(e.Clock.Now(), branchRecordAge)
