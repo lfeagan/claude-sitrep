@@ -10,13 +10,13 @@ You do not need to read any code. Send the corrections as a list (the key, and t
 
 2. **Tú, not usted.** The draft speaks to the user as *tú* (`te espera`, `elige`, `revisa`), as most software in Spanish now does. Say if *usted* would suit a developer tool better.
 
-3. **Feminine agreement with "sesión".** States agree with *sesión* (`terminada`, `bloqueada`, `activa`, `¿inactiva?`), and the counts of the top row come after a colon (`activas: 3`, `terminadas: 6`, `● para ti: 2`), so that the number does not change the words, since those texts have one form for every number.
+3. **Feminine agreement with "sesión".** States agree with *sesión* (`terminada`, `bloqueada`, `activa`, `¿inactiva?`), and the counts of the top row come after a colon (`activas: 3`, `terminadas: 6`, `● te esperan: 2`), so that the number does not change the words, since those texts have one form for every number.
 
 4. **"Cola" for the queue** (`Cola:`, `COLA`, `en cola`), and **"bandeja de entrada"** for the inbox, shortened to `bandeja` where room is tight (`bandeja 3`, `i bandeja`).
 
-5. **"Mosaico" for the Wall tab** (a screen of tiles), **"tomar"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue), **"posponer"** for snooze, and **"fijar" and "soltar"** for pin and unpin.
+5. **"Mosaico" for the Wall tab** (a screen of tiles), **"asignar"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue), **"posponer"** for snooze, and **"fijar" and "desfijar"** for pin and unpin. A single tile of the Wall is a **recuadro**.
 
-6. **The labels of a card** are `Objetivo:`, `Avance:`, `Ahora:`, `Cola:`, and on narrow screens `Obj:`, `Av:`, `Ahora:`, `Cola:` and the one-letter `O:`, `A:`, `H:`, `C:`. **`H:` for Ahora is the weakest**, since `A:` is taken by Avance.
+6. **The labels of a card** are `Objetivo:`, `Progreso:`, `Ahora:`, `Cola:`, and on narrow screens `Obj:`, `Prog:`, `Ahora:`, `Cola:` and the one-letter `O:`, `P:`, `A:`, `C:`.
 
 7. **Questions open with ¿** (`¿quitar el elemento 2?`, `¿inactiva?`).
 
@@ -49,7 +49,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 
 | Key | English | Español (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
-| `cluster.need` | ● {n} need you | ● para ti: {n} | Top row: how many sessions are waiting for the user. The ● is part of it. | |
+| `cluster.need` | ● {n} need you | ● te esperan: {n} | Top row: how many sessions are waiting for the user. The ● is part of it. | |
 | `cluster.running` | {n} running | activas: {n} | Top row: how many sessions are running. | |
 | `cluster.ended` | {n} ended | terminadas: {n} | Top row: how many sessions have ended. | |
 | `cluster.inbox` | inbox {n} | bandeja {n} | Top row, on the Table and the Wall: how many items are in the inbox (the list of work that has no session yet). | |
@@ -71,7 +71,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `hint.move` | hjkl move | hjkl mover | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.name` | n name | n nombrar | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.filter` | / filter | / filtrar | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
-| `hint.take` | 1-9 take | 1-9 tomar | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.take` | 1-9 take | 1-9 asignar | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.show_ended` | . show ended | . ver terminadas | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.hide_ended` | . hide ended | . ocultar terminadas | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.tab` | tab switch | tab cambiar | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
@@ -104,16 +104,16 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | Key | English | Español (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
 | `label.objective` | Objective: | Objetivo: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
-| `label.progress` | Progress: | Avance: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+| `label.progress` | Progress: | Progreso: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.now` | Now: | Ahora: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.queue` | Queue: | Cola: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.objective.m` | Obj: | Obj: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
-| `label.progress.m` | Prog: | Av: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+| `label.progress.m` | Prog: | Prog: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.now.m` | Now: | Ahora: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.queue.m` | Queue: | Cola: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.objective.s` | O: | O: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
-| `label.progress.s` | P: | A: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
-| `label.now.s` | N: | H: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+| `label.progress.s` | P: | P: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+| `label.now.s` | N: | A: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.queue.s` | Q: | C: | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 
 ### The ? help screen
@@ -126,45 +126,45 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.title.keys` | Keys |  Teclas | A heading of the help screen. | |
 | `help.title.tabs` | Tabs |  Pestañas | A heading of the help screen. | |
 | `help.readonly` | This dashboard is read-only. | Este panel es de solo lectura. | Last line, when the dashboard is read-only. | |
-| `help.m.attn.key` | ┃ ● pink-red | ┃ ● rosa rojo | The marks and colors, with the color name in the first column. | |
-| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude se ha detenido y te toca a ti, hasta que respondas | The marks and colors, with the color name in the first column. | |
+| `help.m.attn.key` | ┃ ● pink-red | ┃ ● rojo rosado | The marks and colors, with the color name in the first column. | |
+| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude se detuvo y te toca a ti, hasta que respondas | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | la barra se atenúa a los 10 minutos (SITREP_ATTN_FADE); el ● se queda | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.key.role` | ┃ ● needs you | ┃ ● te espera | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.recent.key.role` | ┃ recent | ┃ reciente | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.other.key.role` | ┃ other | ┃ otra | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.snoozed` | snoozed: waiting, but you said it can wait | pospuesta: esperando, pero dijiste que puede esperar | The marks and colors, with the color name in the first column. | |
-| `help.m.selected` | the selected session: an arrow and a rail down its card | la sesión elegida: una flecha y un riel a lo largo de su tarjeta | The marks and colors, with the color name in the first column. | |
+| `help.m.selected` | the selected session: an arrow and a rail down its card | la sesión seleccionada: una flecha y una barra a lo largo de su tarjeta | The marks and colors, with the color name in the first column. | |
 | `help.m.recent.key` | ┃ gray | ┃ gris | The marks and colors, with the color name in the first column. | |
 | `help.m.recent` | the session changed in the last minute (a · without color) | la sesión cambió en el último minuto (un · sin color) | The marks and colors, with the color name in the first column. | |
-| `help.m.other.key` | ┃ dim gray | ┃ gris oscuro | The marks and colors, with the color name in the first column. | |
+| `help.m.other.key` | ┃ dim gray | ┃ gris tenue | The marks and colors, with the color name in the first column. | |
 | `help.m.other` | any other session: the bracket shows where its card is | cualquier otra sesión: el corchete muestra dónde está su tarjeta | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | trabajando, pero en silencio desde hace 10 minutos: quizá se interrumpió | The marks and colors, with the color name in the first column. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | mover la selección (la flecha ▶ y la barra) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | lo mismo, como en vi y top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | ir a su panel de tmux o superficie de cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | copiar el id, o su comando claude --resume | A key, and what it does. | |
-| `help.k.view` | the selected session in full (esc closes; q, i: queues) | la sesión elegida completa (esc cierra; q, i: colas) | A key, and what it does. | |
+| `help.k.view` | the selected session in full (esc closes; q, i: queues) | la sesión seleccionada completa (esc cierra; q, i: colas) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | cambiar de pestaña (también izquierda y derecha) | A key, and what it does. | |
-| `help.k.wall` | on the Wall: the tile left, right, above, below | en el Mosaico: el mosaico a la izquierda, derecha, arriba, abajo | A key, and what it does. | |
+| `help.k.wall` | on the Wall: the tile left, right, above, below | en el Mosaico: el recuadro a la izquierda, derecha, arriba, abajo | A key, and what it does. | |
 | `help.k.wall.more` | (left of the first and right of the last: the tab) | (a la izquierda del primero y a la derecha del último: la pestaña) | A key, and what it does. | |
-| `help.k.take` | take that inbox item into the selected session | tomar ese elemento de la bandeja para la sesión elegida | A key, and what it does. | |
+| `help.k.take` | take that inbox item into the selected session | asignar ese elemento de la bandeja a la sesión seleccionada | A key, and what it does. | |
 | `help.k.ended` | show or hide ended sessions | ver u ocultar las sesiones terminadas | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | cambiar el orden de las sesiones (Tarjetas y Mosaico juntos, la Tabla aparte) | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | filtrar las sesiones; enter lo guarda, esc lo borra | A key, and what it does. | |
 | `help.k.line` | in a line you type: clear it, or its last word | en una línea que escribes: borrarla, o su última palabra | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | la bandeja de entrada, o la cola de la sesión; en una cola, la otra | A key, and what it does. | |
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | añadir, editar, quitar (pregunta), subir, bajar, al principio | A key, and what it does. | |
-| `help.k.send` | take an inbox item; pin, unpin; m sends it on | tomar un elemento de la bandeja; fijar, soltar; m lo envía | A key, and what it does. | |
-| `help.k.name` | name the selected session (an alias); empty clears it | nombrar la sesión elegida (un alias); vacío lo borra | A key, and what it does. | |
-| `help.k.snooze` | snooze it until it changes; z again ends it | posponerla hasta que cambie; z otra vez lo termina | A key, and what it does. | |
-| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | elegir los colores: una vista previa, un selector y una escritura en sitrep.conf | A key, and what it does. | |
+| `help.k.send` | take an inbox item; pin, unpin; m sends it on | asignar un elemento de la bandeja; fijar, desfijar; m lo envía | A key, and what it does. | |
+| `help.k.name` | name the selected session (an alias); empty clears it | nombrar la sesión seleccionada (un alias); vacío lo borra | A key, and what it does. | |
+| `help.k.snooze` | snooze it until it changes; z again ends it | posponerla hasta que cambie; z otra vez lo anula | A key, and what it does. | |
+| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | elegir los colores: vista previa, selector y guardado en sitrep.conf | A key, and what it does. | |
 | `help.k.prune` | prune the sessions that are gone (asks first) | limpiar las sesiones que ya no están (pregunta antes) | A key, and what it does. | |
 | `help.k.refresh` | refresh now | actualizar ahora | A key, and what it does. | |
 | `help.k.help` | this list, from any screen | esta lista, desde cualquier pantalla | A key, and what it does. | |
 | `help.k.quit` | exit the program (esc goes back; ctrl+c works too) | salir del programa (esc vuelve atrás; ctrl+c también sirve) | A key, and what it does. | |
-| `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | cada sesión como un bloque: Objetivo, Avance, Ahora y la cola | What each tab shows. | |
+| `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | cada sesión como un bloque: Objetivo, Progreso, Ahora y la cola | What each tab shows. | |
 | `help.t.table` | one line per session (CTX: context left) | una línea por sesión (CTX: contexto restante) | What each tab shows. | |
-| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | las sesiones como mosaicos de un tamaño, muchas por pantalla, primero las que te esperan | What each tab shows. | |
+| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | las sesiones como recuadros del mismo tamaño, muchas por pantalla, primero las que te esperan | What each tab shows. | |
 
 ### The color tool (`sitrep colors`, and `C` in the dashboard)
 
@@ -188,7 +188,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.mono` | (mono has no colors) | (mono no tiene colores) |  | |
 | `colors.footer.quit` | quit without writing?  y/n |  ¿salir sin escribir?  y/n |  | |
 | `colors.footer.write` | y write these lines  n cancel |  y escribir estas líneas  n cancelar |  | |
-| `colors.footer.edit` | {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name} (terminal {kind}): {text}▏{numbers}  h/l tono  j/k luz  H/L croma  enter guarda  esc cancela |  | |
+| `colors.footer.edit` | {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name} (terminal {kind}): {text}▏{numbers}  h/l tono  j/k claridad  H/L croma  enter guarda  esc cancela |  | |
 | `colors.footer.rows` | j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit |  j/k mover  enter editar  r restablecer  t claro/oscuro  w escribir  esc volver  x salir |  | |
 | `colors.footer.theme` | j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave  x exit |  j/k mover  enter temas  h/l tema siguiente  r restablecer  t claro/oscuro  w escribir  esc volver  x salir |  | |
 | `colors.msg.mono` | mono has no colors: pick another theme first | mono no tiene colores: elige antes otro tema |  | |
@@ -210,7 +210,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.q.now` | now |    ahora   |  | |
 | `colors.q.slash1` | In a/b: a is for a light terminal, b for a dark one. |  En a/b: a es para un terminal claro, b para uno oscuro. |  | |
 | `colors.q.slash2` | A side you did not set is the theme's own color. |  Un lado que no definiste usa el color del propio tema. |  | |
-| `colors.q.dropped` | {n} later line(s) of the same setting are removed: the first one counts |  se quitan {n} línea(s) posteriores del mismo ajuste: cuenta la primera |  | |
+| `colors.q.dropped` | {n} later line(s) of the same setting are removed: the first one counts |  líneas repetidas del mismo ajuste que se quitan: {n}; cuenta la primera |  | |
 | `colors.q.empty` | Everything else stays as it is. The file is empty, so there is nothing to back up. |  Todo lo demás queda como está. El archivo está vacío, así que no hay nada que copiar. |  | |
 | `colors.q.backup` | Everything else stays as it is. A backup is made first. |  Todo lo demás queda como está. Antes se hace una copia. |  | |
 | `colors.q.taller` | … make the window taller to see all of it |  … agranda la ventana para verlo todo |  | |
@@ -220,7 +220,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 
 | Key | English | Español (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  ¿nombrar {who} {item}, quitándoselo a {from}, que ha terminado? |  | |
+| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  ¿llamar {item} a {who}, quitándoselo a {from}, que ha terminado? |  | |
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  ¿mover el elemento {n} de la bandeja a {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | ¿quitar el elemento {n}? |  | |
 | `ask.move` | move item {n} to {to}? | ¿mover el elemento {n} a {to}? |  | |
@@ -232,16 +232,16 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.back` | esc back | esc volver |  | |
 | `qhint.move` | j/k move | j/k mover |  | |
 | `qhint.readonly` | (read-only) | (solo lectura) |  | |
-| `qhint.take` | t take into {target} | t tomar para {target} |  | |
+| `qhint.take` | t take into {target} | t asignar a {target} |  | |
 | `qhint.add` | o add | o añadir |  | |
 | `qhint.edit` | enter edit | enter editar |  | |
 | `qhint.remove` | dd remove | dd quitar |  | |
 | `qhint.send` | m send | m enviar |  | |
 | `qhint.reorder` | K J T move | K J T mover |  | |
 | `qhint.session` | q session queue | q cola de la sesión |  | |
-| `qhint.notarget` | (no session to take into) | (ninguna sesión que lo tome) |  | |
+| `qhint.notarget` | (no session to take into) | (ninguna sesión a la que asignarlo) |  | |
 | `qhint.pin` | P pin | P fijar |  | |
-| `qhint.unpin` | U unpin | U soltar |  | |
+| `qhint.unpin` | U unpin | U desfijar |  | |
 | `qhint.inbox` | i inbox | i bandeja |  | |
 | `qhint.sendhere` | enter send here | enter enviar aquí |  | |
 | `qhint.choose` | j/k choose | j/k elegir |  | |
@@ -262,12 +262,12 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 
 | Key | English | Español (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `verb.take` | take | tomar |  | |
+| `verb.take` | take | asignar |  | |
 | `verb.remove` | remove | quitar |  | |
 | `verb.alias` | alias | nombrar |  | |
 | `verb.move` | move | mover |  | |
 | `verb.pin` | pin | fijar |  | |
-| `verb.unpin` | unpin | soltar |  | |
+| `verb.unpin` | unpin | desfijar |  | |
 | `verb.add` | add | añadir |  | |
 | `verb.edit` | edit | editar |  | |
 | `verb.queue` | queue | encolar |  | |
@@ -283,8 +283,8 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | el id de esta sesión parece inusual, así que no se toca |  | |
 | `why.queue_changed` | the queue changed | la cola cambió |  | |
 | `why.sessions_changed` | the sessions changed | las sesiones cambiaron |  | |
-| `why.no_session_selected` | no session is selected | no hay ninguna sesión elegida |  | |
-| `why.no_session_to_take` | there is no session to take it into | no hay ninguna sesión que pueda tomarlo |  | |
+| `why.no_session_selected` | no session is selected | no hay ninguna sesión seleccionada |  | |
+| `why.no_session_to_take` | there is no session to take it into | no hay ninguna sesión a la que asignarlo |  | |
 | `why.inbox_empty` | the inbox is empty | la bandeja de entrada está vacía |  | |
 | `why.queue_empty` | the queue is empty | la cola está vacía |  | |
 | `why.no_inbox_item` | no inbox item {n} | no hay elemento {n} en la bandeja |  | |
@@ -315,7 +315,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.unbound` | {key} is not bound, ? for help | {key} no tiene función, ? para ayuda |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} terminó con {items}: p los mueve a la bandeja de entrada |  | |
 | `filter.nomatch` | no session matches the filter | ninguna sesión coincide con el filtro |  | |
-| `filter.ended_hidden` | ({n} ended hidden, press .) |  ({n} terminadas ocultas, presiona .) |  | |
+| `filter.ended_hidden` | ({n} ended hidden, press .) |  (terminadas ocultas: {n}, presiona .) |  | |
 
 ### The detail view (`v` or space on a session)
 
@@ -327,11 +327,11 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.label.directory` | Directory | Carpeta |  | |
 | `detail.label.state` | State | Estado |  | |
 | `detail.label.process` | Process | Proceso |  | |
-| `detail.label.quiet` | Quiet | Silencio |  | |
+| `detail.label.quiet` | Quiet | Sin actividad |  | |
 | `detail.label.context` | Context | Contexto |  | |
 | `detail.label.pinned` | Pinned | Fijado |  | |
 | `detail.label.objective` | Objective | Objetivo |  | |
-| `detail.label.progress` | Progress | Avance |  | |
+| `detail.label.progress` | Progress | Progreso |  | |
 | `detail.label.now` | Now | Ahora |  | |
 | `detail.label.queue` | Queue | Cola |  | |
 | `detail.state.dialog` | (waiting at a permission dialog) | (esperando en un diálogo de permiso) |  | |
@@ -369,7 +369,7 @@ How much each session shows on the Cards (full, medium, short, compact) and the 
 | `size.standard` | standard | estándar |  | |
 | `size.roomy` | roomy | amplio |  | |
 | `say.table_no_size` | the Table has no size | la Tabla no tiene tamaño |  | |
-| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | tamaño: cuánto muestra cada sesión en las Tarjetas (completo, mediano, corto, compacto), o el tamaño de los mosaicos |  | |
+| `help.k.size` | size: how much each session shows on the Cards (full, medium, short, compact), or the Wall's tile size | tamaño: cuánto muestra cada sesión en las Tarjetas (completo, mediano, corto, compacto), o el tamaño de los recuadros del Mosaico |  | |
 
 ### The answers of the commands
 
@@ -380,11 +380,11 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 | `cmd.queued` | queued on {label} (now {n}) | en cola en {label} (ahora {n}) |  | |
 | `cmd.item` | item {n} on {label}: {text} | elemento {n} en {label}: {text} |  | |
 | `cmd.moved` | moved to {label}: {item} | movido a {label}: {item} |  | |
-| `cmd.pinned` | objective set on {label} | objetivo definido en {label} |  | |
+| `cmd.pinned` | objective set on {label} | objetivo fijado en {label} |  | |
 | `cmd.unpinned` | objective on {label} will be summarized again | el objetivo de {label} se volverá a resumir |  | |
 | `cmd.alias.set` | {label} is now called {name} | {label} ahora se llama {name} |  | |
 | `cmd.alias.same` | {label} is already called {name} | {label} ya se llama {name} |  | |
-| `cmd.alias.taken` | {label} is now called {name}, taken from {from}, which has ended | {label} ahora se llama {name}, tomado de {from}, que ha terminado |  | |
+| `cmd.alias.taken` | {label} is now called {name}, taken from {from}, which has ended | {label} ahora se llama {name} (nombre tomado de {from}, que ha terminado) |  | |
 | `cmd.alias.off` | {label} is no longer called {old} | {label} ya no se llama {old} |  | |
 | `cmd.alias.none` | {label} has no alias | {label} no tiene alias |  | |
 | `cmd.snoozed` | snoozed {label} until it changes | {label} pospuesta hasta que cambie |  | |
@@ -392,9 +392,9 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 | `cmd.prune.would_mark` | would mark {who} ended | marcaría {who} como terminada |  | |
 | `cmd.prune.marked` | marked {who} ended | {who} marcada como terminada |  | |
 | `cmd.prune.would_ask` | would ask: move {n} item(s) from {who} to the inbox | preguntaría: mover {n} elemento(s) de {who} a la bandeja de entrada |  | |
-| `cmd.prune.kept` | kept {n} item(s) on {who} | {n} elemento(s) se quedan en {who} |  | |
-| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | marcaría {marked} como terminada(s), preguntaría por {asked} elemento(s) |  | |
-| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | {marked} marcada(s) como terminada(s), {moved} elemento(s) movido(s) a la bandeja de entrada |  | |
+| `cmd.prune.kept` | kept {n} item(s) on {who} | elementos que se quedan en {who}: {n} |  | |
+| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | se marcarían como terminadas: {marked}; se preguntaría por elementos: {asked} |  | |
+| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | marcadas como terminadas: {marked}; movidos a la bandeja de entrada: {moved} |  | |
 
 ### The status line under the prompt (what Claude Code shows below your input)
 
@@ -408,7 +408,7 @@ The lines of Objective, Progress and Now use the labels `label.objective`, `labe
 | `status.queue.inbox` | Queue [id {name}]: {count}  Inbox: {inbox} | Cola [id {name}]: {count}  Bandeja: {inbox} |  | |
 | `status.queue.next.inbox` | Queue [id {name}]: {count}, next: {next}  Inbox: {inbox} | Cola [id {name}]: {count}, siguiente: {next}  Bandeja: {inbox} |  | |
 | `status.update` | Update: sitrep {latest} is out (you have {current}); see the README, Updating | Actualización: ya salió sitrep {latest} (tienes {current}); mira el README, Updating |  | |
-| `status.backup` | one: Backup: the last one was {n} day ago (sitrep backup) / other: Backup: the last one was {n} days ago (sitrep backup) | one: Copia: la última es de hace {n} día (sitrep backup) / other: Copia: la última es de hace {n} días (sitrep backup) |  | |
+| `status.backup` | one: Backup: the last one was {n} day ago (sitrep backup) / other: Backup: the last one was {n} days ago (sitrep backup) | one: Copia de seguridad: la última es de hace {n} día (sitrep backup) / other: Copia de seguridad: la última es de hace {n} días (sitrep backup) |  | |
 
 ### The filter
 
@@ -430,8 +430,8 @@ The screen that asks before sessions that are gone are marked ended and their qu
 | `prune.title` | Prune the sessions that are gone | Limpiar las sesiones que ya no están |  | |
 | `prune.looking` | looking… | buscando… |  | |
 | `prune.working` | working… | trabajando… |  | |
-| `prune.y` | y   mark them ended, and move their queue items to the inbox |   y   marcarlas como terminadas, y mover los elementos de su cola a la bandeja de entrada |  | |
-| `prune.n` | n   mark them ended, and leave the items where they are |   n   marcarlas como terminadas, y dejar los elementos donde están |  | |
+| `prune.y` | y   mark them ended, and move their queue items to the inbox |   y   marcarlas como terminadas y mover los elementos de su cola a la bandeja de entrada |  | |
+| `prune.n` | n   mark them ended, and leave the items where they are |   n   marcarlas como terminadas y dejar los elementos donde están |  | |
 | `prune.esc` | esc cancel |   esc cancelar |  | |
 | `prune.hint` | y yes  n keep items  esc cancel |  y sí  n dejar elementos  esc cancelar  |  | |
 | `prune.hint.busy` | prune |  limpiando  |  | |
@@ -442,18 +442,18 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 
 | Key | English | Español (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `jump.done` | jumped to {label} | fuiste a {label} |  | |
+| `jump.done` | jumped to {label} | ahora en {label} |  | |
 | `jump.not_installed` | {name} is not installed | {name} no está instalado |  | |
 | `jump.cmd_msg` | {name}: {msg} | {name}: {msg} |  | |
 | `jump.cmd_failed` | {name} failed | {name} falló |  | |
 | `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | no estás en tmux, cmux, iTerm2 ni Terminal: abre el panel en uno de ellos para ir |  | |
 | `jump.no_process` | sitrep does not know this session's process | sitrep no conoce el proceso de esta sesión |  | |
 | `jump.several` | several terminals are attached to this session | hay varios terminales conectados a esta sesión |  | |
-| `jump.nopane` | not in a pane here | no está en ningún panel aquí |  | |
-| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | no está en ningún panel aquí; si se ejecuta en segundo plano, ábrela con: claude attach {id} |  | |
-| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | no está en ningún panel aquí; cmux dijo: {err} |  | |
-| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | no está en ningún panel aquí; si se ejecuta en segundo plano, ábrela con: claude attach {id}; cmux dijo: {err} |  | |
-| `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS no dejó que este terminal controle {app}: permítelo en Ajustes del Sistema > Privacidad y seguridad > Automatización |  | |
+| `jump.nopane` | not in a pane here | no se ve en ningún panel de terminal aquí |  | |
+| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | no se ve en ningún panel de terminal aquí; si se ejecuta en segundo plano, ábrela con: claude attach {id} |  | |
+| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | no se ve en ningún panel de terminal aquí; cmux dijo: {err} |  | |
+| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | no se ve en ningún panel de terminal aquí; si se ejecuta en segundo plano, ábrela con: claude attach {id}; cmux dijo: {err} |  | |
+| `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS no dejó controlar {app} desde aquí: permítelo en Ajustes del Sistema > Privacidad y seguridad > Automatización |  | |
 | `jump.ask_failed` | could not ask {app}: {err} | no se pudo consultar a {app}: {err} |  | |
 | `setting.queue_items` | how many queue items a listing shows | cuántos elementos de una cola muestra una lista |  | |
 | `setting.status_lines` | which lines of the status line's block show | qué líneas del bloque de la línea de estado se muestran |  | |
@@ -463,7 +463,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | los segundos entre dos resúmenes de una sesión (0 quita la espera) |  | |
 | `setting.check_updates` | look once a day for a newer release | buscar una versión más nueva una vez al día |  | |
 | `setting.theme` | the dashboard's color theme | el tema de colores del panel |  | |
-| `setting.colors` | single colors of the theme | colores sueltos del tema |  | |
+| `setting.colors` | single colors of the theme | colores concretos del tema |  | |
 | `setting.tui_interval` | how often the dashboard refreshes | cada cuánto se actualiza el panel |  | |
 | `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | el panel y la herramienta de colores no tienen ninguna tecla que cambie el estado |  | |
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | el panel hace sonar la campana cuando una sesión empieza a esperarte |  | |
