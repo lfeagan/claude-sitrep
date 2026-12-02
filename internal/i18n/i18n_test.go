@@ -195,7 +195,9 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 		{map[string]string{"LANG": "ko_KR.UTF-8"}, "en"},
 		{map[string]string{"LANG": "ru_RU.UTF-8"}, "ru"},
 		{map[string]string{"LANG": "ru_UA"}, "ru"},
-		{map[string]string{"LANG": "uk_UA.UTF-8"}, "en"},
+		{map[string]string{"LANG": "uk_UA.UTF-8"}, "uk"},
+		{map[string]string{"LANG": "en_US", "SITREP_LANG": "uk"}, "uk"},
+		{map[string]string{"LANG": "en_US", "SITREP_LANG": "ua"}, "en"},
 		{map[string]string{"LANG": "be_BY"}, "en"},
 		{map[string]string{"LANG": "zh_CN", "SITREP_LANG": "en"}, "en"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "zh"}, "zh-Hans"},
@@ -350,6 +352,16 @@ func TestRussianCountsWithThreeForms(t *testing.T) {
 	} {
 		if got := N("count.items", n); got != want {
 			t.Errorf("ru %d: %q, want %q", n, got, want)
+		}
+	}
+}
+
+func TestUkrainianCountsWithThreeForms(t *testing.T) {
+	defer Use("en")
+	Use("uk")
+	for n, want := range map[int]string{0: "0 сесій", 1: "1 сесія", 3: "3 сесії", 11: "11 сесій", 21: "21 сесія", 24: "24 сесії", 25: "25 сесій"} {
+		if got := N("count.sessions", n); got != want {
+			t.Errorf("uk %d: %q, want %q", n, got, want)
 		}
 	}
 }
