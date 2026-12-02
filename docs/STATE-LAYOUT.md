@@ -39,6 +39,17 @@ The state folder `~/.claude/sitrep` holds eight or more files per session in one
 4. `WriteFile` accepts a path in the root or in a valid session folder only (invariant 3), and still writes a temporary file beside the target and renames.
 5. The version is 0.5.0 in `plugin.json` and `internal/version`. Files of the old layout are ignored by 0.5.0 until they are migrated.
 
+## Why Not the Plugin Data Folder
+
+The state lives in `~/.claude/sitrep`, outside the folder that Claude Code gives a plugin for its data. Claude Code's plugin documentation says to keep a plugin's durable files in `${CLAUDE_PLUGIN_DATA}`, which is `~/.claude/plugins/data/<id>/`, and never in `${CLAUDE_PLUGIN_ROOT}`, which changes with every version. We keep the second rule: `/sitrep:setup` only reads the plugin's folder, and builds the program into `~/.claude/sitrep`. The first is a convention, and it does not fit sitrep, for four reasons:
+
+1. The data folder is meant for what can be made again (the documentation names `node_modules`, virtual environments and caches), and `claude plugin uninstall` deletes it unless `--keep-data` is passed. Our folder holds the user's own work, the queues, the inbox, the names and the history log, which nothing can rebuild, so an uninstall before a reinstall would lose it.
+2. `CLAUDE_PLUGIN_DATA` is set only for the hooks and servers of a plugin, not for the Bash tool and not in the user's shell. `sitrep ls` in a terminal, the status line command in `settings.json` and a backup job all need a path that does not depend on the plugin.
+3. sitrep does not need the plugin. An install by `sitrep setup`, or by hooks written into `settings.json` by hand, has no plugin id, so it would have no data folder at all.
+4. `~/.claude/plugins` is managed by Claude Code, which cleans up old versions there, and the `<id>` in the path depends on the marketplace that the plugin came from.
+
+A split, with the program in the data folder and the state in `~/.claude/sitrep`, would follow the convention for the part that can be rebuilt. We did not do it, as the hooks, the status line and a link on the user's `PATH` would then depend on where the plugin was installed from. `SITREP_STATE_DIR` moves the state folder for anyone who wants it elsewhere.
+
 ## `sitrep migrate`
 
 `sitrep migrate [--dry-run]` moves the files of the old layout into the new one. It is run by the user after `/sitrep:setup`, never by a hook.
