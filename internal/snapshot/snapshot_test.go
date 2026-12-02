@@ -622,11 +622,6 @@ func TestAnIdleBackgroundSessionNeedsNoInput(t *testing.T) {
 		os.WriteFile(filepath.Join(dir, id+".json"), []byte(`{"pid":1,"sessionId":"`+id+`"`+extra+`}`), 0o600)
 	}
 	snap := w.build(Options{Cap: 5})
-	for id, want := range map[string]bool{"bgidle01": true, "bgbusy01": true, "fgidle01": false} {
-		if got := byID(snap, id).Background; got != want {
-			t.Errorf("%s: background = %v, want %v", id, got, want)
-		}
-	}
 	for id, want := range map[string]bool{"bgidle01": false, "bgbusy01": true, "fgidle01": true} {
 		if got := byID(snap, id); got.NeedsInput != want || !got.Running {
 			t.Errorf("%s: needs_input = %v, running = %v, want %v and true", id, got.NeedsInput, got.Running, want)

@@ -254,17 +254,13 @@ func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, erro
 		}
 		return false, nil
 	}
-	// a background session has no terminal of its own, but its process can sit under the terminal that started the daemon, which is
-	// the wrong one; only a client attached to it is its terminal, so its own process is not tried
-	if !s.Background {
-		if ok, err := try(int(*s.PID)); err != nil {
-			return "", err
-		} else if ok {
-			return i18n.T("jump.done", "label", s.Label()), nil
-		}
+	if ok, err := try(int(*s.PID)); err != nil {
+		return "", err
+	} else if ok {
+		return i18n.T("jump.done", "label", s.Label()), nil
 	}
-	// a background session is shown by the client attached to it. For a session that is not marked as one, this comes second, so that a
-	// look-alike `claude attach` process cannot get in the way of a real match.
+	// a background session has no terminal above it; the client attached to it does. This comes
+	// second, so that a look-alike `claude attach` process cannot get in the way of a real match.
 	switch clients := attachClients(procs, s.ID); {
 	case len(clients) == 1:
 		if ok, err := try(clients[0]); err != nil {
@@ -281,8 +277,6 @@ func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, erro
 		short = s.ID[:8]
 	}
 	switch {
-	case attach && s.Background:
-		return "", errors.New(i18n.T("jump.background", "id", short))
 	case attach && cmuxErr != nil:
 		return "", errors.New(i18n.T("jump.nopane.attach.cmux", "id", short, "err", cmuxErr.Error()))
 	case attach:

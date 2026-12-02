@@ -96,7 +96,6 @@ type Session struct {
 	PID          *int64   `json:"pid"`
 	Pinned       bool     `json:"pinned"`
 	Highlight    bool     `json:"highlight"`
-	Background   bool     `json:"background"` // runs under the daemon, with no terminal of its own
 	AttnFaded    bool     `json:"attn_faded"` // needs the user, but for so long that the row is no longer colored
 	Objective    string   `json:"objective"`
 	Progress     string   `json:"progress"`

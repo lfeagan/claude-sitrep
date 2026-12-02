@@ -309,21 +309,3 @@ func TestALookAlikeClientCannotBlockARealMatch(t *testing.T) {
 		t.Errorf("the session's own chain is tried first: %q %v", msg, err)
 	}
 }
-
-func TestJumpNeverUsesTheProcessOfABackgroundSession(t *testing.T) {
-	sess := Session{ID: "93a01840-2628-491e-805d-2632373346df", Short: "93a0", PID: pidOf(69856), Background: true}
-	// the process hangs under the shell of the pane that started the daemon, which is not where the session is shown
-	f := &fake{answer: map[string]string{
-		"tmux list-panes": "%1 19568 /dev/ttys003 $1 @2\n",
-		"ps -A":           "19568 1 -zsh\n69844 19568 claude daemon run\n69856 69844 claude bg-spare\n",
-	}}
-	_, err := jump(context.Background(), sess, jumpEnv{Tmux: true}, f.run)
-	if err == nil || !strings.Contains(err.Error(), "claude attach 93a01840") || strings.Contains(err.Error(), "not in a pane") {
-		t.Errorf("no client: say how to attach: %v", err)
-	}
-	for _, c := range f.calls {
-		if strings.HasPrefix(c, "tmux select") {
-			t.Errorf("no pane is selected: %v", f.calls)
-		}
-	}
-}
