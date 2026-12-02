@@ -20,7 +20,7 @@ import (
 var files embed.FS
 
 // Shipped are the languages that have a catalog, by the tag of its file. English (American) is first, and is the source.
-var Shipped = []string{"de", "en", "en-GB", "fr", "ja", "zh-Hans"}
+var Shipped = []string{"de", "en", "en-GB", "fr", "ja", "ru", "zh-Hans"}
 
 // Overlay says whether a language is a regional form of English: its catalog holds only the texts that differ (spelling), and the rest
 // comes from English.
@@ -146,7 +146,7 @@ func fromLocale(v string) string {
 			}
 		}
 		return "en"
-	case "de", "fr", "ja":
+	case "de", "fr", "ja", "ru": // not uk or be, which are languages of their own
 		return parts[0]
 	case "zh":
 		for _, p := range parts[1:] {
@@ -198,8 +198,18 @@ func find(key string, n int) string {
 }
 
 // category is the plural category of n in a language: English, in any region, and German have one and other, French counts 0 as one
-// too, and Chinese and Japanese have only other.
+// too, Russian has one (1, 21, 31), few (2-4, 22-24) and many (0, 5-20, 25-30), and Chinese and Japanese have only other.
 func category(tag string, n int) string {
+	if tag == "ru" {
+		switch d, dd := n%10, n%100; {
+		case d == 1 && dd != 11:
+			return "one"
+		case d >= 2 && d <= 4 && (dd < 12 || dd > 14):
+			return "few"
+		default:
+			return "many"
+		}
+	}
 	switch {
 	case (tag == "en" || strings.HasPrefix(tag, "en-") || tag == "de") && n == 1:
 		return "one"

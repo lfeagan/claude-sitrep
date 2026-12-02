@@ -193,6 +193,10 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 		{map[string]string{"LANG": "de_CH"}, "de"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "de"}, "de"},
 		{map[string]string{"LANG": "ko_KR.UTF-8"}, "en"},
+		{map[string]string{"LANG": "ru_RU.UTF-8"}, "ru"},
+		{map[string]string{"LANG": "ru_UA"}, "ru"},
+		{map[string]string{"LANG": "uk_UA.UTF-8"}, "en"},
+		{map[string]string{"LANG": "be_BY"}, "en"},
 		{map[string]string{"LANG": "zh_CN", "SITREP_LANG": "en"}, "en"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "zh"}, "zh-Hans"},
 		{map[string]string{"LANG": "en_US", "LC_ALL": "zh_CN"}, "zh-Hans"},
@@ -333,6 +337,19 @@ func TestGermanAndFrenchCountTheirOwnWay(t *testing.T) {
 	for n, want := range map[int]string{0: "0 élément", 1: "1 élément", 2: "2 éléments"} {
 		if got := N("count.items", n); got != want {
 			t.Errorf("fr %d: %q, want %q", n, got, want)
+		}
+	}
+}
+
+func TestRussianCountsWithThreeForms(t *testing.T) {
+	defer Use("en")
+	Use("ru")
+	for n, want := range map[int]string{
+		0: "0 элементов", 1: "1 элемент", 2: "2 элемента", 4: "4 элемента", 5: "5 элементов", 11: "11 элементов", 12: "12 элементов",
+		14: "14 элементов", 21: "21 элемент", 22: "22 элемента", 25: "25 элементов", 101: "101 элемент", 111: "111 элементов", 112: "112 элементов",
+	} {
+		if got := N("count.items", n); got != want {
+			t.Errorf("ru %d: %q, want %q", n, got, want)
 		}
 	}
 }

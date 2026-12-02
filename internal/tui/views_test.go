@@ -1453,7 +1453,7 @@ func TestTheJapaneseWordsFitTheScreenAtEverySize(t *testing.T) {
 	}
 }
 
-func TestTheGermanAndFrenchWordsFitTheScreenAtEverySize(t *testing.T) {
+func TestTheGermanFrenchAndRussianWordsFitTheScreenAtEverySize(t *testing.T) {
 	defer i18n.Use("en")
 	s := loadFixture(t)
 	for _, c := range []struct {
@@ -1462,6 +1462,7 @@ func TestTheGermanAndFrenchWordsFitTheScreenAtEverySize(t *testing.T) {
 	}{
 		{"de", map[int][]string{tabCards: {"Karten", "Ziel:", "Fortschritt:", "Jetzt:", "für dich"}, tabTable: {"VERZEICHNIS", "STATUS", "Sortierung:"}, tabWall: {"Kacheln"}}},
 		{"fr", map[int][]string{tabCards: {"Cartes", "Objectif\u00a0:", "Avancement\u00a0:", "pour vous"}, tabTable: {"DOSSIER", "ÉTAT", "tri\u00a0:"}, tabWall: {"Mosaïque"}}},
+		{"ru", map[int][]string{tabCards: {"Карточки", "Цель:", "Прогресс:", "Сейчас:", "ждут вас"}, tabTable: {"КАТАЛОГ", "СОСТОЯНИЕ", "сортировка:"}, tabWall: {"Плитки"}}},
 	} {
 		i18n.Use(c.tag)
 		for tab, want := range c.want {
@@ -1549,7 +1550,7 @@ func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
 
 func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	defer i18n.Use("en")
-	for _, tag := range []string{"en", "de", "fr", "ja", "zh-Hans"} {
+	for _, tag := range []string{"en", "de", "fr", "ja", "ru", "zh-Hans"} {
 		i18n.Use(tag)
 		for _, w := range []int{40, 60, 80, 120} {
 			for _, ro := range []bool{false, true} {
