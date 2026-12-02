@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
+	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
@@ -89,6 +91,8 @@ type Session struct {
 	Pinned       bool          `json:"pinned"`
 	Highlight    bool          `json:"highlight"`
 	AttnFaded    bool          `json:"attn_faded,omitempty"`
+	Background   bool          `json:"background,omitempty"`
+	Clients      []int         `json:"clients,omitempty"`
 	Dir          textsafe.Text `json:"dir"`
 	Cwd          textsafe.Text `json:"cwd"`
 	Objective    textsafe.Text `json:"objective"`
@@ -153,6 +157,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 	}
 	snap.Inbox = readQueue(b.Store.Path(state.Inbox, "queue"), opt.Cap)
 
+	clients, clientsKnown := b.clients(ctx, set)
 	last := map[state.ID]int64{} // when each session was last seen to do something
 	for _, f := range b.sessions(now, set) {
 		id := state.ID(f.id)
@@ -182,6 +187,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 			}
 			s.StateLabel = live.Label(shown, f.changed, now, quiet, hasQuiet)
 			idle = live.IsIdle(word, quiet, hasQuiet)
+			s.Background, s.Clients = set.Bg(f.id), clients[f.id]
 			if pid, ok := set.PID(f.id); ok {
 				s.PID = &pid
 			}
@@ -195,7 +201,9 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 				s.Blocked, since = kind, at
 				s.StateLabel = "blocked " + live.Age(now-at)
 			}
-			if word == "waiting" || s.Blocked != "" {
+			// an idle background session that no terminal shows has no one waiting on it: a spare, or a fork nobody opened
+			detached := clientsKnown && set.BgIdle(f.id) && len(s.Clients) == 0
+			if (word == "waiting" && !detached) || s.Blocked != "" {
 				s.NeedsInput = true
 				if snoozedAt(b.Store, id) == strconv.FormatInt(since, 10) {
 					s.NeedsInput, s.Snoozed = false, true
@@ -225,6 +233,19 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 	// newest first by what each did last, the state change or a live transcript; a tie keeps the order of the state changes
 	sort.SliceStable(snap.Sessions, func(i, j int) bool { return last[snap.Sessions[i].ID] > last[snap.Sessions[j].ID] })
 	return snap
+}
+
+// clients finds the terminals that show the live background sessions. known is false when that could not be found out, and then no
+// background session is treated as unshown.
+func (b Builder) clients(ctx context.Context, set live.Set) (found map[string][]int, known bool) {
+	if !set.AnyBg() {
+		return nil, true
+	}
+	out, err := b.Reg.Run.Run(ctx, runner.Cmd{Name: "ps", Args: []string{"-A", "-o", "pid=,ppid=,command="}, Env: append(os.Environ(), "LC_ALL=C")})
+	if err != nil {
+		return nil, false
+	}
+	return live.Clients(live.ParseProcs(string(out)), set, func(id string) (string, bool) { return live.ContinuedIn(b.ConfigDir, id) }), true
 }
 
 // sessions lists the sessions changed in the last day, and any session the registry shows alive however long it has been quiet (a

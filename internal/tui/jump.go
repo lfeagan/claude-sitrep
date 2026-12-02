@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"regexp"
 	"runtime"
 	"strconv"
@@ -13,6 +12,7 @@ import (
 	"time"
 
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/live"
 )
 
 // Jumping to a session means finding the tmux pane that runs it. The session's process id
@@ -56,27 +56,9 @@ func parsePanes(out string) []pane {
 	return panes
 }
 
-// proc is one line of `ps -A -o pid=,ppid=,command=`.
-type proc struct {
-	PID, PPID int
-	Args      []string
-}
+type proc = live.Proc
 
-func parseProcs(out string) []proc {
-	var procs []proc
-	for _, line := range strings.Split(out, "\n") {
-		f := strings.Fields(line)
-		if len(f) < 2 {
-			continue
-		}
-		pid, err1 := strconv.Atoi(f[0])
-		ppid, err2 := strconv.Atoi(f[1])
-		if err1 == nil && err2 == nil && pid > 0 {
-			procs = append(procs, proc{PID: pid, PPID: ppid, Args: f[2:]})
-		}
-	}
-	return procs
-}
+func parseProcs(out string) []proc { return live.ParseProcs(out) }
 
 // parentMap maps each process to its parent.
 func parentMap(procs []proc) map[int]int {
@@ -85,21 +67,6 @@ func parentMap(procs []proc) map[int]int {
 		parents[p.PID] = p.PPID
 	}
 	return parents
-}
-
-// attachClients finds the terminal processes `claude attach <prefix>` that show the
-// session, for a session that runs in the background with no terminal of its own. The
-// argument is a prefix of the session id; a client counts only if it names this session.
-func attachClients(procs []proc, sessionID string) []int {
-	var pids []int
-	for _, p := range procs {
-		if len(p.Args) >= 3 && filepath.Base(p.Args[0]) == "claude" && p.Args[1] == "attach" {
-			if prefix := p.Args[2]; len(prefix) >= 6 && strings.HasPrefix(sessionID, prefix) {
-				pids = append(pids, p.PID)
-			}
-		}
-	}
-	return pids
 }
 
 // ancestors lists pid and then each parent in turn, stopping at process 1, a loop, or maxWalk.
@@ -254,14 +221,21 @@ func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, erro
 		}
 		return false, nil
 	}
-	if ok, err := try(int(*s.PID)); err != nil {
-		return "", err
-	} else if ok {
-		return i18n.T("jump.done", "label", s.Label()), nil
+	// a background session has no terminal above it, and its process may sit under the terminal that started the daemon, which is the wrong
+	// one: only its clients are tried. For any other session the client search comes second, so that a look-alike `claude attach` process
+	// cannot get in the way of a real match.
+	var clients []int
+	if s.Background {
+		clients = s.Clients
+	} else {
+		if ok, err := try(int(*s.PID)); err != nil {
+			return "", err
+		} else if ok {
+			return i18n.T("jump.done", "label", s.Label()), nil
+		}
+		clients = live.AttachClients(procs, s.ID)
 	}
-	// a background session has no terminal above it; the client attached to it does. This comes
-	// second, so that a look-alike `claude attach` process cannot get in the way of a real match.
-	switch clients := attachClients(procs, s.ID); {
+	switch {
 	case len(clients) == 1:
 		if ok, err := try(clients[0]); err != nil {
 			return "", err
@@ -277,6 +251,8 @@ func jump(ctx context.Context, s Session, env jumpEnv, run runner) (string, erro
 		short = s.ID[:8]
 	}
 	switch {
+	case attach && s.Background:
+		return "", errors.New(i18n.T("jump.background", "id", short))
 	case attach && cmuxErr != nil:
 		return "", errors.New(i18n.T("jump.nopane.attach.cmux", "id", short, "err", cmuxErr.Error()))
 	case attach:

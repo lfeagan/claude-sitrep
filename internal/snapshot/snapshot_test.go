@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -604,5 +605,53 @@ func TestTheSnapshotCarriesTheLastBackup(t *testing.T) {
 	var out bytes.Buffer
 	if err := json.NewEncoder(&out).Encode(w.build(Options{Cap: 5})); err != nil || !strings.Contains(out.String(), `"backup":{"at":`) {
 		t.Errorf("%v %s", err, out.String())
+	}
+}
+
+func TestOnlyABackgroundSessionThatNoTerminalShowsNeedsNoInput(t *testing.T) {
+	const oldID, newID = "4c792f00-b4c4-4360-bd7f-72c57d160cf2", "11b043a7-d909-47d3-b17e-4a7d4149b616"
+	w := newWorld(t)
+	for _, id := range []string{"bgidle01", "bgbusy01", "fgidle01", newID} {
+		w.session(id, "waiting", 5*time.Minute)
+	}
+	dir := filepath.Join(w.cfg, "sessions")
+	os.MkdirAll(dir, 0o755)
+	for id, extra := range map[string]string{
+		"bgidle01": `,"kind":"bg","status":"idle"`,
+		"bgbusy01": `,"kind":"bg","status":"busy"`,
+		"fgidle01": `,"kind":"interactive","status":"idle"`,
+		newID:      `,"kind":"bg","status":"idle"`,
+	} {
+		os.WriteFile(filepath.Join(dir, id+".json"), []byte(`{"pid":1,"sessionId":"`+id+`"`+extra+`}`), 0o600)
+	}
+	// the conversation of newID was resumed from oldID, and a terminal runs the resume
+	proj := filepath.Join(w.cfg, "projects", "-p")
+	os.MkdirAll(proj, 0o755)
+	os.WriteFile(filepath.Join(proj, oldID+".jsonl"), []byte(`{"type":"continued-in","continuedInSessionId":"`+newID+`"}`+"\n"), 0o600)
+	ps := "ps -A -o pid=,ppid=,command="
+	build := func(psAnswer runner.Result) Snapshot {
+		b := Builder{
+			Store: w.s, ConfigDir: w.cfg, Clock: clock.Fixed(now),
+			Conf: conf.Conf{File: filepath.Join(w.s.Dir, "sitrep.conf"), Getenv: func(string) string { return "" }},
+			Reg:  live.Registry{Dir: dir, Run: &runner.Fake{Answers: map[string]runner.Result{ps: psAnswer}}, Alive: func(int) bool { return true }},
+		}
+		return b.Build(context.Background(), Options{Cap: 5})
+	}
+	snap := build(runner.Result{Out: []byte("77 1 claude --resume " + oldID + "\n")})
+	for id, want := range map[string]bool{"bgidle01": false, "bgbusy01": true, "fgidle01": true, newID: true} {
+		if got := byID(snap, id); got.NeedsInput != want || !got.Running {
+			t.Errorf("%s: needs_input = %v, running = %v, want %v and true", id, got.NeedsInput, got.Running, want)
+		}
+	}
+	if s := byID(snap, newID); !s.Background || len(s.Clients) != 1 || s.Clients[0] != 77 {
+		t.Errorf("the resume client shows the session: %+v", s)
+	}
+	if s := byID(snap, "fgidle01"); s.Background || s.Clients != nil {
+		t.Errorf("a session that is not in the background has no clients: %+v", s)
+	}
+	// when the processes cannot be listed, nothing is hidden
+	snap = build(runner.Result{Err: errors.New("no ps")})
+	if s := byID(snap, "bgidle01"); !s.NeedsInput {
+		t.Errorf("unknown clients must not hide a session: %+v", s)
 	}
 }

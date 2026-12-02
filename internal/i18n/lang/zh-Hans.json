@@ -319,6 +319,7 @@
   "jump.cmd_failed": "{name} 执行失败",
   "jump.nowhere": "不在 tmux、cmux、iTerm2 或 Terminal 中：请在其中之一里运行看板才能跳转",
   "jump.no_process": "sitrep 不知道此会话的进程",
+  "jump.background": "没有终端显示此后台会话；请用 claude attach {id} 打开",
   "jump.several": "有多个终端连接着此会话",
   "jump.nopane": "这里没有对应的窗格",
   "jump.nopane.attach": "这里没有对应的窗格；如果它在后台运行，请用 claude attach {id} 打开",

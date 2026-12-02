@@ -319,6 +319,7 @@
   "jump.cmd_failed": "{name} が失敗した",
   "jump.nowhere": "tmux、cmux、iTerm2、Terminal のいずれでもない：ジャンプするにはいずれかの中でダッシュボードを実行する",
   "jump.no_process": "sitrep はこのセッションのプロセスを把握していない",
+  "jump.background": "このバックグラウンドのセッションを表示しているターミナルはない。claude attach {id} で開く",
   "jump.several": "複数のターミナルがこのセッションに接続している",
   "jump.nopane": "ここにはペインがない",
   "jump.nopane.attach": "ここにはペインがない。バックグラウンドで動いている場合は claude attach {id} で開く",

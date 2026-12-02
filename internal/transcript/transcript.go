@@ -180,3 +180,38 @@ func cutRunes(s string, n int) string {
 	}
 	return s
 }
+
+const continuedMax = 1 << 20 // the link is written at the end, so only the end is read
+
+// ContinuedIn is the id of the session that a resume moved this conversation into, from the last "continued-in" line at the end of the
+// transcript. The id is untrusted: the caller checks it.
+func ContinuedIn(path string) (string, bool) {
+	f, err := open(path)
+	if err != nil {
+		return "", false
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return "", false
+	}
+	start := max(0, fi.Size()-continuedMax)
+	if _, err := f.Seek(start, io.SeekStart); err != nil {
+		return "", false
+	}
+	b, _ := io.ReadAll(io.LimitReader(f, continuedMax))
+	lines := bytes.Split(b, []byte("\n"))
+	for i := len(lines) - 1; i >= 0; i-- {
+		if !bytes.Contains(lines[i], []byte(`"continued-in"`)) {
+			continue
+		}
+		var l struct {
+			Type string `json:"type"`
+			To   string `json:"continuedInSessionId"`
+		}
+		if json.Unmarshal(lines[i], &l) == nil && l.Type == "continued-in" && l.To != "" {
+			return l.To, true
+		}
+	}
+	return "", false
+}

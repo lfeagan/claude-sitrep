@@ -12,6 +12,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/lfeagan/claude-sitrep/internal/live"
 )
 
 func TestParsePanes(t *testing.T) {
@@ -254,11 +256,11 @@ func TestAttachClients(t *testing.T) {
 		"204 94 claude --resume 93a01840",
 		"205 95 vim attach 93a01840", // not claude
 	}, "\n"))
-	got := attachClients(procs, "93a01840-2628-491e-805d-2632373346df")
+	got := live.AttachClients(procs, "93a01840-2628-491e-805d-2632373346df")
 	if !reflect.DeepEqual(got, []int{200, 201}) {
 		t.Errorf("only claude attach clients that name this session: %v", got)
 	}
-	if got := attachClients(procs, "ffffffff"); len(got) != 0 {
+	if got := live.AttachClients(procs, "ffffffff"); len(got) != 0 {
 		t.Errorf("another session: %v", got)
 	}
 }
@@ -307,5 +309,39 @@ func TestALookAlikeClientCannotBlockARealMatch(t *testing.T) {
 	}}
 	if msg, err := jump(context.Background(), sess, jumpEnv{Tmux: true}, f.run); err != nil || msg != "jumped to 93a0" {
 		t.Errorf("the session's own chain is tried first: %q %v", msg, err)
+	}
+}
+
+func TestJumpToABackgroundSessionUsesItsClientsOnly(t *testing.T) {
+	// the daemon's shell is the pane %1; the client that shows the session sits under the pane %4
+	answers := map[string]string{
+		"tmux list-panes": "%1 100 /dev/ttys001 $1 @1\n%4 400 /dev/ttys003 $1 @2\n",
+		"ps -A":           "100 1 -zsh\n101 100 claude daemon run\n102 101 claude bg-spare\n400 1 -zsh\n401 400 claude --resume 4c792f00-b4c4-4360-bd7f-72c57d160cf2\n",
+	}
+	sess := Session{ID: "11b043a7-d909-47d3-b17e-4a7d4149b616", Short: "11b0", PID: pidOf(102), Background: true, Clients: []int{401}}
+	f := &fake{answer: answers}
+	msg, err := jump(context.Background(), sess, jumpEnv{Tmux: true}, f.run)
+	if err != nil || msg != "jumped to 11b0" {
+		t.Fatalf("a client shows the session: %q %v", msg, err)
+	}
+	if last := f.calls[len(f.calls)-1]; last != "tmux select-window -t @2 ; select-pane -t %4 ; switch-client -t $1" {
+		t.Errorf("the pane of the client, not of the daemon's shell: %q", last)
+	}
+
+	sess.Clients = nil
+	f = &fake{answer: answers}
+	_, err = jump(context.Background(), sess, jumpEnv{Tmux: true}, f.run)
+	if err == nil || !strings.Contains(err.Error(), "claude attach 11b043a7") || strings.Contains(err.Error(), "not in a pane") {
+		t.Errorf("no client: say how to attach: %v", err)
+	}
+	for _, c := range f.calls {
+		if strings.HasPrefix(c, "tmux select") {
+			t.Errorf("no pane is selected for a session that no terminal shows: %v", f.calls)
+		}
+	}
+
+	sess.Clients = []int{401, 402}
+	if _, err := jump(context.Background(), sess, jumpEnv{Tmux: true}, (&fake{answer: answers}).run); err == nil || !strings.Contains(err.Error(), "several terminals") {
+		t.Errorf("two clients are ambiguous: %v", err)
 	}
 }
