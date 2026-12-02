@@ -346,11 +346,11 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.ctx.ago` | seen {age} ago |   visto hace {age} |  | |
 | `detail.ctx.none` | not reported yet (the status line records it) | aún sin datos (la línea de estado lo registra) |  | |
 | `dhint.back` | esc back | esc volver |  | |
-| `dhint.session` | j/k session | h/l sesión |  | |
+| `dhint.session` | h/l session | h/l sesión |  | |
 | `dhint.jump` | enter jump | enter ir |  | |
 | `dhint.snooze` | z snooze | z posponer |  | |
 | `dhint.queue` | q queue | q cola |  | |
-| `dhint.scroll` | space/b scroll | j/k desplazar |  | |
+| `dhint.scroll` | j/k scroll | j/k desplazar |  | |
 | `dhint.ends` | gg/G ends | gg/G extremos |  | |
 | `dhint.copy` | y copy id | y copiar id |  | |
 | `dhint.lines` | lines {a}-{b} of {c} | líneas {a}-{b} de {c} |  | |

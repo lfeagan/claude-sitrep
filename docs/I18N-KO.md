@@ -350,11 +350,11 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.ctx.ago` | seen {age} ago |   {age} 전 확인 |  | |
 | `detail.ctx.none` | not reported yet (the status line records it) | 아직 보고 없음 (상태 줄이 기록함) |  | |
 | `dhint.back` | esc back | esc 뒤로 |  | |
-| `dhint.session` | j/k session | h/l 세션 |  | |
+| `dhint.session` | h/l session | h/l 세션 |  | |
 | `dhint.jump` | enter jump | enter 바로 가기 |  | |
 | `dhint.snooze` | z snooze | z 미루기 |  | |
 | `dhint.queue` | q queue | q 대기열 |  | |
-| `dhint.scroll` | space/b scroll | j/k 스크롤 |  | |
+| `dhint.scroll` | j/k scroll | j/k 스크롤 |  | |
 | `dhint.ends` | gg/G ends | gg/G 처음/끝 |  | |
 | `dhint.copy` | y copy id | y ID 복사 |  | |
 | `dhint.lines` | lines {a}-{b} of {c} | {a}-{b}줄 / 전체 {c}줄 |  | |

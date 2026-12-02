@@ -346,11 +346,11 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.ctx.ago` | seen {age} ago |   видно {age} назад |  | |
 | `detail.ctx.none` | not reported yet (the status line records it) | пока не сообщалось (это записывает строка состояния) |  | |
 | `dhint.back` | esc back | esc назад |  | |
-| `dhint.session` | j/k session | h/l сессия |  | |
+| `dhint.session` | h/l session | h/l сессия |  | |
 | `dhint.jump` | enter jump | enter перейти |  | |
 | `dhint.snooze` | z snooze | z без звука |  | |
 | `dhint.queue` | q queue | q очередь |  | |
-| `dhint.scroll` | space/b scroll | j/k прокрутка |  | |
+| `dhint.scroll` | j/k scroll | j/k прокрутка |  | |
 | `dhint.ends` | gg/G ends | gg/G края |  | |
 | `dhint.copy` | y copy id | y копировать id |  | |
 | `dhint.lines` | lines {a}-{b} of {c} | строки {a}-{b} из {c} |  | |

@@ -344,11 +344,11 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.ctx.ago` |   seen {age} ago |   {age} 前更新 | |
 | `detail.ctx.none` | not reported yet (the status line records it) | 尚未报告（由状态行记录） | |
 | `dhint.back` | esc back | esc 返回 | |
-| `dhint.session` | j/k session | j/k 切换会话 | |
+| `dhint.session` | h/l session | h/l 切换会话 | |
 | `dhint.jump` | enter jump | enter 跳转 | |
 | `dhint.snooze` | z snooze | z 暂缓 | |
 | `dhint.queue` | q queue | q 队列 | |
-| `dhint.scroll` | space/b scroll | space/b 滚动 | |
+| `dhint.scroll` | j/k scroll | j/k 滚动 | |
 | `dhint.ends` | gg/G ends | gg/G 首尾 | |
 | `dhint.copy` | y copy id | y 复制 id | |
 | `dhint.lines` | lines {a}-{b} of {c} | 第 {a}-{b} 行，共 {c} 行 | |
