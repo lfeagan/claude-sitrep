@@ -1619,7 +1619,7 @@ func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	}
 	i18n.Use("ja")
 	out := strings.Join(helpLines(100, false), "\n")
-	for _, want := range []string{"キー", "タブ", "印と色", "セッションを絞り込む", "アイドル"} {
+	for _, want := range []string{"キー", "タブ", "記号と色", "セッションを絞り込む", "アイドル"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("no %q:\n%s", want, out)
 		}
