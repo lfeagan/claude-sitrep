@@ -195,7 +195,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 				s.Blocked, since = kind, at
 				s.StateLabel = "blocked " + live.Age(now-at)
 			}
-			if (word == "waiting" && !set.BgIdle(f.id)) || s.Blocked != "" { // an idle background session has no one waiting on it
+			if word == "waiting" || s.Blocked != "" {
 				s.NeedsInput = true
 				if snoozedAt(b.Store, id) == strconv.FormatInt(since, 10) {
 					s.NeedsInput, s.Snoozed = false, true

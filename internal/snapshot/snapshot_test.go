@@ -606,25 +606,3 @@ func TestTheSnapshotCarriesTheLastBackup(t *testing.T) {
 		t.Errorf("%v %s", err, out.String())
 	}
 }
-
-func TestAnIdleBackgroundSessionNeedsNoInput(t *testing.T) {
-	w := newWorld(t)
-	for _, id := range []string{"bgidle01", "bgbusy01", "fgidle01"} {
-		w.session(id, "waiting", 5*time.Minute)
-	}
-	dir := filepath.Join(w.cfg, "sessions")
-	os.MkdirAll(dir, 0o755)
-	for id, extra := range map[string]string{
-		"bgidle01": `,"kind":"bg","status":"idle"`,
-		"bgbusy01": `,"kind":"bg","status":"busy"`,
-		"fgidle01": `,"kind":"interactive","status":"idle"`,
-	} {
-		os.WriteFile(filepath.Join(dir, id+".json"), []byte(`{"pid":1,"sessionId":"`+id+`"`+extra+`}`), 0o600)
-	}
-	snap := w.build(Options{Cap: 5})
-	for id, want := range map[string]bool{"bgidle01": false, "bgbusy01": true, "fgidle01": true} {
-		if got := byID(snap, id); got.NeedsInput != want || !got.Running {
-			t.Errorf("%s: needs_input = %v, running = %v, want %v and true", id, got.NeedsInput, got.Running, want)
-		}
-	}
-}

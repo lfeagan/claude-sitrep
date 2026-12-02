@@ -27,8 +27,6 @@ const IdleAfter = 600
 type Entry struct {
 	ID  state.ID
 	PID int
-	// BgIdle is true for a background session (kind "bg") that the registry calls idle: a spare or a fork that nobody is waiting on.
-	BgIdle bool
 }
 
 // Set is what the registry says is live. OK is false when nothing live could be read, which means the registry cannot be trusted either way.
@@ -55,16 +53,6 @@ func (s Set) PID(id string) (int, bool) {
 		}
 	}
 	return 0, false
-}
-
-// BgIdle says whether the registry shows this session as an idle background session.
-func (s Set) BgIdle(id string) bool {
-	for _, e := range s.Entries {
-		if string(e.ID) == id && e.BgIdle {
-			return true
-		}
-	}
-	return false
 }
 
 // Registry reads ~/.claude/sessions/<pid>.json. Its files are untrusted input, so everything used is checked.
@@ -100,8 +88,6 @@ type regFile struct {
 	SessionID any    `json:"sessionId"`
 	ProcStart any    `json:"procStart"`
 	PIDDomain string `json:"pidDomain"`
-	Kind      string `json:"kind"`
-	Status    string `json:"status"`
 }
 
 func str(v any) string {
@@ -153,7 +139,7 @@ func (r Registry) Read(ctx context.Context) Set {
 		if !r.sameProcess(ctx, pid, str(rf.ProcStart)) {
 			continue // the pid was reused by another process
 		}
-		set.Entries = append(set.Entries, Entry{ID: state.ID(sid), PID: pid, BgIdle: rf.Kind == "bg" && rf.Status == "idle"})
+		set.Entries = append(set.Entries, Entry{ID: state.ID(sid), PID: pid})
 	}
 	set.OK = have && len(set.Entries) > 0
 	return set
