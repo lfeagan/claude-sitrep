@@ -108,7 +108,7 @@ func fieldWith(e emph, label string, lw int, text string, width, maxLines int) [
 // emph sets the words that head a card (the labels, the numbers of a queue, the session's name) off from the text. It is made of raw
 // terminal codes that end with the ones that began them and reset nothing else, so that it can sit inside a line that has a color, as a
 // full reset would end it. The labels take the accent color and are bold, the name only bold.
-type emph struct{ lead, trail, boldOn, boldOff string }
+type emph struct{ lead, trail, boldOn, boldOff, body string }
 
 // newEmph is the emphasis the theme gives: none in the plain theme.
 func newEmph(o viewOpts) emph {
@@ -121,6 +121,24 @@ func newEmph(o viewOpts) emph {
 		e.lead, e.trail = sgr, "\x1b[22;39m"
 	}
 	return e
+}
+
+// cardEmph is newEmph for the lines of a card under its header, whose text is in the body color: a label ends by going back to it.
+func cardEmph(o viewOpts) emph {
+	e := newEmph(o)
+	if b := sgrOf(o.Theme.Body); b != "" && e.lead != "" {
+		e.body = b
+		e.trail += b
+	}
+	return e
+}
+
+// inBody colors a line of a card's body, after its gutter of n bytes.
+func (e emph) inBody(line string, n int) string {
+	if e.body == "" {
+		return line
+	}
+	return line[:n] + e.body + line[n:] + "\x1b[39m"
 }
 
 // sgrOf is the terminal codes that start a style, taken from what it draws.
@@ -311,19 +329,21 @@ func cardGutter(x Session, o viewOpts, first, last bool) string {
 	return style.Render(g.mark(first, last)) + sel + gap
 }
 
-// stateCell is the state of a session, padded to w columns. The state of one that needs you is bold in the color of its bar, that of a
-// recent one is in its color, and that of a snoozed one in the snooze color.
+// stateCell is the state of a session, padded to w columns, bold as the rest of a card's header line. The state of one that needs you is in
+// the color of its bar, that of a recent one in its color, and that of a snoozed one in the snooze color.
 func stateCell(x Session, w int, o viewOpts) string {
 	text := stateText(x)
 	pad := strings.Repeat(" ", max(w-ansi.StringWidth(text), 0))
 	switch {
 	case o.Theme.Plain:
 	case x.Snoozed && x.Running:
-		text = o.Theme.Snooze.Render(text)
+		text = o.Theme.Snooze.Bold(true).Render(text)
 	case cardKind(x) == markNeed:
 		text = o.Theme.Need.Bold(true).Render(text)
 	case cardKind(x) == markRecent:
-		text = o.Theme.RecentWord.Render(text)
+		text = o.Theme.RecentWord.Bold(true).Render(text)
+	default:
+		text = newEmph(o).bold(text)
 	}
 	return text + pad
 }
@@ -383,32 +403,56 @@ const cardsCompactFrom = 5
 // cardsBody is today's multi-line view: a block per session.
 func cardsBody(s Snapshot, o viewOpts) []string {
 	if o.CardsSize > 0 { // a size that was chosen: every session at it, and the list scrolls
-		head, blocks, ids := cardBlocks(s, o, cardSizes[(o.CardsSize-1)%len(cardSizes)])
+		room := cardSizes[(o.CardsSize-1)%len(cardSizes)]
+		head, blocks, ids := cardBlocks(s, o, room)
+		if g := gapped(blocks); !room.compact && fits(head, g, o) {
+			blocks = g
+		}
 		return layBlocks(s, o, head, blocks, ids)
 	}
 	if o.Height > 0 {
 		for _, room := range cardRooms[:len(cardRooms)-1] {
 			head, blocks, ids := cardBlocks(s, o, room)
-			total := len(head)
-			for _, b := range blocks {
-				total += len(b)
+			if g := gapped(blocks); fits(head, g, o) {
+				return layBlocks(s, o, head, g, ids)
 			}
-			if total <= o.Height {
+			if fits(head, blocks, o) {
 				return layBlocks(s, o, head, blocks, ids)
 			}
 		}
 	}
 	head, blocks, ids := cardBlocks(s, o, cardRooms[len(cardRooms)-1])
-	if o.Height > 0 && len(ids) >= cardsCompactFrom {
-		total := len(head)
-		for _, b := range blocks {
-			total += len(b)
-		}
-		if total > o.Height {
-			head, blocks, ids = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
-		}
+	if g := gapped(blocks); fits(head, g, o) {
+		blocks = g
+	} else if o.Height > 0 && len(ids) >= cardsCompactFrom && !fits(head, blocks, o) {
+		head, blocks, ids = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
 	}
 	return layBlocks(s, o, head, blocks, ids)
+}
+
+// gapped is the blocks with an empty line after each but the last. A gap is shown only where every card fits with it, so that it never
+// costs a line of text: a size takes its gaps before the next smaller size is tried.
+func gapped(blocks [][]string) [][]string {
+	out := make([][]string, len(blocks))
+	for i, b := range blocks {
+		out[i] = b
+		if i < len(blocks)-1 {
+			out[i] = append(b[:len(b):len(b)], "")
+		}
+	}
+	return out
+}
+
+// fits says whether the head and the blocks fit in the height. With no height (--once) nothing is cut and no gap is added.
+func fits(head []string, blocks [][]string, o viewOpts) bool {
+	if o.Height <= 0 {
+		return false
+	}
+	total := len(head)
+	for _, b := range blocks {
+		total += len(b)
+	}
+	return total <= o.Height
 }
 
 // layBlocks fits the blocks of the cards to the height.
@@ -448,9 +492,9 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 	}
 	for _, x := range list {
 		ids = append(ids, x.ID)
-		e := newEmph(o)
+		e := cardEmph(o)
 		lb := labelsFor(o.Width)
-		row := fmt.Sprintf("%s  %s  %s  %s", e.bold(idCell(x.RowLabel(), iw)), padRight(x.Dir, dw), stateCell(x, sw, o), queueWord(x.Queue.Count))
+		row := fmt.Sprintf("%s  %s  %s  %s", e.bold(idCell(x.RowLabel(), iw)), e.bold(padRight(x.Dir, dw)), stateCell(x, sw, o), e.bold(queueWord(x.Queue.Count)))
 		block := []string{ansi.Truncate(cardGutter(x, o, true, false)+row, o.Width, "…")}
 		if room.compact {
 			now, label := x.Now, lb.now
@@ -465,9 +509,11 @@ func cardBlocks(s Snapshot, o viewOpts, room cardRoom) (head []string, blocks []
 			block = append(block, queueLinesWith(e, lb.queue, lb.w, x.Queue, o.Width, room.item, 4+lb.w, roomLimit(room, s.Settings.QueueItems))...)
 		}
 		for i := 1; i < len(block); i++ { // the lines under the header start with the indent that the gutter replaces
+			n := 0
 			if g := cardGutter(x, o, false, i == len(block)-1); g != "" && strings.HasPrefix(block[i], "    ") {
-				block[i] = g + block[i][3:]
+				block[i], n = g+block[i][3:], len(g)
 			}
+			block[i] = e.inBody(block[i], n)
 		}
 		blocks = append(blocks, block)
 	}

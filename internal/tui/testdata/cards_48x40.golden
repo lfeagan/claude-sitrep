@@ -11,6 +11,7 @@ Inbox: 3 items
 ┃   P: p
 ┃   N: waiting for your call on the branch
 ┗   Q: 1. one
+
 ┏ ·15f1  claude-sitrep               working 1m…
 ┃   O: Sitrep: add a Go front-end that reads
 ┃      sitrep ls --json, with a Watch tab and a
@@ -25,13 +26,12 @@ Inbox: 3 items
 ┃      3. Write the README section for the Go
 ┃         dashboard
 ┗      +4 more
+
 ┏  2cd8  savannah-dbagent-bench      idle? 25m …
 ┃   O: 日本語の目的: データベースの性能を調べる
 ┃   P: Cleaned up worktrees and merged branches;
 ┃      only main remains
 ┗   N: 
-
-
 
 
 

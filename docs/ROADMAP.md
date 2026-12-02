@@ -30,6 +30,10 @@ The weak point is the guess that a folder means the same work: two sessions in o
 
 `b` in the dashboard opens a Branch in a new tab beside its parent in tmux, cmux and iTerm2 (built in 1.6.0 to 1.6.2). Terminal.app can only open a new window, and WezTerm, kitty, Zellij and the rest get the command copied. A setting that names a program of the user's own, as the jump setting above plans, would cover them without code for each: see "Terminal.app and Others" in [docs/BRANCH.md](BRANCH.md), which also lists what a Branch does not do (start from a summary, keep its own files apart in a worktree).
 
+## Gaps between cards, only at the full size
+
+Since 1.6.3 the Cards tab puts a blank line between cards when every card fits with it at the size the screen allows (see Cards in [docs/DASHBOARD.md](DASHBOARD.md)). A gap never takes the place of a line of text, but the sizes are far apart (items of eight, four and two lines), so a screen often shows the gaps together with queue items cut to two lines, which reads as a screen that is short of room. The other rule is to show gaps only at the full size and drop them as soon as any text is cut. To decide after a few days of use.
+
 ## Ideas
 
 - **A command line in the dashboard.** A `:` line that runs a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`) through the fixed argument lists the dashboard uses now. There was a `:` line for a short time, with `:q` only, and it was taken out: the dashboard has one key to exit (`x`), and a line that is only for that is a second way to do one thing. Undecided, and not wanted for now, because it turns a view into a place to type commands, and the CLI does that.

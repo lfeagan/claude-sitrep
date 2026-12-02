@@ -206,7 +206,7 @@ func TestTheStateOfARecentCardIsInItsColor(t *testing.T) {
 	for _, l := range strings.Split(render(s, tabCards, "", styledOpts(th)), "\n") {
 		if strings.Contains(ansi.Strip(l), "working 1m") {
 			found = true
-			if !strings.Contains(l, sgrOf(th.RecentWord)+"working 1m") {
+			if !strings.Contains(l, sgrOf(th.RecentWord.Bold(true))+"working 1m") {
 				t.Errorf("the state of a recent card is not in its color: %q", l)
 			}
 		}
@@ -363,5 +363,64 @@ func TestEveryCardHasABracketAndTheQuietOneIsTheDimmest(t *testing.T) {
 				t.Errorf("%s dark=%v: the quiet bracket (%.1f:1) is not dimmer than the recent one (%.1f:1), or it is below 2:1", name, dark, quiet, recent)
 			}
 		}
+	}
+}
+
+func TestACardsHeaderIsBoldAndItsBodyIsInTheBodyColor(t *testing.T) {
+	s := loadFixture(t)
+	th := newTheme(true, "48;5;238")
+	body := sgrOf(th.Body)
+	var heads, bodies int
+	for _, l := range strings.Split(render(s, tabCards, "", styledOpts(th)), "\n") {
+		plain := ansi.Strip(l)
+		switch {
+		case strings.Contains(plain, "claude-sitrep") && strings.Contains(plain, "7 items"):
+			heads++
+			if !strings.Contains(l, "\x1b[1mclaude-sitrep") || !strings.Contains(l, "\x1b[1m7 items") {
+				t.Errorf("the header line is not bold: %q", l)
+			}
+		case strings.Contains(plain, "writing the golden tests"):
+			bodies++
+			if !strings.Contains(l, body) || !strings.HasSuffix(l, "\x1b[39m") {
+				t.Errorf("the body line is not in the body color: %q", l)
+			}
+			if after := l[strings.LastIndex(l, "Now:"):]; !strings.Contains(after, body) {
+				t.Errorf("the text after a label does not go back to the body color: %q", l)
+			}
+		}
+	}
+	if heads == 0 || bodies == 0 {
+		t.Fatalf("no card found: %d heads, %d bodies", heads, bodies)
+	}
+}
+
+func TestTheBodyOfACardFollowsTheThemeAndStaysReadable(t *testing.T) {
+	hex := func(st lipgloss.Style) string {
+		r, g, b, _ := st.GetForeground().RGBA()
+		return fmt.Sprintf("#%02x%02x%02x", r>>8, g>>8, b>>8)
+	}
+	seen := map[string]bool{}
+	for _, name := range ThemeNames {
+		if name == "mono" {
+			continue
+		}
+		for _, dark := range []bool{false, true} {
+			bg, text := "#ffffff", "#1e1e1e"
+			if dark {
+				bg, text = "#1e1e1e", "#e6e6e6"
+			}
+			body := hex(themeFor(dark, Settings{Theme: name, HighlightSGR: "48;5;238"}).Body)
+			if c := contrastRatio(body, bg); c < 7 || c > contrastRatio(text, bg) {
+				t.Errorf("%s (dark %v): the body %s has contrast %.1f, not between 7 and the usual text's", name, dark, body, c)
+			}
+			seen[body] = true
+		}
+	}
+	if len(seen) < 4 {
+		t.Errorf("the body color does not follow the theme: %v", seen)
+	}
+	custom := hex(themeFor(true, Settings{Colors: "dim=#ff0000"}).Body)
+	if r, g, _ := rgbOf(custom); r <= g {
+		t.Errorf("the body %s does not take the tint of a dim color the user chose", custom)
 	}
 }

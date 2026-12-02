@@ -19,6 +19,7 @@ type Theme struct {
 	// long ago, and of recent activity, each made to read on the terminal's own background
 	Need, Fade, Recent, RecentWord lipgloss.Style // RecentWord is the state of a recent card: the color of its bar, readable as text
 	Quiet                          lipgloss.Style // the bracket of a card that is none of those: a gray that shows where the card is and no more
+	Body                           lipgloss.Style // the text under a card's header line: a step below the terminal's own text, so that the bold header leads
 	Dull                           lipgloss.Style // a session that has needed the user for long: the needs-you color, weakened
 	HasDull                        bool
 	Plain                          bool
@@ -282,6 +283,7 @@ func themeFor(isDark bool, st Settings) Theme {
 		Fade:       lipgloss.NewStyle().Foreground(lipgloss.Color(fadedBar(p.attn[side], isDark))),
 		Recent:     lipgloss.NewStyle().Foreground(lipgloss.Color(readableOn(p.hot[side], isDark, 3))),
 		Quiet:      lipgloss.NewStyle().Foreground(lipgloss.Color(quietBar(isDark))),
+		Body:       lipgloss.NewStyle().Foreground(lipgloss.Color(bodyText(p.dim[side], isDark))),
 		RecentWord: lipgloss.NewStyle().Foreground(lipgloss.Color(readableOn(p.hot[side], isDark, 4.5))),
 		Head:       lipgloss.NewStyle().Foreground(ld(lipgloss.Color(p.accent[0]), lipgloss.Color(headOnDark(p.accent[1], custom["accent"])))).Bold(true),
 		Dim:        lipgloss.NewStyle().Foreground(dim),
@@ -371,6 +373,16 @@ func quietBar(dark bool) string {
 		return "#5a5a5a"
 	}
 	return "#b4b4b4"
+}
+
+// bodyText is the color of the text under a card's header: halfway from the theme's dim color to the terminal's usual text, so that it
+// takes the theme's tint and a dim color the user chose, and never below 7:1 against the terminal's background.
+func bodyText(dim string, dark bool) string {
+	text := "#1e1e1e"
+	if dark {
+		text = "#e6e6e6"
+	}
+	return readableOn(blendHex(dim, text, 0.5), dark, 7)
 }
 
 // fadeShare is how much of the terminal's background the bar of a faded card is mixed with.

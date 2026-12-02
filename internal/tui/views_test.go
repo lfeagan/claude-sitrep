@@ -1781,3 +1781,33 @@ func TestBritishEnglishSpellsTheHelpAndTheColorToolItsOwnWayAndNoKeyShows(t *tes
 		t.Errorf("American by default:\n%s", help)
 	}
 }
+
+func TestCardsHaveGapsOnlyWhereEveryCardFitsWithThem(t *testing.T) {
+	s := loadFixture(t)
+	cards := func(o viewOpts) (gaps, lines int) {
+		out := cardsBody(s, o)
+		for i, l := range out {
+			if i > 0 && strings.TrimSpace(l) == "" && i+1 < len(out) && strings.HasPrefix(out[i+1], "┏") {
+				gaps++
+			}
+		}
+		return gaps, len(out)
+	}
+	roomy, _ := cards(opts(80, 60))
+	if roomy == 0 {
+		t.Fatal("a screen with room has no gap between cards")
+	}
+	tight := opts(80, 20)
+	if g, _ := cards(tight); g != 0 {
+		t.Errorf("a screen with no room has %d gaps", g)
+	}
+	once := opts(80, 0)
+	if g, _ := cards(once); g != 0 {
+		t.Errorf("--once has %d gaps", g)
+	}
+	compact := opts(80, 60)
+	compact.CardsSize = len(cardSizes) // the compact size
+	if g, _ := cards(compact); g != 0 {
+		t.Errorf("the compact size has %d gaps", g)
+	}
+}
