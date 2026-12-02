@@ -1,6 +1,9 @@
 package live
 
 import (
+	"time"
+
+	"github.com/lfeagan/claude-sitrep/internal/state"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -91,14 +94,65 @@ func TestContinuesFollowsTheLinks(t *testing.T) {
 	}
 	link(oldID, midID)
 	link(midID, newID)
-	if !Continues(cfg, oldID, newID) || !Continues(cfg, midID, newID) {
+	next := func(id string) (string, bool) { return ContinuedIn(cfg, id) }
+	if !Continues(next, oldID, newID) || !Continues(next, midID, newID) {
 		t.Error("the chain leads to the new id")
 	}
-	if Continues(cfg, newID, oldID) || Continues(cfg, oldID, "ffffffff") {
+	if Continues(next, newID, oldID) || Continues(next, oldID, "ffffffff") {
 		t.Error("links lead one way, and only where they say")
 	}
 	link(newID, oldID) // a loop ends
-	if Continues(cfg, oldID, "ffffffff") {
+	if Continues(next, oldID, "ffffffff") {
 		t.Error("a loop reaches nothing")
+	}
+}
+
+// TestNextFollowsAResumeThenAnAdoptLink is the case of docs/ADOPT-LINK.md: a tab resumed A into the background as B, a /clear in B started C,
+// and C adopted B.
+func TestNextFollowsAResumeThenAnAdoptLink(t *testing.T) {
+	const a, b, c = oldID, midID, newID
+	cfg := t.TempDir()
+	dir := filepath.Join(cfg, "projects", "-p")
+	os.MkdirAll(dir, 0o755)
+	write := func(id, body string, at time.Time) {
+		p := filepath.Join(dir, id+".jsonl")
+		os.WriteFile(p, []byte(body+"\n"), 0o600)
+		os.Chtimes(p, at, at)
+	}
+	then := time.Now().Add(-time.Hour)
+	write(a, `{"type":"continued-in","continuedInSessionId":"`+b+`"}`, then)
+	write(b, `{"type":"user","message":{"content":"before the clear"}}`, then)
+	st := state.Store{Dir: t.TempDir()}
+	st.SetContinued(b, c)
+	live := map[string]bool{c: true}
+	isLive := func(id string) bool { return live[id] }
+	next := func(id string) (string, bool) { return Next(cfg, st, isLive, id) }
+
+	set := Set{OK: true, Entries: []Entry{{ID: c, PID: 5, Bg: true}}}
+	procs := ParseProcs("300 1 claude --resume " + a + "\n")
+	if got := Clients(procs, set, next); !reflect.DeepEqual(got, map[string][]int{c: {300}}) {
+		t.Errorf("the tab that resumed %s shows %s: %v", a[:4], c[:4], got)
+	}
+	if !Continues(next, a, c) {
+		t.Error("a went on as c, through the resume and the adopt")
+	}
+	// a resume of b first: Claude Code's own record wins over the adopt link
+	write(b, `{"type":"continued-in","continuedInSessionId":"ffffffff-0000-4000-8000-000000000000"}`, then)
+	if to, _ := next(b); to != "ffffffff-0000-4000-8000-000000000000" {
+		t.Errorf("continued-in first: %q", to)
+	}
+	write(b, `{"type":"user","message":{"content":"before the clear"}}`, then)
+	// the user went back to b: live again, or written to since the link, and the link no longer holds
+	live[b] = true
+	if _, ok := next(b); ok {
+		t.Error("a live old session is its own")
+	}
+	live[b] = false
+	write(b, `{"type":"user","message":{"content":"back again"}}`, time.Now().Add(time.Hour))
+	if _, ok := next(b); ok {
+		t.Error("an old session written to after the link is its own")
+	}
+	if got := Clients(procs, set, next); len(got) != 0 {
+		t.Errorf("the tab no longer counts for c: %v", got)
 	}
 }

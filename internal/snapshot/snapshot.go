@@ -253,28 +253,36 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 		s.Queue = readQueue(b.Store.Path(id, "queue"), opt.Cap)
 		snap.Sessions = append(snap.Sessions, s)
 	}
-	b.parents(snap.Sessions)
+	b.parents(snap.Sessions, set)
 	// newest first by what each did last, the state change or a live transcript; a tie keeps the order of the state changes
 	sort.SliceStable(snap.Sessions, func(i, j int) bool { return last[snap.Sessions[i].ID] > last[snap.Sessions[j].ID] })
 	return snap
 }
 
-// parents fills in the parent of each Branch. A parent that was resumed under a new id is named by the newest id that is listed.
-func (b Builder) parents(list []Session) {
+// parents fills in the parent of each Branch. A parent that went on under a new id, by a resume or an adopt after a /clear, is named by the
+// newest id of it that is listed.
+func (b Builder) parents(list []Session, set live.Set) {
 	listed := map[state.ID]bool{}
 	for _, s := range list {
 		listed[s.ID] = true
 	}
 	for i := range list {
 		p := b.Store.Parent(list[i].ID)
-		for id, hop := p, 0; p != "" && !listed[id] && hop < 8; hop++ {
-			next, ok := live.ContinuedIn(b.ConfigDir, string(id))
+		for id, hop := p, 0; p != "" && hop < 8; hop++ { // as far as the links go: the newest listed id is the parent as it is now
+			next, ok := live.Next(b.ConfigDir, b.Store, set.Has, string(id))
 			if !ok {
+				break
+			}
+			if state.ID(next) == list[i].ID { // the chain passes through the Branch itself: it goes on with its parent's conversation
+				p = ""
 				break
 			}
 			if id = state.ID(next); listed[id] {
 				p = id
 			}
+		}
+		if p == list[i].ID { // an adopt can make a Branch the successor of its own parent
+			p = ""
 		}
 		list[i].Parent = p
 	}
@@ -290,7 +298,7 @@ func (b Builder) clients(ctx context.Context, set live.Set) (found map[string][]
 	if err != nil {
 		return nil, false
 	}
-	return live.Clients(live.ParseProcs(string(out)), set, func(id string) (string, bool) { return live.ContinuedIn(b.ConfigDir, id) }), true
+	return live.Clients(live.ParseProcs(string(out)), set, func(id string) (string, bool) { return live.Next(b.ConfigDir, b.Store, set.Has, id) }), true
 }
 
 // sessions lists the sessions changed in the last day, and any session the registry shows alive however long it has been quiet (a

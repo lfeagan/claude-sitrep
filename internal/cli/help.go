@@ -81,6 +81,11 @@ own. The Objective that the summarizer wrote is not moved; only a pinned one is.
 link to its parent moves too, to a session that has none. --dry-run says what would move,
 and changes nothing.
 
+Run in this session with only <from>, and without --merge, as after /clear, it also records
+that the conversation of <from> goes on here, so that the dashboard finds the tab that
+shows this session when that tab started <from>. Run again with nothing left to move, it
+records only that.
+
   sitrep adopt 093b
   sitrep adopt 093b fe68 --merge
 `,
@@ -174,7 +179,7 @@ read on that machine (over ssh for a remote one).
   --session   only this session or queue (id, prefix, alias or inbox); a move shows for both
   --op        only this operation: queue.add, queue.rm, queue.edit, queue.move,
               queue.reorder, pin, unpin, snooze, unsnooze, alias, prune, session.start,
-              session.end, restore
+              session.end, restore, adopt.link
   --host      only entries of this host
   --since     only entries newer than this: 90m, 36h, 2d, or a date such as 2026-11-21
   -n          show the latest this many (default 50; 0 shows all)

@@ -718,3 +718,27 @@ func TestABranchNamesItsParentAndFollowsItsResume(t *testing.T) {
 		t.Errorf("json: %s", doc.String())
 	}
 }
+
+func TestABranchAdoptedIntoItsParentsSuccessorHasNoParent(t *testing.T) {
+	w := newWorld(t)
+	w.session("mom", "ended", time.Minute)
+	w.session("kid", "working", time.Minute)
+	w.s.SetParent("kid", "mom")
+	w.s.SetContinued("mom", "kid") // the Branch adopted its parent after a /clear
+	if p := byID(w.build(Options{All: true}), "kid").Parent; p != "" {
+		t.Errorf("parent %q", p)
+	}
+}
+
+func TestAParentChainThroughTheBranchItselfIsNoParent(t *testing.T) {
+	w := newWorld(t)
+	for _, id := range []string{"mom", "kid", "kid2"} {
+		w.session(id, "working", time.Minute)
+	}
+	w.s.SetParent("kid", "mom")
+	w.s.SetContinued("mom", "kid")  // kid adopted mom
+	w.s.SetContinued("kid", "kid2") // and kid was cleared into kid2
+	if p := byID(w.build(Options{All: true}), "kid").Parent; p != "" {
+		t.Errorf("parent %q", p)
+	}
+}

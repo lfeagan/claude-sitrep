@@ -7,7 +7,6 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
@@ -47,10 +46,14 @@ func cmdReport(e Env, args []string) error {
 		return fmt.Errorf("%s is no branch: only a session started with sitrep branch has a parent to report to", e.label(id))
 	}
 	// a resume moves the parent's conversation to a new id, and the Report goes where it is now
+	follow := e.nextFunc()
 	for hop := 0; hop < 8; hop++ {
-		next, ok := live.ContinuedIn(e.configDir(), string(parent))
+		next, ok := follow(string(parent))
 		if !ok || !state.IsRegular(st.Path(state.ID(next), "notes")) {
 			break
+		}
+		if state.ID(next) == id { // an adopt after a /clear made this Branch the successor of its own parent
+			return fmt.Errorf("%s goes on with its parent's conversation, so it has no parent to report to", e.label(id))
 		}
 		parent = state.ID(next)
 	}

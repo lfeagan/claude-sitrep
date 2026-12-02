@@ -34,11 +34,12 @@ const (
 	Prune        = "prune"
 	SessionStart = "session.start"
 	SessionEnd   = "session.end"
-	Restore      = "restore" // one entry for a whole restore: counts, and no item text
+	Restore      = "restore"    // one entry for a whole restore: counts, and no item text
+	AdoptLink    = "adopt.link" // adopt recorded that a session's conversation went on as another (id, dest)
 )
 
 // opList is every operation, in the order the constants are listed.
-var opList = []string{QueueAdd, QueueRm, QueueEdit, QueueMove, QueueReorder, Pin, Unpin, Snooze, Unsnooze, Alias, Prune, SessionStart, SessionEnd, Restore}
+var opList = []string{QueueAdd, QueueRm, QueueEdit, QueueMove, QueueReorder, Pin, Unpin, Snooze, Unsnooze, Alias, Prune, SessionStart, SessionEnd, Restore, AdoptLink}
 
 var ops = func() map[string]bool {
 	m := map[string]bool{}

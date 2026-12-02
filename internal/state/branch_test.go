@@ -152,3 +152,22 @@ func TestNothingIsReadOrRemovedThroughALinkedBranchesFolder(t *testing.T) {
 		}
 	}
 }
+
+func TestContinuedReadsOnlyAValidRecord(t *testing.T) {
+	s := Store{Dir: t.TempDir()}
+	if err := s.SetContinued("old", "new"); err != nil || s.Continued("old") != "new" {
+		t.Fatalf("%v %q", err, s.Continued("old"))
+	}
+	path := s.Path("old", "continued")
+	for name, body := range map[string]string{"bad id": "../x\n", "itself": "old\n", "huge": strings.Repeat("a", 200)} {
+		os.WriteFile(path, []byte(body), 0o600)
+		if got := s.Continued("old"); got != "" {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+	os.Remove(path)
+	os.Symlink("/etc/hosts", path)
+	if s.Continued("old") != "" {
+		t.Error("a link is no record")
+	}
+}

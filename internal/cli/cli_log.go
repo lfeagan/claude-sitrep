@@ -119,6 +119,11 @@ func describe(it histlog.Item) string {
 	switch it.Op {
 	case histlog.QueueMove:
 		return fmt.Sprintf("-> %s: %s", queue.Label(it.Dest), it.Text)
+	case histlog.AdoptLink:
+		if it.Old.String() != "" {
+			return fmt.Sprintf("-> %s (was %s)", queue.Label(it.Dest), queue.Label(state.ID(it.Old.String())))
+		}
+		return "-> " + queue.Label(it.Dest)
 	case histlog.QueueReorder:
 		return fmt.Sprintf("%d -> %d: %s", it.From, it.To, it.Text)
 	case histlog.QueueEdit:

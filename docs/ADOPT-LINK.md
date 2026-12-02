@@ -1,6 +1,6 @@
 # The adopt link -- following a conversation through /clear
 
-Status: a design, reviewed once, not built. Changes from the review: only the adopt that the current session runs after a `/clear`, without `--merge`, writes a link, as adopt is also how a user takes over an unrelated queue; a link is not followed once its old session is live again or has been written to since; a link is refused from a session that a resume moved on; adopt's own check of a terminal that is still open follows the same chain as the dashboard; a Branch whose parent resolves to itself has none; and the order of adopt's checks is fixed.
+Status: built (1.6.1). Reviewed once as a design. Changes from the review: only the adopt that the current session runs after a `/clear`, without `--merge`, writes a link, as adopt is also how a user takes over an unrelated queue; a link is not followed once its old session is live again or has been written to since; a link is refused from a session that a resume moved on; adopt's own check of a terminal that is still open follows the same chain as the dashboard; a Branch whose parent resolves to itself has none; and the order of adopt's checks is fixed.
 
 ## Purpose
 

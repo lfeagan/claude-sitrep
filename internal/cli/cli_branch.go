@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 	"github.com/lfeagan/claude-sitrep/internal/transcript"
@@ -52,8 +51,9 @@ func cmdBranch(e Env, args []string) error {
 		return errors.New("the inbox is no session to branch")
 	}
 	// a resume moves the conversation to a new id, and the newest one is the conversation to fork
+	follow := e.nextFunc()
 	for hop := 0; hop < 8; hop++ {
-		next, ok := live.ContinuedIn(e.configDir(), string(parent))
+		next, ok := follow(string(parent))
 		if !ok {
 			break
 		}

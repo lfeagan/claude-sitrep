@@ -124,12 +124,35 @@ func ContinuedIn(configDir, id string) (string, bool) {
 	return "", false
 }
 
-// Continues says whether the conversation of from was resumed, through one or more continued-in links, as to.
-func Continues(configDir, from, to string) bool {
+// Next is the session that a conversation went on as: the one a resume moved it into, from the end of the old transcript, and else the one
+// that `sitrep adopt` recorded after a /clear (docs/ADOPT-LINK.md), while that record holds. It holds while the old session is not live
+// again and its transcript has not been written since the record was, as both happen when the user goes back to the old conversation.
+func Next(configDir string, st state.Store, isLive func(id string) bool, id string) (string, bool) {
+	if to, ok := ContinuedIn(configDir, id); ok {
+		return to, true
+	}
+	to := st.Continued(state.ID(id))
+	if to == "" || (isLive != nil && isLive(id)) {
+		return "", false
+	}
+	link, err := os.Lstat(st.Path(state.ID(id), "continued"))
+	if err != nil {
+		return "", false
+	}
+	if tp := transcript.Find(configDir, id); tp != "" {
+		if fi, err := os.Lstat(tp); err == nil && fi.ModTime().After(link.ModTime()) {
+			return "", false
+		}
+	}
+	return string(to), true
+}
+
+// Continues says whether the conversation of from went on, through one or more links that next follows, as to.
+func Continues(next func(id string) (string, bool), from, to string) bool {
 	id := from
 	for hop := 0; hop < maxChain; hop++ {
 		var ok bool
-		if id, ok = ContinuedIn(configDir, id); !ok {
+		if id, ok = next(id); !ok {
 			return false
 		}
 		if id == to {

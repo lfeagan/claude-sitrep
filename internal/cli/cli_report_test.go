@@ -175,3 +175,23 @@ func TestAReportToAParentThatIsGoneWritesNothing(t *testing.T) {
 		t.Error("something was written")
 	}
 }
+
+func TestReportReachesAParentThatWasClearedAndAdopted(t *testing.T) {
+	home, st := reportHome(t)
+	st.WriteFile(st.Path(newer, "notes"), []byte("Objective: x\n"))
+	st.SetContinued(momID, newer)
+	if code, out, errs := report(t, home, kidID, "found it", "--send"); code != 0 || !strings.Contains(out, "queued it on dfc0") {
+		t.Errorf("%d %q %q", code, out, errs)
+	}
+}
+
+func TestABranchThatGoesOnWithItsParentsConversationReportsNowhere(t *testing.T) {
+	home, st := reportHome(t)
+	st.SetContinued(momID, kidID) // kid adopted its parent after a /clear
+	if code, _, errs := report(t, home, kidID, "found it", "--send"); code != 1 || !strings.Contains(errs, "no parent to report to") {
+		t.Errorf("%d %q", code, errs)
+	}
+	if n := (queue.Queue{Store: st}).Count(kidID); n != 0 {
+		t.Errorf("the Report went to its own queue: %d", n)
+	}
+}

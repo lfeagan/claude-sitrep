@@ -25,11 +25,15 @@ const MaxTopic = 80
 
 // Parent is the session a Branch was forked from, or "" when the session is no Branch. Only a regular file that is not a link, holds at most
 // 128 bytes and has a session id on its first line counts.
-func (s Store) Parent(id ID) ID {
+func (s Store) Parent(id ID) ID { return s.idFile(id, "parent") }
+
+// idFile reads a file of a session that names another session: a regular file that is not a link, at most 128 bytes, with a session id that is
+// not id itself on its first line.
+func (s Store) idFile(id ID, name string) ID {
 	if id == Inbox {
 		return ""
 	}
-	path := s.Path(id, "parent")
+	path := s.Path(id, name)
 	if fi, err := os.Lstat(path); err != nil || !fi.Mode().IsRegular() {
 		return ""
 	}
@@ -41,6 +45,15 @@ func (s Store) Parent(id ID) ID {
 		return ID(p)
 	}
 	return ""
+}
+
+// Continued is the session that a session's conversation went on as after a /clear, which `sitrep adopt` recorded (docs/ADOPT-LINK.md), or ""
+// when there is no such record. It is read as Parent is.
+func (s Store) Continued(id ID) ID { return s.idFile(id, "continued") }
+
+// SetContinued records that the conversation of from went on as to.
+func (s Store) SetContinued(from, to ID) error {
+	return s.WriteFile(s.Path(from, "continued"), []byte(string(to)+"\n"))
 }
 
 // SetParent records the parent of a Branch.

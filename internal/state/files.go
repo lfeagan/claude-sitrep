@@ -11,7 +11,7 @@ type SessionFile struct {
 var SessionFiles = []SessionFile{
 	{"alias", true}, {"cwd", true}, {"notes", true}, {"pinned", true}, {"queue", true},
 	{"state", false}, {"count", false}, {"stamp", false}, {"pending", false}, {"lock", false},
-	{"nudge", false}, {"context", false}, {"blocked", false}, {"snooze", false}, {"parent", false}, {"report", false},
+	{"nudge", false}, {"context", false}, {"blocked", false}, {"snooze", false}, {"parent", false}, {"report", false}, {"continued", false},
 }
 
 // SavedFiles are the names of the files of a session that a backup saves, in the order of SessionFiles.

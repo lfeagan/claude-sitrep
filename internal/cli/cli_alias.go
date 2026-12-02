@@ -84,20 +84,37 @@ func cmdAlias(e Env, args []string) error {
 	return nil
 }
 
+// lazyRegistry reads Claude Code's registry once, when first asked, so that the checks of one command share one reading.
+func (e Env) lazyRegistry() func() live.Set {
+	var set *live.Set
+	return func() live.Set {
+		if set == nil {
+			r := e.registry().Read(context.Background())
+			set = &r
+		}
+		return *set
+	}
+}
+
 // endedFunc says whether a session has ended, as the listing does: Claude Code's registry has no live process for it, or it said so itself.
 // It reads the registry once, and only when asked. A session that cannot be judged (no state to read) has not ended.
-func (e Env) endedFunc() func(state.ID) bool {
-	var set *live.Set
+func (e Env) endedFunc() func(state.ID) bool { return e.endedWith(e.lazyRegistry()) }
+
+func (e Env) endedWith(reg func() live.Set) func(state.ID) bool {
 	return func(id state.ID) bool {
 		st := e.store()
 		changed, ok := live.Changed(st, string(id))
 		if !ok {
 			return false
 		}
-		if set == nil {
-			r := e.registry().Read(context.Background())
-			set = &r
-		}
-		return live.Dead(*set, string(id), live.Word(st, string(id)), changed, e.Clock.Now().Unix())
+		return live.Dead(reg(), string(id), live.Word(st, string(id)), changed, e.Clock.Now().Unix())
 	}
+}
+
+// nextFunc follows a conversation to the session it went on as (live.Next).
+func (e Env) nextFunc() func(id string) (string, bool) { return e.nextWith(e.lazyRegistry()) }
+
+func (e Env) nextWith(reg func() live.Set) func(id string) (string, bool) {
+	isLive := func(id string) bool { return reg().Has(id) }
+	return func(id string) (string, bool) { return live.Next(e.configDir(), e.store(), isLive, id) }
 }
