@@ -27,8 +27,9 @@ const IdleAfter = 600
 type Entry struct {
 	ID  state.ID
 	PID int
-	// BgIdle is true for a background session (kind "bg") that the registry calls idle: a spare or a fork that nobody is waiting on.
-	BgIdle bool
+	// Bg is true for a background session (kind "bg"), which has no terminal of its own. BgIdle is true when the registry also calls it
+	// idle: a spare or a fork that nobody is waiting on.
+	Bg, BgIdle bool
 }
 
 // Set is what the registry says is live. OK is false when nothing live could be read, which means the registry cannot be trusted either way.
@@ -55,6 +56,16 @@ func (s Set) PID(id string) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// Bg says whether the registry shows this session as a background session.
+func (s Set) Bg(id string) bool {
+	for _, e := range s.Entries {
+		if string(e.ID) == id && e.Bg {
+			return true
+		}
+	}
+	return false
 }
 
 // BgIdle says whether the registry shows this session as an idle background session.
@@ -153,7 +164,7 @@ func (r Registry) Read(ctx context.Context) Set {
 		if !r.sameProcess(ctx, pid, str(rf.ProcStart)) {
 			continue // the pid was reused by another process
 		}
-		set.Entries = append(set.Entries, Entry{ID: state.ID(sid), PID: pid, BgIdle: rf.Kind == "bg" && rf.Status == "idle"})
+		set.Entries = append(set.Entries, Entry{ID: state.ID(sid), PID: pid, Bg: rf.Kind == "bg", BgIdle: rf.Kind == "bg" && rf.Status == "idle"})
 	}
 	set.OK = have && len(set.Entries) > 0
 	return set

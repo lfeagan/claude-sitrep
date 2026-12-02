@@ -89,6 +89,7 @@ type Session struct {
 	Pinned       bool          `json:"pinned"`
 	Highlight    bool          `json:"highlight"`
 	AttnFaded    bool          `json:"attn_faded,omitempty"`
+	Background   bool          `json:"background,omitempty"`
 	Dir          textsafe.Text `json:"dir"`
 	Cwd          textsafe.Text `json:"cwd"`
 	Objective    textsafe.Text `json:"objective"`
@@ -182,6 +183,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 			}
 			s.StateLabel = live.Label(shown, f.changed, now, quiet, hasQuiet)
 			idle = live.IsIdle(word, quiet, hasQuiet)
+			s.Background = set.Bg(f.id)
 			if pid, ok := set.PID(f.id); ok {
 				s.PID = &pid
 			}

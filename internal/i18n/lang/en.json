@@ -328,6 +328,7 @@
   "jump.cmd_failed": "{name} failed",
   "jump.nowhere": "not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump",
   "jump.no_process": "sitrep does not know this session's process",
+  "jump.background": "a background session has no terminal; open it with: claude attach {id}",
   "jump.several": "several terminals are attached to this session",
   "jump.nopane": "not in a pane here",
   "jump.nopane.attach": "not in a pane here; if it runs in the background, open it with: claude attach {id}",
