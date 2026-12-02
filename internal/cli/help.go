@@ -246,8 +246,8 @@ x exits from a screen that has keys, and ctrl+c from anywhere.
 a good jump, for a tmux popup, --read-only (or SITREP_TUI_READONLY=on) turns off p, z and every
 other key that changes state, and --no-bell (or SITREP_TUI_BELL=off) stops the bell that rings
 when a session starts needing you. --no-hints (or SITREP_TUI_HINTS=off) leaves the bottom row empty until something
-happens there, where it names the keys when it is idle. --mouse (or SITREP_TUI_MOUSE=on) makes a click select a row and
-a double click jump, as enter does; the terminal then selects text only with shift or option held.
+happens there, where it names the keys when it is idle. --mouse (or SITREP_TUI_MOUSE=on) makes a click select a row,
+a double click jump, as enter does, and the wheel do what the arrows do; the terminal then selects text only with shift or option held.
 `,
 	"colors": `usage: sitrep colors [--light|--dark] [--read-only]
 

@@ -242,3 +242,40 @@ func TestClickOnATabKeepsTheSelectionAndStopsADoubleClick(t *testing.T) {
 		t.Error("a click on a tab ends the pair of clicks that a double click is")
 	}
 }
+
+func wheelAt(m model, b tea.MouseButton) model {
+	next, _ := m.Update(tea.MouseWheelMsg{X: 5, Y: 5, Button: b})
+	return next.(model)
+}
+
+func TestTheWheelDoesWhatTheArrowsDo(t *testing.T) {
+	for _, tab := range []int{tabCards, tabTable} {
+		m, _ := mouseModel(t, tab)
+		ids := m.visible()
+		m = wheelAt(m, tea.MouseWheelDown)
+		if m.selID != ids[1] {
+			t.Fatalf("tab %d: the wheel down selects the next session: %q", tab, m.selID)
+		}
+		if m = wheelAt(m, tea.MouseWheelUp); m.selID != ids[0] {
+			t.Errorf("tab %d: the wheel up selects the one before: %q", tab, m.selID)
+		}
+	}
+	m, _ := mouseModel(t, tabCards)
+	m.detail = true
+	if m = wheelAt(m, tea.MouseWheelDown); m.scroll == 0 && detailMax(*m.selected(), m.width, m.height) > 0 {
+		t.Error("the wheel scrolls the detail view")
+	}
+}
+
+func TestTheWheelLeavesALineAndAPlainDashboardAlone(t *testing.T) {
+	m := loaded(t, tabCards) // no --mouse
+	sel := m.selID
+	if m = wheelAt(m, tea.MouseWheelDown); m.selID != sel {
+		t.Error("without --mouse the wheel moves nothing")
+	}
+	m, _ = mouseModel(t, tabCards)
+	m.prompt = &promptState{verb: "add", qid: m.selID}
+	if m = wheelAt(m, tea.MouseWheelDown); m.selID != sel || m.prompt == nil {
+		t.Error("the wheel moves nothing while a line is open")
+	}
+}

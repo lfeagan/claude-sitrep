@@ -166,7 +166,7 @@ The keys you need first:
 | `z` | Snooze a session that can wait. |
 | `?` | Every key and color. `esc` goes back, `x` exits (`ctrl+c` too). |
 
-The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=off`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, and a double click jump. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colors are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
+The dashboard rings the terminal bell once when a session starts needing you; `sitrep dash --no-bell` (or `SITREP_TUI_BELL=off`) turns that off, and `z` mutes one session. `--mouse` makes a click select a row (or a tile), a click on a tab name open that tab, a double click jump, and the wheel move through the sessions. All keys, how the jump works for each terminal, the queue screens, the options (`--read-only`, `--no-bell`, `--interval`) and the colors are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ## Settings
 

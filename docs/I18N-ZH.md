@@ -486,7 +486,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | 看板和配色工具没有任何会改变状态的按键 | |
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | 有会话开始需要你时，看板响铃 | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | 看板空闲时，底部一行提示按键 | |
-| `setting.tui_mouse` | a click in the dashboard selects a row | 在看板中点击可选中一行 | |
+| `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | 在看板中点击可选中一行，滚轮可滚动 | Changed in 1.6.4 (the wheel); not reviewed yet. |
 | `setting.log` | keep a history log of every change (it holds the text of items) | 保留每次变更的历史记录（含队列项的文字） | |
 | `setting.log_max` | the most megabytes the history log holds | 历史记录最多占用的兆字节数 | |
 | `setting.log_days` | the most days an entry of the history log is kept | 历史记录条目最多保留的天数 | |

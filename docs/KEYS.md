@@ -25,7 +25,7 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 | Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `delete` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin, `x` exit, `?` help |
 | Line (add, edit, pin, name, topic) | `enter` save, `esc` cancel; `←` `→` and `ctrl+b` `ctrl+f` a character, `alt+←` `alt+→` and `alt+b` `alt+f` a word, `home` `end` and `ctrl+a` `ctrl+e` the start and the end, `↑` `↓` a wrapped row; `backspace` `delete` (`ctrl+d`) a character, `ctrl+w` `alt+d` (`alt+backspace` `alt+delete`) a word, `ctrl+u` `ctrl+k` to the start or the end; every other key is text; a name is saved with its spaces as hyphens, as a name has none |
 | Question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the filter, `ctrl+w` its last word, `y` `n` `esc` on a question; the footer of a filter lists these and not the keys of the tab |
-| Mouse (`--mouse`) | a click selects a row, and a double click jumps |
+| Mouse (`--mouse`) | a click selects a row, and a double click jumps; the wheel does what `↑` `↓` do, except in a line, the filter or a question |
 
 ## What Was Wrong With Them In 0.7.0
 

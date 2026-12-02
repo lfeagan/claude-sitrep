@@ -369,7 +369,7 @@
   "setting.tui_readonly": "das Dashboard und das Farbwerkzeug haben keine Taste, die etwas ändert",
   "setting.tui_bell": "das Dashboard klingelt, wenn eine Sitzung beginnt, dich zu brauchen",
   "setting.tui_hints": "die unterste Zeile des Dashboards nennt die Tasten, wenn sonst nichts darin steht",
-  "setting.tui_mouse": "ein Klick im Dashboard wählt eine Zeile",
+  "setting.tui_mouse": "ein Klick im Dashboard wählt eine Zeile, das Mausrad scrollt",
   "setting.log": "ein Verlaufsprotokoll jeder Änderung führen (es enthält den Text der Einträge)",
   "setting.log_max": "wie viele Megabyte das Verlaufsprotokoll höchstens belegt",
   "setting.log_days": "wie viele Tage ein Eintrag im Verlaufsprotokoll höchstens bleibt",

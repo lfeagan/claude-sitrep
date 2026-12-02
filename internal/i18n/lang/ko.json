@@ -360,7 +360,7 @@
   "setting.tui_readonly": "대시보드와 색 도구에 상태를 바꾸는 키를 두지 않음",
   "setting.tui_bell": "세션이 응답을 기다리기 시작하면 대시보드가 벨을 울림",
   "setting.tui_hints": "대시보드의 맨 아래 줄이 비어 있을 때 키를 보여 줌",
-  "setting.tui_mouse": "대시보드에서 클릭하면 줄을 선택함",
+  "setting.tui_mouse": "대시보드에서 클릭하면 줄을 선택하고 휠로 스크롤함",
   "setting.log": "모든 변경의 기록을 남김 (항목의 글이 들어 있음)",
   "setting.log_max": "기록의 최대 크기, 메가바이트 단위",
   "setting.log_days": "기록 항목을 보관하는 최대 일수",

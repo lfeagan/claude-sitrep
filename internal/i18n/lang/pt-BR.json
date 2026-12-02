@@ -369,7 +369,7 @@
   "setting.tui_readonly": "o painel e a ferramenta de cores não têm nenhuma tecla que mude o estado",
   "setting.tui_bell": "o painel toca o sino quando uma sessão começa a esperar por você",
   "setting.tui_hints": "a linha de baixo do painel nomeia as teclas quando está livre",
-  "setting.tui_mouse": "um clique no painel escolhe uma linha",
+  "setting.tui_mouse": "um clique no painel escolhe uma linha e a roda rola",
   "setting.log": "manter um histórico de cada mudança (ele contém o texto dos itens)",
   "setting.log_max": "o máximo de megabytes do histórico",
   "setting.log_days": "o máximo de dias que uma entrada do histórico é mantida",

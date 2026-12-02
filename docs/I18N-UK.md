@@ -490,7 +490,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | у дашборда й інструмента кольорів немає клавіш, що щось змінюють |  | |
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | дашборд подає звуковий сигнал, коли сесія починає чекати на вас |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | нижній рядок дашборда називає клавіші, коли він вільний |  | |
-| `setting.tui_mouse` | a click in the dashboard selects a row | клацання в дашборді вибирає рядок |  | |
+| `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | клацання в дашборді вибирає рядок, коліщатко прокручує | Changed in 1.6.4 (the wheel); not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | вести журнал кожної зміни (у ньому текст елементів) |  | |
 | `setting.log_max` | the most megabytes the history log holds | найбільший розмір журналу в мегабайтах |  | |
 | `setting.log_days` | the most days an entry of the history log is kept | скільки днів зберігається запис журналу, не більше |  | |

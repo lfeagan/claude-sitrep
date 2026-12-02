@@ -369,7 +369,7 @@
   "setting.tui_readonly": "the dashboard and the color tool have no key that changes state",
   "setting.tui_bell": "the dashboard rings the bell when a session starts needing you",
   "setting.tui_hints": "the dashboard's bottom row names the keys when it is idle",
-  "setting.tui_mouse": "a click in the dashboard selects a row",
+  "setting.tui_mouse": "a click in the dashboard selects a row, and the wheel scrolls",
   "setting.log": "keep a history log of every change (it holds the text of items)",
   "setting.log_max": "the most megabytes the history log holds",
   "setting.log_days": "the most days an entry of the history log is kept",

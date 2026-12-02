@@ -488,7 +488,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | o painel e a ferramenta de cores não têm nenhuma tecla que mude o estado |  | |
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | o painel toca o sino quando uma sessão começa a esperar por você |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | a linha de baixo do painel nomeia as teclas quando está livre |  | |
-| `setting.tui_mouse` | a click in the dashboard selects a row | um clique no painel escolhe uma linha |  | |
+| `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | um clique no painel escolhe uma linha e a roda rola | Changed in 1.6.4 (the wheel); not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | manter um histórico de cada mudança (ele contém o texto dos itens) |  | |
 | `setting.log_max` | the most megabytes the history log holds | o máximo de megabytes do histórico |  | |
 | `setting.log_days` | the most days an entry of the history log is kept | o máximo de dias que uma entrada do histórico é mantida |  | |

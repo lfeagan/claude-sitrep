@@ -662,6 +662,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case tea.MouseClickMsg:
 		return m.click(msg.Mouse())
+	case tea.MouseWheelMsg:
+		return m.wheel(msg.Mouse())
 	case tea.KeyPressMsg:
 		if m.msgUntilKey {
 			m.msg, m.msgUntilKey = "", false
@@ -861,6 +863,22 @@ func (m model) click(c tea.Mouse) (tea.Model, tea.Cmd) {
 		return m, m.jumpCmd()
 	}
 	m.clickID, m.clickAt = id, now
+	return m, nil
+}
+
+// wheel does what ↑ and ↓ do on the screen that is open: it moves the selection on a tab (a row of tiles on the Wall) and on a queue, and
+// scrolls the detail view and the key list. A line of typing, the filter, a question and the prune screen take no wheel, as there it would
+// move a cursor or answer for the user.
+func (m model) wheel(w tea.Mouse) (tea.Model, tea.Cmd) {
+	if !m.mouse || m.filtering || m.prune != pruneNone || m.prompt != nil || m.ask != nil || m.mover != nil {
+		return m, nil
+	}
+	switch w.Button {
+	case tea.MouseWheelUp:
+		return m.Update(tea.KeyPressMsg{Code: tea.KeyUp})
+	case tea.MouseWheelDown:
+		return m.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	}
 	return m, nil
 }
 
