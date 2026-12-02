@@ -10,7 +10,7 @@ import (
 )
 
 // detailLabels are the labels of the detail view, in the order they are drawn.
-var detailLabels = []string{"session", "branch", "directory", "state", "process", "quiet", "context", "pinned", "objective", "progress", "now", "queue"}
+var detailLabels = []string{"session", "message_as", "branch", "directory", "state", "process", "quiet", "context", "pinned", "objective", "progress", "now", "queue"}
 
 // detailLabelWidth is the width of the label column: the widest label in the language in use, and a space.
 func detailLabelWidth() int {
@@ -51,6 +51,9 @@ func detailLines(x Session, width int) []string {
 		proc = i18n.T("detail.proc.pid", "n", *x.PID)
 	}
 	row("session", x.ID)
+	if x.AgentName != "" && x.Running {
+		row("message_as", x.AgentName)
+	}
 	if x.Parent != "" {
 		row("branch", x.ParentLabel)
 	}

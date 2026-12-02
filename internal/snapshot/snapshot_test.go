@@ -743,3 +743,20 @@ func TestAParentChainThroughTheBranchItselfIsNoParent(t *testing.T) {
 		t.Errorf("parent %q", p)
 	}
 }
+
+func TestARunningSessionCarriesItsAgentName(t *testing.T) {
+	w := newWorld(t)
+	w.session("s1", "waiting", time.Minute)
+	dir := filepath.Join(w.cfg, "sessions")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(dir, "7.json"), []byte(`{"pid":7,"sessionId":"s1","name":"unifi-6d"}`), 0o600)
+	s := byID(w.build(Options{}), "s1")
+	if s.AgentName == nil || s.AgentName.String() != "unifi-6d" {
+		t.Errorf("agent name %v", s.AgentName)
+	}
+	var doc bytes.Buffer
+	Encode(&doc, w.build(Options{}))
+	if !strings.Contains(doc.String(), `"agent_name": "unifi-6d"`) {
+		t.Errorf("json: %s", doc.String())
+	}
+}

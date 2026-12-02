@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"encoding/hex"
 	"errors"
 	"os"
 	"os/exec"
@@ -198,5 +199,32 @@ func TestBranchWithoutClaudeWritesNoRecord(t *testing.T) {
 	}
 	if entries, _ := os.ReadDir(st.BranchesDir()); len(entries) != 0 {
 		t.Errorf("a record was left: %v", entries)
+	}
+}
+
+func TestBranchTakesATopicAsHex(t *testing.T) {
+	home, _, st := branchHome(t)
+	var calls []execCall
+	topic := "why $(x) is slow"
+	if code, _, errs := runEnv(t, branchEnv(home, &calls), "branch", "mom", "--topic-hex", hex.EncodeToString([]byte(topic))); code != 0 || len(calls) != 1 {
+		t.Fatalf("%d %q", code, errs)
+	}
+	if args := calls[0].args; args[5] != "-n" || args[6] != topic {
+		t.Errorf("args %q", args)
+	}
+	if _, got, ok := st.TakeBranch(state.ID(calls[0].args[4])); !ok || got != topic {
+		t.Errorf("record topic %q", got)
+	}
+	for _, bad := range [][]string{
+		{"branch", "mom", "--topic-hex", "zz"},
+		{"branch", "mom", "--topic-hex", "ff"}, // not UTF-8
+		{"branch", "mom", "words", "--topic-hex", "6869"},
+		{"branch", "mom", "--topic-hex"},
+		{"branch", "mom", "--topic-hex", "6869", "--topic-hex", "6869"},
+		{"branch", "mom", "--topic-hex", "", "--topic-hex", "6869"},
+	} {
+		if code, _, errs := runEnv(t, branchEnv(home, &calls), bad...); code == 0 || !strings.Contains(errs, "usage") {
+			t.Errorf("%v: %d %q", bad, code, errs)
+		}
 	}
 }

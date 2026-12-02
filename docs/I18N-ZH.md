@@ -142,7 +142,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | 同上，与 vi 和 top 相同 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | 复制会话 id，或它的 claude --resume 命令 | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | y/n 后在 tmux、cmux 或 iTerm2 中旁边的新标签页开始该会话的分支；否则复制命令：sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | 在 tmux、cmux 或 iTerm2 中旁边的新标签页开始该会话的分支（输入则带主题）；否则复制命令：sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 完整查看所选会话（esc 关闭；q、i：队列） | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 切换标签页（也可用左右键） | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 在总览中：向左、右、上、下选择卡片 | A key, and what it does. | |
@@ -224,7 +224,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  把收件箱第 {n} 项移到 {to}？  {item} | |
 | `ask.remove` | remove item {n}? | 删除第 {n} 项？ | |
 | `ask.move` | move item {n} to {to}? | 把第 {n} 项移到 {to}？ | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  在旁边的新标签页中开始 {name} 的分支？无法打开时复制命令 | New with Branches (1.6.0); not reviewed yet. |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | 在旁边新标签页中开始 {name} 的分支（无法打开则复制命令）；主题，Enter 开始，Esc 取消：{text}▏ | New in 1.6.3; not reviewed yet. |
+| `prompt.branch.short` | branch of {name}, topic: {text}▏ | {name} 的分支，主题：{text}▏ | New in 1.6.3; not reviewed yet. |
 | `queue.inbox` | Inbox | 收件箱 | |
 | `queue.title` | Queue {label} {dir} | 队列 {label} {dir} | |
 | `queue.gone` | Queue (the session is gone) | 队列（会话已不存在） | |
@@ -334,6 +335,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | 中文 (draft) | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | 会话 | |
+| `detail.label.message_as` | Agent | 代理名 | The name Claude Code gives the session among its peers, which SendMessage takes. New in 1.6.3; not reviewed yet. |
 | `detail.label.branch` | Branch of | 分支自 | New with Branches (1.6.0); not reviewed yet. |
 | `detail.label.directory` | Directory | 目录 | |
 | `detail.label.state` | State | 状态 | |

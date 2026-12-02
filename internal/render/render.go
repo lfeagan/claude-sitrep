@@ -150,6 +150,9 @@ func Frame(snap snapshot.Snapshot, o Opts) []string {
 			out = append(out, "    Progress:  "+s.Progress.String())
 		}
 		out = append(out, "    Now:       "+s.Now.String())
+		if o.Verbose && s.AgentName != nil && s.Running {
+			out = append(out, "    Message:   "+s.AgentName.String()+" (its name for SendMessage)")
+		}
 		if o.List() {
 			for _, l := range list(s.Queue, o.Items, "    Queue:     ", "               ") {
 				out = append(out, fit(l, o.Cols)) // as the inbox's: a long item, such as a report, is one line here

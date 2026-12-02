@@ -147,11 +147,11 @@ func writeReg(t *testing.T, dir, name, body string) {
 
 func TestRegistry(t *testing.T) {
 	dir := t.TempDir()
-	writeReg(t, dir, "1.json", `{"pid":11,"sessionId":"alive111","procStart":"Mon Nov 20 10:00:00 2026"}`)
+	writeReg(t, dir, "1.json", `{"pid":11,"sessionId":"alive111","procStart":"Mon Nov 20 10:00:00 2026","name":"unifi-6d"}`)
 	writeReg(t, dir, "2.json", `{"pid":22,"sessionId":"dead2222","procStart":"x"}`)
 	writeReg(t, dir, "3.json", `{"pid":33,"sessionId":"reused33","procStart":"Mon Nov 20 10:00:00 2026"}`)
 	writeReg(t, dir, "4.json", `{"pid":44,"sessionId":"foreign4","procStart":"y","pidDomain":"elsewhere"}`)
-	writeReg(t, dir, "5.json", `{"pid":"55","sessionId":"strpid55","procStart":""}`)
+	writeReg(t, dir, "5.json", `{"pid":"55","sessionId":"strpid55","procStart":"","name":"x\u001b[31my\u202e`+strings.Repeat("n", 100)+`"}`)
 	writeReg(t, dir, "6.json", `{"pid":66,"sessionId":"../evil","procStart":"x"}`)
 	writeReg(t, dir, "7.json", `{"pid":"1; rm","sessionId":"badpid77","procStart":"x"}`)
 	writeReg(t, dir, "8.json", `{not json`)
@@ -182,6 +182,15 @@ func TestRegistry(t *testing.T) {
 		if g, ok := got[id]; !ok || g != pid {
 			t.Errorf("%s: got %d, %v; want %d", id, g, ok, pid)
 		}
+	}
+	if n := set.Name("alive111").String(); n != "unifi-6d" {
+		t.Errorf("name %q", n)
+	}
+	if n := set.Name("strpid55").String(); strings.ContainsAny(n, "\x1b\u202e") || len([]rune(n)) > MaxName || !strings.HasPrefix(n, "x[31my") {
+		t.Errorf("a hostile name is cleaned and cut: %q", n)
+	}
+	if set.Name("nobody").String() != "" {
+		t.Error("no entry, no name")
 	}
 	if pid, ok := set.PID("foreign4"); ok || pid != 0 {
 		t.Errorf("a process in another pid space has no pid here: %d, %v", pid, ok)

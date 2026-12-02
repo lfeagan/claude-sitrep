@@ -11,6 +11,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
@@ -121,9 +122,10 @@ type Session struct {
 	Now          string   `json:"now"`
 	Queue        Queue    `json:"queue"`
 	Context      *Context `json:"context"`
-	Parent       string   `json:"parent"` // the session a Branch was forked from
-	ParentLabel  string   `json:"-"`      // the parent's label, for the detail view
-	Depth        int      `json:"-"`      // how many parents above it a sort that lists Branches under them put it
+	AgentName    string   `json:"agent_name"` // what Claude Code calls it among its peers, the name SendMessage takes
+	Parent       string   `json:"parent"`     // the session a Branch was forked from
+	ParentLabel  string   `json:"-"`          // the parent's label, for the detail view
+	Depth        int      `json:"-"`          // how many parents above it a sort that lists Branches under them put it
 }
 
 // Context is how full the context window of a session was at its last status line.
@@ -192,6 +194,10 @@ func (s *Snapshot) sanitize() {
 			}
 		}
 		x.Queue.sanitize()
+		x.AgentName = clean(x.AgentName)
+		if r := []rune(x.AgentName); len(r) > live.MaxName { // the document is untrusted: a name is short
+			x.AgentName = string(r[:live.MaxName])
+		}
 		if !state.SessionID(x.Parent) || x.Parent == x.ID {
 			x.Parent = ""
 		}

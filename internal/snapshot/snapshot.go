@@ -98,6 +98,8 @@ type Session struct {
 	ContinuedFrom state.ID `json:"continued_from,omitempty"`
 	// WindowOf is, for a session shown as ended although its terminal is open, the background session that its conversation went on as
 	WindowOf state.ID `json:"window_of,omitempty"`
+	// AgentName is what Claude Code calls a running session among its peers: the name that SendMessage takes, which is not its id
+	AgentName *textsafe.Text `json:"agent_name,omitempty"`
 	// Parent is, for a Branch, the session it was forked from: the listed session that conversation went on as after a resume, when there is one
 	Parent    state.ID      `json:"parent,omitempty"`
 	Dir       textsafe.Text `json:"dir"`
@@ -213,6 +215,9 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 			s.Background, s.Clients, s.ContinuedFrom = set.Bg(f.id), clients[f.id], state.ID(continuedFrom[f.id])
 			if pid, ok := set.PID(f.id); ok {
 				s.PID = &pid
+			}
+			if n := set.Name(f.id); n.String() != "" {
+				s.AgentName = &n
 			}
 			if hasQuiet {
 				s.QuietSecs = &quiet

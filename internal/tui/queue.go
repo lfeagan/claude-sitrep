@@ -34,8 +34,8 @@ type queueMsg struct {
 // askState is the question about one change. It holds what it is about as it was when it was
 // asked, so `y` moves that item and no other, whatever a refresh has done since.
 type askState struct {
-	verb   string // "take", "remove", "alias" or "branch"
-	qid    string // the queue the item is in: inbox, or a session id; for alias, the session that gets the name; for branch, the parent
+	verb   string // "take", "remove" or "alias"
+	qid    string // the queue the item is in: inbox, or a session id; for alias, the session that gets the name
 	n      int    // its position,
 	item   string // and its text; for alias, the name
 	target string // for take: the session that gets it; for alias, the ended session that has the name
@@ -141,13 +141,6 @@ func (m *model) queueRefresh() {
 		return
 	}
 	a := *m.ask
-	if a.verb == "branch" { // about a session, not an item: it stands while the session runs, and y looks again
-		if !m.running(a.qid) {
-			m.ask = nil
-			m.sayErr(refusal("branch", whyText("gone")))
-		}
-		return
-	}
 	if a.verb == "alias" { // not about an item: the session is still there, and the other one has still ended and still has the name
 		if x, h := m.session(a.qid), m.session(a.target); x == nil || h == nil || h.Running || h.Alias != a.item {
 			m.ask = nil
@@ -346,9 +339,6 @@ func (m model) removeStart() (tea.Model, tea.Cmd) {
 func (m model) askRun() (tea.Model, tea.Cmd) {
 	a := *m.ask
 	m.ask = nil
-	if a.verb == "branch" {
-		return m.branchRun(a.qid)
-	}
 	if a.verb == "alias" {
 		if why := m.aliasCheck(m.session(a.qid)); why != "" {
 			return m.refuse("alias", why)
@@ -399,9 +389,6 @@ func (m model) takeDigit(n int) (tea.Model, tea.Cmd) {
 
 // takeStatus is the question on the status bar of a tab.
 func (m model) takeStatus() string {
-	if m.ask.verb == "branch" {
-		return m.branchStatus()
-	}
 	if a := m.ask; a.verb == "alias" {
 		who, from := a.qid, a.target
 		if x := m.session(a.qid); x != nil {
@@ -598,6 +585,14 @@ func (m model) aliasStatus() string {
 	return i18n.T("prompt.name.short", "label", label, "text", m.prompt.text)
 }
 
+// limit is the most characters the line takes: a Branch's topic is shorter than an item.
+func (p promptState) limit() int {
+	if p.verb == "branch" {
+		return state.MaxTopic
+	}
+	return maxPrompt
+}
+
 // freshText is the text to add to: none while the text is still the one the prompt opened with.
 func (p promptState) freshText() string {
 	if p.fresh {
@@ -637,10 +632,10 @@ func (m model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "ctrl+w":
 		p.text, p.fresh = dropWord(p.text), false
 	case "space":
-		p.text, p.fresh = addText(p.freshText(), " ", maxPrompt), false
+		p.text, p.fresh = addText(p.freshText(), " ", p.limit()), false
 	default:
 		if msg.Text != "" && !strings.HasPrefix(key, "ctrl+") && !strings.HasPrefix(key, "alt+") {
-			p.text, p.fresh = addText(p.freshText(), msg.Text, maxPrompt), false
+			p.text, p.fresh = addText(p.freshText(), msg.Text, p.limit()), false
 		}
 	}
 	m.prompt = &p
@@ -651,6 +646,9 @@ func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 	p := *m.prompt
 	m.prompt = nil
 	text := strings.TrimSpace(p.text)
+	if p.verb == "branch" { // an empty topic starts a Branch without one
+		return m.branchRun(p.qid, text)
+	}
 	if p.verb == "alias" {
 		x := m.session(p.qid)
 		if why := m.aliasCheck(x); why != "" {

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
@@ -20,15 +22,22 @@ const branchRecordAge = 24 * time.Hour
 
 // cmdBranch starts a Branch of a session: a fork of its conversation under a new id, in this terminal (docs/BRANCH.md).
 func cmdBranch(e Env, args []string) error {
-	const usage = "usage: sitrep branch <id> [topic] [--plan] [--print]"
+	const usage = "usage: sitrep branch <id> [topic | --topic-hex <hex>] [--plan] [--print]"
 	var words []string
 	var plan, print bool
-	for _, a := range args {
-		switch a {
+	hexTopic, hexSeen := "", false
+	for i := 0; i < len(args); i++ {
+		switch a := args[i]; a {
 		case "--plan":
 			plan = true
 		case "--print":
 			print = true
+		case "--topic-hex": // the dashboard's form of a topic: only 0-9 and a-f reach the shell that a new tab types it into
+			if i+1 >= len(args) || hexSeen {
+				return usageError(usage)
+			}
+			i++
+			hexTopic, hexSeen = args[i], true
 		default:
 			if strings.HasPrefix(a, "--") || strings.HasPrefix(a, "-") && len(words) < 1 { // a topic may hold "-x", never an unknown flag
 
@@ -70,7 +79,15 @@ func cmdBranch(e Env, args []string) error {
 	if fi, err := os.Stat(dir); dir == "" || !filepath.IsAbs(dir) || err != nil || !fi.IsDir() {
 		return fmt.Errorf("the folder of %s is gone: '%s'", e.label(parent), textsafe.Clean(dir, 300))
 	}
-	topic := textsafe.Clean(strings.Join(words[1:], " "), state.MaxTopic).String()
+	topicText := strings.Join(words[1:], " ")
+	if hexTopic != "" {
+		b, err := hex.DecodeString(hexTopic)
+		if err != nil || len(words) > 1 || !utf8.Valid(b) {
+			return usageError(usage)
+		}
+		topicText = string(b)
+	}
+	topic := textsafe.Clean(topicText, state.MaxTopic).String()
 	branch, err := newSessionID()
 	if err != nil {
 		return err

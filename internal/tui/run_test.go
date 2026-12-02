@@ -106,6 +106,8 @@ func TestFromSnapshotAgreesWithTheDocument(t *testing.T) {
 	s := sample()
 	parent := s.Sessions[0]
 	parent.ID, parent.Short, parent.Alias = "mom01234", "mom0", "mom"
+	an := tx("unifi-6d")
+	s.Sessions[0].AgentName = &an
 	s.Sessions[0].Parent, s.Sessions[0].Blocked, s.Sessions[0].Background, s.Sessions[0].Clients = "mom01234", "permission", true, []int{7}
 	s.Sessions = append(s.Sessions, parent)
 	var doc strings.Builder

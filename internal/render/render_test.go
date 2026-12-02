@@ -189,3 +189,16 @@ func TestFrameListsABranchUnderItsParent(t *testing.T) {
 		t.Errorf("a Branch under its parent says nothing more:\n%s", out)
 	}
 }
+
+func TestVerboseNamesTheAgent(t *testing.T) {
+	s := session("aaaa", "proj", "working 5m", queueOf())
+	an := tx("unifi-6d")
+	s.Running, s.AgentName = true, &an
+	out := strings.Join(Frame(snapshot.Snapshot{Sessions: []snapshot.Session{s}}, Opts{Verbose: true, Cols: 100}), "\n")
+	if !strings.Contains(out, "    Message:   unifi-6d (its name for SendMessage)") {
+		t.Errorf("%s", out)
+	}
+	if out := strings.Join(Frame(snapshot.Snapshot{Sessions: []snapshot.Session{s}}, Opts{Cols: 100}), "\n"); strings.Contains(out, "Message:") {
+		t.Error("only with -v")
+	}
+}

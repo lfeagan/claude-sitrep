@@ -13,6 +13,10 @@ The user sees it in the status line, whose queue line reads `Queue [id cf7e ⑂ 
 
 Your conversation began as a copy of the parent's. It holds the parent's earlier work, its queue nudges and its `sitrep ls` output: those were about the parent. This session's own queue started empty. Never act on the parent's queue from here.
 
+## Message the Parent Directly
+
+A Report waits in the parent's queue until the user takes it. To reach the parent's Claude while it runs, use SendMessage with the parent's `agent_name` from `sitrep ls --json`: the name Claude Code gives a session among its peers (`unifi-6d`, say), which is neither its session id nor its sitrep name. It is the name ListAgents prints; when two rows share it, add the `[ref]` ListAgents prints after it. A session that has ended has none; send a Report then.
+
 ## Send a Report
 
 Only when the user asks. Then:

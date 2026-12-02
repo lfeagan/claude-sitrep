@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
@@ -11,13 +12,14 @@ import (
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
-// b starts a Branch of the selected session (docs/BRANCH.md): after a y/n question, in a new tab or window beside the parent's, in tmux, cmux
+// b starts a Branch of the selected session (docs/BRANCH.md): after a topic line, in a new tab or window beside the parent's, in tmux, cmux
 // or iTerm2, typed into the shell there; where none can open one, it copies the command and says why.
 
 // maybeOpened says that a terminal did not answer in time after it was asked for the tab, which it may have made.
@@ -36,12 +38,22 @@ const branchTimeout = 10 * time.Second
 
 // branchMsg is the answer to opening a tab: text for the status bar, or why it was not opened, after which the command is copied.
 type branchMsg struct {
-	id, text string
-	err      error
+	id, topic, text string
+	err             error
 }
 
-// branchCommand is what the dashboard copies, and what a new tab runs.
-func branchCommand(program, id string) string { return "'" + program + "' branch " + id }
+// branchCommand is what the dashboard copies, and what a new tab runs. A topic goes as hex digits, which every shell reads as they are, so no
+// text that the user typed reaches the shell.
+func branchCommand(program, id, topic string) string {
+	cmd := "'" + program + "' branch " + id
+	if program == "sitrep" {
+		cmd = "sitrep branch " + id
+	}
+	if topic != "" {
+		cmd += " --topic-hex " + hex.EncodeToString([]byte(topic))
+	}
+	return cmd
+}
 
 // branchProgram is the sitrep that a new tab runs: the installed one when it is there, which a plugin update does not move, else this one. A
 // path that a shell could read in more than one way is no answer: plain single quotes mean the same in sh, bash, zsh and fish only without
@@ -100,25 +112,28 @@ func (m model) branchKey() (tea.Model, tea.Cmd) {
 	case !quotable(program):
 		return m.branchCopy(x.ID, "sitrep", whyText("branch_path"))
 	}
-	m.ask = &askState{verb: "branch", qid: x.ID}
+	m.msg = "" // an older message would hide the line
+	m.prompt = &promptState{verb: "branch", qid: x.ID}
 	return m, nil
 }
 
 // branchCopy copies the command, for the user to paste into a tab of their own, and says why no tab was opened.
 func (m model) branchCopy(id, program, why string) (tea.Model, tea.Cmd) {
+	return m.branchCopyTopic(id, program, "", why)
+}
+
+func (m model) branchCopyTopic(id, program, topic, why string) (tea.Model, tea.Cmd) {
 	if !quotable(program) {
 		program = "sitrep"
 	}
-	text := "sitrep branch " + id
-	if program != "sitrep" {
-		text = branchCommand(program, id)
-	}
+	text := branchCommand(program, id, topic)
 	m.say(sayText("branch_copied", "why", why, "text", text))
 	return m, tea.SetClipboard(text)
 }
 
-// branchRun opens the tab, after a y. The session is looked up again: what was asked about is the id, and a refresh may have changed the rest.
-func (m model) branchRun(id string) (tea.Model, tea.Cmd) {
+// branchRun opens the tab, after the topic line. The session is looked up again: the line is about the id, and a refresh may have changed
+// the rest.
+func (m model) branchRun(id, topic string) (tea.Model, tea.Cmd) {
 	x := m.session(id)
 	switch {
 	case x == nil:
@@ -126,13 +141,13 @@ func (m model) branchRun(id string) (tea.Model, tea.Cmd) {
 	case m.acting:
 		return m.refuse("branch", whyText("busy"))
 	case !x.Running:
-		return m.branchCopy(id, m.branchProgram(), whyText("ended", "name", x.Label()))
+		return m.branchCopyTopic(id, m.branchProgram(), topic, whyText("ended", "name", x.Label()))
 	}
 	m.acting = true
 	sess, run, program, env := *x, m.run, m.branchProgram(), m.jumpEnv()
 	return m, func() tea.Msg {
-		text, err := openBranch(context.Background(), sess, program, env, run)
-		return branchMsg{id: sess.ID, text: text, err: err}
+		text, err := openBranch(context.Background(), sess, branchCommand(program, sess.ID, topic), env, run)
+		return branchMsg{id: sess.ID, topic: topic, text: text, err: err}
 	}
 }
 
@@ -149,7 +164,7 @@ func (m model) branchDone(msg branchMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	if msg.err != nil {
-		mm, cmd := m.branchCopy(msg.id, m.branchProgram(), msg.err.Error())
+		mm, cmd := m.branchCopyTopic(msg.id, m.branchProgram(), msg.topic, msg.err.Error())
 		out := mm.(model)
 		out.msgErr = true // it did not open: drawn as a refusal is, though the command is copied
 		return out, cmd
@@ -197,7 +212,7 @@ func (m model) appRunning(name string) bool {
 // openBranch opens a tab or window beside the session's, running sitrep branch, in the first terminal that shows the session: tmux and cmux
 // when the dashboard runs inside them, then iTerm2, in the jump's order. The place is found as a jump finds it, from the session's process
 // or, for one in the background, its clients; any client's tab will do. When none opens one, the error is the last terminal's reason.
-func openBranch(ctx context.Context, s Session, program string, env jumpEnv, run runner) (string, error) {
+func openBranch(ctx context.Context, s Session, line string, env jumpEnv, run runner) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, branchTimeout)
 	defer cancel()
 	snapshot, err := run(ctx, "ps", "-A", "-o", "pid=,ppid=,command=")
@@ -212,7 +227,6 @@ func openBranch(ctx context.Context, s Session, program string, env jumpEnv, run
 	} else if s.PID != nil && *s.PID > 1 {
 		heads = append([]int{int(*s.PID)}, live.AttachClients(procs, s.ID)...)
 	}
-	line := branchCommand(program, s.ID)
 	why := errors.New(whyText("branch_no_tab", "name", s.Label()))
 	tries := []func() (bool, error){}
 	if env.Tmux {
@@ -382,11 +396,19 @@ func newSurfaceRef(out string) string {
 	return made.Ref
 }
 
-// branchStatus is the question on the status bar, and on the detail view's bar.
+// branchStatus is the topic line on the status bar, and on the detail view's bar, in the longer form when it fits.
 func (m model) branchStatus() string {
-	label := m.ask.qid
-	if x := m.session(m.ask.qid); x != nil {
+	label := m.prompt.qid
+	if x := m.session(m.prompt.qid); x != nil {
 		label = x.Label()
 	}
-	return i18n.T("ask.branch", "name", label)
+	long := i18n.T("prompt.branch", "name", label, "text", m.prompt.text)
+	if m.width <= 0 || ansi.StringWidth(long)+2 <= m.width {
+		return long
+	}
+	short := i18n.T("prompt.branch.short", "name", label, "text", m.prompt.text)
+	if over := ansi.StringWidth(short) + 2 - m.width; over > 0 { // the end being typed, and its cursor, stay in sight
+		short = i18n.T("prompt.branch.short", "name", label, "text", ansi.TruncateLeft(m.prompt.text, over+1, "…"))
+	}
+	return short
 }

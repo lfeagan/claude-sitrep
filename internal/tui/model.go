@@ -656,7 +656,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.typeFilter(msg.Content)
 		case m.prompt != nil:
 			p := *m.prompt
-			p.text, p.fresh = addText(p.freshText(), msg.Content, maxPrompt), false
+			p.text, p.fresh = addText(p.freshText(), msg.Content, p.limit()), false
 			m.prompt = &p
 		}
 	case tea.MouseClickMsg:
@@ -901,6 +901,8 @@ func (m model) View() tea.View {
 	case m.detail && m.selected() != nil:
 		note := ""
 		switch {
+		case m.prompt != nil && m.prompt.verb == "branch":
+			note = m.branchStatus()
 		case m.ask != nil:
 			note = m.takeStatus()
 		case m.msg != "" && m.now().Sub(m.msgAt) < messageTTL:
@@ -911,6 +913,9 @@ func (m model) View() tea.View {
 		status := m.statusText()
 		if m.prompt != nil && m.prompt.verb == "alias" {
 			status = m.aliasStatus()
+		}
+		if m.prompt != nil && m.prompt.verb == "branch" {
+			status = m.branchStatus()
 		}
 		if m.ask != nil {
 			status = m.takeStatus()

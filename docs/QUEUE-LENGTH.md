@@ -28,6 +28,10 @@ When the SessionStart hook records a Branch (`takeBranch`), it prints one line, 
 2. It is English and fixed text, as every answer of a hook is (no catalog; invariant 4 and the i18n rules). It holds two ids, which `state.ParseID` passed, and an alias, which `ValidAlias` passed: no text a model wrote.
 3. A hook that cannot print still records the Branch.
 
+## A Session's Name for SendMessage
+
+The second report from d104 was that it could not message its parent by the id sitrep showed. Claude Code's peers are named in its registry (`~/.claude/sessions/<pid>.json`, `name`), and that name, not the id, is what SendMessage takes: the parent `4f705ab0…` was listed all along as `unifi-6d`. sitrep reads the registry already, so it shows the name: `agent_name` in `ls --json`, a `Message:` line in `ls -v`, and an `Agent` row in the dashboard's detail view, for a running session. Claude Code makes the name up, from the folder or from a title a model wrote, and can change it, so it is read each time, cleaned and cut to 64 characters, and never stored. The line a new Branch is told, and the `report` and `sitrep-queue` skills, say to message by that name.
+
 ## Tests
 
 1. An item of 4,000 characters through `add`, `add -`, `edit`, `move`, `ls`, `ls --json`, backup and restore, whole; one of 4,001 refused by `add -`, `add` and `edit`; a `-` from the dashboard, which runs `add` with no standard input, is the text `-`; line breaks from standard input become spaces.

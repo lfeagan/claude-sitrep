@@ -146,7 +146,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | la même chose, comme dans vi et top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | aller à son volet tmux ou à sa surface cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | copier l'id, ou sa commande claude --resume | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | après y/n, lancer une branche de la session dans un nouvel onglet à côté, dans tmux, cmux ou iTerm2 ; sinon copier la commande : sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | lancer une branche de la session dans un nouvel onglet à côté, dans tmux, cmux ou iTerm2, avec un sujet si vous en tapez un ; sinon copier la commande : sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | la session choisie en entier (esc ferme ; q, i : files) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | changer d'onglet (gauche et droite aussi) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | sur la Mosaïque : la tuile à gauche, à droite, au-dessus, en dessous | A key, and what it does. | |
@@ -228,7 +228,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  déplacer l'élément {n} de la boîte vers {to} ?  {item} |  | |
 | `ask.remove` | remove item {n}? | supprimer l'élément {n} ? |  | |
 | `ask.move` | move item {n} to {to}? | déplacer l'élément {n} vers {to} ? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  lancer une branche de {name} dans un nouvel onglet à côté, ou copier la commande si aucun ne peut s’ouvrir ? | New with Branches (1.6.0); not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | branche de {name} dans un nouvel onglet à côté (ou la commande copiée) ; sujet, Entrée lance, Échap annule : {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text}▏ | branche de {name}, sujet : {text}▏ | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Boîte de réception |  | |
 | `queue.title` | Queue {label} {dir} | File {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | File (la session a disparu) |  | |
@@ -338,6 +339,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | Français (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | Session |  | |
+| `detail.label.message_as` | Agent | Agent | The name Claude Code gives the session among its peers, which SendMessage takes. New in 1.6.3; not reviewed yet. | |
 | `detail.label.branch` | Branch of | Branche de | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | Dossier |  | |
 | `detail.label.state` | State | État |  | |

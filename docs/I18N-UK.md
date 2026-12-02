@@ -146,7 +146,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | те саме, що й у vi та top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | перейти до її панелі tmux або поверхні cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | скопіювати id або її команду claude --resume | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | після y/n почати гілку сесії в новій вкладці поруч у tmux, cmux або iTerm2; інакше скопіювати команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | почати гілку сесії в новій вкладці поруч у tmux, cmux або iTerm2, з темою, якщо її ввести; інакше скопіювати команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | вибрана сесія повністю (esc закриває; q, i: черги) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | змінити вкладку (також ← і →) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | на Плитках: плитка ліворуч, праворуч, вище, нижче | A key, and what it does. | |
@@ -228,7 +228,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  перемістити елемент вхідних {n} у {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | видалити елемент {n}? |  | |
 | `ask.move` | move item {n} to {to}? | перемістити елемент {n} у {to}? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  почати гілку {name} у новій вкладці поруч або, якщо вкладку не відкрити, скопіювати команду? | New with Branches (1.6.0); not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | гілка {name} у новій вкладці поруч (або команду скопійовано); тема, Enter запускає, Esc скасовує: {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text}▏ | гілка {name}, тема: {text}▏ | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Вхідні |  | |
 | `queue.title` | Queue {label} {dir} | Черга {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Черга (сесія зникла) |  | |
@@ -338,6 +339,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | Українська (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | Сесія |  | |
+| `detail.label.message_as` | Agent | Агент | The name Claude Code gives the session among its peers, which SendMessage takes. New in 1.6.3; not reviewed yet. | |
 | `detail.label.branch` | Branch of | Гілка від | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | Тека |  | |
 | `detail.label.state` | State | Стан |  | |

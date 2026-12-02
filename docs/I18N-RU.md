@@ -146,7 +146,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | то же (как в vi и top) | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | перейти к её панели tmux или поверхности cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | скопировать id или её команду claude --resume | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | после y/n начать ветку сессии в новой вкладке рядом в tmux, cmux или iTerm2; иначе скопировать команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | начать ветку сессии в новой вкладке рядом в tmux, cmux или iTerm2, с темой, если её ввести; иначе скопировать команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | выбранная сессия целиком (esc закрывает; q, i: очереди) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | сменить вкладку (также влево и вправо) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | на Плитках: плитка слева, справа, выше, ниже | A key, and what it does. | |
@@ -228,7 +228,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  переместить элемент {n} из входящих в {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | удалить элемент {n}? |  | |
 | `ask.move` | move item {n} to {to}? | переместить элемент {n} в {to}? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  начать ветку {name} в новой вкладке рядом или, если вкладку не открыть, скопировать команду? | New with Branches (1.6.0); not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | ветка {name} в новой вкладке рядом (или команда скопирована); тема, Enter запускает, Esc отменяет: {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text}▏ | ветка {name}, тема: {text}▏ | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Входящие |  | |
 | `queue.title` | Queue {label} {dir} | Очередь {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Очередь (сессия исчезла) |  | |
@@ -338,6 +339,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | Сессия |  | |
+| `detail.label.message_as` | Agent | Агент | The name Claude Code gives the session among its peers, which SendMessage takes. New in 1.6.3; not reviewed yet. | |
 | `detail.label.branch` | Branch of | Ветка от | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | Каталог |  | |
 | `detail.label.state` | State | Состояние |  | |

@@ -148,7 +148,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | 같은 기능, vi나 top처럼 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | ID 또는 claude --resume 명령 복사 | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | y/n 후 tmux, cmux, iTerm2에서 세션의 분기를 옆의 새 탭에서 시작; 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | tmux, cmux, iTerm2에서 세션의 분기를 옆의 새 탭에서 시작 (입력하면 주제 포함); 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 선택한 세션 전체 보기 (esc로 닫기; q, i: 대기열) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 탭 전환 (왼쪽, 오른쪽 키도 가능) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 타일 화면에서: 왼쪽, 오른쪽, 위, 아래 타일로 | A key, and what it does. | |
@@ -230,7 +230,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to} 대기열로 옮길까요?  {item} |  | |
 | `ask.remove` | remove item {n}? | {n}번 항목을 삭제할까요? |  | |
 | `ask.move` | move item {n} to {to}? | {n}번 항목을 {to} 대기열로 옮길까요? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  {name}의 분기를 옆의 새 탭에서 시작할까요? (열 수 없으면 명령 복사) | New with Branches (1.6.0); not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | {name}의 분기를 옆 새 탭에서 (안 되면 명령 복사). 주제, Enter 시작, Esc 취소: {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text}▏ | {name}의 분기, 주제: {text}▏ | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | 받은 편지함 |  | |
 | `queue.title` | Queue {label} {dir} | 대기열 {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | 대기열 (세션이 사라짐) |  | |
@@ -340,6 +341,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | Key | English | 한국어 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `detail.label.session` | Session | 세션 |  | |
+| `detail.label.message_as` | Agent | 에이전트 | The name Claude Code gives the session among its peers, which SendMessage takes. New in 1.6.3; not reviewed yet. | |
 | `detail.label.branch` | Branch of | 분기 원본 | New with Branches (1.6.0); not reviewed yet. | |
 | `detail.label.directory` | Directory | 디렉터리 |  | |
 | `detail.label.state` | State | 상태 |  | |

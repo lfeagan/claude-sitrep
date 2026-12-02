@@ -15,6 +15,7 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
+	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
 // Grace is how long a session that is not in the registry may stay quiet before it counts as over: the registry lags a start and a /clear.
@@ -30,6 +31,9 @@ type Entry struct {
 	// Bg is true for a background session (kind "bg"), which has no terminal of its own. BgIdle is true when the registry also calls it
 	// idle.
 	Bg, BgIdle bool
+	// Name is what Claude Code calls the session among its peers, the name that SendMessage takes: made up by Claude Code, from the folder or
+	// from a title a model wrote, so it is cleaned and short, and it can change.
+	Name textsafe.Text
 }
 
 // Set is what the registry says is live. OK is false when nothing live could be read, which means the registry cannot be trusted either way.
@@ -49,6 +53,19 @@ func (s Set) Has(id string) bool {
 }
 
 // PID is the first live process of a session, when it runs on this machine.
+// MaxName is the longest name of a session that is kept.
+const MaxName = 64
+
+// Name is what Claude Code calls a live session among its peers, or "": the first entry of the session that has one.
+func (s Set) Name(id string) textsafe.Text {
+	for _, e := range s.Entries {
+		if string(e.ID) == id && e.Name.String() != "" {
+			return e.Name
+		}
+	}
+	return textsafe.Text{}
+}
+
 func (s Set) PID(id string) (int, bool) {
 	for _, e := range s.Entries {
 		if string(e.ID) == id {
@@ -123,6 +140,7 @@ type regFile struct {
 	PIDDomain string `json:"pidDomain"`
 	Kind      string `json:"kind"`
 	Status    string `json:"status"`
+	Name      string `json:"name"`
 }
 
 func str(v any) string {
@@ -174,7 +192,7 @@ func (r Registry) Read(ctx context.Context) Set {
 		if !r.sameProcess(ctx, pid, str(rf.ProcStart)) {
 			continue // the pid was reused by another process
 		}
-		set.Entries = append(set.Entries, Entry{ID: state.ID(sid), PID: pid, Bg: rf.Kind == "bg", BgIdle: rf.Kind == "bg" && rf.Status == "idle"})
+		set.Entries = append(set.Entries, Entry{ID: state.ID(sid), PID: pid, Bg: rf.Kind == "bg", BgIdle: rf.Kind == "bg" && rf.Status == "idle", Name: textsafe.Clean(rf.Name, MaxName)})
 	}
 	set.OK = have && len(set.Entries) > 0
 	return set

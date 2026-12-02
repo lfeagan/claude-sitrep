@@ -378,7 +378,7 @@ func (s *session) tellBranch() {
 	if a := s.Store.Alias(parent); a != "" {
 		of += " (" + a + ")"
 	}
-	fmt.Fprintf(s.Out, "sitrep: this session is a Branch, %s, forked from %s. The conversation above is a copy of the parent's: its session ids, queue nudges and sitrep output were about the parent. This session's own queue starts empty. Send what you find to the parent with sitrep report --send, not with sitrep add.\n", string(s.id[:min(len(s.id), 8)]), of)
+	fmt.Fprintf(s.Out, "sitrep: this session is a Branch, %s, forked from %s. The conversation above is a copy of the parent's: its session ids, queue nudges and sitrep output were about the parent. This session's own queue starts empty. Send what you find to the parent with sitrep report --send, not with sitrep add. To message the parent while it runs, use its agent_name from sitrep ls --json with SendMessage, as ListAgents lists it (with the [ref] it prints when two share a name): its session id is not that name.\n", string(s.id[:min(len(s.id), 8)]), of)
 }
 
 // pin keeps the summarizer from rewriting the Objective.
