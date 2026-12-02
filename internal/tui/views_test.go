@@ -1453,6 +1453,45 @@ func TestTheJapaneseWordsFitTheScreenAtEverySize(t *testing.T) {
 	}
 }
 
+func TestTheKoreanWordsFitTheScreenAtEverySize(t *testing.T) {
+	defer i18n.Use("en")
+	s := loadFixture(t)
+	i18n.Use("ko")
+	for _, c := range []struct {
+		tab  int
+		want []string
+	}{
+		{tabCards, []string{"카드", "표", "타일", "목표:", "진행:", "현재:", "응답 필요", "종료"}},
+		{tabTable, []string{"디렉터리", "상태", "대기열", "현재", "정렬:", "받은 편지함 3"}},
+		{tabWall, []string{"타일", "이동"}},
+	} {
+		out := render(s, c.tab, "", viewOpts{Width: 120, Height: 30, Theme: plainTheme()})
+		for _, w := range c.want {
+			if !strings.Contains(out, w) {
+				t.Errorf("tab %d: no %q:\n%s", c.tab, w, out)
+			}
+		}
+		for _, leak := range []string{"tab.", "hint.", "cluster.", "col.", "label.", "sort.", "state."} {
+			if strings.Contains(out, leak) {
+				t.Errorf("tab %d: a key shows on the screen (%s):\n%s", c.tab, leak, out)
+			}
+		}
+		for _, w := range []int{40, 60, 80, 120} {
+			for _, l := range strings.Split(render(s, c.tab, "", viewOpts{Width: w, Height: 30, Theme: plainTheme()}), "\n") {
+				if ansi.StringWidth(l) > w {
+					t.Errorf("tab %d, %d wide: a line is wider than the screen: %q", c.tab, w, l)
+				}
+			}
+		}
+	}
+	if got := stateText(Session{StateLabel: "idle? 12m", Running: true}); got != "유휴? 12m" {
+		t.Errorf("%q", got)
+	}
+	if got := stateText(Session{StateLabel: "waiting 3m", Running: true, NeedsInput: true}); got != "● 대기 중 3m" {
+		t.Errorf("%q", got)
+	}
+}
+
 func TestTheEuropeanWordsFitTheScreenAtEverySize(t *testing.T) {
 	defer i18n.Use("en")
 	s := loadFixture(t)
@@ -1553,7 +1592,7 @@ func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
 
 func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	defer i18n.Use("en")
-	for _, tag := range []string{"en", "de", "es", "fr", "ja", "pt-BR", "ru", "uk", "zh-Hans"} {
+	for _, tag := range []string{"en", "de", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-Hans"} {
 		i18n.Use(tag)
 		for _, w := range []int{40, 60, 80, 120} {
 			for _, ro := range []bool{false, true} {

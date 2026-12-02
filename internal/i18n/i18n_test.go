@@ -10,6 +10,8 @@ import (
 	"testing"
 	"unicode"
 
+	"golang.org/x/text/unicode/norm"
+
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
@@ -76,6 +78,21 @@ func TestNoMessageHoldsAControlOrFormatCharacter(t *testing.T) {
 					if unicode.Is(unicode.Cc, r) || unicode.Is(unicode.Cf, r) {
 						t.Errorf("%s %q (%s) holds %U", tag, k, cat, r)
 					}
+				}
+			}
+		}
+	}
+}
+
+// A text that is not in NFC is measured wrong: a Hangul syllable written as its jamo, or an accent written apart from its letter,
+// is several runes, and the layout counts their widths one by one.
+func TestEveryMessageIsInNFC(t *testing.T) {
+	for _, tag := range Shipped {
+		c, _ := load(tag)
+		for k, m := range c {
+			for cat, text := range m {
+				if !norm.NFC.IsNormalString(text) {
+					t.Errorf("%s %q (%s) is not in NFC: %q", tag, k, cat, text)
 				}
 			}
 		}
@@ -192,7 +209,9 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 		{map[string]string{"LANG": "de_DE.UTF-8"}, "de"},
 		{map[string]string{"LANG": "de_CH"}, "de"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "de"}, "de"},
-		{map[string]string{"LANG": "ko_KR.UTF-8"}, "en"},
+		{map[string]string{"LANG": "ko_KR.UTF-8"}, "ko"},
+		{map[string]string{"LANG": "en_US", "SITREP_LANG": "ko"}, "ko"},
+		{map[string]string{"LANG": "it_IT.UTF-8"}, "en"},
 		{map[string]string{"LANG": "es_ES.UTF-8"}, "es"},
 		{map[string]string{"LANG": "es_MX"}, "es"},
 		{map[string]string{"LANG": "es_419"}, "es"},
