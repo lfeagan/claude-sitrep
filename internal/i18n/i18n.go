@@ -20,7 +20,7 @@ import (
 var files embed.FS
 
 // Shipped are the languages that have a catalog, by the tag of its file. English (American) is first, and is the source.
-var Shipped = []string{"de", "en", "en-GB", "es", "fr", "ja", "ru", "uk", "zh-Hans"}
+var Shipped = []string{"de", "en", "en-GB", "es", "fr", "ja", "pt-BR", "ru", "uk", "zh-Hans"}
 
 // Overlay says whether a language is a regional form of English: its catalog holds only the texts that differ (spelling), and the rest
 // comes from English.
@@ -117,7 +117,7 @@ func Language() string {
 
 // Choose is the shipped language that the environment asks for: SITREP_LANG, else LC_ALL, LC_MESSAGES and LANG, the first that is set. Only
 // the language part counts (ja_JP.UTF-8 is ja), and it is looked up in the list of what is shipped: the value is never part of a file name.
-// C, POSIX, an unknown language and Traditional Chinese (no catalog yet) give English.
+// C, POSIX, an unknown language, Traditional Chinese and Portuguese outside Brazil (no catalog yet) give English.
 func Choose(get func(string) string) string {
 	for _, name := range []string{"SITREP_LANG", "LC_ALL", "LC_MESSAGES", "LANG"} {
 		if v := strings.TrimSpace(get(name)); v != "" {
@@ -148,6 +148,13 @@ func fromLocale(v string) string {
 		return "en"
 	case "de", "es", "fr", "ja", "ru", "uk": // be is a language of its own, and English until it has a catalog
 		return parts[0]
+	case "pt":
+		for _, p := range parts[1:] {
+			if p == "br" { // Portugal and the other countries write their own Portuguese, which has no catalog yet
+				return "pt-BR"
+			}
+		}
+		return "en"
 	case "zh":
 		for _, p := range parts[1:] {
 			if p == "hant" || p == "tw" || p == "hk" || p == "mo" { // Traditional Chinese has no catalog yet
@@ -197,7 +204,7 @@ func find(key string, n int) string {
 	return key
 }
 
-// category is the plural category of n in a language: English, in any region, German and Spanish have one and other, French counts 0 as one
+// category is the plural category of n in a language: English, in any region, German, Spanish and Brazilian Portuguese have one and other, French counts 0 as one
 // too, Russian and Ukrainian have one (1, 21, 31), few (2-4, 22-24) and many (0, 5-20, 25-30), and Chinese and Japanese have only other.
 func category(tag string, n int) string {
 	if tag == "ru" || tag == "uk" {
@@ -211,7 +218,7 @@ func category(tag string, n int) string {
 		}
 	}
 	switch {
-	case (tag == "en" || strings.HasPrefix(tag, "en-") || tag == "de" || tag == "es") && n == 1:
+	case (tag == "en" || strings.HasPrefix(tag, "en-") || tag == "de" || tag == "es" || tag == "pt-BR") && n == 1:
 		return "one"
 	case tag == "fr" && (n == 0 || n == 1):
 		return "one"
