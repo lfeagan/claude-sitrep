@@ -16,9 +16,9 @@ You do not need to read any code. Send the corrections as a list (the key, and t
 
 5. **"Boîte de réception" for the inbox**, shortened to `boîte` where room is tight (`boîte 3`, `i boîte`).
 
-6. **"Mosaïque" for the Wall tab** (a screen of tiles), and **"prendre"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue).
+6. **"Mosaïque" for the Wall tab** (a screen of tiles), and **"confier"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue; *prendre … dans* would read as taking it out).
 
-7. **The labels of a card** are `Objectif :`, `Avancement :`, `Maintenant :`, `File :`, and on narrow screens `Obj. :`, `Avanc. :`, `Mnt :`, `File :` and the one-letter `O :`, `A :`, `M :`, `F :`. **`Mnt :` is the weakest**: is there a better short form of *Maintenant*?
+7. **The labels of a card** are `Objectif :`, `Avancement :`, `Maintenant :`, `File :`, and on narrow screens `Obj. :`, `Avanc. :`, `Mtn :`, `File :` and the one-letter `O :`, `A :`, `M :`, `F :`. `Mtn :` is the short form French people write for *maintenant*.
 
 8. **"inactive ?" for idle?**, and **"au travail"** for working. The session is working but has been quiet for ten minutes, so it may have been interrupted.
 
@@ -56,9 +56,9 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.ended` | {n} ended | terminées : {n} | Top row: how many sessions have ended. | |
 | `cluster.inbox` | inbox {n} | boîte {n} | Top row, on the Table and the Wall: how many items are in the inbox (the list of work that has no session yet). | |
 | `cluster.stranded` | {n} stranded (p) | orphelins : {n} (p) | Top row: items left in the queues of ended sessions. (p) is the key that moves them to the inbox. | |
-| `cluster.backup` | backup {n}d old | sauvegarde de {n} j | Top row: the last backup is {n} days old. | |
-| `cluster.stale` | ! data {age} old | ! données de il y a {age} | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
-| `cluster.waiting` | waiting for sitrep… | attente de sitrep… | Top row, at start: nothing has been read yet. | |
+| `cluster.backup` | backup {n}d old | sauvegarde : {n} j | Top row: the last backup is {n} days old. | |
+| `cluster.stale` | ! data {age} old | ! données vieilles de {age} | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
+| `cluster.waiting` | waiting for sitrep… | en attente de sitrep… | Top row, at start: nothing has been read yet. | |
 | `cluster.demo` | DEMO: made-up sessions | DÉMO : sessions fictives | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | DÉMO | Top row, when the sessions are made up for a demo. | |
 
@@ -73,7 +73,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `hint.move` | hjkl move | hjkl déplacer | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.name` | n name | n nommer | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.filter` | / filter | / filtrer | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
-| `hint.take` | 1-9 take | 1-9 prendre | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
+| `hint.take` | 1-9 take | 1-9 confier | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.show_ended` | . show ended | . voir terminées | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.hide_ended` | . hide ended | . masquer terminées | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
 | `hint.tab` | tab switch | tab changer | The bottom row, when nothing else is happening: a key, then what it does. The key stays in Latin letters. | |
@@ -111,7 +111,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `label.queue` | Queue: | File : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.objective.m` | Obj: | Obj. : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.progress.m` | Prog: | Avanc. : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
-| `label.now.m` | Now: | Mnt : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
+| `label.now.m` | Now: | Mtn : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.queue.m` | Queue: | File : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.objective.s` | O: | O : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
 | `label.progress.s` | P: | A : | The words that head the lines of a card. The long form, then the middle and the short form, by the width of the window; in Chinese the three are the same. | |
@@ -128,16 +128,16 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.title.keys` | Keys |  Touches | A heading of the help screen. | |
 | `help.title.tabs` | Tabs |  Onglets | A heading of the help screen. | |
 | `help.readonly` | This dashboard is read-only. | Ce tableau de bord est en lecture seule. | Last line, when the dashboard is read-only. | |
-| `help.m.attn.key` | ┃ ● pink-red | ┃ ● rose-rouge | The marks and colors, with the color name in the first column. | |
-| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude s'est arrêté et c'est à vous de jouer, jusqu'à votre réponse | The marks and colors, with the color name in the first column. | |
+| `help.m.attn.key` | ┃ ● pink-red | ┃ ● rouge rosé | The marks and colors, with the color name in the first column. | |
+| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude s'est arrêté, c'est à vous de jouer (jusqu'à ce que vous répondiez) | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | la barre pâlit après 10 minutes (SITREP_ATTN_FADE) ; le ● reste | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.key.role` | ┃ ● needs you | ┃ ● pour vous | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.recent.key.role` | ┃ recent | ┃ récent | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.other.key.role` | ┃ other | ┃ autre | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
-| `help.m.snoozed` | snoozed: waiting, but you said it can wait | en sourdine : en attente, mais vous avez dit que cela peut attendre | The marks and colors, with the color name in the first column. | |
+| `help.m.snoozed` | snoozed: waiting, but you said it can wait | en sourdine : en attente, mais vous avez indiqué que cela pouvait attendre | The marks and colors, with the color name in the first column. | |
 | `help.m.selected` | the selected session: an arrow and a rail down its card | la session choisie : une flèche et un rail le long de sa carte | The marks and colors, with the color name in the first column. | |
 | `help.m.recent.key` | ┃ gray | ┃ gris | The marks and colors, with the color name in the first column. | |
-| `help.m.recent` | the session changed in the last minute (a · without color) | la session a changé dans la dernière minute (un · sans couleur) | The marks and colors, with the color name in the first column. | |
+| `help.m.recent` | the session changed in the last minute (a · without color) | la session a changé au cours de la dernière minute (un · sans couleur) | The marks and colors, with the color name in the first column. | |
 | `help.m.other.key` | ┃ dim gray | ┃ gris foncé | The marks and colors, with the color name in the first column. | |
 | `help.m.other` | any other session: the bracket shows where its card is | toute autre session : le crochet montre où est sa carte | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | au travail, mais silencieuse depuis 10 minutes : peut-être interrompue | The marks and colors, with the color name in the first column. | |
@@ -149,24 +149,24 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.tabs` | switch tab (left and right too) | changer d'onglet (gauche et droite aussi) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | sur la Mosaïque : la tuile à gauche, à droite, au-dessus, en dessous | A key, and what it does. | |
 | `help.k.wall.more` | (left of the first and right of the last: the tab) | (à gauche de la première et à droite de la dernière : l'onglet) | A key, and what it does. | |
-| `help.k.take` | take that inbox item into the selected session | prendre cet élément de la boîte dans la session choisie | A key, and what it does. | |
+| `help.k.take` | take that inbox item into the selected session | confier cet élément de la boîte à la session choisie | A key, and what it does. | |
 | `help.k.ended` | show or hide ended sessions | voir ou masquer les sessions terminées | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | changer le tri des sessions (Cartes et Mosaïque ensemble, le Tableau seul) | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | filtrer les sessions ; enter le garde, esc l'efface | A key, and what it does. | |
 | `help.k.line` | in a line you type: clear it, or its last word | dans une ligne de saisie : l'effacer, ou son dernier mot | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | la boîte de réception, ou la file de la session ; dans une file, l'autre | A key, and what it does. | |
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | ajouter, modifier, supprimer (demande), monter, descendre, en tête | A key, and what it does. | |
-| `help.k.send` | take an inbox item; pin, unpin; m sends it on | prendre un élément de la boîte ; épingler, désépingler ; m le transmet | A key, and what it does. | |
-| `help.k.name` | name the selected session (an alias); empty clears it | nommer la session choisie (un alias) ; vide l'efface | A key, and what it does. | |
+| `help.k.send` | take an inbox item; pin, unpin; m sends it on | confier un élément de la boîte ; épingler, désépingler ; m le transmet | A key, and what it does. | |
+| `help.k.name` | name the selected session (an alias); empty clears it | nommer la session choisie (un alias) ; un nom vide l'efface | A key, and what it does. | |
 | `help.k.snooze` | snooze it until it changes; z again ends it | la mettre en sourdine jusqu'à ce qu'elle change ; z à nouveau y met fin | A key, and what it does. | |
-| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | choisir les couleurs : un aperçu, un sélecteur et une écriture dans sitrep.conf | A key, and what it does. | |
+| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | choisir les couleurs : un aperçu, un sélecteur, puis l'enregistrement dans sitrep.conf | A key, and what it does. | |
 | `help.k.prune` | prune the sessions that are gone (asks first) | nettoyer les sessions disparues (demande d'abord) | A key, and what it does. | |
 | `help.k.refresh` | refresh now | rafraîchir maintenant | A key, and what it does. | |
 | `help.k.help` | this list, from any screen | cette liste, depuis n'importe quel écran | A key, and what it does. | |
 | `help.k.quit` | exit the program (esc goes back; ctrl+c works too) | quitter le programme (esc revient en arrière ; ctrl+c marche aussi) | A key, and what it does. | |
 | `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | chaque session en bloc : Objectif, Avancement, Maintenant et la file | What each tab shows. | |
 | `help.t.table` | one line per session (CTX: context left) | une ligne par session (CTX : contexte restant) | What each tab shows. | |
-| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | les sessions en tuiles de même taille, beaucoup par écran, celles qui vous attendent d'abord | What each tab shows. | |
+| `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | les sessions en tuiles de même taille, nombreuses par écran, en premier celles qui vous attendent | What each tab shows. | |
 
 ### The color tool (`sitrep colors`, and `C` in the dashboard)
 
@@ -202,7 +202,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.msg.changed_now` | the file changed just now: nothing was written, try again | le fichier vient de changer : rien n'a été écrit, réessayez |  | |
 | `colors.msg.not_written` | nothing written: {err} | rien d'écrit : {err} |  | |
 | `colors.msg.written_unread` | written, but the file could not be read back to check it ({saved}) | écrit, mais le fichier n'a pas pu être relu pour le vérifier ({saved}) |  | |
-| `colors.msg.written_bad` | written, but the file is not as it should be: check it ({saved}) | écrit, mais le fichier n'est pas comme il devrait : vérifiez-le ({saved}) |  | |
+| `colors.msg.written_bad` | written, but the file is not as it should be: check it ({saved}) | écrit, mais le fichier n'est pas comme prévu : vérifiez-le ({saved}) |  | |
 | `colors.msg.written` | written ({saved}); sitrep dash shows it at its next refresh | écrit ({saved}) ; sitrep dash l'affiche à son prochain rafraîchissement |  | |
 | `colors.msg.not_offered` | colors: not on offer here; run sitrep colors | couleurs : non proposées ici ; lancez sitrep colors |  | |
 | `colors.saved.empty` | no backup, the file was empty | pas de sauvegarde, le fichier était vide |  | |
@@ -210,11 +210,11 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.q.title` | Write to {path}: |  Écrire dans {path} : |  | |
 | `colors.q.was` | was |    avant   |  | |
 | `colors.q.now` | now |    après   |  | |
-| `colors.q.slash1` | In a/b: a is for a light terminal, b for a dark one. |  Dans a/b : a vaut pour un terminal clair, b pour un sombre. |  | |
+| `colors.q.slash1` | In a/b: a is for a light terminal, b for a dark one. |  Dans a/b : a vaut pour un terminal clair, b pour un terminal sombre. |  | |
 | `colors.q.slash2` | A side you did not set is the theme's own color. |  Un côté que vous n'avez pas réglé prend la couleur du thème. |  | |
-| `colors.q.dropped` | {n} later line(s) of the same setting are removed: the first one counts |  {n} ligne(s) suivante(s) du même réglage sont supprimées : la première compte |  | |
-| `colors.q.empty` | Everything else stays as it is. The file is empty, so there is nothing to back up. |  Tout le reste reste tel quel. Le fichier est vide, il n'y a donc rien à sauvegarder. |  | |
-| `colors.q.backup` | Everything else stays as it is. A backup is made first. |  Tout le reste reste tel quel. Une sauvegarde est faite d'abord. |  | |
+| `colors.q.dropped` | {n} later line(s) of the same setting are removed: the first one counts |  Lignes en double du même réglage supprimées : {n} (la première compte) |  | |
+| `colors.q.empty` | Everything else stays as it is. The file is empty, so there is nothing to back up. |  Le reste ne change pas. Le fichier est vide, il n'y a donc rien à sauvegarder. |  | |
+| `colors.q.backup` | Everything else stays as it is. A backup is made first. |  Le reste ne change pas. Une sauvegarde est faite avant. |  | |
 | `colors.q.taller` | … make the window taller to see all of it |  … agrandissez la fenêtre pour tout voir |  | |
 | `colors.msg.nothing` | nothing to write: the file already holds this | rien à écrire : le fichier contient déjà cela |  | |
 
@@ -234,21 +234,21 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.back` | esc back | esc retour |  | |
 | `qhint.move` | j/k move | j/k déplacer |  | |
 | `qhint.readonly` | (read-only) | (lecture seule) |  | |
-| `qhint.take` | t take into {target} | t prendre dans {target} |  | |
+| `qhint.take` | t take into {target} | t confier à {target} |  | |
 | `qhint.add` | o add | o ajouter |  | |
 | `qhint.edit` | enter edit | enter modifier |  | |
 | `qhint.remove` | dd remove | dd supprimer |  | |
 | `qhint.send` | m send | m envoyer |  | |
 | `qhint.reorder` | K J T move | K J T déplacer |  | |
 | `qhint.session` | q session queue | q file de la session |  | |
-| `qhint.notarget` | (no session to take into) | (aucune session où le prendre) |  | |
+| `qhint.notarget` | (no session to take into) | (aucune session à qui le confier) |  | |
 | `qhint.pin` | P pin | P épingler |  | |
 | `qhint.unpin` | U unpin | U désépingler |  | |
 | `qhint.inbox` | i inbox | i boîte |  | |
 | `qhint.sendhere` | enter send here | enter envoyer ici |  | |
 | `qhint.choose` | j/k choose | j/k choisir |  | |
 | `qhint.cancel` | esc cancel | esc annuler |  | |
-| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | nom pour {label}, enter le règle, vide l'efface, esc annule : {text}▏ |  | |
+| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | nom pour {label}, enter valide, vide pour effacer, esc annule : {text}▏ |  | |
 | `prompt.name.short` | name for {label}: {text}▏ | nom pour {label} : {text}▏ |  | |
 | `more` | +{n} more | +{n} de plus |  | |
 | `above` | +{n} above | +{n} au-dessus |  | |
@@ -264,7 +264,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 
 | Key | English | Français (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `verb.take` | take | prendre |  | |
+| `verb.take` | take | confier |  | |
 | `verb.remove` | remove | supprimer |  | |
 | `verb.alias` | alias | nommer |  | |
 | `verb.move` | move | déplacer |  | |
@@ -286,17 +286,17 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.queue_changed` | the queue changed | la file a changé |  | |
 | `why.sessions_changed` | the sessions changed | les sessions ont changé |  | |
 | `why.no_session_selected` | no session is selected | aucune session n'est choisie |  | |
-| `why.no_session_to_take` | there is no session to take it into | aucune session ne peut le prendre |  | |
+| `why.no_session_to_take` | there is no session to take it into | aucune session à qui le confier |  | |
 | `why.inbox_empty` | the inbox is empty | la boîte de réception est vide |  | |
 | `why.queue_empty` | the queue is empty | la file est vide |  | |
 | `why.no_inbox_item` | no inbox item {n} | pas d'élément {n} dans la boîte |  | |
 | `why.no_other_queue` | there is no other queue to send it to | il n'y a pas d'autre file où l'envoyer |  | |
 | `why.first` | already first | déjà le premier |  | |
 | `why.last` | already last | déjà le dernier |  | |
-| `why.past_shown` | the next place is past the items shown | la place suivante est au-delà des éléments affichés |  | |
+| `why.past_shown` | the next place is past the items shown | la position suivante n'est pas affichée |  | |
 | `why.nothing_to` | nothing to {verb} | rien à {verb} |  | |
 | `why.unchanged` | unchanged | inchangé |  | |
-| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | un nom est fait de minuscules, de chiffres et de tirets, et commence par une lettre (32 au plus) |  | |
+| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | un nom est fait de minuscules, de chiffres et de tirets, et commence par une lettre (32 caractères au plus) |  | |
 | `why.nothing_to_set` | nothing to set | rien à régler |  | |
 | `why.alias_running` | {text} is the name of {label}, which is running | {text} est le nom de {label}, qui est active |  | |
 | `why.registry` | Claude Code's live-session registry cannot be read | le registre des sessions actives de Claude Code est illisible |  | |
@@ -317,7 +317,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.unbound` | {key} is not bound, ? for help | {key} n'est pas attribuée, ? pour l'aide |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} s'est terminée avec {items} : p les met dans la boîte de réception |  | |
 | `filter.nomatch` | no session matches the filter | aucune session ne correspond au filtre |  | |
-| `filter.ended_hidden` | ({n} ended hidden, press .) |  ({n} terminées masquées, appuyez sur .) |  | |
+| `filter.ended_hidden` | ({n} ended hidden, press .) |  (terminées masquées : {n}, touche .) |  | |
 
 ### The detail view (`v` or space on a session)
 
@@ -336,13 +336,13 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.label.progress` | Progress | Avancement |  | |
 | `detail.label.now` | Now | Maintenant |  | |
 | `detail.label.queue` | Queue | File |  | |
-| `detail.state.dialog` | (waiting at a permission dialog) | (attend à une demande d'autorisation) |  | |
+| `detail.state.dialog` | (waiting at a permission dialog) | (bloquée sur une demande d'autorisation) |  | |
 | `detail.state.you` | (waiting for you) | (vous attend) |  | |
 | `detail.state.snoozed` | (snoozed until it changes) | (en sourdine jusqu'à ce qu'elle change) |  | |
 | `detail.proc.unknown` | not known here | inconnu ici |  | |
 | `detail.proc.pid` | pid {n} | pid {n} |  | |
-| `detail.pinned` | yes: the Objective is kept as set | oui : l'Objectif reste tel qu'il a été réglé |  | |
-| `detail.queue.some` | {n} items, the first {m} shown | {n} éléments, les {m} premiers affichés |  | |
+| `detail.pinned` | yes: the Objective is kept as set | oui : l'Objectif reste tel qu'il a été fixé |  | |
+| `detail.queue.some` | {n} items, the first {m} shown | {n} éléments, {m} affichés |  | |
 | `detail.ctx.text` | {used} / {window} tokens  ({pct}% used, {left}% left) | {used} / {window} jetons  ({pct} % utilisés, {left} % restants) |  | |
 | `detail.ctx.now` | seen now |   vu à l'instant |  | |
 | `detail.ctx.ago` | seen {age} ago |   vu il y a {age} |  | |
@@ -353,7 +353,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.snooze` | z snooze | z sourdine |  | |
 | `dhint.queue` | q queue | q file |  | |
 | `dhint.scroll` | j/k scroll | j/k défiler |  | |
-| `dhint.ends` | gg/G ends | gg/G extrémités |  | |
+| `dhint.ends` | gg/G ends | gg/G début/fin |  | |
 | `dhint.copy` | y copy id | y copier l'id |  | |
 | `dhint.lines` | lines {a}-{b} of {c} | lignes {a}-{b} sur {c} |  | |
 
@@ -379,10 +379,10 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 
 | Key | English | Français (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `cmd.queued` | queued on {label} (now {n}) | mis en file sur {label} (maintenant {n}) |  | |
-| `cmd.item` | item {n} on {label}: {text} | élément {n} sur {label} : {text} |  | |
+| `cmd.queued` | queued on {label} (now {n}) | ajouté à la file de {label} ({n} en tout) |  | |
+| `cmd.item` | item {n} on {label}: {text} | élément {n} de {label} : {text} |  | |
 | `cmd.moved` | moved to {label}: {item} | déplacé vers {label} : {item} |  | |
-| `cmd.pinned` | objective set on {label} | objectif réglé sur {label} |  | |
+| `cmd.pinned` | objective set on {label} | objectif de {label} fixé |  | |
 | `cmd.unpinned` | objective on {label} will be summarized again | l'objectif de {label} sera de nouveau résumé |  | |
 | `cmd.alias.set` | {label} is now called {name} | {label} s'appelle maintenant {name} |  | |
 | `cmd.alias.same` | {label} is already called {name} | {label} s'appelle déjà {name} |  | |
@@ -394,9 +394,9 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 | `cmd.prune.would_mark` | would mark {who} ended | marquerait {who} comme terminée |  | |
 | `cmd.prune.marked` | marked {who} ended | {who} marquée comme terminée |  | |
 | `cmd.prune.would_ask` | would ask: move {n} item(s) from {who} to the inbox | demanderait : déplacer {n} élément(s) de {who} vers la boîte de réception |  | |
-| `cmd.prune.kept` | kept {n} item(s) on {who} | {n} élément(s) gardé(s) sur {who} |  | |
-| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | marquerait {marked} comme terminée(s), demanderait pour {asked} élément(s) |  | |
-| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | {marked} marquée(s) comme terminée(s), {moved} élément(s) déplacé(s) vers la boîte de réception |  | |
+| `cmd.prune.kept` | kept {n} item(s) on {who} | {n} élément(s) gardé(s) dans la file de {who} |  | |
+| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | marquerait {marked} session(s) comme terminée(s), poserait la question pour {asked} élément(s) |  | |
+| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | {marked} session(s) marquée(s) terminée(s), {moved} élément(s) déplacé(s) vers la boîte de réception |  | |
 
 ### The status line under the prompt (what Claude Code shows below your input)
 
@@ -404,13 +404,13 @@ The lines of Objective, Progress and Now use the labels `label.objective`, `labe
 
 | Key | English | Français (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `status.objective_unset` | Objective: (set on your first prompt) | Objectif : (réglé à votre premier prompt) |  | |
+| `status.objective_unset` | Objective: (set on your first prompt) | Objectif : (fixé à votre premier prompt) |  | |
 | `status.queue` | Queue [id {name}]: {count} | File [id {name}] : {count} |  | |
 | `status.queue.next` | Queue [id {name}]: {count}, next: {next} | File [id {name}] : {count}, suivant : {next} |  | |
 | `status.queue.inbox` | Queue [id {name}]: {count}  Inbox: {inbox} | File [id {name}] : {count}  Boîte : {inbox} |  | |
 | `status.queue.next.inbox` | Queue [id {name}]: {count}, next: {next}  Inbox: {inbox} | File [id {name}] : {count}, suivant : {next}  Boîte : {inbox} |  | |
-| `status.update` | Update: sitrep {latest} is out (you have {current}); see the README, Updating | Mise à jour : sitrep {latest} est sorti (vous avez {current}) ; voir le README, Updating |  | |
-| `status.backup` | one: Backup: the last one was {n} day ago (sitrep backup) / other: Backup: the last one was {n} days ago (sitrep backup) | one: Sauvegarde : la dernière date de {n} jour (sitrep backup) / other: Sauvegarde : la dernière date de {n} jours (sitrep backup) |  | |
+| `status.update` | Update: sitrep {latest} is out (you have {current}); see the README, Updating | Mise à jour : sitrep {latest} est sorti (vous avez {current}) ; voir le README, section Updating |  | |
+| `status.backup` | one: Backup: the last one was {n} day ago (sitrep backup) / other: Backup: the last one was {n} days ago (sitrep backup) | one: Sauvegarde : la dernière remonte à {n} jour (sitrep backup) / other: Sauvegarde : la dernière remonte à {n} jours (sitrep backup) |  | |
 
 ### The filter
 
@@ -444,28 +444,28 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 
 | Key | English | Français (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `jump.done` | jumped to {label} | allé à {label} |  | |
+| `jump.done` | jumped to {label} | passé à {label} |  | |
 | `jump.not_installed` | {name} is not installed | {name} n'est pas installé |  | |
 | `jump.cmd_msg` | {name}: {msg} | {name} : {msg} |  | |
 | `jump.cmd_failed` | {name} failed | {name} a échoué |  | |
 | `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | pas dans tmux, cmux, iTerm2 ou Terminal : lancez le tableau de bord dans l'un d'eux pour y aller |  | |
 | `jump.no_process` | sitrep does not know this session's process | sitrep ne connaît pas le processus de cette session |  | |
 | `jump.several` | several terminals are attached to this session | plusieurs terminaux sont attachés à cette session |  | |
-| `jump.nopane` | not in a pane here | dans aucun volet ici |  | |
-| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | dans aucun volet ici ; si elle tourne en arrière-plan, ouvrez-la avec : claude attach {id} |  | |
-| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | dans aucun volet ici ; cmux a dit : {err} |  | |
-| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | dans aucun volet ici ; si elle tourne en arrière-plan, ouvrez-la avec : claude attach {id} ; cmux a dit : {err} |  | |
+| `jump.nopane` | not in a pane here | n'est dans aucun volet ici |  | |
+| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | n'est dans aucun volet ici ; si elle tourne en arrière-plan, ouvrez-la avec : claude attach {id} |  | |
+| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | n'est dans aucun volet ici ; cmux a dit : {err} |  | |
+| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | n'est dans aucun volet ici ; si elle tourne en arrière-plan, ouvrez-la avec : claude attach {id} ; cmux a dit : {err} |  | |
 | `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS n'a pas permis à ce terminal de piloter {app} : autorisez-le dans Réglages Système > Confidentialité et sécurité > Automatisation |  | |
 | `jump.ask_failed` | could not ask {app}: {err} | impossible d'interroger {app} : {err} |  | |
-| `setting.queue_items` | how many queue items a listing shows | combien d'éléments d'une file une liste affiche |  | |
+| `setting.queue_items` | how many queue items a listing shows | le nombre d'éléments de file affichés dans une liste |  | |
 | `setting.status_lines` | which lines of the status line's block show | quelles lignes du bloc de la ligne d'état s'affichent |  | |
 | `setting.highlight_seconds` | how long a session counts as recently active, in seconds (0 turns the highlight off) | combien de temps une session compte comme récemment active, en secondes (0 désactive la mise en évidence) |  | |
 | `setting.highlight_sgr` | the highlight, as terminal SGR codes | la mise en évidence, en codes SGR du terminal |  | |
 | `setting.attn_fade` | how long a session that needs you keeps the needs-you color, in seconds (0 never fades) | combien de temps une session qui vous attend garde sa couleur, en secondes (0 ne pâlit jamais) |  | |
-| `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | les secondes entre deux résumés d'une session (0 supprime l'attente) |  | |
+| `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | le délai en secondes entre deux résumés d'une session (0 supprime le délai) |  | |
 | `setting.check_updates` | look once a day for a newer release | chercher une version plus récente une fois par jour |  | |
 | `setting.theme` | the dashboard's color theme | le thème de couleurs du tableau de bord |  | |
-| `setting.colors` | single colors of the theme | des couleurs isolées du thème |  | |
+| `setting.colors` | single colors of the theme | des couleurs du thème remplacées une à une |  | |
 | `setting.tui_interval` | how often the dashboard refreshes | la fréquence de rafraîchissement du tableau de bord |  | |
 | `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | le tableau de bord et l'outil de couleurs n'ont aucune touche qui change l'état |  | |
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | le tableau de bord sonne quand une session commence à vous attendre |  | |
@@ -475,7 +475,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.log_max` | the most megabytes the history log holds | le nombre maximal de mégaoctets du journal |  | |
 | `setting.log_days` | the most days an entry of the history log is kept | le nombre maximal de jours qu'une entrée du journal est gardée |  | |
 | `setting.queue_nudge` | the hooks tell Claude how many items are queued, so that it asks you before it starts the next | les hooks disent à Claude combien d'éléments sont en file, pour qu'il vous demande avant de commencer le suivant |  | |
-| `setting.backup_warn` | say so when the last backup is more than this many days old (0 never says so) | le signaler quand la dernière sauvegarde a plus que ce nombre de jours (0 ne le signale jamais) |  | |
+| `setting.backup_warn` | say so when the last backup is more than this many days old (0 never says so) | le signaler quand la dernière sauvegarde date de plus de ce nombre de jours (0 ne le signale jamais) |  | |
 | `setting.lang` | the language of the dashboard's own words | la langue des mots propres au tableau de bord |  | |
 | `setting.summary_lang` | the language of the three lines of a summary | la langue des trois lignes d'un résumé |  | |
 
