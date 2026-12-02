@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -1796,6 +1797,11 @@ func TestCardsHaveGapsOnlyWhereEveryCardFitsWithThem(t *testing.T) {
 	roomy, _ := cards(opts(80, 60))
 	if roomy == 0 {
 		t.Fatal("a screen with room has no gap between cards")
+	}
+	if out := cardsBody(s, opts(80, 60)); !slices.ContainsFunc(out, func(l string) bool { return strings.HasPrefix(l, "    +1 more") }) {
+		t.Fatal("the fixture's inbox has no +1 more line")
+	} else if i := slices.IndexFunc(out, func(l string) bool { return strings.HasPrefix(l, "┏") }); i < 1 || out[i-1] != "" {
+		t.Errorf("no gap between the inbox and the first card: %q", out[:max(i+1, 0)])
 	}
 	tight := opts(80, 20)
 	if g, _ := cards(tight); g != 0 {

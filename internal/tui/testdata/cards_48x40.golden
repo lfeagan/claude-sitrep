@@ -6,6 +6,7 @@ Inbox: 3 items
        down what the runner image does about the
        node deprecation
     +1 more
+
 ┏  b1fb  timescaledb-storage-policy  ● waiting …
 ┃   O: evil [31mred]0;title bidi sep Tab
 ┃   P: p
@@ -32,7 +33,6 @@ Inbox: 3 items
 ┃   P: Cleaned up worktrees and merged branches;
 ┃      only main remains
 ┗   N: 
-
 
 
 

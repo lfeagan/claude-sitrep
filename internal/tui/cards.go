@@ -405,16 +405,16 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 	if o.CardsSize > 0 { // a size that was chosen: every session at it, and the list scrolls
 		room := cardSizes[(o.CardsSize-1)%len(cardSizes)]
 		head, blocks, ids := cardBlocks(s, o, room)
-		if g := gapped(blocks); !room.compact && fits(head, g, o) {
-			blocks = g
+		if gh, g := gapped(head, blocks); !room.compact && fits(gh, g, o) {
+			head, blocks = gh, g
 		}
 		return layBlocks(s, o, head, blocks, ids)
 	}
 	if o.Height > 0 {
 		for _, room := range cardRooms[:len(cardRooms)-1] {
 			head, blocks, ids := cardBlocks(s, o, room)
-			if g := gapped(blocks); fits(head, g, o) {
-				return layBlocks(s, o, head, g, ids)
+			if gh, g := gapped(head, blocks); fits(gh, g, o) {
+				return layBlocks(s, o, gh, g, ids)
 			}
 			if fits(head, blocks, o) {
 				return layBlocks(s, o, head, blocks, ids)
@@ -422,17 +422,21 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 		}
 	}
 	head, blocks, ids := cardBlocks(s, o, cardRooms[len(cardRooms)-1])
-	if g := gapped(blocks); fits(head, g, o) {
-		blocks = g
+	if gh, g := gapped(head, blocks); fits(gh, g, o) {
+		head, blocks = gh, g
 	} else if o.Height > 0 && len(ids) >= cardsCompactFrom && !fits(head, blocks, o) {
 		head, blocks, ids = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
 	}
 	return layBlocks(s, o, head, blocks, ids)
 }
 
-// gapped is the blocks with an empty line after each but the last. A gap is shown only where every card fits with it, so that it never
+// gapped is the head and the blocks with an empty line after each but the last block: after the head (the inbox) only when it has lines
+// and a card follows. A gap is shown only where every card fits with it, so that it never
 // costs a line of text: a size takes its gaps before the next smaller size is tried.
-func gapped(blocks [][]string) [][]string {
+func gapped(head []string, blocks [][]string) ([]string, [][]string) {
+	if len(head) > 0 && len(blocks) > 0 {
+		head = append(head[:len(head):len(head)], "")
+	}
 	out := make([][]string, len(blocks))
 	for i, b := range blocks {
 		out[i] = b
@@ -440,7 +444,7 @@ func gapped(blocks [][]string) [][]string {
 			out[i] = append(b[:len(b):len(b)], "")
 		}
 	}
-	return out
+	return head, out
 }
 
 // fits says whether the head and the blocks fit in the height. With no height (--once) nothing is cut and no gap is added.
