@@ -300,7 +300,7 @@ func TestNKeyRefusals(t *testing.T) {
 		t.Errorf("empty with no name: %v %q", f.calls, m.statusText())
 	}
 	// a name that the grammar refuses is refused here, with the whole rule, and no command runs
-	for _, bad := range []string{"two words", "Frontend", "bad!", "9lives", "inbox", strings.Repeat("a", 33)} {
+	for _, bad := range []string{"Frontend", "bad!", "9lives", "inbox", strings.Repeat("a", 33)} {
 		m, _ = press(t, m, "n")
 		m = typed(t, m, bad)
 		m, cmd = press(t, m, "enter")
@@ -419,5 +419,26 @@ func TestAnAliasOfARunningSessionIsRefusedWithoutAsking(t *testing.T) {
 	m, cmd := press(t, m, "enter")
 	if cmd != nil || m.ask != nil || len(f.calls) != 0 || !strings.Contains(m.statusText(), "which is running") {
 		t.Errorf("refused: ask %+v, calls %v, %q", m.ask, f.calls, m.statusText())
+	}
+}
+
+func TestANameIsTypedWithSpacesAndSavedWithHyphens(t *testing.T) {
+	m, f := aliasModel(t)
+	m, _ = press(t, m, "n")
+	for _, k := range []string{"f", "o", "o", "space", "b", "a", "r"} {
+		m, _ = press(t, m, k)
+	}
+	next, _ := m.Update(tea.PasteMsg{Content: " baz  qux"})
+	m = next.(model)
+	if m.prompt.text != "foo bar baz  qux" {
+		t.Errorf("the line shows what is typed: %q", m.prompt.text)
+	}
+	m, cmd := press(t, m, "enter")
+	if cmd == nil {
+		t.Fatalf("the name is set: %q", m.statusText())
+	}
+	m = feed(t, m, cmd)
+	if len(f.calls) != 1 || !strings.Contains(f.calls[0], "alias") || !strings.HasSuffix(f.calls[0], "foo-bar-baz-qux") {
+		t.Errorf("saved with hyphens: %v", f.calls)
 	}
 }

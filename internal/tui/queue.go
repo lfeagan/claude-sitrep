@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
+	"regexp"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -665,6 +666,9 @@ func (m model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// spaceRun is a run of spaces, which a name takes as one hyphen.
+var spaceRun = regexp.MustCompile(` +`)
+
 // promptPaste puts pasted text in the line at its cursor, as typed text, replacing a name the line opened with.
 func (m model) promptPaste(text string) model {
 	p := *m.prompt
@@ -688,6 +692,7 @@ func (m model) promptSubmit() (tea.Model, tea.Cmd) {
 		return m.branchRun(p.qid, text)
 	}
 	if p.verb == "alias" {
+		text = spaceRun.ReplaceAllString(text, "-") // a name has no spaces: they are typed as they come, and saved as hyphens
 		x := m.session(p.qid)
 		if why := m.aliasCheck(x); why != "" {
 			return m.refuse("alias", why)
