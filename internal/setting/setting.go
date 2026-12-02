@@ -191,7 +191,7 @@ func (s Setting) Check(value string) error {
 		}
 	case Language:
 		if !localeRE.MatchString(value) {
-			return fmt.Errorf("%s is a language such as en, ja, zh or zh_CN", s.Name)
+			return fmt.Errorf("%s is a language such as en, de, fr, ja, zh or zh_CN", s.Name)
 		}
 		lang := i18n.Choose(func(n string) string {
 			if n == "SITREP_LANG" {

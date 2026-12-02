@@ -1453,6 +1453,48 @@ func TestTheJapaneseWordsFitTheScreenAtEverySize(t *testing.T) {
 	}
 }
 
+func TestTheGermanAndFrenchWordsFitTheScreenAtEverySize(t *testing.T) {
+	defer i18n.Use("en")
+	s := loadFixture(t)
+	for _, c := range []struct {
+		tag  string
+		want map[int][]string
+	}{
+		{"de", map[int][]string{tabCards: {"Karten", "Ziel:", "Fortschritt:", "Jetzt:", "für dich"}, tabTable: {"VERZEICHNIS", "STATUS", "Sortierung:"}, tabWall: {"Kacheln"}}},
+		{"fr", map[int][]string{tabCards: {"Cartes", "Objectif\u00a0:", "Avancement\u00a0:", "pour vous"}, tabTable: {"DOSSIER", "ÉTAT", "tri\u00a0:"}, tabWall: {"Mosaïque"}}},
+	} {
+		i18n.Use(c.tag)
+		for tab, want := range c.want {
+			out := render(s, tab, "", viewOpts{Width: 120, Height: 30, Theme: plainTheme()})
+			for _, w := range want {
+				if !strings.Contains(out, w) {
+					t.Errorf("%s, tab %d: no %q:\n%s", c.tag, tab, w, out)
+				}
+			}
+			for _, leak := range []string{"tab.", "hint.", "cluster.", "col.", "label.", "sort.", "state."} {
+				if strings.Contains(out, leak) {
+					t.Errorf("%s, tab %d: a key shows on the screen (%s):\n%s", c.tag, tab, leak, out)
+				}
+			}
+			for _, w := range []int{40, 60, 72, 80, 120} {
+				for _, l := range strings.Split(render(s, tab, "", viewOpts{Width: w, Height: 30, Theme: plainTheme()}), "\n") {
+					if ansi.StringWidth(l) > w {
+						t.Errorf("%s, tab %d, %d wide: a line is wider than the screen: %q", c.tag, tab, w, l)
+					}
+				}
+			}
+		}
+	}
+	i18n.Use("de")
+	if got := stateText(Session{StateLabel: "waiting 3m", Running: true, NeedsInput: true}); got != "● wartet 3m" {
+		t.Errorf("%q", got)
+	}
+	i18n.Use("fr")
+	if got := stateText(Session{StateLabel: "idle? 12m", Running: true}); got != "inactive\u00a0? 12m" {
+		t.Errorf("%q", got)
+	}
+}
+
 // A wider window never shows less text than a narrower one: the label column grows only where the loss is a small part of the line, and the
 // text of a card gets no narrower by more than a tenth at a step.
 func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
@@ -1469,7 +1511,7 @@ func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
 
 func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	defer i18n.Use("en")
-	for _, tag := range []string{"en", "ja", "zh-Hans"} {
+	for _, tag := range []string{"en", "de", "fr", "ja", "zh-Hans"} {
 		i18n.Use(tag)
 		for _, w := range []int{40, 60, 80, 120} {
 			for _, ro := range []bool{false, true} {

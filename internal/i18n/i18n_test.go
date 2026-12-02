@@ -187,7 +187,12 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 		{map[string]string{"LANG": "ja"}, "ja"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "ja"}, "ja"},
 		{map[string]string{"LANG": "ja_JP", "SITREP_LANG": "en"}, "en"},
-		{map[string]string{"LANG": "fr_FR.UTF-8"}, "en"},
+		{map[string]string{"LANG": "fr_FR.UTF-8"}, "fr"},
+		{map[string]string{"LANG": "fr_CA"}, "fr"},
+		{map[string]string{"LANG": "de_DE.UTF-8"}, "de"},
+		{map[string]string{"LANG": "de_CH"}, "de"},
+		{map[string]string{"LANG": "en_US", "SITREP_LANG": "de"}, "de"},
+		{map[string]string{"LANG": "ko_KR.UTF-8"}, "en"},
 		{map[string]string{"LANG": "zh_CN", "SITREP_LANG": "en"}, "en"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "zh"}, "zh-Hans"},
 		{map[string]string{"LANG": "en_US", "LC_ALL": "zh_CN"}, "zh-Hans"},
@@ -312,5 +317,22 @@ func TestBritishEnglishFallsBackToAmericanAndSpellsItsOwnWords(t *testing.T) {
 	Use("en")
 	if got := T("colors.mono"); got != "(mono has no colors)" {
 		t.Errorf("American: %q", got)
+	}
+}
+
+func TestGermanAndFrenchCountTheirOwnWay(t *testing.T) {
+	defer Use("en")
+	Use("de")
+	if got := N("count.items", 1); got != "1 Eintrag" {
+		t.Errorf("de 1: %q", got)
+	}
+	if got := N("count.items", 0); got != "0 Einträge" {
+		t.Errorf("de 0: %q", got)
+	}
+	Use("fr")
+	for n, want := range map[int]string{0: "0 élément", 1: "1 élément", 2: "2 éléments"} {
+		if got := N("count.items", n); got != want {
+			t.Errorf("fr %d: %q, want %q", n, got, want)
+		}
 	}
 }

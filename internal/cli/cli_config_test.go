@@ -170,7 +170,7 @@ func TestConfigRefusesWhatIsNotAValueAndWritesNothing(t *testing.T) {
 	home, file := confHome(t, "SITREP_QUEUE_ITEMS=3\n")
 	for _, args := range [][]string{
 		{"set", "queue_items", "0"}, {"set", "queue_items", "x"}, {"set", "tui_mouse", "yes"}, {"set", "tui_mouse", "1"},
-		{"set", "status_lines", "queue,queue"}, {"set", "lang", "fr"}, {"set", "queue_items", "3\nSITREP_LOG=on"},
+		{"set", "status_lines", "queue,queue"}, {"set", "lang", "ko"}, {"set", "queue_items", "3\nSITREP_LOG=on"},
 		{"set", "theme", "pastel"}, {"set", "colors", "accent=#fff"}, {"unset", "theme"}, {"set", "hud_cmd", "x"}, {"set", "state_dir", "/tmp"},
 	} {
 		if code, out, errs := run(t, home, append([]string{"config"}, args...)...); code == 0 || out != "" || errs == "" {

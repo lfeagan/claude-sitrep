@@ -129,14 +129,14 @@ func TestOtherKinds(t *testing.T) {
 		"SITREP_STATUS_LINES":  {"queue", "objective,now", "objective,progress,now,queue"},
 		"SITREP_HIGHLIGHT_SGR": {"48;5;238", "1", "7;1"},
 		"SITREP_TUI_INTERVAL":  {"1", "5", "5s", "1m", "86400"},
-		"SITREP_LANG":          {"en", "en_GB", "en-GB", "en_AU", "ja", "ja_JP.UTF-8", "zh", "zh_CN", "zh_CN.UTF-8", "zh-Hans", "C"},
+		"SITREP_LANG":          {"en", "en_GB", "en-GB", "en_AU", "ja", "ja_JP.UTF-8", "de", "de_AT", "fr", "fr_CA.UTF-8", "zh", "zh_CN", "zh_CN.UTF-8", "zh-Hans", "C"},
 		"SITREP_SUMMARY_LANG":  {"ja", "pt-BR", "zh-Hans", "en"},
 	}
 	bad := map[string][]string{
 		"SITREP_STATUS_LINES":  {"queue,queue", "bogus", "queue,", ",queue", "Queue", "queue now"},
 		"SITREP_HIGHLIGHT_SGR": {"red", "1;2m", "1 2", "$(x)"},
 		"SITREP_TUI_INTERVAL":  {"0", "500ms", "0s", "abc", "-1", "90000"},
-		"SITREP_LANG":          {"fr", "zh_TW", "zh-Hant", "../x", "e n", "zh_CN;x"},
+		"SITREP_LANG":          {"ko", "zh_TW", "zh-Hant", "../x", "e n", "zh_CN;x"},
 		"SITREP_SUMMARY_LANG":  {"", "not a tag", "x", "../x", strings.Repeat("a", 40)},
 	}
 	for name, vs := range good {
