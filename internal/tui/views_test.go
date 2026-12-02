@@ -1501,7 +1501,7 @@ func TestTheEuropeanWordsFitTheScreenAtEverySize(t *testing.T) {
 	}{
 		{"de", map[int][]string{tabCards: {"Karten", "Ziel:", "Fortschritt:", "Jetzt:", "für dich"}, tabTable: {"VERZEICHNIS", "STATUS", "Sortierung:"}, tabWall: {"Kacheln"}}},
 		{"es", map[int][]string{tabCards: {"Tarjetas", "Objetivo:", "Progreso:", "Ahora:", "te esperan"}, tabTable: {"CARPETA", "ESTADO", "COLA", "orden:"}, tabWall: {"Mosaico"}}},
-		{"pt-BR", map[int][]string{tabCards: {"Cartões", "Objetivo:", "Progresso:", "Agora:", "para você"}, tabTable: {"PASTA", "ESTADO", "FILA", "ordem:"}, tabWall: {"Mosaico"}}},
+		{"pt-BR", map[int][]string{tabCards: {"Cartões", "Objetivo:", "Progresso:", "Agora:", "sua vez"}, tabTable: {"PASTA", "ESTADO", "FILA", "ordem:"}, tabWall: {"Mosaico"}}},
 		{"fr", map[int][]string{tabCards: {"Cartes", "Objectif\u00a0:", "Avancement\u00a0:", "pour vous"}, tabTable: {"DOSSIER", "ÉTAT", "tri\u00a0:"}, tabWall: {"Mosaïque"}}},
 		{"uk", map[int][]string{tabCards: {"Картки", "Мета:", "Поступ:", "Зараз:", "чекають на вас"}, tabTable: {"ТЕКА", "СТАН", "ЧЕРГА", "сортування:"}, tabWall: {"Плитки"}}},
 		{"ru", map[int][]string{tabCards: {"Карточки", "Цель:", "Прогресс:", "Сейчас:", "ждут вас"}, tabTable: {"КАТАЛОГ", "СОСТОЯНИЕ", "сортировка:"}, tabWall: {"Плитки"}}},
