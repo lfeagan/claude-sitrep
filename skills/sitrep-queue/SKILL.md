@@ -1,6 +1,6 @@
 ---
 name: sitrep-queue
-description: Queue follow-up work or pin the Objective for this Claude Code session with the `sitrep` command from claude-sitrep. Use when the user says "queue this", "add to my queue", "do that next", "remember to do X later", or asks to set or change the session's Objective, "what is in my queue", "what is next" or "what did I queue", or to prune ended sessions.
+description: Queue follow-up work or pin the Objective for this Claude Code session with the `sitrep` command from claude-sitrep. Use when the user says "queue this", "add to my queue", "do that next", "remember to do X later", or asks to set or change the session's Objective, "what is in my queue", "what is next" or "what did I queue", to adopt or take over another session's queue, or to prune ended sessions.
 ---
 
 # sitrep queue
@@ -31,6 +31,7 @@ To see this session's queue, find the id as above and run `sitrep ls <id>`. It p
 - `sitrep ls -v` adds the Progress line and lists every queue in full, for all running sessions at once.
 - `sitrep ls --json` prints the same listing as one JSON document, with every queue's true count. Prefer it when you need to read sessions in code.
 - `sitrep prune --dry-run` shows which sessions are gone and what it would do. `sitrep prune` marks them ended and asks before moving their queued items to the inbox. Run it only when the user asks, run the dry run first and show the result, and never pass `-y` unless the user says to.
+- `sitrep adopt <from>` gives this session the items, the name and the pinned Objective of session `<from>`, in one step: for after `/clear`, or when the user asks to adopt, take over or continue another session's queue. It refuses a session that is still running, unless a resume moved that session's conversation into this one. Run `sitrep adopt <from> --dry-run` first and show what would move, and adopt only after the user agrees. `--merge` is for when this session already has a name or an Objective; pass it only when the user says to. Use `sitrep ls -a` to find `<from>` among the ended sessions.
 - `inbox` is a shared queue that belongs to no session. Use it as an id with `add`, `ls`, `rm` and `move`, for example `sitrep add inbox <text>`. It has no Objective, so `pin` and `unpin` fail on it.
 
 ## When the queue is mentioned to you
