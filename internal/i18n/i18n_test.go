@@ -193,6 +193,10 @@ func TestTheLanguageIsChosenFromAList(t *testing.T) {
 		{map[string]string{"LANG": "de_CH"}, "de"},
 		{map[string]string{"LANG": "en_US", "SITREP_LANG": "de"}, "de"},
 		{map[string]string{"LANG": "ko_KR.UTF-8"}, "en"},
+		{map[string]string{"LANG": "es_ES.UTF-8"}, "es"},
+		{map[string]string{"LANG": "es_MX"}, "es"},
+		{map[string]string{"LANG": "es_419"}, "es"},
+		{map[string]string{"LANG": "en_US", "SITREP_LANG": "es"}, "es"},
 		{map[string]string{"LANG": "ru_RU.UTF-8"}, "ru"},
 		{map[string]string{"LANG": "ru_UA"}, "ru"},
 		{map[string]string{"LANG": "uk_UA.UTF-8"}, "uk"},
@@ -326,7 +330,7 @@ func TestBritishEnglishFallsBackToAmericanAndSpellsItsOwnWords(t *testing.T) {
 	}
 }
 
-func TestGermanAndFrenchCountTheirOwnWay(t *testing.T) {
+func TestGermanSpanishAndFrenchCountTheirOwnWay(t *testing.T) {
 	defer Use("en")
 	Use("de")
 	if got := N("count.items", 1); got != "1 Eintrag" {
@@ -334,6 +338,12 @@ func TestGermanAndFrenchCountTheirOwnWay(t *testing.T) {
 	}
 	if got := N("count.items", 0); got != "0 Einträge" {
 		t.Errorf("de 0: %q", got)
+	}
+	Use("es")
+	for n, want := range map[int]string{0: "0 elementos", 1: "1 elemento", 2: "2 elementos"} {
+		if got := N("count.items", n); got != want {
+			t.Errorf("es %d: %q, want %q", n, got, want)
+		}
 	}
 	Use("fr")
 	for n, want := range map[int]string{0: "0 élément", 1: "1 élément", 2: "2 éléments"} {

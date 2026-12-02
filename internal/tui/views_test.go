@@ -1461,6 +1461,7 @@ func TestTheEuropeanWordsFitTheScreenAtEverySize(t *testing.T) {
 		want map[int][]string
 	}{
 		{"de", map[int][]string{tabCards: {"Karten", "Ziel:", "Fortschritt:", "Jetzt:", "für dich"}, tabTable: {"VERZEICHNIS", "STATUS", "Sortierung:"}, tabWall: {"Kacheln"}}},
+		{"es", map[int][]string{tabCards: {"Tarjetas", "Objetivo:", "Avance:", "Ahora:", "para ti"}, tabTable: {"CARPETA", "ESTADO", "COLA", "orden:"}, tabWall: {"Mosaico"}}},
 		{"fr", map[int][]string{tabCards: {"Cartes", "Objectif\u00a0:", "Avancement\u00a0:", "pour vous"}, tabTable: {"DOSSIER", "ÉTAT", "tri\u00a0:"}, tabWall: {"Mosaïque"}}},
 		{"uk", map[int][]string{tabCards: {"Картки", "Мета:", "Поступ:", "Зараз:", "чекають на вас"}, tabTable: {"ТЕКА", "СТАН", "ЧЕРГА", "сортування:"}, tabWall: {"Плитки"}}},
 		{"ru", map[int][]string{tabCards: {"Карточки", "Цель:", "Прогресс:", "Сейчас:", "ждут вас"}, tabTable: {"КАТАЛОГ", "СОСТОЯНИЕ", "сортировка:"}, tabWall: {"Плитки"}}},
@@ -1551,7 +1552,7 @@ func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
 
 func TestTheHelpListFollowsTheLanguageAndKeepsItsKeys(t *testing.T) {
 	defer i18n.Use("en")
-	for _, tag := range []string{"en", "de", "fr", "ja", "ru", "uk", "zh-Hans"} {
+	for _, tag := range []string{"en", "de", "es", "fr", "ja", "ru", "uk", "zh-Hans"} {
 		i18n.Use(tag)
 		for _, w := range []int{40, 60, 80, 120} {
 			for _, ro := range []bool{false, true} {

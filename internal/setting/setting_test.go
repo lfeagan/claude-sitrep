@@ -129,7 +129,7 @@ func TestOtherKinds(t *testing.T) {
 		"SITREP_STATUS_LINES":  {"queue", "objective,now", "objective,progress,now,queue"},
 		"SITREP_HIGHLIGHT_SGR": {"48;5;238", "1", "7;1"},
 		"SITREP_TUI_INTERVAL":  {"1", "5", "5s", "1m", "86400"},
-		"SITREP_LANG":          {"en", "en_GB", "en-GB", "en_AU", "ja", "ja_JP.UTF-8", "de", "de_AT", "fr", "fr_CA.UTF-8", "ru", "ru_RU.UTF-8", "uk", "uk_UA.UTF-8", "zh", "zh_CN", "zh_CN.UTF-8", "zh-Hans", "C"},
+		"SITREP_LANG":          {"en", "en_GB", "en-GB", "en_AU", "ja", "ja_JP.UTF-8", "de", "de_AT", "es", "es_MX.UTF-8", "fr", "fr_CA.UTF-8", "ru", "ru_RU.UTF-8", "uk", "uk_UA.UTF-8", "zh", "zh_CN", "zh_CN.UTF-8", "zh-Hans", "C"},
 		"SITREP_SUMMARY_LANG":  {"ja", "pt-BR", "zh-Hans", "en"},
 	}
 	bad := map[string][]string{
