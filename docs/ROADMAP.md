@@ -26,6 +26,10 @@ Offering both is a setting (`SITREP_CARD_MARK=bar|bracket`) that has to travel t
 
 The weak point is the guess that a folder means the same work: two sessions in one repository would now and then get a wrong hint, which the time window reduces and does not remove.
 
+## Branches
+
+A side session that starts with the whole conversation of the session it came from, for a question that would only clutter that one: `sitrep branch <id> [topic]` forks it with `claude --resume --fork-session`, records the parent, lists the Branch under it, and lets the Branch send a short Report back to the parent's queue. The design is [docs/BRANCH.md](BRANCH.md).
+
 ## Ideas
 
 - **A command line in the dashboard.** A `:` line that runs a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`) through the fixed argument lists the dashboard uses now. There was a `:` line for a short time, with `:q` only, and it was taken out: the dashboard has one key to exit (`x`), and a line that is only for that is a second way to do one thing. Undecided, and not wanted for now, because it turns a view into a place to type commands, and the CLI does that.
