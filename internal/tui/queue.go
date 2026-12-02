@@ -1,8 +1,10 @@
 package tui
 
 import (
+	"charm.land/lipgloss/v2"
 	"context"
 	"fmt"
+	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -59,13 +61,14 @@ type moveDest struct {
 // promptState is a line being typed for `a` (add), `P` (pin), `E` (edit) or `n` (name). An edit also holds the item it is for and the text
 // that item had, which the command checks, so that a queue that changed meanwhile is never edited at the wrong place.
 type promptState struct {
-	verb string
-	qid  string
-	text string
-	n    int    // the item, 1-based
-	old  string // its text when the edit began
-	// fresh is true while the text is the one the prompt opened with (the current name), which the first typed character replaces. A
-	// key that edits it, backspace or ctrl+u or ctrl+w, makes it the user's own.
+	verb  string
+	qid   string
+	text  string
+	n     int        // the item, 1-based
+	old   string     // its text when the edit began
+	field *lineField // the text being typed, with its cursor; text follows it
+	// fresh is true while the text is the one the prompt opened with (the current name), which the first typed character replaces. Any
+	// other key, one that moves or deletes, makes it the user's own.
 	fresh bool
 }
 
@@ -510,6 +513,7 @@ func (m model) promptOpen(verb string) (tea.Model, tea.Cmd) {
 	}
 	m.msg = "" // an older message would hide the prompt
 	m.prompt = &promptState{verb: verb, qid: qid}
+	m.prompt.field = m.openField("", m.prompt.limit(), m.prompt.rows())
 	return m, nil
 }
 
@@ -523,11 +527,12 @@ func (m model) editOpen() (tea.Model, tea.Cmd) {
 		return m.refuse("edit", whyText("queue_empty"))
 	}
 	i := m.queueIndex()
-	if utf8.RuneCountInString(items[i]) > maxPrompt { // the line holds less: saving it would cut the item
-		return m.refuse("edit", whyText("too_long_to_edit", "n", maxPrompt))
+	if strings.ContainsRune(items[i], utf8.RuneError) || cleanTyped(items[i]) != items[i] { // the field would drop such a character, and saving would change the item
+		return m.refuse("edit", whyText("not_editable_here"))
 	}
 	m.msg = ""
 	m.prompt = &promptState{verb: "edit", qid: qid, n: i + 1, old: items[i], text: items[i]}
+	m.prompt.field = m.openField(items[i], m.prompt.limit(), m.prompt.rows())
 	return m, nil
 }
 
@@ -543,6 +548,7 @@ func (m model) aliasOpen() (tea.Model, tea.Cmd) {
 	}
 	m.msg = ""
 	m.prompt = &promptState{verb: "alias", qid: x.ID, text: x.Alias, fresh: x.Alias != ""}
+	m.prompt.field = m.openField(x.Alias, m.prompt.limit(), m.prompt.rows())
 	return m, nil
 }
 
@@ -574,31 +580,55 @@ func (m model) aliasStatus() string {
 			label = x.Short
 		}
 	}
-	for _, o := range []string{
-		i18n.T("prompt.name", "label", label, "text", m.prompt.text),
-		i18n.T("prompt.name.short", "label", label, "text", m.prompt.text),
-	} {
-		if m.width <= 0 || ansi.StringWidth(o)+2 <= m.width {
-			return o
-		}
+	return m.lineStatus("prompt.name", "label", label)
+}
+
+// lineStatus is a line on the status bar: the catalog's label, long when it fits beside the field and short otherwise, then the field. The
+// field is sized to what the label leaves.
+func (m model) lineStatus(key, name, label string) string {
+	f := m.prompt.field
+	if f == nil {
+		return i18n.T(key+".short", name, label, "text", m.prompt.text)
 	}
-	return i18n.T("prompt.name.short", "label", label, "text", m.prompt.text)
+	use := key
+	if m.width > 0 && ansi.StringWidth(i18n.T(key, name, label, "text", ""))+20 > m.width {
+		use = key + ".short"
+	}
+	f.SetWidth(max(m.width-ansi.StringWidth(i18n.T(use, name, label, "text", ""))-2, 8))
+	return i18n.T(use, name, label, "text", f.View()) // the catalog says where the field goes
 }
 
 // limit is the most characters the line takes: a Branch's topic is shorter than an item.
 func (p promptState) limit() int {
-	if p.verb == "branch" {
+	switch p.verb {
+	case "branch":
 		return state.MaxTopic
+	case "edit":
+		return queue.MaxItem
 	}
 	return maxPrompt
 }
 
-// freshText is the text to add to: none while the text is still the one the prompt opened with.
-func (p promptState) freshText() string {
-	if p.fresh {
-		return ""
+// rows is the most rows the line's field takes: on the queue screen it grows as its text wraps; on a bar it is one line.
+func (p promptState) rows() int {
+	if p.verb == "alias" || p.verb == "branch" {
+		return 1
 	}
-	return p.text
+	return 6
+}
+
+// openField makes the field of a line that opens now, as wide as the room it will have.
+func (m model) openField(text string, limit, rows int) *lineField {
+	// plain, on every screen: the tabs draw their line plain, and on a reversed bar (the mono theme) a reversed cursor would not show
+	return newField(text, limit, m.fieldWidth(rows), rows, lipgloss.NewStyle())
+}
+
+// fieldWidth is the room a line's field has: the screen less a margin on the queue screen; on a bar, less its label too.
+func (m model) fieldWidth(rows int) int {
+	if rows > 1 {
+		return max(m.width-2, 10)
+	}
+	return max(m.width-40, 16)
 }
 
 // dropWord is the text without its last word and the spaces before it, as ctrl+w does in a shell.
@@ -614,7 +644,7 @@ func dropWord(s string) string {
 // are commands otherwise.
 func (m model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	p := *m.prompt
-	switch key := msg.String(); key {
+	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
 	case "esc":
@@ -622,24 +652,32 @@ func (m model) promptKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "enter":
 		return m.promptSubmit()
-	case "backspace":
-		if r := []rune(p.text); len(r) > 0 {
-			p.text = string(r[:len(r)-1])
-		}
-		p.fresh = false
-	case "ctrl+u":
-		p.text, p.fresh = "", false
-	case "ctrl+w":
-		p.text, p.fresh = dropWord(p.text), false
-	case "space":
-		p.text, p.fresh = addText(p.freshText(), " ", p.limit()), false
-	default:
-		if msg.Text != "" && !strings.HasPrefix(key, "ctrl+") && !strings.HasPrefix(key, "alt+") {
-			p.text, p.fresh = addText(p.freshText(), msg.Text, p.limit()), false
-		}
 	}
+	if p.field == nil {
+		p.field = m.openField(p.text, p.limit(), p.rows())
+	}
+	if p.fresh && typesText(msg) && cleanTyped(msg.Text) != "" { // the first character typed replaces the name the line opened with; a key that moves or deletes keeps it
+		p.field.Clear()
+	}
+	p.field.Key(msg)
+	p.text, p.fresh = p.field.Value(), false
 	m.prompt = &p
 	return m, nil
+}
+
+// promptPaste puts pasted text in the line at its cursor, as typed text, replacing a name the line opened with.
+func (m model) promptPaste(text string) model {
+	p := *m.prompt
+	if p.field == nil {
+		p.field = m.openField(p.text, p.limit(), p.rows())
+	}
+	if p.fresh {
+		p.field.Clear()
+	}
+	p.field.Paste(text)
+	p.text, p.fresh = p.field.Value(), false
+	m.prompt = &p
+	return m
 }
 
 func (m model) promptSubmit() (tea.Model, tea.Cmd) {
@@ -738,7 +776,7 @@ type queueView struct {
 	Target   string // where `t` takes an item
 	Ask      string // the question, when one is open
 	Prompt   string // the label of the line being typed, when one is open
-	Typed    string
+	Field    string // the line's rows, drawn by the field, with its cursor
 	Status   string
 	ReadOnly bool
 	Hints    []string // the keys of the screen, when the list is not the queue's own
@@ -768,8 +806,8 @@ func (m model) queueView() queueView {
 			v.Ask = i18n.T("ask.move", "n", m.ask.n, "to", to)
 		}
 	}
-	if m.prompt != nil {
-		v.Prompt, v.Typed = m.prompt.verb, m.prompt.text
+	if m.prompt != nil && m.prompt.field != nil {
+		v.Prompt, v.Field = m.prompt.verb, m.prompt.field.View()
 	}
 	if mv := m.mover; mv != nil { // the places to choose from take the place of the items
 		v.Name, v.Items, v.Total, v.Sel, v.Inbox = i18n.T("queue.send", "n", mv.n), nil, len(mv.dests), mv.sel, false
@@ -786,6 +824,14 @@ func (m model) queueView() queueView {
 func queueScreen(v queueView, width, height int, th Theme) string {
 	width = max(width, 1)
 	body := detailBody(height)
+	var fieldLines []string // the line being typed: its label, and the field's rows, above the bar
+	if v.Prompt != "" {
+		fieldLines = append(fieldLines, th.Label.Render(ansi.Truncate(" "+verbText(v.Prompt)+":", width, "…")))
+		for _, l := range strings.Split(v.Field, "\n") {
+			fieldLines = append(fieldLines, ansi.Truncate(" "+l, width, ""))
+		}
+		body = max(body-len(fieldLines), 0)
+	}
 	const gutterW = 2
 	digits := len(fmt.Sprint(len(v.Items)))
 	var lines []string
@@ -842,10 +888,7 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 	hint := fitHints(hints, width)
 	switch {
 	case v.Prompt != "":
-		hint = " " + verbText(v.Prompt) + ": " + v.Typed + "▏"
-		if over := ansi.StringWidth(hint) - width; over > 0 { // keep the end, where the typing is
-			hint = ansi.TruncateLeft(hint, over+1, "…")
-		}
+		hint = fitHints([]string{i18n.T("lhint.cancel"), i18n.T("lhint.move"), i18n.T("lhint.delete"), i18n.T("lhint.save")}, width) // the last one stays on a narrow screen
 	case v.Ask != "":
 		hint = " y/n  " + v.Ask + " "
 	case v.Status != "":
@@ -862,11 +905,15 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 	}
 	title := th.Label.Render(ansi.Truncate(" "+v.Name+" ("+count+")", width, "…"))
 	bar := th.Status.Width(width).Render(ansi.Truncate(hint, width, ""))
+	view = append(view[:min(len(view), body)], fieldLines...)
 	switch height {
 	case 1:
 		return bar
 	case 2:
-		return strings.Join(append(view, bar), "\n")
+		return strings.Join(append(view[max(len(view)-1, 0):], bar), "\n")
+	}
+	if len(view) > height-2 { // a field taller than the room keeps its last rows, where the cursor is most often
+		view = view[len(view)-(height-2):]
 	}
 	return strings.Join(append(append([]string{title}, view...), bar), "\n")
 }

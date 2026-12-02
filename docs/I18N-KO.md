@@ -157,7 +157,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.ended` | show or hide ended sessions | 종료된 세션 표시 또는 숨김 | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | 세션 정렬 순서 바꾸기 (카드와 타일은 함께, 표는 따로) | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | 세션 필터; enter로 유지, esc로 해제 | A key, and what it does. | |
-| `help.k.line` | in a line you type: clear it, or its last word | 입력 줄에서: 모두 지우기, 또는 마지막 단어 지우기 | A key, and what it does. | |
+| `help.k.line` | in a line: move; ctrl+w ctrl+u ctrl+k delete | 줄 안에서: 이동; ctrl+w ctrl+u ctrl+k 삭제 | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | 받은 편지함, 또는 세션의 대기열; 대기열 안에서는 다른 쪽으로 | A key, and what it does. | |
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | 추가, 편집, 삭제 (먼저 물어봄), 위로, 아래로, 맨 위로 | A key, and what it does. | |
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | 받은 편지함 항목 가져오기; 고정, 고정 해제; m으로 다른 대기열에 보내기 | A key, and what it does. | |
@@ -230,14 +230,18 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to} 대기열로 옮길까요?  {item} |  | |
 | `ask.remove` | remove item {n}? | {n}번 항목을 삭제할까요? |  | |
 | `ask.move` | move item {n} to {to}? | {n}번 항목을 {to} 대기열로 옮길까요? |  | |
-| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | {name}의 분기를 옆 새 탭에서 (안 되면 명령 복사). 주제, Enter 시작, Esc 취소: {text}▏ | New in 1.6.3; not reviewed yet. | |
-| `prompt.branch.short` | branch of {name}, topic: {text}▏ | {name}의 분기, 주제: {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | {name}의 분기를 옆 새 탭에서 (안 되면 명령 복사). 주제, Enter 시작, Esc 취소: {text} | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text} | {name}의 분기, 주제: {text} | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | 받은 편지함 |  | |
 | `queue.title` | Queue {label} {dir} | 대기열 {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | 대기열 (세션이 사라짐) |  | |
 | `queue.send` | Send item {n} to | {n}번 항목을 보낼 곳 |  | |
 | `queue.first` | the first {a} of {b} | {b}개 중 처음 {a}개 |  | |
 | `qhint.back` | esc back | esc 뒤로 |  | |
+| `lhint.save` | enter save | Enter 저장 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.cancel` | esc cancel | Esc 취소 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.move` | ←→↑↓ move | ←→↑↓ 이동 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.delete` | ctrl+w ctrl+u ctrl+k delete | ctrl+w ctrl+u ctrl+k 삭제 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
 | `qhint.move` | j/k move | j/k 이동 |  | |
 | `qhint.readonly` | (read-only) | (읽기 전용) |  | |
 | `qhint.take` | t take into {target} | t {target}에 넣기 |  | |
@@ -254,8 +258,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.sendhere` | enter send here | enter 여기로 보내기 |  | |
 | `qhint.choose` | j/k choose | j/k 선택 |  | |
 | `qhint.cancel` | esc cancel | esc 취소 |  | |
-| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | {label}의 이름, enter로 정하기, 비우면 해제, esc로 취소: {text}▏ |  | |
-| `prompt.name.short` | name for {label}: {text}▏ | {label}의 이름: {text}▏ |  | |
+| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text} | {label}의 이름, enter로 정하기, 비우면 해제, esc로 취소: {text} |  | |
+| `prompt.name.short` | name for {label}: {text} | {label}의 이름: {text} |  | |
 | `more` | +{n} more | +{n}개 더 |  | |
 | `above` | +{n} above | 위에 +{n}개 |  | |
 | `inbox.title` | Inbox: {count} | 받은 편지함: {count} |  | |
@@ -300,7 +304,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.no_session_to_take` | there is no session to take it into | 가져올 세션이 없음 |  | |
 | `why.inbox_empty` | the inbox is empty | 받은 편지함이 비어 있음 |  | |
 | `why.queue_empty` | the queue is empty | 대기열이 비어 있음 |  | |
-| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | 항목이 이 줄에 담을 수 있는 길이({n}자)보다 김. sitrep edit로 바꾸세요 | New with longer items (1.6.3); not reviewed yet. | |
+| `why.not_editable_here` | the item holds a character this line cannot show; change it with sitrep edit | 항목에 이 줄이 보여 줄 수 없는 문자가 있음. sitrep edit로 바꾸세요 | New in 1.6.3; not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | 받은 편지함에 {n}번 항목이 없음 |  | |
 | `why.no_other_queue` | there is no other queue to send it to | 보낼 다른 대기열이 없음 |  | |
 | `why.first` | already first | 이미 맨 위 |  | |

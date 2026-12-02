@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"charm.land/lipgloss/v2"
 	"errors"
 	"strings"
 	"testing"
@@ -266,8 +267,8 @@ func TestQueuePromptAddsAndPins(t *testing.T) {
 		t.Errorf("command letters are text while typing: %+v", m.prompt)
 	}
 	m, _ = press(t, m, "backspace")
-	if out := m.View().Content; !strings.Contains(out, "add: qxi go o▏") {
-		t.Errorf("the line is on the footer:\n%s", out)
+	if out := ansi.Strip(m.View().Content); !strings.Contains(out, "add:\n qxi go o") || !strings.Contains(out, "enter save") {
+		t.Errorf("the line is above the footer, under its label, and the footer says how to save:\n%s", out)
 	}
 	if _, cmd := press(t, m, "ctrl+c"); cmd == nil {
 		t.Error("ctrl+c still quits")
@@ -473,9 +474,9 @@ func TestQueueScreens(t *testing.T) {
 	sess := queueView{Name: "Queue 15f1 claude-sitrep", Items: items[:2], Total: 7, Sel: 0}
 	golden(t, "queue_session_80x10", queueScreen(sess, 80, 10, th))
 	typing := sess
-	typing.Prompt, typing.Typed = "add", strings.Repeat("0123456789", 20)
-	if out := queueScreen(typing, 20, 8, th); !strings.Contains(out, "9▏") || !strings.Contains(out, "…") {
-		t.Errorf("a long line shows its end and the cursor:\n%s", out)
+	typing.Prompt, typing.Field = "add", newField(strings.Repeat("0123456789", 20), 200, 38, 6, lipgloss.NewStyle()).View()
+	if out := ansi.Strip(queueScreen(typing, 40, 12, th)); !strings.Contains(out, "add:") || !strings.Contains(out, "enter save") || strings.Count(out, "0123") < 3 {
+		t.Errorf("a long line wraps above the bar, under its label:\n%s", out)
 	}
 	ro := v
 	ro.ReadOnly = true
@@ -524,8 +525,8 @@ func TestEKeyEditsTheSelectedItem(t *testing.T) {
 	}
 	m, _ = press(t, m, "backspace")
 	m = typed(t, m, "!")
-	if out := m.View().Content; !strings.Contains(out, "edit: ") || !strings.Contains(out, "!▏") {
-		t.Errorf("the line is on the footer:\n%s", out)
+	if out := ansi.Strip(m.View().Content); !strings.Contains(out, "edit:") || !strings.Contains(out, old[:len(old)-1]+"!") {
+		t.Errorf("the line is above the footer:\n%s", out)
 	}
 	m, cmd := press(t, m, "enter")
 	m = feed(t, m, cmd)
@@ -666,7 +667,7 @@ func TestTheQueueScreensAndTheirMessagesFollowTheLanguageInUse(t *testing.T) {
 	check("cards", out, "收件箱：3 项", "1 项")
 }
 
-func TestALongItemShowsSixLinesAndIsNotEditedHere(t *testing.T) {
+func TestALongItemShowsSixLinesAndIsEditedWhole(t *testing.T) {
 	m, f := queueModel(t, qInbox)
 	long := strings.Repeat("report words ", 300) // about 3,900 characters, as a report from another session
 	m.snap.Inbox.Items[0] = long
@@ -674,11 +675,20 @@ func TestALongItemShowsSixLinesAndIsNotEditedHere(t *testing.T) {
 	if n := strings.Count(out, "report words"); n > 6*80/len("report words ")+6 || !strings.Contains(out, "…") {
 		t.Errorf("the item takes more than six lines (%d) or has no ellipsis:\n%s", n, out)
 	}
-	m, _ = press(t, m, "E")
-	if m.prompt != nil || !strings.Contains(m.statusText(), "sitrep edit") {
-		t.Errorf("E on a long item: prompt %+v, %q", m.prompt, m.statusText())
+	m, _ = press(t, m, "E") // a long item opens whole, and the field wraps it
+	if m.prompt == nil || m.prompt.text != long {
+		t.Fatalf("E on a long item: %+v", m.prompt)
 	}
-	if len(f.calls) != 0 {
-		t.Errorf("ran %v", f.calls)
+	out = ansi.Strip(m.View().Content)
+	field := out[strings.Index(out, " edit:"):]
+	if rows := strings.Count(field, "\n") - 1; rows > 6 { // the label's line, the field's rows, the bar
+		t.Errorf("the field is %d rows high:\n%s", rows, field)
 	}
+	m, _ = press(t, m, "end")
+	m, _ = press(t, m, "backspace")
+	m, cmd := press(t, m, "enter")
+	if cmd == nil {
+		t.Fatal("enter saves")
+	}
+	_ = f
 }

@@ -583,6 +583,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = max(msg.Width, 1), max(msg.Height, 1) // 0 would mean "no limit"
 		m.clampScroll()
+		if m.prompt != nil && m.prompt.field != nil {
+			m.prompt.field.SetWidth(m.fieldWidth(m.prompt.rows()))
+		}
 	case tea.BackgroundColorMsg:
 		m.isDark = msg.IsDark()
 	case tea.ColorProfileMsg:
@@ -655,9 +658,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case m.filtering: // pasted text goes into the filter, cleaned
 			m.typeFilter(msg.Content)
 		case m.prompt != nil:
-			p := *m.prompt
-			p.text, p.fresh = addText(p.freshText(), msg.Content, p.limit()), false
-			m.prompt = &p
+			m = m.promptPaste(msg.Content)
 		}
 	case tea.MouseClickMsg:
 		return m.click(msg.Mouse())

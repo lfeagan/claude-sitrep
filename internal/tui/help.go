@@ -160,7 +160,7 @@ func helpLinesFor(width int, readOnly bool, th Theme) []string {
 		{"s", t("help.k.sort"), "", false},
 		{"S", t("help.k.size"), "", false},
 		{"/", t("help.k.filter"), "", false},
-		{"ctrl+u, ctrl+w", t("help.k.line"), "", false},
+		{"←→ alt+b alt+f home end", t("help.k.line"), "", false},
 		{"i, q", t("help.k.queues"), "", false},
 		{"o, enter, dd, K J T", t("help.k.edit"), "", true},
 		{"t, P, U, m", t("help.k.send"), "", true},

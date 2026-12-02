@@ -155,7 +155,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.ended` | show or hide ended sessions | показать или скрыть завершённые сессии | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | сменить сортировку сессий (Карточки и Плитки вместе, Таблица отдельно) | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | фильтровать сессии; enter оставляет фильтр, esc сбрасывает | A key, and what it does. | |
-| `help.k.line` | in a line you type: clear it, or its last word | в строке ввода: очистить её или последнее слово | A key, and what it does. | |
+| `help.k.line` | in a line: move; ctrl+w ctrl+u ctrl+k delete | в строке: перемещение; ctrl+w ctrl+u ctrl+k удаление | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | входящие или очередь сессии; в очереди — другая | A key, and what it does. | |
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | добавить, изменить, удалить (спросит), выше, ниже, в начало | A key, and what it does. | |
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | взять элемент входящих; закрепить, открепить; m передаёт дальше | A key, and what it does. | |
@@ -228,14 +228,18 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  переместить элемент {n} из входящих в {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | удалить элемент {n}? |  | |
 | `ask.move` | move item {n} to {to}? | переместить элемент {n} в {to}? |  | |
-| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | ветка {name} в новой вкладке рядом (или команда скопирована); тема, Enter запускает, Esc отменяет: {text}▏ | New in 1.6.3; not reviewed yet. | |
-| `prompt.branch.short` | branch of {name}, topic: {text}▏ | ветка {name}, тема: {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | ветка {name} в новой вкладке рядом (или команда скопирована); тема, Enter запускает, Esc отменяет: {text} | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text} | ветка {name}, тема: {text} | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Входящие |  | |
 | `queue.title` | Queue {label} {dir} | Очередь {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Очередь (сессия исчезла) |  | |
 | `queue.send` | Send item {n} to | Отправить элемент {n} в |  | |
 | `queue.first` | the first {a} of {b} | {a} из {b} |  | |
 | `qhint.back` | esc back | esc назад |  | |
+| `lhint.save` | enter save | Enter сохранить | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.cancel` | esc cancel | Esc отмена | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.move` | ←→↑↓ move | ←→↑↓ перемещение | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.delete` | ctrl+w ctrl+u ctrl+k delete | ctrl+w ctrl+u ctrl+k удалить | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
 | `qhint.move` | j/k move | j/k двигать |  | |
 | `qhint.readonly` | (read-only) | (только чтение) |  | |
 | `qhint.take` | t take into {target} | t перенести в {target} |  | |
@@ -252,8 +256,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.sendhere` | enter send here | enter отправить сюда |  | |
 | `qhint.choose` | j/k choose | j/k выбрать |  | |
 | `qhint.cancel` | esc cancel | esc отмена |  | |
-| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | имя для {label}, enter задаёт, пустое убирает, esc отменяет: {text}▏ |  | |
-| `prompt.name.short` | name for {label}: {text}▏ | имя для {label}: {text}▏ |  | |
+| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text} | имя для {label}, enter задаёт, пустое убирает, esc отменяет: {text} |  | |
+| `prompt.name.short` | name for {label}: {text} | имя для {label}: {text} |  | |
 | `more` | +{n} more | ещё {n} |  | |
 | `above` | +{n} above | ещё {n} выше |  | |
 | `inbox.title` | Inbox: {count} | Входящие: {count} |  | |
@@ -298,7 +302,7 @@ A refusal reads "the action: the reason", for example `удалить: очер�
 | `why.no_session_to_take` | there is no session to take it into | нет сессии, куда перенести |  | |
 | `why.inbox_empty` | the inbox is empty | входящие пусты |  | |
 | `why.queue_empty` | the queue is empty | очередь пуста |  | |
-| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | элемент длиннее, чем вмещает эта строка ({n} символов); измените его через sitrep edit | New with longer items (1.6.3); not reviewed yet. | |
+| `why.not_editable_here` | the item holds a character this line cannot show; change it with sitrep edit | в элементе есть символ, который эта строка не может показать; измените его через sitrep edit | New in 1.6.3; not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | во входящих нет элемента {n} |  | |
 | `why.no_other_queue` | there is no other queue to send it to | нет другой очереди, куда отправить |  | |
 | `why.first` | already first | уже первый |  | |

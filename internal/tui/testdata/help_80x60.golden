@@ -35,7 +35,7 @@
                                  tile size
   /                              filter the sessions; enter keeps it, esc clears
                                  it
-  ctrl+u, ctrl+w                 in a line you type: clear it, or its last word
+  ←→ alt+b alt+f home end        in a line: move; ctrl+w ctrl+u ctrl+k delete
   i, q                           the inbox, or the session's queue; in a queue,
                                  the other one
   o, enter, dd, K J T            add, edit, remove (asks), move up, down, top

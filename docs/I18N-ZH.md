@@ -151,7 +151,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.ended` | show or hide ended sessions | 显示或隐藏已结束的会话 | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | 切换会话的排序（卡片和总览一起，表格单独） | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | 筛选会话；enter 保留，esc 清除 | A key, and what it does. | |
-| `help.k.line` | in a line you type: clear it, or its last word | 在输入行中：清空，或删除最后一个词 | A key, and what it does. | |
+| `help.k.line` | in a line: move; ctrl+w ctrl+u ctrl+k delete | 在行中：移动；ctrl+w ctrl+u ctrl+k 删除 | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | 收件箱，或该会话的队列；在队列中切换到另一个 | A key, and what it does. | |
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | 添加、编辑、删除（会确认）、上移、下移、置顶 | A key, and what it does. | |
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | 取出收件箱条目；固定、取消固定；m 转到其他队列 | A key, and what it does. | |
@@ -224,14 +224,18 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  把收件箱第 {n} 项移到 {to}？  {item} | |
 | `ask.remove` | remove item {n}? | 删除第 {n} 项？ | |
 | `ask.move` | move item {n} to {to}? | 把第 {n} 项移到 {to}？ | |
-| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | 在旁边新标签页中开始 {name} 的分支（无法打开则复制命令）；主题，Enter 开始，Esc 取消：{text}▏ | New in 1.6.3; not reviewed yet. |
-| `prompt.branch.short` | branch of {name}, topic: {text}▏ | {name} 的分支，主题：{text}▏ | New in 1.6.3; not reviewed yet. |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | 在旁边新标签页中开始 {name} 的分支（无法打开则复制命令）；主题，Enter 开始，Esc 取消：{text} | New in 1.6.3; not reviewed yet. |
+| `prompt.branch.short` | branch of {name}, topic: {text} | {name} 的分支，主题：{text} | New in 1.6.3; not reviewed yet. |
 | `queue.inbox` | Inbox | 收件箱 | |
 | `queue.title` | Queue {label} {dir} | 队列 {label} {dir} | |
 | `queue.gone` | Queue (the session is gone) | 队列（会话已不存在） | |
 | `queue.send` | Send item {n} to | 把第 {n} 项发送到 | |
 | `queue.first` | the first {a} of {b} | 前 {a} 项，共 {b} 项 | |
 | `qhint.back` | esc back | esc 返回 | |
+| `lhint.save` | enter save | Enter 保存 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
+| `lhint.cancel` | esc cancel | Esc 取消 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
+| `lhint.move` | ←→↑↓ move | ←→↑↓ 移动 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
+| `lhint.delete` | ctrl+w ctrl+u ctrl+k delete | ctrl+w ctrl+u ctrl+k 删除 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
 | `qhint.move` | j/k move | j/k 移动 | |
 | `qhint.readonly` | (read-only) | （只读） | |
 | `qhint.take` | t take into {target} | t 取出到 {target} | |
@@ -248,8 +252,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.sendhere` | enter send here | enter 发送到这里 | |
 | `qhint.choose` | j/k choose | j/k 选择 | |
 | `qhint.cancel` | esc cancel | esc 取消 | |
-| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | {label} 的名称，enter 确定，留空清除，esc 取消：{text}▏ | |
-| `prompt.name.short` | name for {label}: {text}▏ | {label} 的名称：{text}▏ | |
+| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text} | {label} 的名称，enter 确定，留空清除，esc 取消：{text} | |
+| `prompt.name.short` | name for {label}: {text} | {label} 的名称：{text} | |
 | `more` | +{n} more | 还有 {n} 个 | |
 | `above` | +{n} above | 上方还有 {n} 个 | |
 | `inbox.title` | Inbox: {count} | 收件箱：{count} | |
@@ -294,7 +298,7 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `why.no_session_to_take` | there is no session to take it into | 没有可放入的会话 | |
 | `why.inbox_empty` | the inbox is empty | 收件箱是空的 | |
 | `why.queue_empty` | the queue is empty | 队列是空的 | |
-| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | 该项比这一行能容纳的更长（{n} 个字符）；请用 sitrep edit 修改 | New with longer items (1.6.3); not reviewed yet. |
+| `why.not_editable_here` | the item holds a character this line cannot show; change it with sitrep edit | 该项含有这一行无法显示的字符；请用 sitrep edit 修改 | New in 1.6.3; not reviewed yet. |
 | `why.no_inbox_item` | no inbox item {n} | 收件箱没有第 {n} 项 | |
 | `why.no_other_queue` | there is no other queue to send it to | 没有其他队列可以发送 | |
 | `why.first` | already first | 已在最前 | |

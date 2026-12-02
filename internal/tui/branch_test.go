@@ -616,8 +616,8 @@ func TestTheTopicLineTakesKeysAsTextAndPastesUpToItsLimit(t *testing.T) {
 		t.Errorf("a paste fills the line to %d, got %d", state.MaxTopic, n)
 	}
 	m.width = 40
-	if got := m.branchStatus(); !strings.HasSuffix(got, "▏") {
-		t.Errorf("the end being typed stays in sight: %q", got)
+	if got := ansi.Strip(m.branchStatus()); !strings.Contains(got, "ppp") || ansi.StringWidth(got) > 40 {
+		t.Errorf("the field fits beside its label, and shows what is typed: %q", got)
 	}
 }
 

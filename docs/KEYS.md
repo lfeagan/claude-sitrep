@@ -14,6 +14,8 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 4. The list itself follows top: `x` exits (it was `q`, before `q` became the queue), `?` helps, `/` filters, `s` sorts, `ctrl+l` redraws, and `r` refreshes. Keys that rewrite state use a capital letter or two keys, so a slip cannot do it.
 5. `ctrl+c` quits from everywhere, and `esc` always means cancel or go back one step, and never quits. `x` exits from every screen that has keys, and `q` opens the selected session's queue (and closes it in a queue).
 
+6. A line that is being typed is a line of text, so its keys are a shell's (the Line row of the table), whatever they mean on the screen under it: `ctrl+d` deletes a character there and pages down in a list, `ctrl+u` deletes to the start there. Inside tmux `ctrl+b` never arrives, and `←` does the same. On macOS, `alt+b`, `alt+f` and `alt+d` arrive only when the terminal sends Option as Meta; otherwise they type a letter, and `alt+←` `alt+→` move by word in iTerm2 and cmux.
+
 ## The Keys Today
 
 | Screen | Keys |
@@ -21,7 +23,8 @@ The dashboard's keys grew one feature at a time, and the same letter now means d
 | Cards, Table and Wall | `x` exit, `q` the session's queue, `tab` `shift+tab` `h` `l` `←` `→` switch tab, `j` `k` `↑` `↓` `home` `end` `gg` `G` `ctrl+d` `ctrl+u` `pgdn` `pgup` move, `enter` jump, `y` copy the id, `Y` copy the resume command, `b` branch: after a topic line (enter starts, with or without one), a new tab beside the session, in tmux or cmux when the dashboard runs inside it or in iTerm2, runs `sitrep branch <id>`; where none can open one, read-only, or for an ended session, it copies that command and says why, `z` snooze, `/` filter, `n` name, `i` inbox, `1`-`9` take an inbox item (asks), `p` prune, `v` `space` detail, `.` show or hide ended, `C` the color tool, `s` sort, `S` size (Cards and Wall), `h` `l` `j` `k` the tile left, right, above and below (Wall), `r` refresh, `?` help, `esc` clear the filter |
 | Detail | `esc` `backspace` back, `enter` `y` `Y` `b` `z`, `h` `l` `←` `→` previous or next session, `j` `k` `↑` `↓` `space` `pgdn` `ctrl+d` and `pgup` `ctrl+u` scroll, `gg` `G` `home` `end`, `q` `i` the queues, `v` close, `x` exit, `?` help |
 | Queue | `esc` `backspace` back, `i` `q` the other queue (the key of the open queue closes it), `j` `k` `↑` `↓` `gg` `G` move, `o` `a` add, `enter` `E` edit, `dd` `delete` remove (asks), `K` `J` `T` move, `m` send, `t` take (inbox), `P` pin, `U` unpin, `x` exit, `?` help |
-| Line, question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the line, `ctrl+w` its last word, `y` `n` `esc` on a question; the footer of a filter lists these and not the keys of the tab |
+| Line (add, edit, pin, name, topic) | `enter` save, `esc` cancel; `←` `→` and `ctrl+b` `ctrl+f` a character, `alt+←` `alt+→` and `alt+b` `alt+f` a word, `home` `end` and `ctrl+a` `ctrl+e` the start and the end, `↑` `↓` a wrapped row; `backspace` `delete` (`ctrl+d`) a character, `ctrl+w` `alt+d` (`alt+backspace` `alt+delete`) a word, `ctrl+u` `ctrl+k` to the start or the end; every other key is text |
+| Question, filter | `enter` `esc` `backspace`, `ctrl+u` clear the filter, `ctrl+w` its last word, `y` `n` `esc` on a question; the footer of a filter lists these and not the keys of the tab |
 | Mouse (`--mouse`) | a click selects a row, and a double click jumps |
 
 ## What Was Wrong With Them In 0.7.0

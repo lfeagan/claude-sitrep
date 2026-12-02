@@ -153,7 +153,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.ended` | show or hide ended sessions | beendete Sitzungen zeigen oder ausblenden | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | die Sortierung der Sitzungen wechseln (Karten und Kacheln zusammen, die Tabelle für sich) | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | die Sitzungen filtern; enter behält den Filter, esc löscht ihn | A key, and what it does. | |
-| `help.k.line` | in a line you type: clear it, or its last word | in einer Eingabezeile: alles oder das letzte Wort löschen | A key, and what it does. | |
+| `help.k.line` | in a line: move; ctrl+w ctrl+u ctrl+k delete | in einer Zeile: bewegen; ctrl+w ctrl+u ctrl+k löschen | A key, and what it does. | |
 | `help.k.queues` | the inbox, or the session's queue; in a queue, the other one | der Eingang, oder die Queue der Sitzung; in einer Queue die andere | A key, and what it does. | |
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | hinzufügen, bearbeiten, entfernen (fragt), nach oben, unten, an den Anfang | A key, and what it does. | |
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | einen Eintrag des Eingangs übernehmen; anheften, lösen; m schickt ihn weiter | A key, and what it does. | |
@@ -226,14 +226,18 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  Eintrag {n} des Eingangs nach {to} verschieben?  {item} |  | |
 | `ask.remove` | remove item {n}? | Eintrag {n} entfernen? |  | |
 | `ask.move` | move item {n} to {to}? | Eintrag {n} nach {to} verschieben? |  | |
-| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text}▏ | Zweig von {name} in einem neuen Tab daneben (oder den Befehl kopiert); Thema, Enter startet, Esc bricht ab: {text}▏ | New in 1.6.3; not reviewed yet. | |
-| `prompt.branch.short` | branch of {name}, topic: {text}▏ | Zweig von {name}, Thema: {text}▏ | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | Zweig von {name} in einem neuen Tab daneben (oder den Befehl kopiert); Thema, Enter startet, Esc bricht ab: {text} | New in 1.6.3; not reviewed yet. | |
+| `prompt.branch.short` | branch of {name}, topic: {text} | Zweig von {name}, Thema: {text} | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Eingang |  | |
 | `queue.title` | Queue {label} {dir} | Queue {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Queue (die Sitzung ist verschwunden) |  | |
 | `queue.send` | Send item {n} to | Eintrag {n} schicken an |  | |
 | `queue.first` | the first {a} of {b} | die ersten {a} von {b} |  | |
 | `qhint.back` | esc back | esc zurück |  | |
+| `lhint.save` | enter save | Enter speichern | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.cancel` | esc cancel | Esc abbrechen | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.move` | ←→↑↓ move | ←→↑↓ bewegen | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.delete` | ctrl+w ctrl+u ctrl+k delete | ctrl+w ctrl+u ctrl+k löschen | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
 | `qhint.move` | j/k move | j/k bewegen |  | |
 | `qhint.readonly` | (read-only) | (schreibgeschützt) |  | |
 | `qhint.take` | t take into {target} | t in {target} übernehmen |  | |
@@ -250,8 +254,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.sendhere` | enter send here | enter hierher schicken |  | |
 | `qhint.choose` | j/k choose | j/k wählen |  | |
 | `qhint.cancel` | esc cancel | esc abbrechen |  | |
-| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | Name für {label}, enter setzt, leer löscht, esc bricht ab: {text}▏ |  | |
-| `prompt.name.short` | name for {label}: {text}▏ | Name für {label}: {text}▏ |  | |
+| `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text} | Name für {label}, enter setzt, leer löscht, esc bricht ab: {text} |  | |
+| `prompt.name.short` | name for {label}: {text} | Name für {label}: {text} |  | |
 | `more` | +{n} more | +{n} weitere |  | |
 | `above` | +{n} above | +{n} darüber |  | |
 | `inbox.title` | Inbox: {count} | Eingang: {count} |  | |
@@ -296,7 +300,7 @@ A refusal reads "the action: the reason", for example `entfernen: die Queue ist 
 | `why.no_session_to_take` | there is no session to take it into | es gibt keine Sitzung, die es übernehmen kann |  | |
 | `why.inbox_empty` | the inbox is empty | der Eingang ist leer |  | |
 | `why.queue_empty` | the queue is empty | die Queue ist leer |  | |
-| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | der Eintrag ist länger, als diese Zeile fasst ({n} Zeichen); mit sitrep edit ändern | New with longer items (1.6.3); not reviewed yet. | |
+| `why.not_editable_here` | the item holds a character this line cannot show; change it with sitrep edit | der Eintrag enthält ein Zeichen, das diese Zeile nicht zeigen kann; mit sitrep edit ändern | New in 1.6.3; not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | kein Eintrag {n} im Eingang |  | |
 | `why.no_other_queue` | there is no other queue to send it to | es gibt keine andere Queue, an die es gehen kann |  | |
 | `why.first` | already first | schon der erste |  | |

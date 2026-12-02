@@ -12,9 +12,7 @@ import (
 	"unicode"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/charmbracelet/x/ansi"
 
-	"github.com/lfeagan/claude-sitrep/internal/i18n"
 	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
@@ -114,6 +112,7 @@ func (m model) branchKey() (tea.Model, tea.Cmd) {
 	}
 	m.msg = "" // an older message would hide the line
 	m.prompt = &promptState{verb: "branch", qid: x.ID}
+	m.prompt.field = m.openField("", m.prompt.limit(), m.prompt.rows())
 	return m, nil
 }
 
@@ -402,13 +401,5 @@ func (m model) branchStatus() string {
 	if x := m.session(m.prompt.qid); x != nil {
 		label = x.Label()
 	}
-	long := i18n.T("prompt.branch", "name", label, "text", m.prompt.text)
-	if m.width <= 0 || ansi.StringWidth(long)+2 <= m.width {
-		return long
-	}
-	short := i18n.T("prompt.branch.short", "name", label, "text", m.prompt.text)
-	if over := ansi.StringWidth(short) + 2 - m.width; over > 0 { // the end being typed, and its cursor, stay in sight
-		short = i18n.T("prompt.branch.short", "name", label, "text", ansi.TruncateLeft(m.prompt.text, over+1, "…"))
-	}
-	return short
+	return m.lineStatus("prompt.branch", "name", label)
 }

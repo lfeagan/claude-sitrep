@@ -49,8 +49,22 @@ func key(s string) tea.KeyPressMsg {
 		return tea.KeyPressMsg{Code: tea.KeyHome}
 	case "end":
 		return tea.KeyPressMsg{Code: tea.KeyEnd}
+	case "delete":
+		return tea.KeyPressMsg{Code: tea.KeyDelete}
+	case "alt+left":
+		return tea.KeyPressMsg{Code: tea.KeyLeft, Mod: tea.ModAlt}
+	case "alt+right":
+		return tea.KeyPressMsg{Code: tea.KeyRight, Mod: tea.ModAlt}
+	case "alt+backspace":
+		return tea.KeyPressMsg{Code: tea.KeyBackspace, Mod: tea.ModAlt}
 	}
-	return tea.KeyPressMsg{Code: rune(s[0]), Text: s}
+	if len(s) == 6 && strings.HasPrefix(s, "ctrl+") { // ctrl and a letter
+		return tea.KeyPressMsg{Code: rune(s[5]), Mod: tea.ModCtrl}
+	}
+	if len(s) == 5 && strings.HasPrefix(s, "alt+") { // alt and a letter
+		return tea.KeyPressMsg{Code: rune(s[4]), Mod: tea.ModAlt}
+	}
+	return tea.KeyPressMsg{Code: []rune(s)[0], Text: s}
 }
 
 func press(t *testing.T, m model, s string) (model, tea.Cmd) {
@@ -796,7 +810,7 @@ func TestPromptsSayTheirHelpBeforeTheText(t *testing.T) {
 	m.width, m.height = 100, 30
 	m, _ = press(t, m, "n")
 	m = typed(t, m, "ab")
-	if got := m.View().Content; !strings.Contains(got, "enter sets, empty clears, esc cancels: ab▏") {
+	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "enter sets, empty clears, esc cancels: ab") {
 		t.Errorf("the name prompt:\n%s", got)
 	}
 }
