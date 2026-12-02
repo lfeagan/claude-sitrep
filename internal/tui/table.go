@@ -14,7 +14,9 @@ func topBody(s Snapshot, o viewOpts) []string {
 	list = sorted(filterSessions(list, o.Filter), o.Sort)
 	var head []string
 
-	dw, sw := 9, 5
+	// a heading wider than its column would push the later ones out of line: the queue column, which holds a short number, grows to its
+	// heading, and the others cut theirs
+	dw, sw, qw := 9, max(5, ansi.StringWidth(i18n.T("col.state"))), max(5, ansi.StringWidth(i18n.T("col.queue")))
 	for _, x := range every {
 		dw, sw = max(dw, ansi.StringWidth(x.Dir)), max(sw, ansi.StringWidth(stateText(x)))
 	}
@@ -23,14 +25,14 @@ func topBody(s Snapshot, o viewOpts) []string {
 	// the CTX column goes in when the text of NOW keeps at least minNow columns; it narrows the directory column a little for the room
 	dw = full
 	showCtx := false
-	if withCtx := min(dw, max((o.Width-22-iw)/3, 6)); o.Width-(ansi.StringWidth(gutter("", o))+iw+withCtx+sw+13+ctxWidth+2) >= minNow {
+	if withCtx := min(dw, max((o.Width-22-iw)/3, 6)); o.Width-(ansi.StringWidth(gutter("", o))+iw+withCtx+sw+qw+8+ctxWidth+2) >= minNow {
 		showCtx, dw = true, withCtx
 	}
 	ctxHead := ""
 	if showCtx {
-		ctxHead = padRight(i18n.T("col.ctx"), ctxWidth) + "  "
+		ctxHead = idCell(i18n.T("col.ctx"), ctxWidth) + "  "
 	}
-	cols := gutter("", o) + fmt.Sprintf("%s  %s  %s  %s  %s%s", idCell(i18n.T("col.id"), iw), padRight(i18n.T("col.directory"), dw), padRight(i18n.T("col.state"), sw), padRight(i18n.T("col.queue"), 5), ctxHead, i18n.T("col.now"))
+	cols := gutter("", o) + fmt.Sprintf("%s  %s  %s  %s  %s%s", idCell(i18n.T("col.id"), iw), idCell(i18n.T("col.directory"), dw), idCell(i18n.T("col.state"), sw), padRight(i18n.T("col.queue"), qw), ctxHead, i18n.T("col.now"))
 	if sortNote := "   " + sortText(o.Sort); ansi.StringWidth(cols+sortNote) <= o.Width { // a note that does not fit is left out, not cut
 		cols += sortNote
 	}
@@ -50,7 +52,7 @@ func topBody(s Snapshot, o viewOpts) []string {
 		if showCtx {
 			ctx = ctxCell(x, o) + "  "
 		}
-		prefix := gutter(x.ID, o) + fmt.Sprintf("%s  %s  %s  %-5d  %s", idCell(x.RowLabel(), iw), padRight(ansi.Truncate(x.Dir, dw, "…"), dw), padRight(stateText(x), sw), x.Queue.Count, ctx)
+		prefix := gutter(x.ID, o) + fmt.Sprintf("%s  %s  %s  %-*d  %s", idCell(x.RowLabel(), iw), padRight(ansi.Truncate(x.Dir, dw, "…"), dw), padRight(stateText(x), sw), qw, x.Queue.Count, ctx)
 		line := prefix + ansi.Truncate(text, max(o.Width-ansi.StringWidth(prefix), 1), "…")
 		blocks = append(blocks, selectBlock(mark(recentMark([]string{line}, x, o), x, o), x, o))
 	}

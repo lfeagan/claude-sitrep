@@ -1495,6 +1495,44 @@ func TestTheGermanAndFrenchWordsFitTheScreenAtEverySize(t *testing.T) {
 	}
 }
 
+// Every heading of the Table starts where its column does, in every language: a heading that is wider than its column pushes the later
+// ones out of line.
+func TestTheTableHeadingsLineUpInEveryLanguage(t *testing.T) {
+	defer i18n.Use("en")
+	s := loadFixture(t)
+	for _, tag := range i18n.Shipped {
+		i18n.Use(tag)
+		for _, w := range []int{60, 120} {
+			lines := strings.Split(render(s, tabTable, "", viewOpts{Width: w, Height: 30, Theme: plainTheme()}), "\n")
+			head := -1
+			for i, l := range lines {
+				if strings.Contains(l, i18n.T("col.id")) && strings.Contains(l, i18n.T("col.now")) {
+					head = i
+					break
+				}
+			}
+			if head < 0 {
+				t.Fatalf("%s, %d wide: no heading line", tag, w)
+			}
+			at := ansi.StringWidth(lines[head][:strings.Index(lines[head], i18n.T("col.now"))])
+			for _, x := range s.Sessions {
+				text := []rune(x.Now)
+				if len(text) < 12 || !x.Running {
+					continue
+				}
+				first := string(text[:12]) // long enough not to be found in the state word
+				for _, l := range lines[head+1:] {
+					if i := strings.Index(l, first); i >= 0 && strings.Contains(l, x.Short) {
+						if got := ansi.StringWidth(l[:i]); got != at {
+							t.Errorf("%s, %d wide: %q starts at %d, its heading at %d:\n%s\n%s", tag, w, first, got, at, lines[head], l)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
 // A wider window never shows less text than a narrower one: the label column grows only where the loss is a small part of the line, and the
 // text of a card gets no narrower by more than a tenth at a step.
 func TestAWiderWindowNeverShowsMuchLessText(t *testing.T) {
