@@ -655,3 +655,41 @@ func TestOnlyABackgroundSessionThatNoTerminalShowsNeedsNoInput(t *testing.T) {
 		t.Errorf("unknown clients must not hide a session: %+v", s)
 	}
 }
+
+func TestTheWindowOfAResumedConversationFoldsIntoIt(t *testing.T) {
+	const oldID, newID = "4c792f00-b4c4-4360-bd7f-72c57d160cf2", "11b043a7-d909-47d3-b17e-4a7d4149b616"
+	w := newWorld(t)
+	w.session(oldID, "waiting", time.Hour)
+	w.session(newID, "working", time.Minute)
+	dir := filepath.Join(w.cfg, "sessions")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(dir, "a.json"), []byte(`{"pid":77,"sessionId":"`+oldID+`","kind":"interactive","status":"idle"}`), 0o600)
+	os.WriteFile(filepath.Join(dir, "b.json"), []byte(`{"pid":88,"sessionId":"`+newID+`","kind":"bg","status":"busy"}`), 0o600)
+	proj := filepath.Join(w.cfg, "projects", "-p")
+	os.MkdirAll(proj, 0o755)
+	os.WriteFile(filepath.Join(proj, oldID+".jsonl"), []byte(`{"type":"continued-in","continuedInSessionId":"`+newID+`"}`+"\n"), 0o600)
+	b := Builder{
+		Store: w.s, ConfigDir: w.cfg, Clock: clock.Fixed(now),
+		Conf: conf.Conf{File: filepath.Join(w.s.Dir, "sitrep.conf"), Getenv: func(string) string { return "" }},
+		Reg: live.Registry{Dir: dir, Run: &runner.Fake{Answers: map[string]runner.Result{
+			"ps -A -o pid=,ppid=,command=": {Out: []byte("77 1 claude --resume " + oldID + "\n88 5 claude bg-spare\n")},
+		}}, Alive: func(int) bool { return true }},
+	}
+	// the window keeps its place while it holds items
+	w.file(oldID+".queue", "one\n", 0)
+	snap := b.Build(context.Background(), Options{Cap: 5})
+	if byID(snap, oldID) == nil {
+		t.Fatal("a window with items is listed until they are adopted")
+	}
+	if s := byID(snap, newID); s == nil || s.ContinuedFrom != oldID {
+		t.Fatalf("the background session names the window: %+v", s)
+	}
+	w.file(oldID+".queue", "", 0)
+	snap = b.Build(context.Background(), Options{Cap: 5})
+	if byID(snap, oldID) != nil {
+		t.Error("an empty window is shown as the session it shows")
+	}
+	if byID(b.Build(context.Background(), Options{Cap: 5, All: true}), oldID) == nil {
+		t.Error("-a lists the window too")
+	}
+}

@@ -70,8 +70,9 @@ Give a session the items, the name and the pinned Objective of one that has ende
 step: what you do after /clear, which starts a new session. <to> is this session, found
 from CLAUDE_CODE_SESSION_ID, when it is left out. The items go after any that <to> has, in
 their order, and reach <to> before they leave <from>. A session that is still running is
-never adopted from. <to> must be a session that sitrep has seen, which it is after its
-first prompt.
+never adopted from, except one whose conversation a resume moved to <to>: its terminal
+stays open, as the window of <to>. <to> must be a session that sitrep has seen, which it
+is after its first prompt.
 
 It refuses when both sessions have something of the same kind: <to> has items, a name or a
 pinned Objective already, and so has <from>. --merge keeps the name and the Objective that

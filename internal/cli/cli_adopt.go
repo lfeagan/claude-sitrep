@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
+	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
 // cmdAdopt gives a session the items, the name and the pinned Objective of one that has ended, as a new session of the same work needs them
@@ -48,7 +50,10 @@ func cmdAdopt(e Env, args []string) error {
 	if from == to {
 		return errors.New("from and to are the same session")
 	}
-	r, err := e.queue().Adopt(from, to, merge, dry, e.endedFunc())
+	// a resume can move the conversation to a new id while the terminal of the old one stays open: the old one is over for adopting
+	ended := e.endedFunc()
+	gone := func(id state.ID) bool { return ended(id) || live.Continues(e.configDir(), string(id), string(to)) }
+	r, err := e.queue().Adopt(from, to, merge, dry, gone)
 	if err != nil && len(r.Items) == 0 && r.Name == "" && r.Pin.String() == "" {
 		return err
 	}

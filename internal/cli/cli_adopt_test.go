@@ -145,3 +145,17 @@ func TestAdoptFailureAfterTheItemsDoesNotSayTheNameMoved(t *testing.T) {
 		t.Error("the name moved")
 	}
 }
+
+func TestAdoptFromTheOldIdOfAResumedConversation(t *testing.T) {
+	home, st := adoptHome(t)
+	st.WriteFile(st.Path("c5d05701", "state"), []byte("working\n")) // its terminal is still open
+	if code, _, errs := runAs(t, home, "dfc08fd7", "adopt", "c5d0"); code != 1 || !strings.Contains(errs, "has not ended") {
+		t.Fatalf("a running session with no link: %d %q", code, errs)
+	}
+	dir := home + "/.claude/projects/-p"
+	os.MkdirAll(dir, 0o700)
+	os.WriteFile(dir+"/c5d05701.jsonl", []byte(`{"type":"continued-in","continuedInSessionId":"dfc08fd7"}`+"\n"), 0o600)
+	if code, out, errs := runAs(t, home, "dfc08fd7", "adopt", "c5d0"); code != 0 || !strings.HasPrefix(out, "moved 2 items from c5d0 to dfc0\n") {
+		t.Errorf("the conversation went on as dfc0: %d %q %q", code, out, errs)
+	}
+}

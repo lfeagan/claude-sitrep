@@ -79,3 +79,24 @@ func TestContinuedInReadsTheEndOfAnOldTranscript(t *testing.T) {
 		t.Error("a link is not a transcript")
 	}
 }
+
+func TestContinuesFollowsTheLinks(t *testing.T) {
+	cfg := t.TempDir()
+	dir := filepath.Join(cfg, "projects", "-p")
+	os.MkdirAll(dir, 0o755)
+	link := func(from, to string) {
+		os.WriteFile(filepath.Join(dir, from+".jsonl"), []byte(`{"type":"continued-in","continuedInSessionId":"`+to+`"}`+"\n"), 0o600)
+	}
+	link(oldID, midID)
+	link(midID, newID)
+	if !Continues(cfg, oldID, newID) || !Continues(cfg, midID, newID) {
+		t.Error("the chain leads to the new id")
+	}
+	if Continues(cfg, newID, oldID) || Continues(cfg, oldID, "ffffffff") {
+		t.Error("links lead one way, and only where they say")
+	}
+	link(newID, oldID) // a loop ends
+	if Continues(cfg, oldID, "ffffffff") {
+		t.Error("a loop reaches nothing")
+	}
+}

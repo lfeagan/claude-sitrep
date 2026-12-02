@@ -122,3 +122,18 @@ func ContinuedIn(configDir, id string) (string, bool) {
 	}
 	return "", false
 }
+
+// Continues says whether the conversation of from was resumed, through one or more continued-in links, as to.
+func Continues(configDir, from, to string) bool {
+	id := from
+	for hop := 0; hop < maxChain; hop++ {
+		var ok bool
+		if id, ok = ContinuedIn(configDir, id); !ok {
+			return false
+		}
+		if id == to {
+			return true
+		}
+	}
+	return false
+}

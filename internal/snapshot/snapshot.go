@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -74,32 +75,34 @@ type Queue struct {
 
 // Session is one session.
 type Session struct {
-	ID           state.ID      `json:"id"`
-	Short        string        `json:"short"`
-	Alias        string        `json:"alias"` // the name the user gave the session, or empty
-	Running      bool          `json:"running"`
-	State        string        `json:"state"`
-	StateLabel   string        `json:"state_label"`
-	Age          int64         `json:"age"`
-	StateChanged int64         `json:"state_changed"`
-	QuietSecs    *int64        `json:"quiet_secs"`
-	Idle         bool          `json:"idle"`
-	NeedsInput   bool          `json:"needs_input"`
-	Blocked      string        `json:"blocked,omitempty"` // "permission" while the session waits at a dialog; absent otherwise
-	Snoozed      bool          `json:"snoozed"`
-	PID          *int          `json:"pid"`
-	Pinned       bool          `json:"pinned"`
-	Highlight    bool          `json:"highlight"`
-	AttnFaded    bool          `json:"attn_faded,omitempty"`
-	Background   bool          `json:"background,omitempty"`
-	Clients      []int         `json:"clients,omitempty"`
-	Dir          textsafe.Text `json:"dir"`
-	Cwd          textsafe.Text `json:"cwd"`
-	Objective    textsafe.Text `json:"objective"`
-	Progress     textsafe.Text `json:"progress"`
-	Now          textsafe.Text `json:"now"`
-	Queue        Queue         `json:"queue"`
-	Context      *Context      `json:"context"` // how full the context window was at the last status line, or null
+	ID           state.ID `json:"id"`
+	Short        string   `json:"short"`
+	Alias        string   `json:"alias"` // the name the user gave the session, or empty
+	Running      bool     `json:"running"`
+	State        string   `json:"state"`
+	StateLabel   string   `json:"state_label"`
+	Age          int64    `json:"age"`
+	StateChanged int64    `json:"state_changed"`
+	QuietSecs    *int64   `json:"quiet_secs"`
+	Idle         bool     `json:"idle"`
+	NeedsInput   bool     `json:"needs_input"`
+	Blocked      string   `json:"blocked,omitempty"` // "permission" while the session waits at a dialog; absent otherwise
+	Snoozed      bool     `json:"snoozed"`
+	PID          *int     `json:"pid"`
+	Pinned       bool     `json:"pinned"`
+	Highlight    bool     `json:"highlight"`
+	AttnFaded    bool     `json:"attn_faded,omitempty"`
+	Background   bool     `json:"background,omitempty"`
+	Clients      []int    `json:"clients,omitempty"`
+	// ContinuedFrom is the session whose terminal shows this background session after a resume moved the conversation here
+	ContinuedFrom state.ID      `json:"continued_from,omitempty"`
+	Dir           textsafe.Text `json:"dir"`
+	Cwd           textsafe.Text `json:"cwd"`
+	Objective     textsafe.Text `json:"objective"`
+	Progress      textsafe.Text `json:"progress"`
+	Now           textsafe.Text `json:"now"`
+	Queue         Queue         `json:"queue"`
+	Context       *Context      `json:"context"` // how full the context window was at the last status line, or null
 }
 
 // Context is how full a session's context window is, as its status line last said.
@@ -158,6 +161,15 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 	snap.Inbox = readQueue(b.Store.Path(state.Inbox, "queue"), opt.Cap)
 
 	clients, clientsKnown := b.clients(ctx, set)
+	// a session whose own process is a client of a background session is that session's window: the same conversation, under its old id
+	windowOf, continuedFrom := map[string]string{}, map[string]string{}
+	for _, e := range set.Entries {
+		for bg, pids := range clients {
+			if e.PID > 0 && !e.Bg && string(e.ID) != bg && slices.Contains(pids, e.PID) {
+				windowOf[string(e.ID)], continuedFrom[bg] = bg, string(e.ID)
+			}
+		}
+	}
 	last := map[state.ID]int64{} // when each session was last seen to do something
 	for _, f := range b.sessions(now, set) {
 		id := state.ID(f.id)
@@ -166,6 +178,10 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 		if dead && !opt.All {
 			snap.Hidden.Ended++
 			snap.Hidden.StrandedItems += q.Count(id)
+			continue
+		}
+		// a window that holds nothing of its own is shown as the session it shows; one with items or a name stays until they are adopted
+		if _, ok := windowOf[f.id]; ok && !opt.All && q.Count(id) == 0 && b.Store.Alias(id) == "" && !state.IsRegular(b.Store.Path(id, "pinned")) {
 			continue
 		}
 		age := now - f.changed
@@ -187,7 +203,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 			}
 			s.StateLabel = live.Label(shown, f.changed, now, quiet, hasQuiet)
 			idle = live.IsIdle(word, quiet, hasQuiet)
-			s.Background, s.Clients = set.Bg(f.id), clients[f.id]
+			s.Background, s.Clients, s.ContinuedFrom = set.Bg(f.id), clients[f.id], state.ID(continuedFrom[f.id])
 			if pid, ok := set.PID(f.id); ok {
 				s.PID = &pid
 			}

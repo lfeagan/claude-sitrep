@@ -35,6 +35,7 @@ Each session has these fields:
 | `pid` | The live process of the session, from the registry, or null when it is not known here (another pid space). If a resume left several, the first. A hint only: it can be stale by the time it is used. |
 | `pinned`, `highlight` | Whether the Objective is pinned, and whether the session changed within `highlight_seconds`. |
 | `background`, `clients` | Left out unless set. `background` is true when the registry calls the session a background one (`kind` `bg`): it runs under Claude's daemon and has no terminal of its own. `clients` lists the pids of the terminal processes that show it: `claude attach <id>`, or `claude --resume <id>` where that id leads to this session through the `continued-in` links at the end of the old transcripts. The dashboard's jump goes to a client, never to the process of a background session, which may sit under the wrong terminal. |
+| `continued_from` | Left out unless set: for a background session, the id of the session whose terminal shows it, because a resume moved the conversation here from that id. That old id is not listed while it holds no items, name or pinned Objective (`-a` lists it); until then `sitrep adopt <continued_from>` moves them here. |
 | `attn_faded` | Left out unless true: the session needs you (`needs_input`) but has waited longer than `SITREP_ATTN_FADE` seconds, so the dashboard no longer colors it. |
 | `dir`, `cwd` | The last part of the working directory, and the whole path. |
 | `objective`, `progress`, `now` | The three lines of the status block. |
