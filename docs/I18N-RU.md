@@ -12,15 +12,17 @@ You do not need to read any code. Send the corrections as a list (the key, and t
 
 3. **A session is feminine** (`сессия`): `завершена`, `заблокирована`, `запущена`, and `сессия {name} завершилась` where a verb needs a subject. A `{label}`, `{who}` or `{name}` is an id or a name such as `api` or `c5d0`, so it is never declined.
 
-4. **"простой?" for idle?** The session is working but has been quiet for ten minutes, so it may have been interrupted. The question mark says "maybe". Would `бездействует?` or `тишина?` read better?
+4. **"молчит?" for idle?** The session is working but has been quiet for ten minutes, so it may have been interrupted. The question mark says "maybe". It is a verb, like the other states (`работает`, `ждёт`).
 
-5. **"Входящие" for the inbox**, **"Плитки" for the Wall tab** (a screen of tiles), **"взять"** for take (keys 1 to 9 put an inbox item at the end of the selected session's queue), and **"выключить звук" / "без звука"** for snooze. Is *отложить* better for snooze?
+5. **"Входящие" for the inbox**, **"Плитки" for the Wall tab** (a screen of tiles), **"взять"** in the short hint and **"перенести"** in the longer lines for take (keys 1 to 9 put an inbox item at the end of the selected session's queue), and **"отложить" / "отложена"** for snooze.
 
 6. **The labels of a card** are `Цель:`, `Прогресс:`, `Сейчас:`, `Очередь:`, and on narrow screens `Прогр.:`, `Очер.:` and the one-letter `Ц:`, `П:`, `С:`, `О:`.
 
 7. **Ages stay short and English** (`3m`, `2h`, `5d`): the code writes them, not the catalog.
 
 8. **The keys are Latin letters.** With the Russian keyboard layout on, a key such as `x` types `ч`, which the dashboard does not know yet. This is not a matter of wording, but say if it gets in your way.
+
+9. **"дашборд" for the dashboard**, and **"панель"** only for a tmux pane, so that a message such as `сессия не открыта ни в одной панели здесь` cannot be read as being about the dashboard.
 
 ## The words
 
@@ -40,7 +42,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | --- | --- | --- | --- | --- |
 | `state.working` | working | работает | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
 | `state.waiting` | waiting | ждёт | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
-| `state.idle` | idle? | простой? | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
+| `state.idle` | idle? | молчит? | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
 | `state.ended` | ended | завершена | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
 | `state.running` | running | запущена | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
 | `state.blocked` | blocked | заблокирована | The state of a session, in the STATE column and on the cards. The age follows it, as in "ждёт 3m". | |
@@ -52,10 +54,10 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.need` | ● {n} need you | ● ждут вас: {n} | Top row: how many sessions are waiting for the user. The ● is part of it. | |
 | `cluster.running` | {n} running | активных: {n} | Top row: how many sessions are running. | |
 | `cluster.ended` | {n} ended | завершённых: {n} | Top row: how many sessions have ended. | |
-| `cluster.inbox` | inbox {n} | входящие {n} | Top row, on the Table and the Wall: how many items are in the inbox (the list of work that has no session yet). | |
-| `cluster.stranded` | {n} stranded (p) | брошено: {n} (p) | Top row: items left in the queues of ended sessions. (p) is the key that moves them to the inbox. | |
-| `cluster.backup` | backup {n}d old | копия: {n} дн. | Top row: the last backup is {n} days old. | |
-| `cluster.stale` | ! data {age} old | ! данные {age} назад | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
+| `cluster.inbox` | inbox {n} | входящие: {n} | Top row, on the Table and the Wall: how many items are in the inbox (the list of work that has no session yet). | |
+| `cluster.stranded` | {n} stranded (p) | забыто: {n} (p) | Top row: items left in the queues of ended sessions. (p) is the key that moves them to the inbox. | |
+| `cluster.backup` | backup {n}d old | бэкап: {n} дн. назад | Top row: the last backup is {n} days old. | |
+| `cluster.stale` | ! data {age} old | ! данные устарели: {age} | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
 | `cluster.waiting` | waiting for sitrep… | ожидание sitrep… | Top row, at start: nothing has been read yet. | |
 | `cluster.demo` | DEMO: made-up sessions | ДЕМО: вымышленные сессии | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | ДЕМО | Top row, when the sessions are made up for a demo. | |
@@ -85,7 +87,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `col.directory` | DIRECTORY | КАТАЛОГ | The headings of the Table tab. ID and CTX stay as they are (CTX is the context window left). | |
 | `col.state` | STATE | СОСТОЯНИЕ | The headings of the Table tab. ID and CTX stay as they are (CTX is the context window left). | |
 | `col.queue` | QUEUE | ОЧЕРЕДЬ | The headings of the Table tab. ID and CTX stay as they are (CTX is the context window left). | |
-| `col.ctx` | CTX | КТК | The headings of the Table tab. ID and CTX stay as they are (CTX is the context window left). | |
+| `col.ctx` | CTX | CTX | The headings of the Table tab. ID and CTX stay as they are (CTX is the context window left). | |
 | `col.now` | NOW | СЕЙЧАС | The headings of the Table tab. ID and CTX stay as they are (CTX is the context window left). | |
 | `sort.label` | sort: {name} | сортировка: {name} | The Table and the Cards say how they are sorted. | |
 
@@ -125,14 +127,14 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.title.marks` | Marks and colors (default theme) |  Метки и цвета (тема по умолчанию) | A heading of the help screen. | |
 | `help.title.keys` | Keys |  Клавиши | A heading of the help screen. | |
 | `help.title.tabs` | Tabs |  Вкладки | A heading of the help screen. | |
-| `help.readonly` | This dashboard is read-only. | Эта панель только для чтения. | Last line, when the dashboard is read-only. | |
+| `help.readonly` | This dashboard is read-only. | Этот дашборд только для чтения. | Last line, when the dashboard is read-only. | |
 | `help.m.attn.key` | ┃ ● pink-red | ┃ ● розово-красный | The marks and colors, with the color name in the first column. | |
-| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude остановился, и следующий ход ваш, пока вы не ответите | The marks and colors, with the color name in the first column. | |
+| `help.m.attn` | Claude has stopped and the next move is yours, until you reply | Claude остановился и ждёт вашего ответа | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.more` | the bar weakens after 10 minutes (SITREP_ATTN_FADE); the ● stays | полоса бледнеет через 10 минут (SITREP_ATTN_FADE); ● остаётся | The marks and colors, with the color name in the first column. | |
 | `help.m.attn.key.role` | ┃ ● needs you | ┃ ● ждут вас | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.recent.key.role` | ┃ recent | ┃ недавние | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
 | `help.m.other.key.role` | ┃ other | ┃ прочие | When the theme is not the stock one, the mark is named by what it is for, because the color name would not be true. | |
-| `help.m.snoozed` | snoozed: waiting, but you said it can wait | без звука: ждёт, но вы сказали, что это подождёт | The marks and colors, with the color name in the first column. | |
+| `help.m.snoozed` | snoozed: waiting, but you said it can wait | отложена: ждёт, но вы сказали, что это подождёт | The marks and colors, with the color name in the first column. | |
 | `help.m.selected` | the selected session: an arrow and a rail down its card | выбранная сессия: стрелка и линия вдоль её карточки | The marks and colors, with the color name in the first column. | |
 | `help.m.recent.key` | ┃ gray | ┃ серый | The marks and colors, with the color name in the first column. | |
 | `help.m.recent` | the session changed in the last minute (a · without color) | сессия изменилась за последнюю минуту (· без цвета) | The marks and colors, with the color name in the first column. | |
@@ -140,14 +142,14 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.other` | any other session: the bracket shows where its card is | любая другая сессия: скобка показывает, где её карточка | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | работает, но молчит 10 минут: возможно, прервана | The marks and colors, with the color name in the first column. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | двигать выбор (стрелка ▶ и полоса) | A key, and what it does. | |
-| `help.k.arrows` | the same, as in vi and top | то же самое, как в vi и top | A key, and what it does. | |
+| `help.k.arrows` | the same, as in vi and top | то же (как в vi и top) | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | перейти к её панели tmux или поверхности cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | скопировать id или её команду claude --resume | A key, and what it does. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | выбранная сессия целиком (esc закрывает; q, i: очереди) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | сменить вкладку (также влево и вправо) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | на Плитках: плитка слева, справа, выше, ниже | A key, and what it does. | |
 | `help.k.wall.more` | (left of the first and right of the last: the tab) | (слева от первой и справа от последней: вкладка) | A key, and what it does. | |
-| `help.k.take` | take that inbox item into the selected session | взять этот элемент входящих в выбранную сессию | A key, and what it does. | |
+| `help.k.take` | take that inbox item into the selected session | перенести этот элемент входящих в выбранную сессию | A key, and what it does. | |
 | `help.k.ended` | show or hide ended sessions | показать или скрыть завершённые сессии | A key, and what it does. | |
 | `help.k.sort` | cycle the sort of the sessions (Cards and Wall together, the Table on its own) | сменить сортировку сессий (Карточки и Плитки вместе, Таблица отдельно) | A key, and what it does. | |
 | `help.k.filter` | filter the sessions; enter keeps it, esc clears it | фильтровать сессии; enter оставляет фильтр, esc сбрасывает | A key, and what it does. | |
@@ -156,14 +158,14 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.edit` | add, edit, remove (asks), move up, down, top | добавить, изменить, удалить (спросит), выше, ниже, в начало | A key, and what it does. | |
 | `help.k.send` | take an inbox item; pin, unpin; m sends it on | взять элемент входящих; закрепить, открепить; m передаёт дальше | A key, and what it does. | |
 | `help.k.name` | name the selected session (an alias); empty clears it | назвать выбранную сессию (псевдоним); пустое имя убирает его | A key, and what it does. | |
-| `help.k.snooze` | snooze it until it changes; z again ends it | выключить звук, пока она не изменится; z снова отменяет | A key, and what it does. | |
-| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | выбрать цвета: предпросмотр, выбор и запись в sitrep.conf | A key, and what it does. | |
+| `help.k.snooze` | snooze it until it changes; z again ends it | отложить, пока она не изменится; z снова отменяет | A key, and what it does. | |
+| `help.k.colors` | choose the colors: a preview, a picker, and a write to sitrep.conf | настроить цвета: предпросмотр, выбор и запись в sitrep.conf | A key, and what it does. | |
 | `help.k.prune` | prune the sessions that are gone (asks first) | убрать исчезнувшие сессии (сначала спросит) | A key, and what it does. | |
 | `help.k.refresh` | refresh now | обновить сейчас | A key, and what it does. | |
 | `help.k.help` | this list, from any screen | этот список, с любого экрана | A key, and what it does. | |
 | `help.k.quit` | exit the program (esc goes back; ctrl+c works too) | выйти из программы (esc — назад; ctrl+c тоже работает) | A key, and what it does. | |
 | `help.t.cards` | every session as a block: Objective, Progress, Now and the queue | каждая сессия блоком: Цель, Прогресс, Сейчас и очередь | What each tab shows. | |
-| `help.t.table` | one line per session (CTX: context left) | одна строка на сессию (КТК: остаток контекста) | What each tab shows. | |
+| `help.t.table` | one line per session (CTX: context left) | одна строка на сессию (CTX: остаток контекста) | What each tab shows. | |
 | `help.t.wall` | the sessions as tiles of one size, many to a screen, those that need you first | сессии плитками одного размера, много на экране, ждущие вас — первыми | What each tab shows. | |
 
 ### The color tool (`sitrep colors`, and `C` in the dashboard)
@@ -172,25 +174,25 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `colors.too_short` | make the window taller ({rows} rows) to choose colors; esc leaves | сделайте окно выше ({rows} строк), чтобы выбрать цвета; esc — выход |  | |
+| `colors.too_short` | make the window taller ({rows} rows) to choose colors; esc leaves | сделайте окно выше (нужно строк: {rows}), чтобы выбрать цвета; esc — назад |  | |
 | `colors.kind.light` | light | светлый |  | |
 | `colors.kind.dark` | dark | тёмный |  | |
-| `colors.head` | Colors   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch) |  Цвета   тема: {theme}   предпросмотр: {tab}, терминал {kind} (tab, t переключают) |  | |
-| `colors.sample_error` | error: a sample error (showing data from 12s ago) | ошибка: пример ошибки (данные 12s назад) |  | |
-| `colors.gallery.head` | Themes   preview: {kind} terminal (t switches) |  Темы   предпросмотр: терминал {kind} (t переключает) |  | |
+| `colors.head` | Colors   theme: {theme}   preview: {tab}, {kind} terminal (tab, t switch) |  Цвета   тема: {theme}   предпросмотр: {tab}, {kind} терминал (tab, t переключают) |  | |
+| `colors.sample_error` | error: a sample error (showing data from 12s ago) | ошибка: пример ошибки (данные устарели: 12s) |  | |
+| `colors.gallery.head` | Themes   preview: {kind} terminal (t switches) |  Темы   предпросмотр: {kind} терминал (t переключает) |  | |
 | `colors.gallery.footer` | j/k move  enter choose  t light/dark  esc back   ✓ is the theme now |  j/k двигать  enter выбрать  t светлый/тёмный  esc назад   ✓ — текущая тема |  | |
 | `colors.gallery.accent` | accent |  акцент  |  | |
 | `colors.gallery.recent` | recent |  недавние  |  | |
 | `colors.gallery.needs` | ● needs you |  ● ждут вас  |  | |
-| `colors.gallery.snoozed` | ○ snoozed | ○ без звука |  | |
+| `colors.gallery.snoozed` | ○ snoozed | ○ отложена |  | |
 | `colors.gallery.dim` | dim | тусклый |  | |
 | `colors.gallery.error` | error |  ошибка  |  | |
 | `colors.mono` | (mono has no colors) | (в mono нет цветов) |  | |
 | `colors.footer.quit` | quit without writing?  y/n |  выйти без записи?  y/n |  | |
 | `colors.footer.write` | y write these lines  n cancel |  y записать эти строки  n отмена |  | |
-| `colors.footer.edit` | {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name} (терминал {kind}): {text}▏{numbers}  h/l тон  j/k яркость  H/L насыщенность  enter оставить  esc отмена |  | |
-| `colors.footer.rows` | j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit |  j/k двигать  enter изменить  r сбросить  t светлый/тёмный  w записать  esc уйти  x выйти |  | |
-| `colors.footer.theme` | j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave  x exit |  j/k двигать  enter темы  h/l следующая тема  r сбросить  t светлый/тёмный  w записать  esc уйти  x выйти |  | |
+| `colors.footer.edit` | {name} ({kind} terminal): {text}▏{numbers}  h/l hue  j/k light  H/L chroma  enter keeps  esc cancels |  {name} ({kind} терминал): {text}▏{numbers}  h/l тон  j/k яркость  H/L насыщенность  enter оставить  esc отмена |  | |
+| `colors.footer.rows` | j/k move  enter edit  r reset  t light/dark  w write  esc leave  x exit |  j/k двигать  enter изменить  r сбросить  t светлый/тёмный  w записать  esc назад  x выйти |  | |
+| `colors.footer.theme` | j/k move  enter themes  h/l next theme  r reset  t light/dark  w write  esc leave  x exit |  j/k двигать  enter темы  h/l следующая тема  r сбросить  t светлый/тёмный  w записать  esc назад  x выйти |  | |
 | `colors.msg.mono` | mono has no colors: pick another theme first | в mono нет цветов: сначала выберите другую тему |  | |
 | `colors.msg.notcolor` | not a color: use #rrggbb or a number from 0 to 255 | это не цвет: укажите #rrggbb или число от 0 до 255 |  | |
 | `colors.msg.readonly` | read-only: nothing is written | только чтение: ничего не записано |  | |
@@ -214,32 +216,32 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `colors.q.empty` | Everything else stays as it is. The file is empty, so there is nothing to back up. |  Всё остальное остаётся как есть. Файл пуст, поэтому копировать нечего. |  | |
 | `colors.q.backup` | Everything else stays as it is. A backup is made first. |  Всё остальное остаётся как есть. Сначала делается резервная копия. |  | |
 | `colors.q.taller` | … make the window taller to see all of it |  … сделайте окно выше, чтобы увидеть всё |  | |
-| `colors.msg.nothing` | nothing to write: the file already holds this | нечего записывать: в файле уже это |  | |
+| `colors.msg.nothing` | nothing to write: the file already holds this | нечего записывать: в файле уже это значение |  | |
 
 ### The inbox and the queue screens, and their questions
 
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  назвать сессию {who} {item}, забрав имя у завершённой {from}? |  | |
-| `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  переместить элемент входящих {n} в {to}?  {item} |  | |
+| `ask.name` | y/n  name {who} {item}, taking it from {from}, which has ended? | y/n  назвать сессию {who} {item}, забрав имя у завершённой сессии {from}? |  | |
+| `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  переместить элемент {n} из входящих в {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | удалить элемент {n}? |  | |
 | `ask.move` | move item {n} to {to}? | переместить элемент {n} в {to}? |  | |
 | `queue.inbox` | Inbox | Входящие |  | |
 | `queue.title` | Queue {label} {dir} | Очередь {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Очередь (сессия исчезла) |  | |
 | `queue.send` | Send item {n} to | Отправить элемент {n} в |  | |
-| `queue.first` | the first {a} of {b} | первые {a} из {b} |  | |
+| `queue.first` | the first {a} of {b} | {a} из {b} |  | |
 | `qhint.back` | esc back | esc назад |  | |
 | `qhint.move` | j/k move | j/k двигать |  | |
 | `qhint.readonly` | (read-only) | (только чтение) |  | |
-| `qhint.take` | t take into {target} | t взять в {target} |  | |
+| `qhint.take` | t take into {target} | t перенести в {target} |  | |
 | `qhint.add` | o add | o добавить |  | |
 | `qhint.edit` | enter edit | enter изменить |  | |
 | `qhint.remove` | dd remove | dd удалить |  | |
 | `qhint.send` | m send | m отправить |  | |
 | `qhint.reorder` | K J T move | K J T переместить |  | |
 | `qhint.session` | q session queue | q очередь сессии |  | |
-| `qhint.notarget` | (no session to take into) | (нет сессии, куда взять) |  | |
+| `qhint.notarget` | (no session to take into) | (нет сессии для переноса) |  | |
 | `qhint.pin` | P pin | P закрепить |  | |
 | `qhint.unpin` | U unpin | U открепить |  | |
 | `qhint.inbox` | i inbox | i входящие |  | |
@@ -248,8 +250,8 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `qhint.cancel` | esc cancel | esc отмена |  | |
 | `prompt.name` | name for {label}, enter sets, empty clears, esc cancels: {text}▏ | имя для {label}, enter задаёт, пустое убирает, esc отменяет: {text}▏ |  | |
 | `prompt.name.short` | name for {label}: {text}▏ | имя для {label}: {text}▏ |  | |
-| `more` | +{n} more | ещё +{n} |  | |
-| `above` | +{n} above | выше +{n} |  | |
+| `more` | +{n} more | ещё {n} |  | |
+| `above` | +{n} above | ещё {n} выше |  | |
 | `inbox.title` | Inbox: {count} | Входящие: {count} |  | |
 | `inbox.key` | (i) |  (i) |  | |
 | `count.empty` | empty | пусто |  | |
@@ -272,19 +274,19 @@ A refusal reads "the action: the reason", for example `удалить: очер�
 | `verb.edit` | edit | изменить |  | |
 | `verb.queue` | queue | поставить в очередь |  | |
 | `verb.copy` | copy | скопировать |  | |
-| `verb.snooze` | snooze | выключить звук |  | |
+| `verb.snooze` | snooze | отложить |  | |
 | `verb.prune` | prune | убрать |  | |
 | `msg.refuse` | {verb}: {why} | {verb}: {why} |  | |
 | `why.busy` | busy | занято |  | |
 | `why.refreshing` | refreshing | идёт обновление |  | |
-| `why.readonly` | the dashboard is read-only | панель только для чтения |  | |
+| `why.readonly` | the dashboard is read-only | дашборд только для чтения |  | |
 | `why.gone` | the session is gone | сессия исчезла |  | |
 | `why.ended` | {name} has ended | сессия {name} завершена |  | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | id этой сессии выглядит необычно, поэтому её не трогаем |  | |
 | `why.queue_changed` | the queue changed | очередь изменилась |  | |
 | `why.sessions_changed` | the sessions changed | сессии изменились |  | |
 | `why.no_session_selected` | no session is selected | сессия не выбрана |  | |
-| `why.no_session_to_take` | there is no session to take it into | нет сессии, в которую можно взять |  | |
+| `why.no_session_to_take` | there is no session to take it into | нет сессии, куда перенести |  | |
 | `why.inbox_empty` | the inbox is empty | входящие пусты |  | |
 | `why.queue_empty` | the queue is empty | очередь пуста |  | |
 | `why.no_inbox_item` | no inbox item {n} | во входящих нет элемента {n} |  | |
@@ -294,12 +296,12 @@ A refusal reads "the action: the reason", for example `удалить: очер�
 | `why.past_shown` | the next place is past the items shown | следующее место за пределами показанных элементов |  | |
 | `why.nothing_to` | nothing to {verb} | нечего {verb} |  | |
 | `why.unchanged` | unchanged | без изменений |  | |
-| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | имя — это строчные латинские буквы, цифры и дефисы, начиная с буквы (не больше 32) |  | |
+| `why.alias_grammar` | a name is lowercase letters, digits and hyphens, starting with a letter (32 at most) | имя — это строчные латинские буквы, цифры и дефисы, начиная с буквы (не больше 32 знаков) |  | |
 | `why.nothing_to_set` | nothing to set | нечего задавать |  | |
 | `why.alias_running` | {text} is the name of {label}, which is running | {text} — имя сессии {label}, которая ещё работает |  | |
 | `why.registry` | Claude Code's live-session registry cannot be read | не удаётся прочитать реестр активных сессий Claude Code |  | |
 | `why.unusual_copy` | this session's id looks unusual, so it is not copied | id этой сессии выглядит необычно, поэтому он не скопирован |  | |
-| `why.no_snooze` | {name} does not need you, so there is nothing to snooze | сессия {name} вас не ждёт, выключать звук не для чего |  | |
+| `why.no_snooze` | {name} does not need you, so there is nothing to snooze | сессия {name} вас не ждёт: откладывать нечего |  | |
 
 ### Messages: what was done, and what a key does
 
@@ -334,24 +336,24 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `detail.label.progress` | Progress | Прогресс |  | |
 | `detail.label.now` | Now | Сейчас |  | |
 | `detail.label.queue` | Queue | Очередь |  | |
-| `detail.state.dialog` | (waiting at a permission dialog) | (ждёт в диалоге разрешения) |  | |
+| `detail.state.dialog` | (waiting at a permission dialog) | (ждёт разрешения) |  | |
 | `detail.state.you` | (waiting for you) | (ждёт вас) |  | |
-| `detail.state.snoozed` | (snoozed until it changes) | (без звука, пока не изменится) |  | |
+| `detail.state.snoozed` | (snoozed until it changes) | (отложена, пока не изменится) |  | |
 | `detail.proc.unknown` | not known here | здесь неизвестен |  | |
 | `detail.proc.pid` | pid {n} | pid {n} |  | |
 | `detail.pinned` | yes: the Objective is kept as set | да: Цель остаётся такой, как задана |  | |
-| `detail.queue.some` | {n} items, the first {m} shown | элементов: {n}, показаны первые {m} |  | |
+| `detail.queue.some` | {n} items, the first {m} shown | элементов: {n}, показано: {m} |  | |
 | `detail.ctx.text` | {used} / {window} tokens  ({pct}% used, {left}% left) | {used} / {window} токенов  (занято {pct}%, осталось {left}%) |  | |
-| `detail.ctx.now` | seen now |   видно сейчас |  | |
-| `detail.ctx.ago` | seen {age} ago |   видно {age} назад |  | |
+| `detail.ctx.now` | seen now |   обновлено сейчас |  | |
+| `detail.ctx.ago` | seen {age} ago |   обновлено {age} назад |  | |
 | `detail.ctx.none` | not reported yet (the status line records it) | пока не сообщалось (это записывает строка состояния) |  | |
 | `dhint.back` | esc back | esc назад |  | |
 | `dhint.session` | h/l session | h/l сессия |  | |
 | `dhint.jump` | enter jump | enter перейти |  | |
-| `dhint.snooze` | z snooze | z без звука |  | |
+| `dhint.snooze` | z snooze | z отложить |  | |
 | `dhint.queue` | q queue | q очередь |  | |
 | `dhint.scroll` | j/k scroll | j/k прокрутка |  | |
-| `dhint.ends` | gg/G ends | gg/G края |  | |
+| `dhint.ends` | gg/G ends | gg/G начало/конец |  | |
 | `dhint.copy` | y copy id | y копировать id |  | |
 | `dhint.lines` | lines {a}-{b} of {c} | строки {a}-{b} из {c} |  | |
 
@@ -377,24 +379,24 @@ The line that appears at the bottom of the dashboard after you snooze, add, move
 
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `cmd.queued` | queued on {label} (now {n}) | добавлено в очередь {label} (теперь {n}) |  | |
+| `cmd.queued` | queued on {label} (now {n}) | добавлено в очередь сессии {label} (теперь {n}) |  | |
 | `cmd.item` | item {n} on {label}: {text} | элемент {n} в {label}: {text} |  | |
 | `cmd.moved` | moved to {label}: {item} | перемещено в {label}: {item} |  | |
 | `cmd.pinned` | objective set on {label} | цель для {label} задана |  | |
 | `cmd.unpinned` | objective on {label} will be summarized again | цель для {label} снова будет составляться автоматически |  | |
 | `cmd.alias.set` | {label} is now called {name} | {label} теперь называется {name} |  | |
 | `cmd.alias.same` | {label} is already called {name} | {label} уже называется {name} |  | |
-| `cmd.alias.taken` | {label} is now called {name}, taken from {from}, which has ended | {label} теперь называется {name}, имя взято у завершённой {from} |  | |
+| `cmd.alias.taken` | {label} is now called {name}, taken from {from}, which has ended | {label} теперь называется {name}, имя взято у завершённой сессии {from} |  | |
 | `cmd.alias.off` | {label} is no longer called {old} | {label} больше не называется {old} |  | |
-| `cmd.alias.none` | {label} has no alias | у {label} нет псевдонима |  | |
-| `cmd.snoozed` | snoozed {label} until it changes | звук {label} выключен, пока она не изменится |  | |
-| `cmd.unsnoozed` | {label} is no longer snoozed | звук {label} снова включён |  | |
-| `cmd.prune.would_mark` | would mark {who} ended | отметил бы {who} как завершённую |  | |
+| `cmd.alias.none` | {label} has no alias | у сессии {label} нет псевдонима |  | |
+| `cmd.snoozed` | snoozed {label} until it changes | сессия {label} отложена, пока не изменится |  | |
+| `cmd.unsnoozed` | {label} is no longer snoozed | сессия {label} больше не отложена |  | |
+| `cmd.prune.would_mark` | would mark {who} ended | отметили бы {who} как завершённую |  | |
 | `cmd.prune.marked` | marked {who} ended | {who} отмечена как завершённая |  | |
-| `cmd.prune.would_ask` | would ask: move {n} item(s) from {who} to the inbox | спросил бы: перенести элементы из {who} во входящие (элементов: {n}) |  | |
+| `cmd.prune.would_ask` | would ask: move {n} item(s) from {who} to the inbox | спросили бы: перенести элементы из {who} во входящие (элементов: {n}) |  | |
 | `cmd.prune.kept` | kept {n} item(s) on {who} | элементы оставлены в {who} (элементов: {n}) |  | |
-| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | отметил бы как завершённые: {marked}, спросил бы об элементах: {asked} |  | |
-| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | отмечено как завершённые: {marked}, перенесено во входящие элементов: {moved} |  | |
+| `cmd.prune.would_total` | would mark {marked} ended, would ask about {asked} item(s) | отметили бы завершёнными: {marked}, спросили бы об элементах: {asked} |  | |
+| `cmd.prune.total` | {marked} marked ended, {moved} item(s) moved to the inbox | отмечено завершёнными: {marked}, перенесено во входящие: {moved} |  | |
 
 ### The status line under the prompt (what Claude Code shows below your input)
 
@@ -429,7 +431,7 @@ The screen that asks before sessions that are gone are marked ended and their qu
 | --- | --- | --- | --- |
 | `prune.title` | Prune the sessions that are gone | Убрать исчезнувшие сессии |  | |
 | `prune.looking` | looking… | поиск… |  | |
-| `prune.working` | working… | работаю… |  | |
+| `prune.working` | working… | выполняется… |  | |
 | `prune.y` | y   mark them ended, and move their queue items to the inbox |   y   отметить их завершёнными и перенести элементы их очередей во входящие |  | |
 | `prune.n` | n   mark them ended, and leave the items where they are |   n   отметить их завершёнными и оставить элементы на месте |  | |
 | `prune.esc` | esc cancel |   esc отмена |  | |
@@ -442,39 +444,39 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
-| `jump.done` | jumped to {label} | переход к {label} |  | |
+| `jump.done` | jumped to {label} | переход: {label} |  | |
 | `jump.not_installed` | {name} is not installed | {name} не установлен |  | |
 | `jump.cmd_msg` | {name}: {msg} | {name}: {msg} |  | |
 | `jump.cmd_failed` | {name} failed | {name}: ошибка |  | |
-| `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | не в tmux, cmux, iTerm2 или Terminal: запустите панель в одном из них, чтобы переходить |  | |
+| `jump.nowhere` | not in tmux, cmux, iTerm2 or Terminal: run the dashboard inside one to jump | не в tmux, cmux, iTerm2 или Terminal: запустите дашборд в одном из них, чтобы переходить |  | |
 | `jump.no_process` | sitrep does not know this session's process | sitrep не знает процесс этой сессии |  | |
 | `jump.several` | several terminals are attached to this session | к этой сессии подключено несколько терминалов |  | |
-| `jump.nopane` | not in a pane here | здесь не в панели |  | |
-| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | здесь не в панели; если она работает в фоне, откройте её так: claude attach {id} |  | |
-| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | здесь не в панели; cmux ответил: {err} |  | |
-| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | здесь не в панели; если она работает в фоне, откройте её так: claude attach {id}; cmux ответил: {err} |  | |
+| `jump.nopane` | not in a pane here | сессия не открыта ни в одной панели здесь |  | |
+| `jump.nopane.attach` | not in a pane here; if it runs in the background, open it with: claude attach {id} | сессия не открыта ни в одной панели здесь; если она работает в фоне, откройте её так: claude attach {id} |  | |
+| `jump.nopane.cmux` | not in a pane here; cmux said: {err} | сессия не открыта ни в одной панели здесь; cmux ответил: {err} |  | |
+| `jump.nopane.attach.cmux` | not in a pane here; if it runs in the background, open it with: claude attach {id}; cmux said: {err} | сессия не открыта ни в одной панели здесь; если она работает в фоне, откройте её так: claude attach {id}; cmux ответил: {err} |  | |
 | `jump.macos` | macOS did not let this terminal control {app}: allow it in System Settings > Privacy & Security > Automation | macOS не разрешил этому терминалу управлять {app}: разрешите в Системных настройках > Конфиденциальность и безопасность > Автоматизация |  | |
 | `jump.ask_failed` | could not ask {app}: {err} | не удалось обратиться к {app}: {err} |  | |
 | `setting.queue_items` | how many queue items a listing shows | сколько элементов очереди показывает список |  | |
-| `setting.status_lines` | which lines of the status line's block show | какие строки блока строки состояния показываются |  | |
+| `setting.status_lines` | which lines of the status line's block show | какие строки показывает строка состояния |  | |
 | `setting.highlight_seconds` | how long a session counts as recently active, in seconds (0 turns the highlight off) | сколько секунд сессия считается недавно активной (0 выключает подсветку) |  | |
 | `setting.highlight_sgr` | the highlight, as terminal SGR codes | подсветка в виде SGR-кодов терминала |  | |
 | `setting.attn_fade` | how long a session that needs you keeps the needs-you color, in seconds (0 never fades) | сколько секунд сессия, которая ждёт вас, сохраняет свой цвет (0 — не бледнеет никогда) |  | |
 | `setting.debounce` | the seconds between two summaries of a session (0 turns the wait off) | секунды между двумя сводками одной сессии (0 выключает ожидание) |  | |
 | `setting.check_updates` | look once a day for a newer release | раз в день проверять, нет ли новой версии |  | |
-| `setting.theme` | the dashboard's color theme | цветовая тема панели |  | |
+| `setting.theme` | the dashboard's color theme | цветовая тема дашборда |  | |
 | `setting.colors` | single colors of the theme | отдельные цвета темы |  | |
-| `setting.tui_interval` | how often the dashboard refreshes | как часто панель обновляется |  | |
-| `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | у панели и инструмента цветов нет клавиш, которые что-то меняют |  | |
-| `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | панель подаёт звуковой сигнал, когда сессия начинает ждать вас |  | |
-| `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | нижняя строка панели называет клавиши, когда она свободна |  | |
-| `setting.tui_mouse` | a click in the dashboard selects a row | щелчок в панели выбирает строку |  | |
+| `setting.tui_interval` | how often the dashboard refreshes | как часто дашборд обновляется |  | |
+| `setting.tui_readonly` | the dashboard and the color tool have no key that changes state | у дашборда и инструмента цветов нет клавиш, которые что-то меняют |  | |
+| `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | дашборд подаёт звуковой сигнал, когда сессия начинает ждать вас |  | |
+| `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | нижняя строка дашборда показывает подсказки клавиш, когда свободна |  | |
+| `setting.tui_mouse` | a click in the dashboard selects a row | щелчок в дашборде выбирает строку |  | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | вести журнал каждого изменения (в нём текст элементов) |  | |
 | `setting.log_max` | the most megabytes the history log holds | наибольший размер журнала в мегабайтах |  | |
 | `setting.log_days` | the most days an entry of the history log is kept | сколько дней хранится запись журнала, не больше |  | |
 | `setting.queue_nudge` | the hooks tell Claude how many items are queued, so that it asks you before it starts the next | хуки сообщают Claude, сколько элементов в очереди, чтобы он спросил вас, прежде чем начать следующий |  | |
 | `setting.backup_warn` | say so when the last backup is more than this many days old (0 never says so) | сообщать, если последней резервной копии больше стольких дней (0 — никогда) |  | |
-| `setting.lang` | the language of the dashboard's own words | язык собственных слов панели |  | |
+| `setting.lang` | the language of the dashboard's own words | язык интерфейса дашборда |  | |
 | `setting.summary_lang` | the language of the three lines of a summary | язык трёх строк сводки |  | |
 
 ### Errors of a refresh and the help bar
@@ -482,7 +484,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `msg.error` | error: {err} | ошибка: {err} |  | |
-| `msg.error.old` | error: {err} (showing data from {secs}s ago) | ошибка: {err} (данные {secs}s назад) |  | |
+| `msg.error.old` | error: {err} (showing data from {secs}s ago) | ошибка: {err} (данные устарели: {secs}s) |  | |
 | `verb.jump` | jump | перейти |  | |
 | `help.bar` | keys   any key closes this list |  клавиши   любая клавиша закрывает этот список |  | |
 | `help.bar.scroll` | keys   j/k scroll ({a}-{b} of {c})   any other key closes |  клавиши   j/k прокрутка ({a}-{b} из {c})   любая другая клавиша закрывает |  | |
@@ -491,9 +493,9 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 
 | Key | English | Русский (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- | --- |
-| `more.items` | +{n} more | ещё +{n} | | |
+| `more.items` | +{n} more | ещё {n} | | |
 | `wall.queue.none` | no queue | нет очереди | | |
 | `wall.queue.count` | {n} queued | в очереди: {n} | | |
-| `wall.queue.first` | {n} queued: {item} | в очереди: {n}: {item} | | |
+| `wall.queue.first` | {n} queued: {item} | в очереди {n}: {item} | | |
 | `colors.none` | (none) | (нет) | | |
 | `jump.background` | no terminal shows this background session; open it with: claude attach {id} | ни один терминал не показывает эту фоновую сессию; откройте её так: claude attach {id} | | |
