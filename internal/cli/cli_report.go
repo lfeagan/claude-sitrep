@@ -102,8 +102,8 @@ const reportHead = "Report from branch "
 func reportItem(label, text, key string) textsafe.Text {
 	first, _, _ := strings.Cut(text, "\n")
 	head, tail := reportHead+label+": ", "; read it with "+key
-	room := queue.MaxItem - utf8.RuneCountInString(head) - utf8.RuneCountInString(tail)
-	return textsafe.Clean(head+textsafe.CleanMarked(first, max(room, 2)).String()+tail, queue.MaxItem)
+	room := queue.MaxTyped - utf8.RuneCountInString(head) - utf8.RuneCountInString(tail) // short, so that the command at its end is seen
+	return textsafe.Clean(head+textsafe.CleanMarked(first, max(room, 2)).String()+tail, queue.MaxTyped)
 }
 
 func printReport(e Env, who string) error {

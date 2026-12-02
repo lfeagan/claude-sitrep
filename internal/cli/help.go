@@ -6,8 +6,11 @@ package cli
 var help = map[string]string{
 	"add": `usage: sitrep add <id> <text>
 
-Append an item to a queue. The text is one line of at most 200 characters, and longer
-text is cut. Quote text that holds shell characters such as ( ) ; or &.
+Append an item to a queue. The text is one line of at most 4000 characters; longer text
+is refused, and line breaks become spaces. With - as the text, it is read from standard
+input, which spares the shell's quoting: sitrep add 15f1 - < report.txt. Quote text that
+holds shell characters such as ( ) ; or &. Text with paragraphs, from a Branch for its
+parent, goes better as a Report (sitrep help report).
 
   sitrep add 15f1 'fix the flaky test (CI)'
   sitrep add inbox 'look at the nightly job'
@@ -28,8 +31,9 @@ must match whole: 'sit' does not find 'sitrep'.
 `,
 	"edit": `usage: sitrep edit <id> <n> <text> [--item <old text>]
 
-Replace the text of item n, which keeps its place. The text is one line of at most 200
-characters, and longer text is cut. It refuses when the queue changed after it was read.
+Replace the text of item n, which keeps its place. The text is one line of at most 4000
+characters (- reads it from standard input), and longer text is refused. It refuses when
+the queue changed after it was read.
 With --item, it also refuses unless item n is exactly that old text, for a program that
 showed a list.
 

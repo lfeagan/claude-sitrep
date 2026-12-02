@@ -18,9 +18,9 @@ One line of JSON per change, written after the change succeeded:
 {"e":"9f3a1c20","t":"2026-11-21T14:03:09Z","host":"mbp","id":"c5d0...","op":"queue.add","text":"fix the flaky test"}
 ```
 
-The operations are the ones that change state: `queue.add`, `queue.rm`, `queue.edit`, `queue.move`, `queue.reorder`, `pin`, `unpin`, `snooze`, `alias`, `prune`, and `adopt.link`, the record that `adopt` writes after a `/clear` (`id` the old session, `dest` the new one). A session's start and end are worth recording as well. The summarizer's rewrites of notes are not, because they are frequent and say little.
+The operations are the ones that change state: `queue.add`, `queue.rm`, `queue.edit`, `queue.move`, `queue.reorder`, `pin`, `unpin`, `snooze`, `alias`, `prune`, and `adopt.link`, the record that `adopt` writes after a `/clear` (`id` the old session, `dest` the new one). A session's start and end are worth recording as well. An entry keeps at most 200 characters of an item's text, which an item of up to 4,000 can pass (see QUEUE-LENGTH.md), so the log names a long item and does not bring it back. The summarizer's rewrites of notes are not, because they are frequent and say little.
 
-`id` is a `state.ID`, or `inbox`. `text` has already been cleaned (invariant 1), and is cut at the same 200 characters as an item. `e` is a short random id for the entry.
+`id` is a `state.ID`, or `inbox`. `text` has already been cleaned (invariant 1), and is cut at 200 characters, which an item of up to 4,000 can pass (see QUEUE-LENGTH.md). `e` is a short random id for the entry.
 
 ## Format
 

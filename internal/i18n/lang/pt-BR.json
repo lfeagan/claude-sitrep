@@ -169,6 +169,7 @@
   "why.no_session_to_take": "não há sessão a que atribuir o item",
   "why.inbox_empty": "a caixa de entrada está vazia",
   "why.queue_empty": "a fila está vazia",
+  "why.too_long_to_edit": "o item é mais longo do que esta linha comporta ({n} caracteres); altere-o com sitrep edit",
   "why.no_inbox_item": "não há item {n} na caixa de entrada",
   "why.no_other_queue": "não há outra fila para onde enviar",
   "why.first": "já é o primeiro",

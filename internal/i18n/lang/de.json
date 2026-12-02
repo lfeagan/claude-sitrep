@@ -169,6 +169,7 @@
   "why.no_session_to_take": "es gibt keine Sitzung, die es übernehmen kann",
   "why.inbox_empty": "der Eingang ist leer",
   "why.queue_empty": "die Queue ist leer",
+  "why.too_long_to_edit": "der Eintrag ist länger, als diese Zeile fasst ({n} Zeichen); mit sitrep edit ändern",
   "why.no_inbox_item": "kein Eintrag {n} im Eingang",
   "why.no_other_queue": "es gibt keine andere Queue, an die es gehen kann",
   "why.first": "schon der erste",

@@ -13,8 +13,12 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
 )
 
-// MaxItem is the longest item, in characters.
-const MaxItem = 200
+// MaxItem is the longest item, in characters: long enough for a report that one session passes to another (docs/QUEUE-LENGTH.md). An item is
+// one line; text with paragraphs is a Report.
+const MaxItem = 4000
+
+// MaxTyped is the longest text a person types into a line, and the longest Objective: a + prompt, a line of the dashboard, a pin.
+const MaxTyped = 200
 
 // Label is the short name of a queue: "inbox", or the first four characters of a session id.
 func Label(id state.ID) string {
@@ -261,6 +265,13 @@ func (q Queue) Edit(id state.ID, n int, text textsafe.Text, guard *string) (text
 	}
 	out := append([]string(nil), lines...)
 	out[n-1] = text.String()
+	size := 0
+	for _, l := range out {
+		size += len(l) + 1
+	}
+	if size > MaxFileBytes && len(text.String()) > len(it) { // a longer item would carry the file past what a backup and a reader take
+		return textsafe.Text{}, ErrFull
+	}
 	if err := q.write(id, out); err != nil {
 		return textsafe.Text{}, err
 	}

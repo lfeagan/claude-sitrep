@@ -297,6 +297,7 @@ A refusal reads "the action: the reason", for example `удалить: очер�
 | `why.no_session_to_take` | there is no session to take it into | нет сессии, куда перенести |  | |
 | `why.inbox_empty` | the inbox is empty | входящие пусты |  | |
 | `why.queue_empty` | the queue is empty | очередь пуста |  | |
+| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | элемент длиннее, чем вмещает эта строка ({n} символов); измените его через sitrep edit | New with longer items (1.6.3); not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | во входящих нет элемента {n} |  | |
 | `why.no_other_queue` | there is no other queue to send it to | нет другой очереди, куда отправить |  | |
 | `why.first` | already first | уже первый |  | |

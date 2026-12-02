@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"golang.org/x/term"
 
@@ -266,12 +267,44 @@ func cmdAdd(e Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	n, err := e.queue().Add(id, textsafe.Clean(strings.Join(args[1:], " "), queue.MaxItem))
+	text, err := e.itemText(args[1:])
+	if err != nil {
+		return err
+	}
+	n, err := e.queue().Add(id, text)
 	if err != nil {
 		return err
 	}
 	fmt.Fprintln(e.Stdout, i18n.T("cmd.queued", "label", e.label(id), "n", n))
 	return nil
+}
+
+// maxItemInput is the most of standard input that `add -` reads: far more than an item of MaxItem characters of up to four bytes each, as
+// cleaning removes indents, line ends and escapes. Whether the text fits is decided on what cleaning leaves.
+const maxItemInput = 64 << 10
+
+// itemText is the text of an item from the words of a command line, or from standard input when they are the one word "-". It is cleaned
+// to one line, and text longer than an item is refused, not cut, as a cut report misleads.
+func (e Env) itemText(words []string) (textsafe.Text, error) {
+	raw := strings.Join(words, " ")
+	if len(words) == 1 && words[0] == "-" && e.Stdin != nil { // the dashboard runs add with no standard input: there, - is the text
+		if f, ok := e.Stdin.(*os.File); ok && term.IsTerminal(int(f.Fd())) {
+			return textsafe.Text{}, errors.New("'-' reads the item from standard input; pipe the text in")
+		}
+		b, err := io.ReadAll(io.LimitReader(e.Stdin, maxItemInput+1))
+		if err != nil {
+			return textsafe.Text{}, err
+		}
+		if len(b) > maxItemInput {
+			return textsafe.Text{}, fmt.Errorf("the input is larger than %d KB; an item is at most %d characters", maxItemInput>>10, queue.MaxItem)
+		}
+		raw = strings.Join(strings.Fields(string(b)), " ") // paragraphs become one line
+	}
+	text := textsafe.Clean(raw, 0)
+	if n := utf8.RuneCountInString(text.String()); n > queue.MaxItem {
+		return textsafe.Text{}, fmt.Errorf("an item is at most %d characters, and this has %d; shorten it (a Branch sends a longer text to its parent with sitrep report --send)", queue.MaxItem, n)
+	}
+	return text, nil
 }
 
 func cmdRm(e Env, args []string) error { return removeItem(e, "rm", args) }
@@ -325,7 +358,10 @@ func cmdEdit(e Env, args []string) error {
 	if err != nil {
 		return err
 	}
-	text := textsafe.Clean(strings.Join(args[2:], " "), queue.MaxItem)
+	text, err := e.itemText(args[2:])
+	if err != nil {
+		return err
+	}
 	if _, err := e.queue().Edit(id, no, text, guard); err != nil {
 		return err
 	}
@@ -443,7 +479,7 @@ func cmdPin(e Env, args []string) error {
 	if id == state.Inbox {
 		return errors.New("inbox has no objective")
 	}
-	text := textsafe.Clean(strings.Join(args[1:], " "), queue.MaxItem)
+	text := textsafe.CleanMarked(strings.Join(args[1:], " "), queue.MaxTyped)
 	if err := e.notes().Pin(id, text); err != nil {
 		return err
 	}

@@ -297,6 +297,7 @@ A refusal reads "the action: the reason", for example `видалити: чер�
 | `why.no_session_to_take` | there is no session to take it into | немає сесії, у яку можна взяти |  | |
 | `why.inbox_empty` | the inbox is empty | вхідні порожні |  | |
 | `why.queue_empty` | the queue is empty | черга порожня |  | |
+| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | елемент довший, ніж вміщує цей рядок ({n} символів); змініть його через sitrep edit | New with longer items (1.6.3); not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | у вхідних немає елемента {n} |  | |
 | `why.no_other_queue` | there is no other queue to send it to | немає іншої черги, куди надіслати |  | |
 | `why.first` | already first | вже перший |  | |

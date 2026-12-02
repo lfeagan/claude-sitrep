@@ -64,7 +64,11 @@ func matchesFolded(x Session, q string) bool {
 		return true
 	}
 	// the state is searched as it is shown, and by its English word too, so that waiting finds a waiting session in any language
-	for _, f := range append([]string{x.ID, x.Alias, x.Dir, stateLabelText(x), x.StateLabel, x.Objective, x.Progress, x.Now}, x.Queue.Items...) { // the items of its queue too
+	fields := []string{x.ID, x.Alias, x.Dir, stateLabelText(x), x.StateLabel, x.Objective, x.Progress, x.Now}
+	for _, it := range x.Queue.Items { // the items of its queue too, by their start: a long one is a report, and every key searches again
+		fields = append(fields, cutField(it, 200))
+	}
+	for _, f := range fields {
 		if strings.Contains(foldText(f), q) {
 			return true
 		}
@@ -306,4 +310,15 @@ func newlyEndedWithItems(prev, next Snapshot) (sessions, items int, first Sessio
 		}
 	}
 	return sessions, items, first
+}
+
+// cutField is the first n characters of s.
+func cutField(s string, n int) string {
+	for i := range s {
+		if n == 0 {
+			return s[:i]
+		}
+		n--
+	}
+	return s
 }

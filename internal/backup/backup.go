@@ -38,7 +38,7 @@ var LogFiles = []string{"log/current.jsonl", "log/previous.jsonl"}
 
 // Per-file limits: a queue is at most 4 MiB, a log file 10 MiB.
 const (
-	maxQueueFile = queue.MaxFileBytes + 4096 // a queue file may pass its limit by its last item
+	maxQueueFile = queue.MaxFileBytes + 4*queue.MaxItem + 1 // a queue file may pass its limit by its last item, of up to four bytes a character
 	maxLogFile   = 10 << 20
 	maxSmallFile = 1 << 20
 )

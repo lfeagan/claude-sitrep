@@ -106,7 +106,7 @@ func (q Queue) Adopt(from, to state.ID, merge, dry bool, ended func(state.ID) bo
 		}
 	}
 	fromName, toName := q.Store.Alias(from), q.Store.Alias(to)
-	fromPin := textsafe.Clean(n.Get(from, "Objective"), MaxItem)
+	fromPin := textsafe.Clean(n.Get(from, "Objective"), MaxTyped)
 	hasFromPin := q.pinned(from, n)
 	hasToPin := q.pinned(to, n)
 	before := q.Count(to)

@@ -169,6 +169,7 @@
   "why.no_session_to_take": "가져올 세션이 없음",
   "why.inbox_empty": "받은 편지함이 비어 있음",
   "why.queue_empty": "대기열이 비어 있음",
+  "why.too_long_to_edit": "항목이 이 줄에 담을 수 있는 길이({n}자)보다 김. sitrep edit로 바꾸세요",
   "why.no_inbox_item": "받은 편지함에 {n}번 항목이 없음",
   "why.no_other_queue": "보낼 다른 대기열이 없음",
   "why.first": "이미 맨 위",

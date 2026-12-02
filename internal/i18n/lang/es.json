@@ -169,6 +169,7 @@
   "why.no_session_to_take": "no hay ninguna sesión a la que asignarlo",
   "why.inbox_empty": "la bandeja de entrada está vacía",
   "why.queue_empty": "la cola está vacía",
+  "why.too_long_to_edit": "el elemento es más largo de lo que cabe en esta línea ({n} caracteres); cámbialo con sitrep edit",
   "why.no_inbox_item": "no hay elemento {n} en la bandeja",
   "why.no_other_queue": "no hay otra cola a la que enviarlo",
   "why.first": "ya es el primero",

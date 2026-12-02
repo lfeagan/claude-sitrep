@@ -4,7 +4,7 @@ sitrep has no GitHub or Linear client, and will not get one. The inbox is plain 
 
 ## The form of an item
 
-Write `<ref>: <title>`, with the issue's own reference first: `owner/repo#123: title` for GitHub, `ENG-123: title` for Linear. An item is one line cut at 200 characters, so a long title loses its end, never its reference. The reference also tells a second run what it has added already. Leave out the link and the body. The link can be rebuilt from the reference, and the body is text from anyone who can file an issue.
+Write `<ref>: <title>`, with the issue's own reference first: `owner/repo#123: title` for GitHub, `ENG-123: title` for Linear. An item is one line of at most 4,000 characters (see QUEUE-LENGTH.md), and the dashboard's cards show only its start, never its reference. The reference also tells a second run what it has added already. Leave out the link and the body. The link can be rebuilt from the reference, and the body is text from anyone who can file an issue.
 
 ## GitHub
 

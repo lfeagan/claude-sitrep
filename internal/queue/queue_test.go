@@ -573,3 +573,14 @@ func TestPutReplacesTheSameItemOrAppends(t *testing.T) {
 		t.Errorf("blank: %v", err)
 	}
 }
+
+func TestAnEditThatWouldOverfillTheQueueIsRefused(t *testing.T) {
+	q := newQueue(t, "s1", strings.Repeat(strings.Repeat("f", 3999)+"\n", MaxFileBytes/4000)+"short\n")
+	n := q.Count("s1")
+	if _, err := q.Edit("s1", n, textsafe.Clean(strings.Repeat("g", MaxItem), MaxItem), nil); !errors.Is(err, ErrFull) {
+		t.Errorf("a longer item past the limit: %v", err)
+	}
+	if _, err := q.Edit("s1", n, textsafe.Clean("tiny", MaxItem), nil); err != nil {
+		t.Errorf("a shorter one is fine: %v", err)
+	}
+}

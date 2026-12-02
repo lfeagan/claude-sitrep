@@ -665,3 +665,20 @@ func TestTheQueueScreensAndTheirMessagesFollowTheLanguageInUse(t *testing.T) {
 	out := render(loadFixture(t), tabCards, "", viewOpts{Width: 100, Height: 0, Theme: plainTheme()})
 	check("cards", out, "收件箱：3 项", "1 项")
 }
+
+func TestALongItemShowsSixLinesAndIsNotEditedHere(t *testing.T) {
+	m, f := queueModel(t, qInbox)
+	long := strings.Repeat("report words ", 300) // about 3,900 characters, as a report from another session
+	m.snap.Inbox.Items[0] = long
+	out := ansi.Strip(queueScreen(m.queueView(), 80, 60, newTheme(true, "")))
+	if n := strings.Count(out, "report words"); n > 6*80/len("report words ")+6 || !strings.Contains(out, "…") {
+		t.Errorf("the item takes more than six lines (%d) or has no ellipsis:\n%s", n, out)
+	}
+	m, _ = press(t, m, "E")
+	if m.prompt != nil || !strings.Contains(m.statusText(), "sitrep edit") {
+		t.Errorf("E on a long item: prompt %+v, %q", m.prompt, m.statusText())
+	}
+	if len(f.calls) != 0 {
+		t.Errorf("ran %v", f.calls)
+	}
+}

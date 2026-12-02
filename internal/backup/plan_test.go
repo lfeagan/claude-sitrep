@@ -156,7 +156,7 @@ func TestRestoreSetsNamesOnlyWhereTheyFit(t *testing.T) {
 func TestRestoredItemsAreCleanedAndCut(t *testing.T) {
 	src := newStore(t)
 	put(t, src, "abc123", "notes", "Objective: x\n")
-	put(t, src, "abc123", "queue", "red\x1b[31m text ‮bidi\n"+strings.Repeat("y", 500)+"\n   \n")
+	put(t, src, "abc123", "queue", "red\x1b[31m text ‮bidi\n"+strings.Repeat("y", queue.MaxItem+300)+"\n   \n")
 	a := archiveOf(t, src)
 	dst := newStore(t)
 	put(t, dst, "abc123", "notes", "Objective: x\n")

@@ -297,6 +297,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.no_session_to_take` | there is no session to take it into | aucune session à qui le confier |  | |
 | `why.inbox_empty` | the inbox is empty | la boîte de réception est vide |  | |
 | `why.queue_empty` | the queue is empty | la file est vide |  | |
+| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | l’élément est plus long que ce que tient cette ligne ({n} caractères) ; modifiez-le avec sitrep edit | New with longer items (1.6.3); not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | pas d'élément {n} dans la boîte |  | |
 | `why.no_other_queue` | there is no other queue to send it to | il n'y a pas d'autre file où l'envoyer |  | |
 | `why.first` | already first | déjà le premier |  | |

@@ -169,6 +169,7 @@
   "why.no_session_to_take": "немає сесії, у яку можна взяти",
   "why.inbox_empty": "вхідні порожні",
   "why.queue_empty": "черга порожня",
+  "why.too_long_to_edit": "елемент довший, ніж вміщує цей рядок ({n} символів); змініть його через sitrep edit",
   "why.no_inbox_item": "у вхідних немає елемента {n}",
   "why.no_other_queue": "немає іншої черги, куди надіслати",
   "why.first": "вже перший",

@@ -169,6 +169,7 @@
   "why.no_session_to_take": "aucune session à qui le confier",
   "why.inbox_empty": "la boîte de réception est vide",
   "why.queue_empty": "la file est vide",
+  "why.too_long_to_edit": "l’élément est plus long que ce que tient cette ligne ({n} caractères) ; modifiez-le avec sitrep edit",
   "why.no_inbox_item": "pas d'élément {n} dans la boîte",
   "why.no_other_queue": "il n'y a pas d'autre file où l'envoyer",
   "why.first": "déjà le premier",

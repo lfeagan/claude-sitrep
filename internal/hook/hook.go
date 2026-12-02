@@ -202,6 +202,9 @@ func (s *session) run() {
 	_ = s.Store.WriteFile(s.Store.Path(s.id, "cwd"), []byte(cwd))
 	if s.ev.HookEventName == EventSessionStart && s.ev.Source == "fork" {
 		s.branched = s.takeBranch() // before the notes are read, so that start does not seed them from the parent's first prompt
+		if s.branched {
+			s.tellBranch()
+		}
 	}
 	s.obj, s.prog, s.now = s.notes().Get(s.id, "Objective"), s.notes().Get(s.id, "Progress"), s.notes().Get(s.id, "Now")
 	if placeholder(s.obj) {
@@ -349,7 +352,7 @@ func (s *session) plus(prompt string) bool {
 		if no, err := strconv.Atoi(n); err == nil && no >= 1 && n[0] != '+' && n[0] != '0' {
 			s.ensureNotes()
 			if item, err := s.queue().Move(state.Inbox, s.id, no, nil); err == nil {
-				s.block("Took from the inbox: " + textsafe.Sane(item.String(), 200).String() + notSent)
+				s.block("Took from the inbox: " + textsafe.CleanMarked(item.String(), queue.MaxTyped).String() + notSent)
 				return true
 			}
 		}
@@ -362,6 +365,20 @@ func (s *session) ensureNotes() {
 	if !state.IsRegular(s.Store.Path(s.id, "notes")) {
 		_ = s.write("-", "-", "-")
 	}
+}
+
+// tellBranch tells Claude in a new Branch what it is: its conversation is a copy of its parent's, which names the parent's id and queue, and
+// nothing else in it says otherwise. It is fixed text with two ids and a name that passed their checks, and nothing a model wrote.
+func (s *session) tellBranch() {
+	parent := s.Store.Parent(s.id)
+	if parent == "" {
+		return
+	}
+	of := string(parent[:min(len(parent), 8)])
+	if a := s.Store.Alias(parent); a != "" {
+		of += " (" + a + ")"
+	}
+	fmt.Fprintf(s.Out, "sitrep: this session is a Branch, %s, forked from %s. The conversation above is a copy of the parent's: its session ids, queue nudges and sitrep output were about the parent. This session's own queue starts empty. Send what you find to the parent with sitrep report --send, not with sitrep add.\n", string(s.id[:min(len(s.id), 8)]), of)
 }
 
 // pin keeps the summarizer from rewriting the Objective.

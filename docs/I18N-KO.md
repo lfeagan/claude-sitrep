@@ -299,6 +299,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.no_session_to_take` | there is no session to take it into | 가져올 세션이 없음 |  | |
 | `why.inbox_empty` | the inbox is empty | 받은 편지함이 비어 있음 |  | |
 | `why.queue_empty` | the queue is empty | 대기열이 비어 있음 |  | |
+| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | 항목이 이 줄에 담을 수 있는 길이({n}자)보다 김. sitrep edit로 바꾸세요 | New with longer items (1.6.3); not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | 받은 편지함에 {n}번 항목이 없음 |  | |
 | `why.no_other_queue` | there is no other queue to send it to | 보낼 다른 대기열이 없음 |  | |
 | `why.first` | already first | 이미 맨 위 |  | |

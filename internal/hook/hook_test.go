@@ -1129,3 +1129,23 @@ func TestAnUntitledBranchResumedBeforeItsFirstPromptIsNotSeededFromItsParent(t *
 		t.Errorf("notes %q, spawns %v", got, r.spawns)
 	}
 }
+
+func TestABranchIsToldWhatItIs(t *testing.T) {
+	r, tp := forkRig(t)
+	statetest.Put(t, r.h.Store, "sessions/mom/alias", "unifi\n", 0)
+	r.h.Store.WriteBranch("kid", "mom", "")
+	r.forkStart("fork", tp) // the queue nudge is off in the rig: the line comes all the same
+	if got := r.out.String(); !strings.HasPrefix(got, "sitrep: this session is a Branch, kid, forked from mom (unifi).") || !strings.Contains(got, "sitrep report --send") {
+		t.Errorf("out %q", got)
+	}
+	r.out.Reset()
+	r.forkStart("resume", tp)
+	if r.out.Len() != 0 {
+		t.Errorf("a later start says it again: %q", r.out)
+	}
+	r2, tp2 := forkRig(t)
+	r2.forkStart("fork", tp2) // a fork with no record is no Branch
+	if r2.out.Len() != 0 {
+		t.Errorf("an ordinary fork: %q", r2.out)
+	}
+}

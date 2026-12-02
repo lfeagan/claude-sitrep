@@ -169,6 +169,7 @@
   "why.no_session_to_take": "取り込み先のセッションがない",
   "why.inbox_empty": "受信トレイは空",
   "why.queue_empty": "キューは空",
+  "why.too_long_to_edit": "項目がこの行の長さ（{n} 文字）を超えている。sitrep edit で変更を",
   "why.no_inbox_item": "受信トレイに {n} 番はない",
   "why.no_other_queue": "送り先の別のキューがない",
   "why.first": "すでに先頭",

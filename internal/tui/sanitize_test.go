@@ -1,6 +1,10 @@
 package tui
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/lfeagan/claude-sitrep/internal/queue"
+)
 
 // r builds a string from code points, so this file holds no invisible characters.
 func r(cps ...rune) string { return string(cps) }
@@ -26,5 +30,12 @@ func TestClean(t *testing.T) {
 		if got := clean(c.in); got != c.want {
 			t.Errorf("%s: clean(%q) = %q, want %q", c.name, c.in, got, c.want)
 		}
+	}
+}
+
+func TestTheDashboardKeepsAWholeItem(t *testing.T) {
+	// the dashboard passes an item's text back as the --item guard, which must match the file exactly
+	if maxFieldRunes < queue.MaxItem {
+		t.Errorf("maxFieldRunes %d < queue.MaxItem %d", maxFieldRunes, queue.MaxItem)
 	}
 }

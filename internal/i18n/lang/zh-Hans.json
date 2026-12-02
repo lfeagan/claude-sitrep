@@ -169,6 +169,7 @@
   "why.no_session_to_take": "没有可放入的会话",
   "why.inbox_empty": "收件箱是空的",
   "why.queue_empty": "队列是空的",
+  "why.too_long_to_edit": "该项比这一行能容纳的更长（{n} 个字符）；请用 sitrep edit 修改",
   "why.no_inbox_item": "收件箱没有第 {n} 项",
   "why.no_other_queue": "没有其他队列可以发送",
   "why.first": "已在最前",

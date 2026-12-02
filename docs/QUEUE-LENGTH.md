@@ -10,7 +10,7 @@ Two reports from a Branch (d104, of unifi) on 2026-12-02 showed two gaps. Its re
 
 1. **The limit.** `queue.MaxItem` becomes 4,000 characters. It is the limit of an item that `sitrep add`, `edit` and `move` write, that the listing (`ls`, `ls --json`, the dashboard) reads, and that a backup and a restore carry. An item is still one line: line breaks become spaces, as now. A text with paragraphs is a Report (`sitrep report`, 16 KB) and not an item.
 2. **What stays at 200.** A new `queue.MaxTyped`, 200 characters, is the limit of what a person types: the `+`, `+inbox` and `+pin` prompts, which the hook answers, the dashboard's lines (`a`, `E`, `P`), and a pinned Objective from any source (`sitrep pin`, `adopt`'s move of a pin), as an Objective is a line on the status bar. The item that `sitrep report` leaves on a parent's queue keeps its first line to what fits in 200 characters, so the command at its end is seen.
-3. **`sitrep add <id> -`** reads the text from standard input, at most 4,000 characters after cleaning (a longer one is refused, not cut, as a cut report misleads), so that a session passes a long report without the shell's quoting. `-` alone, after the id, means standard input; `sitrep add <id> - more` is the text `- more`, as now.
+3. **`sitrep add <id> -`** reads the text from standard input (at most 64 KB of it), at most 4,000 characters after cleaning (a longer one is refused, not cut, as a cut report misleads), so that a session passes a long report without the shell's quoting. `-` alone, after the id, means standard input; `sitrep add <id> - more` is the text `- more`, as now.
 4. **The dashboard.**
    1. The queue screen draws an item at most six lines high, the last ending in `…`; the detail view draws it whole, as now.
    2. `E` on an item longer than the line holds (200) does not open the line, as saving it would cut the item: it says to use `sitrep edit`. The line does not grow to 4,000, as a line of that length is no way to edit a report.
@@ -30,7 +30,7 @@ When the SessionStart hook records a Branch (`takeBranch`), it prints one line, 
 
 ## Tests
 
-1. An item of 4,000 characters through `add`, `add -`, `edit`, `move`, `ls`, `ls --json`, backup and restore, whole; one of 4,001 refused by `add -` and cut by `add`; line breaks from standard input become spaces.
+1. An item of 4,000 characters through `add`, `add -`, `edit`, `move`, `ls`, `ls --json`, backup and restore, whole; one of 4,001 refused by `add -`, `add` and `edit`; a `-` from the dashboard, which runs `add` with no standard input, is the text `-`; line breaks from standard input become spaces.
 2. `+`, `+pin`, `sitrep pin` and an adopted pin stay at 200; `sitrep report`'s item keeps its command.
 3. The queue screen's six lines and `…`; `E` on a long item refuses and leaves it whole.
 4. A queue file at its limit with one long last item passes backup.

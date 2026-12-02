@@ -169,6 +169,7 @@
   "why.no_session_to_take": "нет сессии, куда перенести",
   "why.inbox_empty": "входящие пусты",
   "why.queue_empty": "очередь пуста",
+  "why.too_long_to_edit": "элемент длиннее, чем вмещает эта строка ({n} символов); измените его через sitrep edit",
   "why.no_inbox_item": "во входящих нет элемента {n}",
   "why.no_other_queue": "нет другой очереди, куда отправить",
   "why.first": "уже первый",

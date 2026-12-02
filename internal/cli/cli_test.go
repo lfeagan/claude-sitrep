@@ -17,6 +17,8 @@ import (
 
 	"github.com/lfeagan/claude-sitrep/internal/clock"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/notes"
+	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/statetest"
@@ -1268,5 +1270,90 @@ func TestPruneAnswersInChineseAndTheDashboardStillKnowsWhenThereIsNothingToDo(t 
 	}
 	if want := "将询问：是否把 done (done0001) 的 2 项移到收件箱\n将标记 0 个为已结束，并询问 2 项\n"; out2.String() != want {
 		t.Errorf("%q, want %q", out2, want)
+	}
+}
+
+func TestLongItemsAreKeptWholeOrRefused(t *testing.T) {
+	home := t.TempDir()
+	long := strings.Repeat("r", queue.MaxItem)
+	if code, _, errs := run(t, home, "add", "inbox", long); code != 0 {
+		t.Fatalf("an item of %d: %q", queue.MaxItem, errs)
+	}
+	if got := (queue.Queue{Store: state.Open(home)}).Texts(state.Inbox); len(got) != 1 || got[0] != long {
+		t.Errorf("not kept whole: %d", len(got[0]))
+	}
+	if code, _, errs := run(t, home, "add", "inbox", long+"s"); code != 1 || !strings.Contains(errs, "at most 4000 characters, and this has 4001") {
+		t.Errorf("one more is refused, not cut: %d %q", code, errs)
+	}
+	if code, _, errs := run(t, home, "edit", "inbox", "1", long+"s"); code != 1 || !strings.Contains(errs, "at most 4000") {
+		t.Errorf("edit refuses too: %d %q", code, errs)
+	}
+	// from standard input: paragraphs become one line
+	var out, errb bytes.Buffer
+	e := Env{Home: home, Getenv: func(string) string { return "" }, Stdin: strings.NewReader("Bug report.\n\nIt breaks\twhen x.\n"), Stdout: &out, Stderr: &errb, Clock: clock.Real{}}
+	if code := Run([]string{"add", "inbox", "-"}, e); code != 0 {
+		t.Fatalf("add -: %q", errb.String())
+	}
+	if got := (queue.Queue{Store: state.Open(home)}).Texts(state.Inbox); got[1] != "Bug report. It breaks when x." {
+		t.Errorf("from stdin: %q", got[1])
+	}
+	e.Stdin, errb = strings.NewReader(strings.Repeat("é", queue.MaxItem+1)), bytes.Buffer{}
+	e.Stderr = &errb
+	if code := Run([]string{"add", "inbox", "-"}, e); code != 1 || !strings.Contains(errb.String(), "at most 4000") {
+		t.Errorf("a long stdin: %d %q", code, errb.String())
+	}
+	e.Stdin, errb = strings.NewReader(strings.Repeat("x", 100000)), bytes.Buffer{}
+	e.Stderr = &errb
+	if code := Run([]string{"add", "inbox", "-"}, e); code != 1 {
+		t.Errorf("a huge stdin is refused unread: %d", code)
+	}
+	// "- more" is text, as before
+	if code, _, _ := run(t, home, "add", "inbox", "-", "more"); code != 0 {
+		t.Error("- more is text")
+	}
+	// a pin stays a line
+	st := state.Open(home)
+	st.WriteFile(st.Path("abc12345", "notes"), []byte("Objective: x\n"))
+	run(t, home, "pin", "abc1", strings.Repeat("p", 500))
+	if obj := (notes.Notes{Store: st}).Get("abc12345", "Objective"); len([]rune(obj)) != queue.MaxTyped || !strings.HasSuffix(obj, "…") {
+		t.Errorf("pin: %d %q", len([]rune(obj)), obj[len(obj)-5:])
+	}
+}
+
+func TestADashWithNoStdinAddsTheTextDash(t *testing.T) {
+	home := t.TempDir()
+	if code, _, errs := run(t, home, "add", "inbox", "-"); code != 0 { // run gives no standard input, as the dashboard does
+		t.Fatalf("%d %q", code, errs)
+	}
+	if got := (queue.Queue{Store: state.Open(home)}).Texts(state.Inbox); len(got) != 1 || got[0] != "-" {
+		t.Errorf("%q", got)
+	}
+}
+
+func TestAWholeLongItemMovesListsAndRoundTripsABackup(t *testing.T) {
+	home := t.TempDir()
+	long := strings.Repeat("é", queue.MaxItem)
+	run(t, home, "add", "inbox", long)
+	st := state.Open(home)
+	st.WriteFile(st.Path("abc12345", "notes"), []byte("Objective: x\n"))
+	if code, _, errs := run(t, home, "move", "inbox", "abc1", "1", "--item", long); code != 0 {
+		t.Fatalf("move: %q", errs)
+	}
+	if code, out, _ := run(t, home, "ls", "--json", "--all"); code != 0 || !strings.Contains(out, long) {
+		t.Error("ls --json does not hold the whole item")
+	}
+	dest := t.TempDir()
+	if code, _, errs := run(t, home, "backup", dest); code != 0 {
+		t.Fatalf("backup: %q", errs)
+	}
+	ents, _ := os.ReadDir(dest)
+	other := t.TempDir()
+	st2 := state.Open(other)
+	st2.WriteFile(st2.Path("abc12345", "notes"), []byte("Objective: x\n"))
+	if code, _, errs := run(t, other, "restore", "-y", filepath.Join(dest, ents[0].Name())); code != 0 {
+		t.Fatalf("restore: %q", errs)
+	}
+	if got := (queue.Queue{Store: st2}).Texts("abc12345"); len(got) != 1 || got[0] != long {
+		t.Errorf("restored %d items, the first of %d characters", len(got), len([]rune(got[0])))
 	}
 }

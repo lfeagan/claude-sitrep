@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -535,6 +536,9 @@ func (m model) editOpen() (tea.Model, tea.Cmd) {
 		return m.refuse("edit", whyText("queue_empty"))
 	}
 	i := m.queueIndex()
+	if utf8.RuneCountInString(items[i]) > maxPrompt { // the line holds less: saving it would cut the item
+		return m.refuse("edit", whyText("too_long_to_edit", "n", maxPrompt))
+	}
 	m.msg = ""
 	m.prompt = &promptState{verb: "edit", qid: qid, n: i + 1, old: items[i], text: items[i]}
 	return m, nil
@@ -794,7 +798,7 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 		if i == v.Sel {
 			start = len(lines)
 		}
-		wrapped := wrapText(it, avail, 1<<20)
+		wrapped := wrapText(it, avail, 6) // a long item, such as a report passed from another session, shows its start; the detail view shows it whole
 		for j, l := range wrapped {
 			mark, label := "  ", strings.Repeat(" ", ansi.StringWidth(num))
 			if j == 0 {

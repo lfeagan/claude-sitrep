@@ -295,6 +295,7 @@ A refusal reads "the action: the reason", for example `entfernen: die Queue ist 
 | `why.no_session_to_take` | there is no session to take it into | es gibt keine Sitzung, die es übernehmen kann |  | |
 | `why.inbox_empty` | the inbox is empty | der Eingang ist leer |  | |
 | `why.queue_empty` | the queue is empty | die Queue ist leer |  | |
+| `why.too_long_to_edit` | the item is longer than this line holds ({n} characters); change it with sitrep edit | der Eintrag ist länger, als diese Zeile fasst ({n} Zeichen); mit sitrep edit ändern | New with longer items (1.6.3); not reviewed yet. | |
 | `why.no_inbox_item` | no inbox item {n} | kein Eintrag {n} im Eingang |  | |
 | `why.no_other_queue` | there is no other queue to send it to | es gibt keine andere Queue, an die es gehen kann |  | |
 | `why.first` | already first | schon der erste |  | |

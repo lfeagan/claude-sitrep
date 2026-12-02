@@ -16,6 +16,7 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/clock"
 	"github.com/lfeagan/claude-sitrep/internal/conf"
 	"github.com/lfeagan/claude-sitrep/internal/live"
+	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/statetest"
@@ -177,7 +178,7 @@ func TestQueueCaps(t *testing.T) {
 	w := newWorld(t)
 	w.session("q0000001", "working", time.Hour)
 	w.register("q0000001", 1)
-	w.file("q0000001.queue", "a\n\n   \nb\nc\n"+strings.Repeat("x", 300)+"\n", time.Hour)
+	w.file("q0000001.queue", "a\n\n   \nb\nc\n"+strings.Repeat("x", queue.MaxItem+100)+"\n", time.Hour)
 	for cap, want := range map[int]int{-1: 4, 0: 0, 2: 2, 99: 4} {
 		q := byID(w.build(Options{Cap: cap}), "q0000001").Queue
 		if q.Count != 4 || len(q.Items) != want || q.Items == nil {
@@ -185,8 +186,8 @@ func TestQueueCaps(t *testing.T) {
 		}
 	}
 	items := byID(w.build(Options{Cap: -1}), "q0000001").Queue.Items
-	if len(items[3].String()) != 200 {
-		t.Errorf("a long item is cut to 200 characters, got %d", len(items[3].String()))
+	if len(items[3].String()) != queue.MaxItem {
+		t.Errorf("a long item is cut to %d characters, got %d", queue.MaxItem, len(items[3].String()))
 	}
 }
 
