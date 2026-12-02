@@ -146,7 +146,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | то же (как в vi и top) | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | перейти к её панели tmux или поверхности cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | скопировать id или её команду claude --resume | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new cmux tab beside it, after a y/n; elsewhere copy the command: sitrep branch | после y/n начать ветку сессии в новой вкладке cmux рядом; иначе скопировать команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | после y/n начать ветку сессии в новой вкладке рядом в tmux, cmux или iTerm2; иначе скопировать команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | выбранная сессия целиком (esc закрывает; q, i: очереди) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | сменить вкладку (также влево и вправо) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | на Плитках: плитка слева, справа, выше, ниже | A key, and what it does. | |
@@ -228,7 +228,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  переместить элемент {n} из входящих в {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | удалить элемент {n}? |  | |
 | `ask.move` | move item {n} to {to}? | переместить элемент {n} в {to}? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it? | y/n  начать ветку {name} в новой вкладке рядом? | New with Branches (1.6.0); not reviewed yet. | |
+| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  начать ветку {name} в новой вкладке рядом или, если вкладку не открыть, скопировать команду? | New with Branches (1.6.0); not reviewed yet. | |
 | `queue.inbox` | Inbox | Входящие |  | |
 | `queue.title` | Queue {label} {dir} | Очередь {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | Очередь (сессия исчезла) |  | |
@@ -288,7 +288,8 @@ A refusal reads "the action: the reason", for example `удалить: очер�
 | `why.ended` | {name} has ended | сессия {name} завершена |  | |
 | `why.branch_no_tab` | no tab of {name} was found | вкладка {name} не найдена | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | путь к sitrep нельзя заключить в кавычки для любой оболочки | New with Branches (1.6.0); not reviewed yet. | |
-| `why.branch_no_cmux` | the dashboard is not inside cmux | дашборд запущен не в cmux | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_nowhere` | no terminal here can open a tab | здесь нет терминала, который может открыть вкладку | New with Branches (1.6.2); not reviewed yet. | |
+| `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app} открыл окно, но не назвал панель для ввода | New with Branches (1.6.2); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | id этой сессии выглядит необычно, поэтому её не трогаем |  | |
 | `why.queue_changed` | the queue changed | очередь изменилась |  | |
 | `why.sessions_changed` | the sessions changed | сессии изменились |  | |
@@ -323,7 +324,7 @@ A refusal reads "the action: the reason", for example `удалить: очер�
 | `say.copied` | copied the {what}: {text} | скопировано ({what}): {text} |  | |
 | `say.branch_copied` | copied the command, as {why}: {text} | команда скопирована, так как {why}: {text} | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_opened` | opened a branch of {name} in a new tab | ветка {name} открыта в новой вкладке | New with Branches (1.6.0); not reviewed yet. | |
-| `say.branch_maybe` | cmux took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | cmux отвечал слишком долго, поэтому вкладка для ветки {name} могла открыться; проверьте, прежде чем пробовать снова | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} отвечал слишком долго, поэтому вкладка для ветки {name} могла открыться; проверьте, прежде чем пробовать снова | New with Branches (1.6.0); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | клавиша {key} не назначена, ? — справка |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | сессия {who} завершилась, в ней {items}: p переносит их во входящие |  | |
 | `filter.nomatch` | no session matches the filter | ни одна сессия не подходит под фильтр |  | |

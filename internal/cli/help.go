@@ -101,7 +101,7 @@ can trip over its parent.
 --plan starts the Branch in plan mode. --print records the Branch and prints the command
 to paste into a terminal within a day (a line for sh, bash or zsh), and starts nothing;
 without it, sitrep branch needs a terminal, and claude on its PATH. In the dashboard, b
-opens a Branch in a new cmux tab beside its parent.
+opens a Branch in a new tab beside its parent, in tmux, cmux or iTerm2.
 
   sitrep branch sitrep why-is-the-hook-slow
   sitrep branch 093b --plan

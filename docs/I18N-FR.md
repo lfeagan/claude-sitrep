@@ -146,7 +146,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | la même chose, comme dans vi et top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | aller à son volet tmux ou à sa surface cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | copier l'id, ou sa commande claude --resume | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new cmux tab beside it, after a y/n; elsewhere copy the command: sitrep branch | après y/n, lancer une branche de la session dans un nouvel onglet cmux à côté ; sinon copier la commande : sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | après y/n, lancer une branche de la session dans un nouvel onglet à côté, dans tmux, cmux ou iTerm2 ; sinon copier la commande : sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | la session choisie en entier (esc ferme ; q, i : files) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | changer d'onglet (gauche et droite aussi) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | sur la Mosaïque : la tuile à gauche, à droite, au-dessus, en dessous | A key, and what it does. | |
@@ -228,7 +228,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  déplacer l'élément {n} de la boîte vers {to} ?  {item} |  | |
 | `ask.remove` | remove item {n}? | supprimer l'élément {n} ? |  | |
 | `ask.move` | move item {n} to {to}? | déplacer l'élément {n} vers {to} ? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it? | y/n  lancer une branche de {name} dans un nouvel onglet à côté ? | New with Branches (1.6.0); not reviewed yet. | |
+| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  lancer une branche de {name} dans un nouvel onglet à côté, ou copier la commande si aucun ne peut s’ouvrir ? | New with Branches (1.6.0); not reviewed yet. | |
 | `queue.inbox` | Inbox | Boîte de réception |  | |
 | `queue.title` | Queue {label} {dir} | File {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | File (la session a disparu) |  | |
@@ -288,7 +288,8 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.ended` | {name} has ended | {name} est terminée |  | |
 | `why.branch_no_tab` | no tab of {name} was found | aucun onglet de {name} n’a été trouvé | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | le chemin de sitrep ne peut pas être mis entre guillemets pour tous les shells | New with Branches (1.6.0); not reviewed yet. | |
-| `why.branch_no_cmux` | the dashboard is not inside cmux | le tableau de bord n’est pas dans cmux | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_nowhere` | no terminal here can open a tab | aucun terminal ici ne peut ouvrir d’onglet | New with Branches (1.6.2); not reviewed yet. | |
+| `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app} a ouvert une fenêtre, mais n’a donné aucun volet où taper | New with Branches (1.6.2); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | l'id de cette session semble inhabituel, elle est donc laissée de côté |  | |
 | `why.queue_changed` | the queue changed | la file a changé |  | |
 | `why.sessions_changed` | the sessions changed | les sessions ont changé |  | |
@@ -323,7 +324,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.copied` | copied the {what}: {text} | copié ({what}) : {text} |  | |
 | `say.branch_copied` | copied the command, as {why}: {text} | commande copiée, car {why} : {text} | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_opened` | opened a branch of {name} in a new tab | branche de {name} ouverte dans un nouvel onglet | New with Branches (1.6.0); not reviewed yet. | |
-| `say.branch_maybe` | cmux took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | cmux a trop tardé à répondre, un onglet pour la branche de {name} est peut-être ouvert ; vérifiez avant de réessayer | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} a trop tardé à répondre, un onglet pour la branche de {name} est peut-être ouvert ; vérifiez avant de réessayer | New with Branches (1.6.0); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} n'est pas attribuée, ? pour l'aide |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} s'est terminée avec {items} : p les met dans la boîte de réception |  | |
 | `filter.nomatch` | no session matches the filter | aucune session ne correspond au filtre |  | |

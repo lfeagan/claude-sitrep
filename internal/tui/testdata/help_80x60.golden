@@ -16,9 +16,9 @@
   arrows, home, end, pgup, pgdn  the same, as in vi and top
   enter                          jump to its tmux pane or cmux surface
   y, Y                           copy the id, or its claude --resume command
-  b                              start a Branch of the session in a new cmux tab
-                                 beside it, after a y/n; elsewhere copy the
-                                 command: sitrep branch
+  b                              start a Branch of the session in a new tab
+                                 beside it in tmux, cmux or iTerm2, after a y/n;
+                                 elsewhere copy the command: sitrep branch
   v, space                       the selected session in full (esc closes; q, i:
                                  queues)
   tab, shift+tab, h, l           switch tab (left and right too)

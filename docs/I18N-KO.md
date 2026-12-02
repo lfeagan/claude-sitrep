@@ -148,7 +148,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.arrows` | the same, as in vi and top | 같은 기능, vi나 top처럼 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its claude --resume command | ID 또는 claude --resume 명령 복사 | A key, and what it does. | |
-| `help.k.branch` | start a Branch of the session in a new cmux tab beside it, after a y/n; elsewhere copy the command: sitrep branch | y/n 후 세션의 분기를 옆의 새 cmux 탭에서 시작; 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, after a y/n; elsewhere copy the command: sitrep branch | y/n 후 tmux, cmux, iTerm2에서 세션의 분기를 옆의 새 탭에서 시작; 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 선택한 세션 전체 보기 (esc로 닫기; q, i: 대기열) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 탭 전환 (왼쪽, 오른쪽 키도 가능) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 타일 화면에서: 왼쪽, 오른쪽, 위, 아래 타일로 | A key, and what it does. | |
@@ -230,7 +230,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to} 대기열로 옮길까요?  {item} |  | |
 | `ask.remove` | remove item {n}? | {n}번 항목을 삭제할까요? |  | |
 | `ask.move` | move item {n} to {to}? | {n}번 항목을 {to} 대기열로 옮길까요? |  | |
-| `ask.branch` | y/n  start a branch of {name} in a new tab beside it? | y/n  {name}의 분기를 옆의 새 탭에서 시작할까요? | New with Branches (1.6.0); not reviewed yet. | |
+| `ask.branch` | y/n  start a branch of {name} in a new tab beside it, or copy the command if none can open? | y/n  {name}의 분기를 옆의 새 탭에서 시작할까요? (열 수 없으면 명령 복사) | New with Branches (1.6.0); not reviewed yet. | |
 | `queue.inbox` | Inbox | 받은 편지함 |  | |
 | `queue.title` | Queue {label} {dir} | 대기열 {label} {dir} |  | |
 | `queue.gone` | Queue (the session is gone) | 대기열 (세션이 사라짐) |  | |
@@ -290,7 +290,8 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.ended` | {name} has ended | 종료됨: {name} |  | |
 | `why.branch_no_tab` | no tab of {name} was found | {name}의 탭을 찾지 못함 | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | sitrep 경로를 모든 셸에 맞게 인용할 수 없음 | New with Branches (1.6.0); not reviewed yet. | |
-| `why.branch_no_cmux` | the dashboard is not inside cmux | 대시보드가 cmux 안에 없음 | New with Branches (1.6.0); not reviewed yet. | |
+| `why.branch_nowhere` | no terminal here can open a tab | 여기에는 탭을 열 수 있는 터미널이 없음 | New with Branches (1.6.2); not reviewed yet. | |
+| `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app}이(가) 창을 열었지만 입력할 패널을 알려 주지 않음 | New with Branches (1.6.2); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | 이 세션의 ID가 특이해서 건드리지 않음 |  | |
 | `why.queue_changed` | the queue changed | 대기열이 바뀜 |  | |
 | `why.sessions_changed` | the sessions changed | 세션이 바뀜 |  | |
@@ -325,7 +326,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.copied` | copied the {what}: {text} | 복사함 ({what}): {text} |  | |
 | `say.branch_copied` | copied the command, as {why}: {text} | 명령을 복사함 ({why}): {text} | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_opened` | opened a branch of {name} in a new tab | 새 탭에서 {name}의 분기를 열었음 | New with Branches (1.6.0); not reviewed yet. | |
-| `say.branch_maybe` | cmux took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | cmux 응답이 너무 늦어 {name}의 분기 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요 | New with Branches (1.6.0); not reviewed yet. | |
+| `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} 응답이 너무 늦어 {name}의 분기 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요 | New with Branches (1.6.0); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} 키에는 기능이 없음, ?로 도움말 |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | 종료된 {who}에 {items} 남음: p로 받은 편지함에 옮기기 |  | |
 | `filter.nomatch` | no session matches the filter | 필터에 맞는 세션 없음 |  | |

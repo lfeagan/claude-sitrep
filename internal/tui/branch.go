@@ -17,14 +17,22 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
-// b starts a Branch of the selected session (docs/BRANCH.md): after a y/n question, in a new cmux tab right after the parent's tab, running
-// `sitrep branch <id>`; where that cannot be done, it copies the command and says why.
+// b starts a Branch of the selected session (docs/BRANCH.md): after a y/n question, in a new tab or window beside the parent's, in tmux, cmux
+// or iTerm2, typed into the shell there; where none can open one, it copies the command and says why.
 
-// errMaybeOpened says that cmux did not answer in time after it was asked for the tab, which it may have made.
-var errMaybeOpened = errors.New("the tab may have opened")
+// maybeOpened says that a terminal did not answer in time after it was asked for the tab, which it may have made.
+type maybeOpened struct{ app string }
 
-// branchTimeout is the time the calls that open a tab have together: a ps, a cmux top, three focus steps, the new tab and the reorder.
-const branchTimeout = 6 * time.Second
+func (e maybeOpened) Error() string { return "the tab may have opened in " + e.app }
+
+// halfOpened says that a terminal made the window but could not type the line into it: no other terminal is tried, as a second tab would
+// follow, and the command is copied for the user to paste into the window that is there.
+type halfOpened struct{ err error }
+
+func (e halfOpened) Error() string { return e.err.Error() }
+
+// branchTimeout is the time all the calls that open a tab have together, in every terminal that is tried.
+const branchTimeout = 10 * time.Second
 
 // branchMsg is the answer to opening a tab: text for the status bar, or why it was not opened, after which the command is copied.
 type branchMsg struct {
@@ -79,14 +87,16 @@ func (m model) branchKey() (tea.Model, tea.Cmd) {
 	case m.acting:
 		return m.refuse("branch", whyText("busy"))
 	}
-	program := m.branchProgram()
+	program, env := m.branchProgram(), m.jumpEnv()
 	switch {
 	case m.readOnly:
 		return m.branchCopy(x.ID, program, whyText("readonly"))
-	case !m.jumpEnv().Cmux:
-		return m.branchCopy(x.ID, program, whyText("branch_no_cmux"))
 	case !x.Running:
 		return m.branchCopy(x.ID, program, whyText("ended", "name", x.Label()))
+	case x.Background && len(x.Clients) == 0:
+		return m.branchCopy(x.ID, program, whyText("branch_no_tab", "name", x.Label()))
+	case !env.Tmux && !env.Cmux && !(env.ITerm && m.appRunning(iterm2Process)):
+		return m.branchCopy(x.ID, program, whyText("branch_nowhere"))
 	case !quotable(program):
 		return m.branchCopy(x.ID, "sitrep", whyText("branch_path"))
 	}
@@ -119,9 +129,9 @@ func (m model) branchRun(id string) (tea.Model, tea.Cmd) {
 		return m.branchCopy(id, m.branchProgram(), whyText("ended", "name", x.Label()))
 	}
 	m.acting = true
-	sess, run, program := *x, m.run, m.branchProgram()
+	sess, run, program, env := *x, m.run, m.branchProgram(), m.jumpEnv()
 	return m, func() tea.Msg {
-		text, err := openBranch(context.Background(), sess, program, run)
+		text, err := openBranch(context.Background(), sess, program, env, run)
 		return branchMsg{id: sess.ID, text: text, err: err}
 	}
 }
@@ -129,12 +139,13 @@ func (m model) branchRun(id string) (tea.Model, tea.Cmd) {
 // branchDone shows how opening went; a tab that was not opened leaves the command copied.
 func (m model) branchDone(msg branchMsg) (tea.Model, tea.Cmd) {
 	m.acting = false
-	if errors.Is(msg.err, errMaybeOpened) { // the tab may be running: a copy to paste would start a second Branch
+	var maybe maybeOpened
+	if errors.As(msg.err, &maybe) { // the tab may be running: a copy to paste would start a second Branch
 		label := msg.id
 		if x := m.session(msg.id); x != nil {
 			label = x.Label()
 		}
-		m.sayErr(sayText("branch_maybe", "name", label))
+		m.sayErr(sayText("branch_maybe", "app", maybe.app, "name", label))
 		return m, nil
 	}
 	if msg.err != nil {
@@ -164,9 +175,29 @@ func (m model) jumpEnv() jumpEnv {
 	return currentEnv()
 }
 
-// openBranch makes a cmux tab in the pane of the session's tab, running sitrep branch, and moves it right after that tab. The place is found as
-// a jump finds it, from the session's process or, for one in the background, its clients; any client's tab will do.
-func openBranch(ctx context.Context, s Session, program string, run runner) (string, error) {
+// iterm2Process is the name, in `ps -o comm=`, of a running iTerm2.
+const iterm2Process = "iTerm2"
+
+// appRunning says whether a process of that name runs, from one quick ps, for deciding whether b can open a tab at all.
+func (m model) appRunning(name string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	out, err := m.run(ctx, "ps", "-A", "-o", "comm=")
+	if err != nil {
+		return false
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if filepath.Base(strings.TrimSpace(l)) == name {
+			return true
+		}
+	}
+	return false
+}
+
+// openBranch opens a tab or window beside the session's, running sitrep branch, in the first terminal that shows the session: tmux and cmux
+// when the dashboard runs inside them, then iTerm2, in the jump's order. The place is found as a jump finds it, from the session's process
+// or, for one in the background, its clients; any client's tab will do. When none opens one, the error is the last terminal's reason.
+func openBranch(ctx context.Context, s Session, program string, env jumpEnv, run runner) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, branchTimeout)
 	defer cancel()
 	snapshot, err := run(ctx, "ps", "-A", "-o", "pid=,ppid=,command=")
@@ -181,9 +212,89 @@ func openBranch(ctx context.Context, s Session, program string, run runner) (str
 	} else if s.PID != nil && *s.PID > 1 {
 		heads = append([]int{int(*s.PID)}, live.AttachClients(procs, s.ID)...)
 	}
+	line := branchCommand(program, s.ID)
+	why := errors.New(whyText("branch_no_tab", "name", s.Label()))
+	tries := []func() (bool, error){}
+	if env.Tmux {
+		tries = append(tries, func() (bool, error) { return branchTmux(ctx, heads, parents, line, run) })
+	}
+	if env.Cmux {
+		tries = append(tries, func() (bool, error) { return branchCmux(ctx, heads, parents, line, run) })
+	}
+	if env.ITerm {
+		tries = append(tries, func() (bool, error) { return branchITerm(ctx, heads, line, run) })
+	}
+	for _, try := range tries {
+		ok, err := try()
+		var maybe maybeOpened
+		var half halfOpened
+		switch {
+		case ok:
+			return sayText("branch_opened", "name", s.Label()), nil
+		case errors.As(err, &maybe), errors.As(err, &half):
+			return "", err
+		case err != nil:
+			why = err
+		}
+		if ctx.Err() != nil {
+			break
+		}
+	}
+	return "", why
+}
+
+// branchTmux opens a window right after the window of the session's pane, in its tmux session, with the user's own shell, and types the line
+// into it. A command given to new-window would run in a shell that reads no rc files, where claude may not be on the PATH.
+func branchTmux(ctx context.Context, heads []int, parents map[int]int, line string, run runner) (bool, error) {
+	listing, err := run(ctx, "tmux", "list-panes", "-a", "-F", listPanesFormat)
+	if err != nil {
+		return false, err
+	}
+	panes := parsePanes(listing)
+	var p pane
+	found := false
+	for _, h := range heads {
+		if p, found = findPane(panes, ancestors(h, parents)); found {
+			break
+		}
+	}
+	for _, h := range heads { // the walk failed: the one pane on the terminal of a process that shows the session, never the daemon's
+		if found {
+			break
+		}
+		p, found = paneByTTY(panes, ttyOf(ctx, h, run))
+	}
+	if !found {
+		return false, nil
+	}
+	made, err := run(ctx, "tmux", "new-window", "-a", "-t", p.SessionID+":"+p.WindowID, "-P", "-F", "#{pane_id}")
+	if err != nil && ctx.Err() != nil {
+		return false, maybeOpened{"tmux"}
+	}
+	if err != nil {
+		return false, err
+	}
+	np := strings.TrimSpace(made)
+	if !paneRe.MatchString(np) {
+		return false, halfOpened{errors.New(whyText("branch_no_pane", "app", "tmux"))}
+	}
+	// the line goes as one argument of -l, which tmux takes literally, except a ; at its very end, which it reads as a command separator; the
+	// line ends in a session id, so it has none
+	if _, err := run(ctx, "tmux", "send-keys", "-t", np, "-l", line); err != nil {
+		return false, halfOpened{err}
+	}
+	if _, err := run(ctx, "tmux", "send-keys", "-t", np, "Enter"); err != nil {
+		return false, halfOpened{err}
+	}
+	_, _ = run(ctx, "tmux", "switch-client", "-t", p.SessionID) // best effort: the window is open and running
+	return true, nil
+}
+
+// branchCmux makes a tab in the pane of the session's cmux tab, typing the line into its shell, and moves it right after that tab.
+func branchCmux(ctx context.Context, heads []int, parents map[int]int, line string, run runner) (bool, error) {
 	out, err := run(ctx, "cmux", "top", "--all", "--processes", "--format", "tsv")
 	if err != nil {
-		return "", err
+		return false, err // a cmux that refuses passes to the next terminal
 	}
 	top := parseCmuxTop(out)
 	var p cmuxPlace
@@ -194,25 +305,70 @@ func openBranch(ctx context.Context, s Session, program string, run runner) (str
 		}
 	}
 	if !found {
-		return "", errors.New(whyText("branch_no_tab", "name", s.Label()))
+		return false, nil
 	}
 	for _, step := range cmuxSteps(p)[:3] { // the window, the workspace and the pane; the new tab takes the focus itself
 		if _, err := run(ctx, "cmux", step...); err != nil {
-			return "", err
+			return false, err
 		}
 	}
 	made, err := run(ctx, "cmux", "--json", "new-surface", "--window", p.Window, "--workspace", p.Workspace, "--pane", p.Pane,
-		"--command", branchCommand(program, s.ID), "--focus", "true")
+		"--command", line, "--focus", "true")
 	if err != nil && ctx.Err() != nil {
-		return "", errMaybeOpened // cmux may have made the tab before the time ran out
+		return false, maybeOpened{"cmux"} // cmux may have made the tab before the time ran out
 	}
 	if err != nil {
-		return "", err
+		return false, err
 	}
 	if ref := newSurfaceRef(made); ref != "" {
 		_, _ = run(ctx, "cmux", "reorder-surface", "--surface", ref, "--after", p.Surface, "--workspace", p.Workspace, "--window", p.Window) // best effort: the tab is open
 	}
-	return sayText("branch_opened", "name", s.Label()), nil
+	return true, nil
+}
+
+// itermBranch is the script that makes a tab in the iTerm2 window of the session with the tty, and types the line into its shell. Both come
+// as arguments, never into the script's text. iTerm2 adds the tab at the end of the window, and cannot move it.
+const itermBranch = `on run argv
+	set target to item 1 of argv
+	set cmd to item 2 of argv
+	if application id "com.googlecode.iterm2" is not running then return ""
+	tell application id "com.googlecode.iterm2"
+		repeat with w in windows
+			repeat with t in tabs of w
+				repeat with s in sessions of t
+					if (tty of s) is target then
+						tell w to set nt to (create tab with default profile)
+						tell current session of nt to write text cmd
+						tell w to select
+						activate
+						return "opened"
+					end if
+				end repeat
+			end repeat
+		end repeat
+	end tell
+	return ""
+end run`
+
+// branchITerm makes the tab in iTerm2, from the tty of a process that shows the session.
+func branchITerm(ctx context.Context, heads []int, line string, run runner) (bool, error) {
+	for _, h := range heads {
+		tty := ttyOf(ctx, h, run)
+		if tty == "" {
+			continue
+		}
+		out, err := run(ctx, "osascript", "-e", itermBranch, tty, line)
+		if err != nil && ctx.Err() != nil {
+			return false, maybeOpened{"iTerm2"}
+		}
+		if err != nil {
+			return false, appError(iterm2, err)
+		}
+		if strings.TrimSpace(out) == "opened" {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // newSurfaceRef is the ref of the tab that `cmux --json new-surface` made, or "" when its answer holds none that cmuxRefRe accepts.

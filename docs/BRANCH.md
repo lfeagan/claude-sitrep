@@ -84,7 +84,7 @@ The parent's context grows only when the user chooses to take the item, and only
 
 ## Opening a Branch Beside Its Parent
 
-Status: built for cmux (1.6.0); tmux and iTerm2 are designed below, Terminal.app is not planned. The detail view's bar shows the question, and a fresh message, in place of its hints. Today `b` copies `sitrep branch <id>`, and the user opens a tab and pastes it. This step lets `b` open the tab itself, beside the parent, in the terminals that can be driven: cmux first, as the user works in it, then tmux. Changes from the review: no topic is asked for, so no text of the user's reaches a shell; the program's path is checked and quoted in the one way every shell reads alike; a cmux that refuses the dashboard means copying, not an error; the tab holds an error on the screen; `sitrep branch` checks for `claude` before it writes the record; and the question shows on the detail view too.
+Status: built for cmux (1.6.0), and for tmux and iTerm2 (1.6.2); Terminal.app is not planned. The detail view's bar shows the question, and a fresh message, in place of its hints. Today `b` copies `sitrep branch <id>`, and the user opens a tab and pastes it. This step lets `b` open the tab itself, beside the parent, in the terminals that can be driven: cmux first, as the user works in it, then tmux. Changes from the review: no topic is asked for, so no text of the user's reaches a shell; the program's path is checked and quoted in the one way every shell reads alike; a cmux that refuses the dashboard means copying, not an error; the tab holds an error on the screen; `sitrep branch` checks for `claude` before it writes the record; and the question shows on the detail view too.
 
 The user's own layout is the guide: a cmux window with two panes, the sessions as tabs (surfaces) of the left pane and `sitrep dash` in the right. A Branch belongs as a new tab right after its parent's tab, in the parent's pane, and the dashboard stays where it is.
 
@@ -117,7 +117,7 @@ Every argument is one element of the argument list (no shell); every ref passed 
 
 ### tmux
 
-Status: designed and reviewed once, not built. tmux 3.8 is installed on the user's Mac. Changes from the review, which ran tmux on a private server: `new-window -t` takes a window, not a pane; and a command given to `new-window` runs in a shell that is neither interactive nor a login shell, with the tmux server's environment, so `claude` may not be on its `PATH`. So the window is opened with the user's own shell, and the line is typed into it, as cmux and iTerm2 do, and `--hold` is not needed anywhere.
+Status: built (1.6.2), and tested against a real tmux on a private server. tmux 3.8 is installed on the user's Mac. Changes from the review, which ran tmux on a private server: `new-window -t` takes a window, not a pane; and a command given to `new-window` runs in a shell that is neither interactive nor a login shell, with the tmux server's environment, so `claude` may not be on its `PATH`. So the window is opened with the user's own shell, and the line is typed into it, as cmux and iTerm2 do, and `--hold` is not needed anywhere.
 
 The dashboard asks tmux when it runs inside tmux (`TMUX` is set), as the jump does. The parent's pane is found as the jump finds it: its process chains against `tmux list-panes -a` (pane, window and session ids only), and the terminal of the process that heads the chain when the walk fails (for a parent in the background, a client's, never the daemon's). Then:
 
@@ -131,7 +131,7 @@ Testing: tmux keeps its server where `TMUX_TMPDIR` says, so a test starts a priv
 
 ### iTerm2
 
-Status: designed and reviewed once, not built.
+Status: built (1.6.2), with a fake `osascript`; not yet tried in a real iTerm2.
 
 The jump already finds the parent's iTerm2 session by a tty, through `osascript`: the parent's process's own, or for a parent in the background, a client's. The new script does the same lookup, then:
 
@@ -157,7 +157,7 @@ Not planned. Terminal.app can only open a new window (`do script`). WezTerm, kit
 
 ### Together
 
-1. **Which terminals are tried.** tmux when the dashboard is inside it, cmux when the dashboard is inside it, iTerm2 when it is running on macOS. A cmux that refuses, or a terminal that does not show the parent, passes to the next; only when none opens a tab is the command copied, with the reason of the last one tried.
+1. **Which terminals are tried.** tmux when the dashboard is inside it, cmux when the dashboard is inside it, iTerm2 when it is running on macOS. A cmux that refuses, or a terminal that does not show the parent, passes to the next; only when none opens a tab is the command copied, with the last error a terminal gave, or else that no tab of the parent was found. A terminal that made the window but could not type into it stops the tries, so that no second tab follows, and the command is copied for that window.
 2. **When `b` asks.** It copies at once, without asking, when nothing could open a tab: read-only; the parent has ended; the parent is in the background with no client; or the dashboard is inside neither tmux nor cmux and no iTerm2 is running (one `ps` look on macOS). Otherwise it asks, and the question says what happens: `start a branch of {name} in a new tab beside it, or copy the command if none can open?`. The reason for a dashboard that can open nothing is `no terminal here can open a tab` (`why.branch_nowhere`), in every catalog, in place of `why.branch_no_cmux`.
 3. **A slow answer.** When the call that makes the tab (`new-surface`, `new-window`, `create tab`) runs out of time, the tab may be there, so nothing is copied, and the message names the terminal (`say.branch_maybe` gets `{app}`).
 4. **Time.** `branchTimeout` covers every call of all three tries; it becomes ten seconds, and each try stops when it is spent.

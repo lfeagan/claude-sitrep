@@ -4,7 +4,11 @@ import (
 	"context"
 	"errors"
 	"github.com/charmbracelet/x/ansi"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -173,7 +177,7 @@ func cmuxSession() Session {
 
 func TestOpenBranchMakesATabInTheParentsPaneAndMovesItBesideIt(t *testing.T) {
 	f := &fakeCmux{psLines: "70018 19568 claude\n19568 1 bash\n", made: `{"pane_ref" : "pane:1000000000", "surface_ref" : "surface:1000000025", "type" : "terminal"}`}
-	text, err := openBranch(context.Background(), cmuxSession(), "/Users/x/.claude/sitrep/bin/sitrep", f.run(t))
+	text, err := openBranch(context.Background(), cmuxSession(), "/Users/x/.claude/sitrep/bin/sitrep", jumpEnv{Cmux: true}, f.run(t))
 	if err != nil || text != "opened a branch of mom in a new tab" {
 		t.Fatalf("%q %v", text, err)
 	}
@@ -195,7 +199,7 @@ func TestOpenBranchMakesATabInTheParentsPaneAndMovesItBesideIt(t *testing.T) {
 func TestOpenBranchWithoutARefLeavesTheTabWhereItIs(t *testing.T) {
 	for _, made := range []string{"", "OK", `{"surface_ref":"surface:1; rm -rf /"}`, `{"surface_ref":"pane:3"}`} {
 		f := &fakeCmux{psLines: "70018 19568 claude\n19568 1 bash\n", made: made}
-		if _, err := openBranch(context.Background(), cmuxSession(), "/bin/sitrep", f.run(t)); err != nil {
+		if _, err := openBranch(context.Background(), cmuxSession(), "/bin/sitrep", jumpEnv{Cmux: true}, f.run(t)); err != nil {
 			t.Errorf("%q: %v", made, err)
 		}
 		for _, c := range f.calls {
@@ -211,23 +215,23 @@ func TestOpenBranchFailures(t *testing.T) {
 	f := &fakeCmux{psLines: "4242 1 claude\n"}
 	s := cmuxSession()
 	*s.PID = 4242
-	if _, err := openBranch(context.Background(), s, "/bin/sitrep", f.run(t)); err == nil || !strings.Contains(err.Error(), "no tab of mom") {
+	if _, err := openBranch(context.Background(), s, "/bin/sitrep", jumpEnv{Cmux: true}, f.run(t)); err == nil || !strings.Contains(err.Error(), "no tab of mom") {
 		t.Errorf("no tab: %v", err)
 	}
 	// cmux refuses: the error says so, and no tab is made
 	f = &fakeCmux{psLines: "70018 19568 claude\n19568 1 bash\n", failOn: "top"}
-	if _, err := openBranch(context.Background(), cmuxSession(), "/bin/sitrep", f.run(t)); err == nil {
+	if _, err := openBranch(context.Background(), cmuxSession(), "/bin/sitrep", jumpEnv{Cmux: true}, f.run(t)); err == nil {
 		t.Error("a refusal is an error")
 	}
 	f = &fakeCmux{psLines: "70018 19568 claude\n19568 1 bash\n", failOn: "new-surface"}
-	if _, err := openBranch(context.Background(), cmuxSession(), "/bin/sitrep", f.run(t)); err == nil {
+	if _, err := openBranch(context.Background(), cmuxSession(), "/bin/sitrep", jumpEnv{Cmux: true}, f.run(t)); err == nil {
 		t.Error("a failed new-surface is an error")
 	}
 	// a background session is found through its client
 	f = &fakeCmux{psLines: "70018 19568 claude\n19568 1 bash\n", made: `{"surface_ref":"surface:9"}`}
 	bg := cmuxSession()
 	bg.PID, bg.Background, bg.Clients = nil, true, []int{70018}
-	if _, err := openBranch(context.Background(), bg, "/bin/sitrep", f.run(t)); err != nil {
+	if _, err := openBranch(context.Background(), bg, "/bin/sitrep", jumpEnv{Cmux: true}, f.run(t)); err != nil {
 		t.Errorf("background: %v", err)
 	}
 }
@@ -247,7 +251,7 @@ func TestBAsksAndThenOpensATab(t *testing.T) {
 	if m.ask == nil || m.ask.verb != "branch" || cmd != nil {
 		t.Fatalf("b asks first: %+v", m.ask)
 	}
-	if out := ansi.Strip(m.View().Content); !strings.Contains(out, "start a branch of "+x.Label()+" in a new tab beside it?") {
+	if out := ansi.Strip(m.View().Content); !strings.Contains(out, "start a branch of "+x.Label()+" in a new tab beside it, or copy") {
 		t.Errorf("the question shows:\n%s", out)
 	}
 	n, _ := press(t, m, "n")
@@ -275,7 +279,7 @@ func TestBCopiesWhereNoTabCanBeOpened(t *testing.T) {
 		why, cmd string
 	}{
 		{"read-only", func() model { m := branchModel(t, true, "/x/sitrep"); m.readOnly = true; return m }, "the dashboard is read-only", "'/x/sitrep' branch "},
-		{"not in cmux", func() model { return branchModel(t, false, "/x/sitrep") }, "the dashboard is not inside cmux", "'/x/sitrep' branch "},
+		{"not in cmux", func() model { return branchModel(t, false, "/x/sitrep") }, "no terminal here can open a tab", "'/x/sitrep' branch "},
 		{"a path no shell agrees on", func() model { return branchModel(t, true, "/x/it's/sitrep") }, "cannot be quoted", "sitrep branch "},
 		{"no program", func() model { return branchModel(t, true, "") }, "cannot be quoted", "sitrep branch "},
 	} {
@@ -325,7 +329,7 @@ func TestAFailedOpeningIsDrawnAsAnErrorAndATimeoutCopiesNothing(t *testing.T) {
 	if g := next.(model); !g.statusIsError() || cmd == nil {
 		t.Errorf("a failure is an error and copies: %v %v", g.statusIsError(), cmd)
 	}
-	next, cmd = m.Update(branchMsg{id: x.ID, err: errMaybeOpened})
+	next, cmd = m.Update(branchMsg{id: x.ID, err: maybeOpened{"cmux"}})
 	if g := next.(model); !g.statusIsError() || cmd != nil || !strings.Contains(g.statusText(), "may have opened") {
 		t.Errorf("a timeout copies nothing: %q %v", g.statusText(), cmd)
 	}
@@ -339,7 +343,7 @@ func TestAFailedOpeningIsDrawnAsAnErrorAndATimeoutCopiesNothing(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
-	if _, err := openBranch(ctx, cmuxSession(), "/bin/sitrep", run); !errors.Is(err, errMaybeOpened) {
+	if _, err := openBranch(ctx, cmuxSession(), "/bin/sitrep", jumpEnv{Cmux: true}, run); !errors.As(err, new(maybeOpened)) {
 		t.Errorf("a new-surface that runs out of time: %v", err)
 	}
 }
@@ -349,5 +353,220 @@ func TestQuotable(t *testing.T) {
 		if quotable(p) != want {
 			t.Errorf("quotable(%q) = %v", p, !want)
 		}
+	}
+}
+
+// script answers each call by the first words of its command line, and records every call.
+type callScript struct {
+	calls   [][]string
+	answers map[string]string // "tmux list-panes" -> output
+	fail    map[string]error
+}
+
+func (sc *callScript) run(_ context.Context, name string, args ...string) (string, error) {
+	sc.calls = append(sc.calls, append([]string{name}, args...))
+	key := name
+	if len(args) > 0 {
+		key += " " + args[0]
+	}
+	if err := sc.fail[key]; err != nil {
+		return "", err
+	}
+	return sc.answers[key], nil
+}
+
+func TestOpenBranchInTmuxOpensAWindowAfterTheParentsAndTypesTheLine(t *testing.T) {
+	sc := &callScript{answers: map[string]string{
+		"ps -A":           "70018 19568 claude\n19568 1 bash\n",
+		"tmux list-panes": "%3 19568 /dev/ttys004 $1 @7\n%4 555 /dev/ttys005 $1 @8\n",
+		"tmux new-window": "%9\n",
+	}}
+	text, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{Tmux: true, Cmux: true, ITerm: true}, sc.run)
+	if err != nil || text != "opened a branch of mom in a new tab" {
+		t.Fatalf("%q %v", text, err)
+	}
+	want := [][]string{
+		{"ps", "-A", "-o", "pid=,ppid=,command="},
+		{"tmux", "list-panes", "-a", "-F", listPanesFormat},
+		{"tmux", "new-window", "-a", "-t", "$1:@7", "-P", "-F", "#{pane_id}"},
+		{"tmux", "send-keys", "-t", "%9", "-l", "'/x/sitrep' branch c5d05701-0000-4000-8000-000000000001"},
+		{"tmux", "send-keys", "-t", "%9", "Enter"},
+		{"tmux", "switch-client", "-t", "$1"},
+	}
+	if !reflect.DeepEqual(sc.calls, want) {
+		t.Errorf("calls:\n%q\nwant\n%q", sc.calls, want)
+	}
+	// a pane id that tmux should never print is not typed into
+	sc = &callScript{answers: map[string]string{"ps -A": "70018 19568 claude\n", "tmux list-panes": "%3 19568 /dev/ttys004 $1 @7\n", "tmux new-window": "%9; rm -rf /\n"}}
+	if _, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{Tmux: true}, sc.run); err == nil || !strings.Contains(err.Error(), "gave no pane") {
+		t.Errorf("a bad pane id: %v", err)
+	}
+	for _, c := range sc.calls {
+		if c[0] == "tmux" && c[1] == "send-keys" {
+			t.Errorf("typed into a bad pane: %q", c)
+		}
+	}
+}
+
+func TestOpenBranchInITermPassesTheTtyAndTheLineAsArguments(t *testing.T) {
+	sc := &callScript{answers: map[string]string{"ps -A": "70018 1 claude\n", "ps -o": "ttys012\n", "osascript -e": "opened\n"}}
+	if _, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{ITerm: true}, sc.run); err != nil {
+		t.Fatal(err)
+	}
+	last := sc.calls[len(sc.calls)-1]
+	if len(last) != 5 || last[0] != "osascript" || last[2] != itermBranch || last[3] != "/dev/ttys012" || last[4] != "'/x/sitrep' branch c5d05701-0000-4000-8000-000000000001" {
+		t.Errorf("osascript call %q", last)
+	}
+	// macOS refuses: what to allow is said
+	sc = &callScript{answers: map[string]string{"ps -A": "70018 1 claude\n", "ps -o": "ttys012\n"}, fail: map[string]error{"osascript -e": errors.New("execution error: Not authorized to send Apple events (-1743)")}}
+	if _, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{ITerm: true}, sc.run); err == nil || !strings.Contains(err.Error(), "iTerm2") {
+		t.Errorf("refused: %v", err)
+	}
+}
+
+func TestACmuxThatRefusesPassesToITerm(t *testing.T) {
+	sc := &callScript{answers: map[string]string{"ps -A": "70018 1 claude\n", "ps -o": "ttys012\n", "osascript -e": "opened\n"},
+		fail: map[string]error{"cmux top": errors.New("Access denied - only processes started inside cmux can connect")}}
+	if _, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{Cmux: true, ITerm: true}, sc.run); err != nil {
+		t.Errorf("iTerm2 after cmux: %v", err)
+	}
+	// none shows the session: the last reason is said
+	sc = &callScript{answers: map[string]string{"ps -A": "70018 1 claude\n", "ps -o": "ttys012\n", "osascript -e": "\n"},
+		fail: map[string]error{"cmux top": errors.New("Access denied")}}
+	if _, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{Cmux: true, ITerm: true}, sc.run); err == nil || !strings.Contains(err.Error(), "Access denied") {
+		t.Errorf("the last reason: %v", err)
+	}
+}
+
+func TestBCopiesAtOnceWhereNoTabCanOpen(t *testing.T) {
+	m := branchModel(t, false, "/x/sitrep")
+	m.env = func() jumpEnv { return jumpEnv{ITerm: true} }
+	m.run = (&callScript{answers: map[string]string{"ps -A": "/usr/sbin/cfprefsd\n/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal\n"}}).run
+	if m2, _ := press(t, m, "b"); m2.ask != nil || !strings.Contains(m2.statusText(), "no terminal here can open a tab") {
+		t.Errorf("no iTerm2 running: %+v %q", m2.ask, m2.statusText())
+	}
+	m.run = (&callScript{answers: map[string]string{"ps -A": "/Applications/iTerm.app/Contents/MacOS/iTerm2\n"}}).run
+	if m2, _ := press(t, m, "b"); m2.ask == nil {
+		t.Errorf("iTerm2 running: b asks")
+	}
+	m = branchModel(t, true, "/x/sitrep")
+	sel := m.selected()
+	for i := range m.snap.Sessions {
+		if m.snap.Sessions[i].ID == sel.ID {
+			m.snap.Sessions[i].Background, m.snap.Sessions[i].Clients = true, nil
+		}
+	}
+	if m2, _ := press(t, m, "b"); m2.ask != nil || !strings.Contains(m2.statusText(), "no tab of") {
+		t.Errorf("background with no client: %+v %q", m2.ask, m2.statusText())
+	}
+}
+
+// TestOpenBranchInARealTmux drives a private tmux server: the parent runs in a window, and the Branch's line must run in a new window right
+// after it, typed into a shell. Nothing of the user's own setup takes part: no ~/.tmux.conf (-f /dev/null), a home folder of its own, and
+// /bin/sh, so that no rc file runs and the typed line lands in no history file of theirs.
+func TestOpenBranchInARealTmux(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("no tmux")
+	}
+	dir, err := os.MkdirTemp("", "sitrep-tmux") // short: a socket path has a length limit
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	t.Setenv("TMUX_TMPDIR", dir)
+	t.Setenv("TMUX", "")
+	t.Setenv("HOME", dir)
+	t.Setenv("SHELL", "/bin/sh")
+	t.Setenv("ENV", "")
+	t.Setenv("HISTFILE", filepath.Join(dir, "history"))
+	ctx := context.Background()
+	defer realRunner(ctx, "tmux", "kill-server")
+	if _, err := realRunner(ctx, "tmux", "-f", "/dev/null", "new-session", "-d", "-s", "parent", "sleep 600"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := realRunner(ctx, "tmux", "set-option", "-g", "default-shell", "/bin/sh"); err != nil {
+		t.Fatal(err)
+	}
+	realRunner(ctx, "tmux", "new-window", "-t", "parent", "sleep 600") // a later window, which the Branch goes before
+	out, _ := realRunner(ctx, "tmux", "list-panes", "-a", "-F", "#{pane_pid}")
+	pid, _ := strconv.ParseInt(strings.Fields(out)[0], 10, 64)
+	stand := filepath.Join(dir, "sitrep")
+	os.WriteFile(stand, []byte("#!/bin/sh\necho \"$@\" > "+filepath.Join(dir, "ran")+"\n"), 0o700)
+	s := Session{ID: "c5d05701-0000-4000-8000-000000000001", Short: "c5d0", Running: true, PID: &pid}
+	if _, err := openBranch(ctx, s, stand, jumpEnv{Tmux: true}, realRunner); err != nil {
+		t.Fatal(err)
+	}
+	var got []byte
+	for i := 0; i < 50 && len(got) == 0; i++ {
+		time.Sleep(100 * time.Millisecond)
+		got, _ = os.ReadFile(filepath.Join(dir, "ran"))
+	}
+	if string(got) != "branch c5d05701-0000-4000-8000-000000000001\n" {
+		t.Errorf("the line ran as %q", got)
+	}
+	order, _ := realRunner(ctx, "tmux", "list-windows", "-t", "parent", "-F", "#{window_index} #{pane_current_command}")
+	if lines := strings.Split(strings.TrimSpace(order), "\n"); len(lines) != 3 || strings.HasSuffix(lines[1], "sleep") {
+		t.Errorf("the new window is not right after the parent's:\n%s", order)
+	}
+}
+
+func TestASlowTerminalMayHaveOpenedAndStopsTheTries(t *testing.T) {
+	for _, c := range []struct {
+		env  jumpEnv
+		slow string // the call that waits out the time
+		app  string
+	}{
+		{jumpEnv{Tmux: true, ITerm: true}, "tmux new-window", "tmux"},
+		{jumpEnv{ITerm: true}, "osascript -e", "iTerm2"},
+	} {
+		sc := &callScript{answers: map[string]string{"ps -A": "70018 19568 claude\n19568 1 bash\n", "tmux list-panes": "%3 19568 /dev/ttys004 $1 @7\n", "ps -o": "ttys012\n"}}
+		run := func(ctx context.Context, name string, args ...string) (string, error) {
+			if name+" "+args[0] == c.slow {
+				<-ctx.Done()
+				return "", ctx.Err()
+			}
+			return sc.run(ctx, name, args...)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+		_, err := openBranch(ctx, cmuxSession(), "/x/sitrep", c.env, run)
+		cancel()
+		var maybe maybeOpened
+		if !errors.As(err, &maybe) || maybe.app != c.app {
+			t.Errorf("%s: %v", c.slow, err)
+		}
+		for _, call := range sc.calls {
+			if call[0] == "osascript" && c.app == "tmux" {
+				t.Errorf("a maybe in tmux went on to iTerm2: %q", call)
+			}
+		}
+	}
+}
+
+func TestAWindowThatCouldNotBeTypedIntoStopsTheTries(t *testing.T) {
+	sc := &callScript{answers: map[string]string{"ps -A": "70018 19568 claude\n19568 1 bash\n", "tmux list-panes": "%3 19568 /dev/ttys004 $1 @7\n", "tmux new-window": "%9\n", "ps -o": "ttys012\n", "osascript -e": "opened\n"},
+		fail: map[string]error{"tmux send-keys": errors.New("no such pane")}}
+	_, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{Tmux: true, ITerm: true}, sc.run)
+	if !errors.As(err, new(halfOpened)) {
+		t.Errorf("err %v", err)
+	}
+	for _, call := range sc.calls {
+		if call[0] == "osascript" {
+			t.Errorf("a second tab was tried: %q", call)
+		}
+	}
+}
+
+func TestTmuxWithoutThePanePassesToCmux(t *testing.T) {
+	sc := &callScript{answers: map[string]string{"ps -A": "70018 19568 claude\n19568 1 bash\n", "tmux list-panes": "%3 4242 /dev/ttys004 $1 @7\n", "ps -o": "ttys999\n",
+		"cmux top": realTop(t), "cmux --json": `{"surface_ref":"surface:9"}`}}
+	if _, err := openBranch(context.Background(), cmuxSession(), "/x/sitrep", jumpEnv{Tmux: true, Cmux: true}, sc.run); err != nil {
+		t.Errorf("cmux after tmux: %v", err)
+	}
+	var tried []string
+	for _, c := range sc.calls {
+		tried = append(tried, c[0]+" "+c[1])
+	}
+	if got := strings.Join(tried, ","); !strings.Contains(got, "tmux list-panes") || !strings.Contains(got, "cmux --json") || strings.Contains(got, "tmux new-window") {
+		t.Errorf("calls %s", got)
 	}
 }
