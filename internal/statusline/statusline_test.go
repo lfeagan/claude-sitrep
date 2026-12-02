@@ -413,3 +413,19 @@ func TestTheStatusBlockFollowsTheLanguageInUse(t *testing.T) {
 		t.Errorf("the backup notice: %q", out.String())
 	}
 }
+
+func TestABranchNamesItsParent(t *testing.T) {
+	got := render(t, map[string]string{
+		"kid01234.txt":             "Objective: a side question\n",
+		"sessions/kid01234/parent": "mom01234\n",
+		"sessions/mom01234/alias":  "unifi\n",
+		"mom01234.txt":             "Objective: x\n",
+	}, `{"session_id":"kid01234"}`, &runner.Fake{})
+	if !strings.HasSuffix(got, "Queue [id kid0 ⑂ unifi]: empty\n") {
+		t.Errorf("%q", got)
+	}
+	got = render(t, map[string]string{"kid01234.txt": "Objective: x\n", "sessions/kid01234/parent": "../evil\x1b[31m\n"}, `{"session_id":"kid01234"}`, &runner.Fake{})
+	if !strings.HasSuffix(got, "Queue [id kid0]: empty\n") {
+		t.Errorf("a bad parent: %q", got)
+	}
+}

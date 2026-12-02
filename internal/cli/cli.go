@@ -123,7 +123,7 @@ var commands map[string]command
 
 func init() {
 	commands = map[string]command{
-		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "adopt": cmdAdopt, "branch": cmdBranch, "config": cmdConfig, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
+		"add": cmdAdd, "alias": cmdAlias, "edit": cmdEdit, "rm": cmdRm, "done": cmdDone, "top": cmdTop, "reorder": cmdReorder, "move": cmdMove, "adopt": cmdAdopt, "branch": cmdBranch, "report": cmdReport, "config": cmdConfig, "pin": cmdPin, "unpin": cmdUnpin, "ls": cmdLs, "snooze": cmdSnooze, "prune": cmdPrune, "log": cmdLog,
 		"backup": cmdBackup, "restore": cmdRestore, "setup": cmdSetup, "migrate": cmdMigrate, "version": cmdVersion, "completion": cmdCompletion, "__complete": cmdComplete, "dash": cmdDash, "colors": cmdColors, "status": cmdStatus, "hook": cmdHook, "statusline": cmdStatusline, "hook-summarize": cmdHookSummarize, "update-check": cmdUpdateCheck, "help": cmdHelp, "-h": cmdHelp, "--help": cmdHelp,
 	}
 }

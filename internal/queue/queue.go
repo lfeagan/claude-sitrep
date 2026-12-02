@@ -153,6 +153,46 @@ func (q Queue) Add(id state.ID, text textsafe.Text) (int, error) {
 	return q.Count(id), nil
 }
 
+// Put replaces the first item that same says is the same as text, or else appends text, in one hold of the lock, so that two runs at once
+// leave one item. It says whether it replaced one, and returns how many items the queue holds. The queue's folder must be there: Put makes
+// no session.
+func (q Queue) Put(id state.ID, text textsafe.Text, same func(item string) bool) (replaced bool, n int, err error) {
+	if strings.TrimSpace(text.String()) == "" {
+		return false, 0, ErrBlank
+	}
+	if !q.hasFolder(id) {
+		return false, 0, ErrNoSession
+	}
+	unlock, err := q.lock()
+	if err != nil {
+		return false, 0, err
+	}
+	defer unlock()
+	lines, err := q.lines(id)
+	if err != nil {
+		return false, 0, err
+	}
+	for i, l := range lines {
+		if l == "" || !same(l) {
+			continue
+		}
+		if l != text.String() {
+			out := append([]string(nil), lines...)
+			out[i] = text.String()
+			if err := q.write(id, out); err != nil {
+				return false, 0, err
+			}
+			q.Log.Record(histlog.Entry{Op: histlog.QueueEdit, ID: id, Text: text, Old: textsafe.Strip(l)})
+		}
+		return true, q.Count(id), nil
+	}
+	if err := q.append(id, text.String()); err != nil {
+		return false, 0, err
+	}
+	q.Log.Record(histlog.Entry{Op: histlog.QueueAdd, ID: id, Text: text})
+	return false, q.Count(id), nil
+}
+
 func (q Queue) append(id state.ID, item string) error {
 	if err := q.Store.EnsureSession(id); err != nil {
 		return err

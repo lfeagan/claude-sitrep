@@ -553,3 +553,23 @@ func TestMergeSeesThroughCRLFLineEnds(t *testing.T) {
 		t.Errorf("a hand-edited file with CRLF has the items already: %+v, %v", r, err)
 	}
 }
+
+func TestPutReplacesTheSameItemOrAppends(t *testing.T) {
+	q := newQueue(t, "s1", "a\nreport: old\nc\n")
+	same := func(it string) bool { return strings.HasPrefix(it, "report:") }
+	if replaced, n, err := q.Put("s1", textsafe.Clean("report: new", MaxItem), same); err != nil || !replaced || n != 3 || read(t, q, "s1") != "a\nreport: new\nc\n" {
+		t.Errorf("replace: %v %d %v %q", replaced, n, err, read(t, q, "s1"))
+	}
+	if replaced, n, err := q.Put("s1", textsafe.Clean("other", MaxItem), func(string) bool { return false }); err != nil || replaced || n != 4 || read(t, q, "s1") != "a\nreport: new\nc\nother\n" {
+		t.Errorf("append: %v %d %v %q", replaced, n, err, read(t, q, "s1"))
+	}
+	if _, _, err := q.Put("nobody", textsafe.Clean("x", MaxItem), same); !errors.Is(err, ErrNoSession) {
+		t.Errorf("no folder: %v", err)
+	}
+	if _, err := os.Lstat(q.Store.SessionDir("nobody")); err == nil {
+		t.Error("Put made a folder")
+	}
+	if _, _, err := q.Put("s1", textsafe.Clean(" ", MaxItem), same); !errors.Is(err, ErrBlank) {
+		t.Errorf("blank: %v", err)
+	}
+}

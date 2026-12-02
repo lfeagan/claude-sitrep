@@ -94,6 +94,9 @@ func (l Line) Render(ctx context.Context, in io.Reader, out io.Writer) {
 	if a := l.Store.Alias(id); a != "" {
 		name += " " + a // the id stays: it is the stable name, and a name that moves must not mislead
 	}
+	if p := l.Store.Parent(id); p != "" { // a Branch: the sign is no word, so it needs no catalog, and Claude learns where a Report goes
+		name += " ⑂ " + queue.LabelFor(l.Store, p)
+	}
 	if show["queue"] {
 		fmt.Fprintln(out, queueLine(name, count, next, inbox))
 	}

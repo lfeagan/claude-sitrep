@@ -100,6 +100,19 @@ a terminal.
   sitrep branch sitrep why-is-the-hook-slow
   sitrep branch 093b --plan
 `,
+	"report": `usage: sitrep report <id>
+       sitrep report --send [<id>] < report
+
+Carry what a Branch found back to its parent. --send reads the Report from standard input
+(at most 16 KB), saves it with the Branch, and queues one item on the parent that names the
+Branch, gives the Report's first line, and says how to read the rest. <id> is this session,
+found from CLAUDE_CODE_SESSION_ID, when it is left out. Sent again, the Report is replaced
+and the item is not added twice. Without --send, it prints the Report of <id>. The parent's
+context grows only when you take that item, and only by the Report.
+
+  sitrep report --send < findings.md
+  sitrep report cf7ed3b6
+`,
 	"config": `usage: sitrep config [list] [--json]
        sitrep config get <name>
        sitrep config set <name> <value> [--dry-run]
@@ -377,6 +390,7 @@ const helpAll = `usage: sitrep <command> [args]
   move <from> <to> [n]       hand an item to another queue (--item <text> guards it)
   adopt <from> [<to>]        take the items, name and pinned Objective of an ended session
   branch <id> [topic]        start a side session with the conversation of <id> so far
+  report [--send] <id>       send a Branch's findings to its parent's queue, or print them
   config [get|set|unset]     show the settings of sitrep.conf, or change one of them
   pin <id> <text>            fix a session's Objective
   unpin <id>                 let the summarizer rewrite the Objective

@@ -33,6 +33,7 @@ The state folder `~/.claude/sitrep` holds eight or more files per session in one
       blocked            when the session began to wait at a permission dialog
       alias              a name for the session, one line (0.6.0; see ALIASES.md)
       parent             the session this Branch was forked from, one id (see BRANCH.md)
+      report             what a Branch found, for its parent: `sitrep report --send` writes it, at most 16 KB (see BRANCH.md)
 ```
 
 1. Modes are unchanged: folders `0700`, files `0600`. The `sessions` folder and each session folder are `0700`.
