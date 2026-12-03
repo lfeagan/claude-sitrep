@@ -1817,3 +1817,24 @@ func TestCardsHaveGapsOnlyWhereEveryCardFitsWithThem(t *testing.T) {
 		t.Errorf("the compact size has %d gaps", g)
 	}
 }
+
+func TestACutFieldKeepsTheTextAsItIs(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		w    int
+	}{
+		{"adjusting --fg-muted, then checking every button", 18},
+		{"正在调整页脚的颜色变量 --fg-muted，然后检查所有按钮在深色背景下的可读性", 24},
+		{"averyveryverylongwordwithnospaceatallthatmustbreak and more", 10},
+	} {
+		lines := wrapText(tc.text, tc.w, 1)
+		got := strings.TrimSuffix(lines[0], "…")
+		if !strings.HasPrefix(tc.text, got) {
+			t.Errorf("%q cut to %q, which is not the start of the text", tc.text, lines[0])
+		}
+		two := wrapText(tc.text, tc.w, 2)
+		if last := strings.TrimSuffix(two[1], "…"); !strings.Contains(tc.text, last) {
+			t.Errorf("%q: the second line %q is not a part of the text", tc.text, two[1])
+		}
+	}
+}

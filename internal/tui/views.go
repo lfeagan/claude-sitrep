@@ -59,8 +59,21 @@ func wrapText(text string, width, maxLines int) []string {
 	if len(lines) <= maxLines {
 		return lines
 	}
-	rest := strings.Join(lines[maxLines-1:], " ")
-	return append(lines[:maxLines-1:maxLines-1], ansi.Truncate(rest, width, "…"))
+	return append(lines[:maxLines-1:maxLines-1], ansi.Truncate(restAfter(text, lines[:maxLines-1]), width, "…"))
+}
+
+// restAfter is the text that follows the lines that are shown, taken from the text itself: joining the wrapped lines would put a space
+// where a line was broken inside a word (--fg-muted would read --fg- muted).
+func restAfter(text string, shown []string) string {
+	pos := 0
+	for _, l := range shown {
+		i := strings.Index(text[pos:], l)
+		if i < 0 {
+			return strings.Join(shown, " ")
+		}
+		pos += i + len(l)
+	}
+	return strings.TrimLeft(text[pos:], " ")
 }
 
 // render lays out the whole screen: tabs on top, the body, the status bar at the bottom.
