@@ -49,6 +49,14 @@ func cmdBranch(e Env, args []string) error {
 	if len(words) < 1 {
 		return usageError(usage)
 	}
+	topicText := strings.Join(words[1:], " ")
+	if hexSeen { // checked before anything else, so that a flag taken as its value is refused whatever follows
+		b, err := hex.DecodeString(hexTopic)
+		if err != nil || hexTopic == "" || len(words) > 1 || !utf8.Valid(b) {
+			return usageError(usage)
+		}
+		topicText = string(b)
+	}
 	if !print && (e.Interactive == nil || !e.Interactive()) {
 		return errors.New("a branch takes over a terminal, and this is none; run 'sitrep branch --print' and paste the command into one")
 	}
@@ -79,14 +87,6 @@ func cmdBranch(e Env, args []string) error {
 	if fi, err := os.Stat(dir); dir == "" || !filepath.IsAbs(dir) || err != nil || !fi.IsDir() {
 		return fmt.Errorf("the folder of %s is gone: '%s'", e.label(parent), textsafe.Clean(dir, 300))
 	}
-	topicText := strings.Join(words[1:], " ")
-	if hexTopic != "" {
-		b, err := hex.DecodeString(hexTopic)
-		if err != nil || len(words) > 1 || !utf8.Valid(b) {
-			return usageError(usage)
-		}
-		topicText = string(b)
-	}
 	topic := textsafe.Clean(topicText, state.MaxTopic).String()
 	branch, err := newSessionID()
 	if err != nil {
@@ -94,7 +94,7 @@ func cmdBranch(e Env, args []string) error {
 	}
 	claude := []string{"--resume", string(parent), "--fork-session", "--session-id", string(branch)}
 	if strings.TrimSpace(topic) != "" {
-		claude = append(claude, "-n", topic)
+		claude = append(claude, "--name="+topic) // one word, so that a topic that starts with - is never read as a flag
 	}
 	if plan {
 		claude = append(claude, "--permission-mode", "plan")

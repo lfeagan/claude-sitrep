@@ -68,7 +68,7 @@ func TestBranchForksTheParentInItsFolderAndRecordsIt(t *testing.T) {
 	if c.dir != work {
 		t.Errorf("dir %q, want %q", c.dir, work)
 	}
-	want := []string{"--resume", momID, "--fork-session", "--session-id", c.args[4], "-n", "why is x slow", "--permission-mode", "plan"}
+	want := []string{"--resume", momID, "--fork-session", "--session-id", c.args[4], "--name=why is x slow", "--permission-mode", "plan"}
 	if strings.Join(c.args, "|") != strings.Join(want, "|") || !uuidRe.MatchString(c.args[4]) {
 		t.Errorf("args %q", c.args)
 	}
@@ -146,7 +146,7 @@ func TestBranchPrintQuotesWhatAShellWouldRun(t *testing.T) {
 	if m == nil {
 		t.Fatalf("out %q", out)
 	}
-	want := "cd " + work + " && claude --resume " + momID + " --fork-session --session-id " + m[1] + ` -n '$(touch pwned); it'\''s'` + "\n"
+	want := "cd " + work + " && claude --resume " + momID + " --fork-session --session-id " + m[1] + ` '--name=$(touch pwned); it'\''s'` + "\n"
 	if out != want {
 		t.Errorf("out\n%q\nwant\n%q", out, want)
 	}
@@ -159,8 +159,8 @@ func TestBranchPrintQuotesWhatAShellWouldRun(t *testing.T) {
 		t.Skip("no sh")
 	}
 	dir := t.TempDir()
-	got, err := exec.Command(sh, "-c", `cd "$1" && printf '%s\n' `+strings.TrimPrefix(out[strings.Index(out, "-n "):], "-n "), "sh", dir).Output()
-	if err != nil || string(got) != "$(touch pwned); it's\n" {
+	got, err := exec.Command(sh, "-c", `cd "$1" && printf '%s\n' `+out[strings.Index(out, "'--name="):], "sh", dir).Output()
+	if err != nil || string(got) != "--name=$(touch pwned); it's\n" {
 		t.Errorf("sh read %q %v", got, err)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "pwned")); err == nil {
@@ -209,7 +209,7 @@ func TestBranchTakesATopicAsHex(t *testing.T) {
 	if code, _, errs := runEnv(t, branchEnv(home, &calls), "branch", "mom", "--topic-hex", hex.EncodeToString([]byte(topic))); code != 0 || len(calls) != 1 {
 		t.Fatalf("%d %q", code, errs)
 	}
-	if args := calls[0].args; args[5] != "-n" || args[6] != topic {
+	if args := calls[0].args; args[5] != "--name="+topic {
 		t.Errorf("args %q", args)
 	}
 	if _, got, ok := st.TakeBranch(state.ID(calls[0].args[4])); !ok || got != topic {
@@ -217,6 +217,7 @@ func TestBranchTakesATopicAsHex(t *testing.T) {
 	}
 	for _, bad := range [][]string{
 		{"branch", "mom", "--topic-hex", "zz"},
+		{"branch", "mom", "--topic-hex", "--print"}, // the flag is taken as the value, and refused as hex before anything runs
 		{"branch", "mom", "--topic-hex", "ff"}, // not UTF-8
 		{"branch", "mom", "words", "--topic-hex", "6869"},
 		{"branch", "mom", "--topic-hex"},
@@ -225,6 +226,25 @@ func TestBranchTakesATopicAsHex(t *testing.T) {
 	} {
 		if code, _, errs := runEnv(t, branchEnv(home, &calls), bad...); code == 0 || !strings.Contains(errs, "usage") {
 			t.Errorf("%v: %d %q", bad, code, errs)
+		}
+	}
+}
+
+func TestABranchTopicThatLooksLikeAFlagStaysTheName(t *testing.T) {
+	home, _, _ := branchHome(t)
+	var calls []execCall
+	for _, args := range [][]string{
+		{"branch", "mom", "--topic-hex", hex.EncodeToString([]byte("--dangerously-skip-permissions"))},
+		{"branch", "mom", "-n", "-p"},
+	} {
+		calls = calls[:0]
+		if code, _, errs := runEnv(t, branchEnv(home, &calls), args...); code != 0 || len(calls) != 1 {
+			t.Fatalf("%q: %d %q", args, code, errs)
+		}
+		for _, a := range calls[0].args[5:] {
+			if strings.HasPrefix(a, "-") && !strings.HasPrefix(a, "--name=") && a != "--permission-mode" {
+				t.Errorf("%q: the topic reached claude as a word of its own: %q", args, calls[0].args)
+			}
 		}
 	}
 }
