@@ -14,7 +14,7 @@ import (
 // Theme holds every style the views use. The plain theme has none, so tests compare text.
 type Theme struct {
 	Tab, TabActive, Rule, Label, Dim, Err, Status, StatusKey, Hot, Attn, Warn, Snooze lipgloss.Style
-	Head                                                                              lipgloss.Style // the labels of a card and the numbers of a queue: they stand out from the text they head
+	Head                                                                              lipgloss.Style // the numbers of a queue, the selection's arrow and the radar's name: they stand out from the text around them
 	// the mark down the left edge of a card and the state word of one that needs you: the color of what needs the user, of what needed them
 	// long ago, and of recent activity, each made to read on the terminal's own background
 	Need, Fade, Recent, RecentWord lipgloss.Style // RecentWord is the state of a recent card: the color of its bar, readable as text

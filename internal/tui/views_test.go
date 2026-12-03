@@ -1131,14 +1131,19 @@ func TestRecentSessionGetsADotWhenThereIsNoColor(t *testing.T) {
 	}
 }
 
-func TestTheCountsKeepTheAccentOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
+func TestTheCountsArePlainOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
 	s := loadFixture(t)
 	th := newTheme(true, "48;5;238")
 	const accent = "48;2;167;139;250"
 	top := topRow(s, tabCards, viewOpts{Width: 110, Theme: th})[0]
-	i := strings.Index(top, "needs you")
-	if i < 0 || !strings.Contains(top[:i], accent) {
-		t.Errorf("the count is on the accent: %q", top)
+	if strings.Contains(top, accent) || strings.Contains(top, "48;") {
+		t.Errorf("the counts have no background: %q", top)
+	}
+	if need := sgrOf(th.Need.Bold(true)); !strings.Contains(top, need+"● 1 needs you") {
+		t.Errorf("the count of what needs you is bold in its color: %q", top)
+	}
+	if dim := sgrOf(th.Dim); !strings.Contains(top, dim+"   3 running") {
+		t.Errorf("the other counts are dim: %q", top)
 	}
 	bar := statusBar(110, "", false, tabCards, false, false, th)
 	if !strings.HasPrefix(ansi.Strip(bar), " x exit") || strings.Contains(bar, accent) {

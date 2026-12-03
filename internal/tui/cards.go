@@ -107,7 +107,8 @@ func fieldWith(e emph, label string, lw int, text string, width, maxLines int) [
 
 // emph sets the words that head a card (the labels, the numbers of a queue, the session's name) off from the text. It is made of raw
 // terminal codes that end with the ones that began them and reset nothing else, so that it can sit inside a line that has a color, as a
-// full reset would end it. The labels take the accent color and are bold, the name only bold.
+// full reset would end it. The labels take the dim color at the regular weight, so that the bold header line and the needs-you color are
+// what stands out on a card; the name is bold.
 type emph struct{ lead, trail, boldOn, boldOff, body string }
 
 // newEmph is the emphasis the theme gives: none in the plain theme.
@@ -117,7 +118,7 @@ func newEmph(o viewOpts) emph {
 	}
 	e := emph{boldOn: "\x1b[1m", boldOff: "\x1b[22m"}
 	e.lead, e.trail = e.boldOn, e.boldOff
-	if sgr := sgrOf(o.Theme.Head); sgr != "" {
+	if sgr := sgrOf(o.Theme.Label); sgr != "" {
 		e.lead, e.trail = sgr, "\x1b[22;39m"
 	}
 	return e

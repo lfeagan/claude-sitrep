@@ -19,9 +19,10 @@ func TestLabelsAndNamesStandOut(t *testing.T) {
 		plain := ansi.Strip(l)
 		switch {
 		case strings.Contains(plain, "Objective:") || strings.Contains(plain, "Progress:") || strings.Contains(plain, "Now:") || strings.Contains(plain, "Queue:"):
-			labels++ // under a header: the label is bold and in the accent color
-			if strings.Contains(l, "48;") || !strings.Contains(l, "\x1b[22;39m") {
-				t.Errorf("a label is bold and in the accent color: %q", l)
+			labels++ // under a header: the label is in the dim color at the regular weight, so that the header and the needs-you color lead
+			label := sgrOf(newTheme(true, "48;5;238").Label)
+			if strings.Contains(l, "48;") || !strings.Contains(l, label) || strings.Contains(l, "\x1b[1;") {
+				t.Errorf("a label is dim and not bold: %q", l)
 			}
 		case strings.Contains(plain, " waiting ") || strings.Contains(plain, " working "):
 			heads++ // a header: the name is bold

@@ -187,8 +187,8 @@ func topRow(s Snapshot, tab int, o viewOpts) []string {
 	return bar
 }
 
-// styledCluster draws the counts on the accent, with only the sessions that need you in bold, so that nothing else on the row looks like an
-// alert, and old data in the error color. Which items those are comes from the spans, and never from the words, which are in the language in
+// styledCluster draws the counts as plain dim text beside the tabs, with only the sessions that need you bold in the needs-you color, so
+// that the row is quiet when nothing needs you and nothing else on it looks like an alert, and old data in the error color. Which items those are comes from the spans, and never from the words, which are in the language in
 // use.
 func styledCluster(text string, marks []clusterSpan, th Theme) string {
 	pad := " " + text + " "
@@ -200,7 +200,7 @@ func styledCluster(text string, marks []clusterSpan, th Theme) string {
 	for _, m := range marks {
 		switch {
 		case m.kind == kindNeed && !th.Plain:
-			spans = append(spans, span{0, m.to + 1, th.Status.Bold(true)}) // from the pad, so the bar is bold from its first column
+			spans = append(spans, span{m.from + 1, m.to + 1, th.Need.Bold(true)})
 		case m.kind == kindStale:
 			spans = append(spans, span{m.from + 1, m.to + 1, th.Err})
 		}
@@ -210,13 +210,13 @@ func styledCluster(text string, marks []clusterSpan, th Theme) string {
 	at := 0
 	for _, sp := range spans {
 		if sp.from > at {
-			out.WriteString(th.Status.Render(pad[at:sp.from]))
+			out.WriteString(th.Dim.Render(pad[at:sp.from]))
 		}
 		out.WriteString(sp.st.Render(pad[sp.from:sp.to]))
 		at = sp.to
 	}
 	if at < len(pad) {
-		out.WriteString(th.Status.Render(pad[at:]))
+		out.WriteString(th.Dim.Render(pad[at:]))
 	}
 	return out.String()
 }
