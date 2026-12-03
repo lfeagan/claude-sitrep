@@ -408,20 +408,14 @@ const cardsCompactFrom = 5
 // cardsBody is today's multi-line view: a block per session.
 func cardsBody(s Snapshot, o viewOpts) []string {
 	if o.CardsSize > 0 { // a size that was chosen: every session at it, and the list scrolls
-		room := cardSizes[(o.CardsSize-1)%len(cardSizes)]
-		head, blocks, ids := cardBlocks(s, o, room)
-		if gh, g := gapped(head, blocks); !room.compact && fits(gh, g, o) {
-			head, blocks = gh, g
-		}
+		head, blocks, ids := cardBlocks(s, o, cardSizes[(o.CardsSize-1)%len(cardSizes)])
+		head, blocks = spaced(s, head, blocks, ids, o)
 		return layBlocks(s, o, head, blocks, ids)
 	}
 	if o.Height > 0 {
 		for _, room := range cardRooms {
-			head, blocks, ids := cardBlocks(s, o, room)
-			if gh, g := gapped(head, blocks); fits(gh, g, o) {
-				return layBlocks(s, o, gh, g, ids)
-			}
-			if fits(head, blocks, o) {
+			if head, blocks, ids := cardBlocks(s, o, room); fits(head, blocks, o) {
+				head, blocks = spaced(s, head, blocks, ids, o)
 				return layBlocks(s, o, head, blocks, ids)
 			}
 		}
@@ -431,24 +425,68 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 	if o.Height > 0 && len(ids) >= cardsCompactFrom {
 		head, blocks, ids = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
 	}
+	head, blocks = spaced(s, head, blocks, ids, o)
 	return layBlocks(s, o, head, blocks, ids)
 }
 
-// gapped is the head and the blocks with an empty line after each but the last block: after the head (the inbox) only when it has lines
-// and a card follows. A gap is shown only where every card fits with it, so that it never
-// costs a line of text: a size takes its gaps before the next smaller size is tried.
-func gapped(head []string, blocks [][]string) ([]string, [][]string) {
-	if len(head) > 0 && len(blocks) > 0 {
-		head = append(head[:len(head):len(head)], "")
+// spaced puts blank lines in the rows that the cards leave free, in order of worth, so that a gap never costs a line of text: first one
+// after the head (the inbox), then one wherever the cards that need you meet the others, then one between every other pair of cards. The
+// last two go in all at once or not at all, so that the spacing in a group is even, and the second only after the first. With no height
+// (--once), or a list that scrolls, there are none.
+func spaced(s Snapshot, head []string, blocks [][]string, ids []string, o viewOpts) ([]string, [][]string) {
+	if !fits(head, blocks, o) || len(blocks) == 0 {
+		return head, blocks
+	}
+	free := o.Height - len(head)
+	for _, b := range blocks {
+		free -= len(b)
+	}
+	need := make([]bool, len(ids))
+	for i, id := range ids {
+		if x := sessionOf(s, id); x != nil {
+			need[i] = x.NeedsInput && x.Running
+		}
+	}
+	if len(head) > 0 && free > 0 {
+		head, free = append(head[:len(head):len(head)], ""), free-1
+	}
+	var bounds, rest []int
+	for i := 0; i+1 < len(blocks); i++ {
+		if need[i] != need[i+1] {
+			bounds = append(bounds, i)
+		} else {
+			rest = append(rest, i)
+		}
+	}
+	after := make([]bool, len(blocks))
+	if len(bounds) <= free {
+		for _, i := range bounds {
+			after[i] = true
+		}
+		if free -= len(bounds); len(rest) <= free {
+			for _, i := range rest {
+				after[i] = true
+			}
+		}
 	}
 	out := make([][]string, len(blocks))
 	for i, b := range blocks {
 		out[i] = b
-		if i < len(blocks)-1 {
+		if after[i] {
 			out[i] = append(b[:len(b):len(b)], "")
 		}
 	}
 	return head, out
+}
+
+// sessionOf is the session of an id in the snapshot, or nil.
+func sessionOf(s Snapshot, id string) *Session {
+	for i := range s.Sessions {
+		if s.Sessions[i].ID == id {
+			return &s.Sessions[i]
+		}
+	}
+	return nil
 }
 
 // fits says whether the head and the blocks fit in the height. With no height (--once) nothing is cut and no gap is added.

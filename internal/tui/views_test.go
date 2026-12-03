@@ -1819,8 +1819,34 @@ func TestCardsHaveGapsOnlyWhereEveryCardFitsWithThem(t *testing.T) {
 	}
 	compact := opts(80, 60)
 	compact.CardsSize = len(cardSizes) // the compact size
-	if g, _ := cards(compact); g != 0 {
-		t.Errorf("the compact size has %d gaps", g)
+	if g, _ := cards(compact); g == 0 {
+		t.Error("compact cards on a screen with room have no gaps")
+	}
+}
+
+// TestSpareRowsGoToTheGapsInOrderOfWorth: the fixture lists the inbox, then b1fb (it needs you), 15f1 and 2cd8. A gap is a blank line before
+// a card: before b1fb after the inbox, before 15f1 where the needs-you cards end, before 2cd8 between two of the others.
+func TestSpareRowsGoToTheGapsInOrderOfWorth(t *testing.T) {
+	s := loadFixture(t)
+	o := opts(80, 0)
+	o.CardsSize = 1 // one size at every height, so that only the free rows change
+	head, blocks, _ := cardBlocks(s, o, cardSizes[0])
+	base := len(head)
+	for _, b := range blocks {
+		base += len(b)
+	}
+	for free, want := range [][3]bool{{false, false, false}, {true, false, false}, {true, true, false}, {true, true, true}} {
+		o.Height = base + free
+		out := cardsBody(s, o)
+		var got []bool
+		for i, l := range out {
+			if strings.HasPrefix(l, "┏") {
+				got = append(got, i > 0 && out[i-1] == "")
+			}
+		}
+		if len(got) != 3 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
+			t.Errorf("%d free rows: gaps before the cards %v, want %v", free, got, want)
+		}
 	}
 }
 
