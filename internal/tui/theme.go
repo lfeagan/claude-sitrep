@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/colorprofile"
 )
 
 // Theme holds every style the views use. The plain theme has none, so tests compare text.
@@ -382,7 +383,32 @@ func bodyText(dim string, dark bool) string {
 	if dark {
 		text = "#e6e6e6"
 	}
-	return readableOn(blendHex(dim, text, 0.5), dark, 7)
+	k := hexToOKLCH(blendHex(dim, text, 0.5))
+	k.c = min(k.c, bodyChroma)
+	return readableRounded(k.hex(), dark, 7)
+}
+
+// bodyChroma is how colorful the text of a card may be (OKLCH chroma): a hint of the theme, as a theme whose dim color is vivid (eighties'
+// cyan) would otherwise make the text a second accent.
+const bodyChroma = 0.035
+
+// readableRounded is readableOn, made to hold also for the nearest of the 256 colors, which a terminal that has no more draws instead.
+func readableRounded(c string, dark bool, target float64) string {
+	bg, toward := "#ffffff", "#000000"
+	if dark {
+		bg, toward = "#1e1e1e", "#ffffff"
+	}
+	h := readableOn(c, dark, target)
+	for share := 0.04; contrastRatio(rounded256(h), bg) < target && share < 1; share += 0.04 {
+		h = blendHex(readableOn(c, dark, target), toward, share)
+	}
+	return h
+}
+
+// rounded256 is the color that a terminal of 256 colors draws for c.
+func rounded256(c string) string {
+	r, g, b, _ := colorprofile.ANSI256.Convert(lipgloss.Color(c)).RGBA()
+	return fmt.Sprintf("#%02x%02x%02x", r>>8, g>>8, b>>8)
 }
 
 // fadeShare is how much of the terminal's background the bar of a faded card is mixed with.

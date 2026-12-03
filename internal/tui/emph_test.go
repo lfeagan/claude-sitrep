@@ -425,3 +425,28 @@ func TestTheBodyOfACardFollowsTheThemeAndStaysReadable(t *testing.T) {
 		t.Errorf("the body %s does not take the tint of a dim color the user chose", custom)
 	}
 }
+
+func TestTheBodyOfACardIsATintNeverASecondAccentAndHoldsItsContrastIn256Colors(t *testing.T) {
+	hex := func(st lipgloss.Style) string {
+		r, g, b, _ := st.GetForeground().RGBA()
+		return fmt.Sprintf("#%02x%02x%02x", r>>8, g>>8, b>>8)
+	}
+	for _, name := range ThemeNames {
+		if name == "mono" {
+			continue
+		}
+		for _, dark := range []bool{false, true} {
+			bg := "#ffffff"
+			if dark {
+				bg = "#1e1e1e"
+			}
+			body := hex(themeFor(dark, Settings{Theme: name, HighlightSGR: "48;5;238"}).Body)
+			if c := hexToOKLCH(body).c; c > bodyChroma+0.01 {
+				t.Errorf("%s (dark %v): the body %s has chroma %.3f, above %.3f", name, dark, body, c, bodyChroma)
+			}
+			if r := rounded256(body); contrastRatio(r, bg) < 7 {
+				t.Errorf("%s (dark %v): the body %s draws as %s in 256 colors, below 7:1 (%.2f)", name, dark, body, r, contrastRatio(r, bg))
+			}
+		}
+	}
+}
