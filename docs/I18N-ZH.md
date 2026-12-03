@@ -138,7 +138,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.m.other.key` | ┃ dim gray | ┃ 暗灰 | The marks and colors, with the color name in the first column. | |
 | `help.m.other` | any other session: the bracket shows where its card is | 其他会话：括号标出它的卡片位置 | The marks and colors, with the color name in the first column. | |
 | `help.m.idle` | working, but quiet for 10 minutes: it may have been interrupted | 正在工作，但已安静 10 分钟：可能被中断了 | The marks and colors, with the color name in the first column. | |
-| `help.m.branch` | a Branch: ⑂ names the session it was forked from, and └ sits under it | 分支：⑂ 后是它分出的会话，└ 表示列在其下 | New with Branches (1.6.0); not reviewed yet. | |
+| `help.m.branch` | a Branch: ⑂ names the session it was forked from, and └ sits under it | 分支：⑂ 后是它的来源会话，└ 表示它列在来源会话下方 | New with Branches (1.6.0); fixed in 1.6.7, where the draft said the reverse (that ⑂ names the session forked off it); not reviewed yet. | |
 | `help.k.move` | move the selection (the ▶ arrow and bar) | 移动选择（▶ 箭头和竖条） | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | 同上，与 vi 和 top 相同 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
