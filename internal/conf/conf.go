@@ -146,6 +146,9 @@ func (c Conf) TUIReadOnly() bool {
 // TUIMouse says whether a click selects a row in the dashboard (SITREP_TUI_MOUSE): off unless on.
 func (c Conf) TUIMouse() bool { return c.Switch("SITREP_TUI_MOUSE", false) }
 
+// TUISplash says whether the dashboard draws its radar while it starts (SITREP_TUI_SPLASH): on unless off.
+func (c Conf) TUISplash() bool { return c.Switch("SITREP_TUI_SPLASH", true) }
+
 // DefaultTUIWheel is how many steps a second the mouse wheel makes at most in the dashboard.
 const DefaultTUIWheel = 20
 

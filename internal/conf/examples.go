@@ -79,6 +79,9 @@ const Examples = `# Uncomment a line and change it to use it. The environment wi
 # that scrolls smoothly, such as a Logitech MX Master.
 # SITREP_TUI_WHEEL=8
 #
+# A radar sweeps for a moment while the dashboard starts, until it has read the sessions; any key skips it. On by default.
+# SITREP_TUI_SPLASH=off
+#
 # Tell Claude how many items this session's queue holds, so that it asks you whether to start the next one when a task is done.
 # It never starts one on its own, and the line holds the count and no item text. Off by default.
 # SITREP_QUEUE_NUDGE=on

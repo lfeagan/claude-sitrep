@@ -59,6 +59,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.backup` | backup {n}d old | копія: {n} дн. тому | Top row: the last backup is {n} days old. | |
 | `cluster.stale` | ! data {age} old | ! дані {age} тому | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
 | `cluster.waiting` | waiting for sitrep… | чекаємо на sitrep… | Top row, at start: nothing has been read yet. | |
+| `splash.loading` | reading your sessions… | читаємо ваші сесії… | Under the radar while the dashboard starts. New in 1.6.6; not reviewed yet. | |
 | `cluster.demo` | DEMO: made-up sessions | ДЕМО: вигадані сесії | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | ДЕМО | Top row, when the sessions are made up for a demo. | |
 
@@ -491,6 +492,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | дашборд подає звуковий сигнал, коли сесія починає чекати на вас |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | нижній рядок дашборда називає клавіші, коли він вільний |  | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | клацання в дашборді вибирає рядок, коліщатко прокручує | Changed in 1.6.4 (the wheel); not reviewed yet. | |
+| `setting.tui_splash` | a radar sweeps while the dashboard starts; any key skips it | поки дашборд запускається, обертається радар; будь-яка клавіша його пропускає | New in 1.6.6; not reviewed yet. | |
 | `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | коли миша ввімкнена, найбільше кроків за секунду, які робить коліщатко в дашборді | New in 1.6.5; not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | вести журнал кожної зміни (у ньому текст елементів) |  | |
 | `setting.log_max` | the most megabytes the history log holds | найбільший розмір журналу в мегабайтах |  | |

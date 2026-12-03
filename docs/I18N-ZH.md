@@ -55,6 +55,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.backup` | backup {n}d old | 备份已 {n} 天 | Top row: the last backup is {n} days old. | |
 | `cluster.stale` | ! data {age} old | ! 数据 {age} 未更新 | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
 | `cluster.waiting` | waiting for sitrep… | 等待 sitrep… | Top row, at start: nothing has been read yet. | |
+| `splash.loading` | reading your sessions… | 正在读取会话… | Under the radar while the dashboard starts. New in 1.6.6; not reviewed yet. |
 | `cluster.demo` | DEMO: made-up sessions | 演示：示例会话 | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | 演示 | Top row, when the sessions are made up for a demo. | |
 
@@ -487,6 +488,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | 有会话开始需要你时，看板响铃 | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | 看板空闲时，底部一行提示按键 | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | 在看板中点击可选中一行，滚轮可滚动 | Changed in 1.6.4 (the wheel); not reviewed yet. |
+| `setting.tui_splash` | a radar sweeps while the dashboard starts; any key skips it | 看板启动时显示旋转的雷达；按任意键跳过 | New in 1.6.6; not reviewed yet. |
 | `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | 开启鼠标时，看板中滚轮每秒最多移动的步数 | New in 1.6.5; not reviewed yet. |
 | `setting.log` | keep a history log of every change (it holds the text of items) | 保留每次变更的历史记录（含队列项的文字） | |
 | `setting.log_max` | the most megabytes the history log holds | 历史记录最多占用的兆字节数 | |

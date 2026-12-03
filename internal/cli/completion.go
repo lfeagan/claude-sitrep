@@ -43,7 +43,7 @@ var specs = map[string]spec{
 	"backup":  {flags: []string{"--no-log", "--last"}},
 	"restore": {flags: []string{"--dry-run", "-y", "--yes", "--with-conf", "--replace", "--yes-replace", "--only", "--summary"}, values: map[string][]string{"--only": nil}},
 	"prune":   {flags: []string{"-y", "--yes", "-k", "--keep", "--dry-run"}},
-	"dash": {flags: []string{"--demo", "--tab", "--interval", "--once", "--read-only", "--no-bell", "--no-hints", "--mouse", "--quit-on-jump", "--width"},
+	"dash": {flags: []string{"--demo", "--tab", "--interval", "--once", "--read-only", "--no-bell", "--no-hints", "--no-splash", "--mouse", "--quit-on-jump", "--width"},
 		values: map[string][]string{"--tab": {"cards", "table", "wall"}, "--interval": nil, "--width": nil}},
 	"colors":     {flags: []string{"--light", "--dark", "--read-only"}},
 	"status":     {flags: []string{"--tab", "--width", "-a", "--all"}, values: map[string][]string{"--tab": {"cards", "table", "wall"}, "--width": nil}},

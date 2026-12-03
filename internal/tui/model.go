@@ -125,6 +125,9 @@ type model struct {
 	clickAt     time.Time      // for the double click
 	wheelAt     time.Time      // when the wheel last moved something
 	wheelStep   time.Duration  // how long after that its events are dropped (SITREP_TUI_WHEEL)
+	splash      bool           // the radar is drawn while the dashboard starts (SITREP_TUI_SPLASH), until splashUntil and the first refresh
+	splashUntil time.Time
+	splashF     int // its frame
 }
 
 // doubleClick is the longest gap between two clicks on one row that counts as a double click.
@@ -577,7 +580,11 @@ func (m *model) moveSelTo(i int) { // 0 for the first, -1 for the last
 }
 
 func (m model) Init() tea.Cmd {
-	return tea.Batch(m.fetchCmd(), m.tickCmd(), tea.RequestBackgroundColor)
+	cmds := []tea.Cmd{m.fetchCmd(), m.tickCmd(), tea.RequestBackgroundColor}
+	if m.splash {
+		cmds = append(cmds, splashTick())
+	}
+	return tea.Batch(cmds...)
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -667,11 +674,30 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case m.prompt != nil:
 			m = m.promptPaste(msg.Content)
 		}
+	case splashMsg:
+		if !m.splashOn() {
+			return m, nil
+		}
+		m.splashF++
+		return m, splashTick()
 	case tea.MouseClickMsg:
+		if m.splashOn() {
+			return m, nil
+		}
 		return m.click(msg.Mouse())
 	case tea.MouseWheelMsg:
+		if m.splashOn() {
+			return m, nil
+		}
 		return m.wheel(msg.Mouse())
 	case tea.KeyPressMsg:
+		if m.splashOn() { // any key ends the splash and does nothing else; ctrl+c still quits
+			if msg.String() == "ctrl+c" {
+				return m, tea.Quit
+			}
+			m.splash = false
+			return m, nil
+		}
 		if m.msgUntilKey {
 			m.msg, m.msgUntilKey = "", false
 		}
@@ -920,6 +946,13 @@ func (m model) staleSecs() int {
 func (m model) View() tea.View {
 	theme := themeFor(m.isDark, m.snap.Settings)
 	theme.Stock = (m.snap.Settings.Theme == "" || m.snap.Settings.Theme == "default") && m.snap.Settings.Colors == "" && m.snap.Settings.HighlightSGR == ""
+	if m.splashOn() && m.colors == nil {
+		if lines := splashScreen(m.splashF, m.width, m.height, theme, m.isDark, !theme.Plain && !theme.Mono && !m.noColor); lines != nil {
+			v := tea.NewView(strings.Join(lines, "\n"))
+			v.AltScreen = true
+			return v
+		}
+	}
 	body := i18n.T("cluster.waiting")
 	switch {
 	case m.prune != pruneNone:

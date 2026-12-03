@@ -61,6 +61,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.backup` | backup {n}d old | 백업 {n}일 전 | Top row: the last backup is {n} days old. | |
 | `cluster.stale` | ! data {age} old | ! {age} 전 데이터 | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
 | `cluster.waiting` | waiting for sitrep… | sitrep을 기다리는 중… | Top row, at start: nothing has been read yet. | |
+| `splash.loading` | reading your sessions… | 세션을 읽는 중… | Under the radar while the dashboard starts. New in 1.6.6; not reviewed yet. | |
 | `cluster.demo` | DEMO: made-up sessions | 데모: 가상의 세션 | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | 데모 | Top row, when the sessions are made up for a demo. | |
 
@@ -493,6 +494,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | 세션이 응답을 기다리기 시작하면 대시보드가 벨을 울림 |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | 대시보드의 맨 아래 줄이 비어 있을 때 키를 보여 줌 |  | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | 대시보드에서 클릭하면 줄을 선택하고 휠로 스크롤함 | Changed in 1.6.4 (the wheel); not reviewed yet. | |
+| `setting.tui_splash` | a radar sweeps while the dashboard starts; any key skips it | 대시보드가 시작하는 동안 레이더가 돎. 아무 키나 누르면 건너뜀 | New in 1.6.6; not reviewed yet. | |
 | `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | 마우스가 켜져 있을 때 대시보드에서 휠이 1초에 움직이는 최대 단계 수 | New in 1.6.5; not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | 모든 변경의 기록을 남김 (항목의 글이 들어 있음) |  | |
 | `setting.log_max` | the most megabytes the history log holds | 기록의 최대 크기, 메가바이트 단위 |  | |

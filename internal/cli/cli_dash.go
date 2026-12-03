@@ -82,6 +82,7 @@ func cmdDash(e Env, args []string) error {
 	noBell := fs.Bool("no-bell", !e.conf().TUIBell(), "do not ring the bell when a session starts needing you (or set SITREP_TUI_BELL=off)")
 	noHints := fs.Bool("no-hints", !e.conf().TUIHints(), "leave the bottom row empty until something happens, where it names the keys (or set SITREP_TUI_HINTS=off)")
 	mouse := fs.Bool("mouse", e.conf().TUIMouse(), "a click selects a row and a double click jumps to its terminal (or set SITREP_TUI_MOUSE=on); the terminal then selects text only with shift or option held")
+	noSplash := fs.Bool("no-splash", !e.conf().TUISplash(), "start without the radar that sweeps while the dashboard reads the sessions (or set SITREP_TUI_SPLASH=off)")
 	quitOnJump := fs.Bool("quit-on-jump", false, "leave the dashboard after a good jump, for a tmux popup")
 	width := fs.Int("width", 100, "the frame width for --once")
 	if err := parseFlags(fs, args); err != nil {
@@ -97,7 +98,7 @@ func cmdDash(e Env, args []string) error {
 	if *once || !e.isTerminal() {
 		return e.printFrame(eng, *tab, *width, false)
 	}
-	opts := tui.Options{Tab: *tab, Interval: *interval, ReadOnly: *readOnly, NoBell: *noBell, NoHints: *noHints, Mouse: *mouse, Wheel: e.conf().TUIWheel(), QuitOnJump: *quitOnJump}
+	opts := tui.Options{Tab: *tab, Interval: *interval, ReadOnly: *readOnly, NoBell: *noBell, NoHints: *noHints, Mouse: *mouse, Wheel: e.conf().TUIWheel(), Splash: !*noSplash, QuitOnJump: *quitOnJump}
 	if !*demo { // the demo reads no file, so it has no colors to change
 		opts.Colors = &tui.ColorsOptions{File: colorsFile{e.conf(), e.Clock.Now}, Notes: e.colorNotes()}
 	}

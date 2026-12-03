@@ -216,7 +216,7 @@ It reads Claude Code's live-session registry and changes nothing if it cannot. I
 touches a running session or one under two minutes old, and never deletes a queue.
 `,
 	"dash": `usage: sitrep dash [--tab cards|table|wall] [--interval 3s] [--once] [--width n] [--quit-on-jump]
-                    [--read-only] [--no-bell] [--no-hints] [--demo]
+                    [--read-only] [--no-bell] [--no-hints] [--no-splash] [--demo]
 
 --demo shows made-up sessions, read-only and without reading anything, to try the
 dashboard before sitrep is installed.
@@ -246,7 +246,8 @@ x exits from a screen that has keys, and ctrl+c from anywhere.
 a good jump, for a tmux popup, --read-only (or SITREP_TUI_READONLY=on) turns off p, z and every
 other key that changes state, and --no-bell (or SITREP_TUI_BELL=off) stops the bell that rings
 when a session starts needing you. --no-hints (or SITREP_TUI_HINTS=off) leaves the bottom row empty until something
-happens there, where it names the keys when it is idle. --mouse (or SITREP_TUI_MOUSE=on) makes a click select a row,
+happens there, where it names the keys when it is idle. --no-splash (or SITREP_TUI_SPLASH=off) starts without
+the radar that sweeps until the sessions have been read, for at least a second; any key skips it. --mouse (or SITREP_TUI_MOUSE=on) makes a click select a row,
 a double click jump, as enter does, and the wheel do what the arrows do; the terminal then selects text only with shift or option held.
 `,
 	"colors": `usage: sitrep colors [--light|--dark] [--read-only]

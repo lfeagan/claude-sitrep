@@ -57,6 +57,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.backup` | backup {n}d old | copia de hace {n} d | Top row: the last backup is {n} days old. | |
 | `cluster.stale` | ! data {age} old | ! datos de hace {age} | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
 | `cluster.waiting` | waiting for sitrep… | esperando a sitrep… | Top row, at start: nothing has been read yet. | |
+| `splash.loading` | reading your sessions… | leyendo tus sesiones… | Under the radar while the dashboard starts. New in 1.6.6; not reviewed yet. | |
 | `cluster.demo` | DEMO: made-up sessions | DEMO: sesiones inventadas | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | DEMO | Top row, when the sessions are made up for a demo. | |
 
@@ -489,6 +490,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | el panel hace sonar la campana cuando una sesión empieza a esperarte |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | la fila de abajo del panel nombra las teclas cuando está libre |  | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | un clic en el panel elige una fila y la rueda desplaza | Changed in 1.6.4 (the wheel); not reviewed yet. | |
+| `setting.tui_splash` | a radar sweeps while the dashboard starts; any key skips it | un radar gira mientras arranca el panel; cualquier tecla lo salta | New in 1.6.6; not reviewed yet. | |
 | `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | con el ratón activado, los pasos por segundo que hace como mucho la rueda en el panel | New in 1.6.5; not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | llevar un historial de cada cambio (contiene el texto de los elementos) |  | |
 | `setting.log_max` | the most megabytes the history log holds | el máximo de megabytes del historial |  | |

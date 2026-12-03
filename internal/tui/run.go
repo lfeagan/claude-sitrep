@@ -38,6 +38,7 @@ type Options struct {
 	NoHints    bool // the bottom row is empty until something happens
 	Mouse      bool // a click selects a row and a double click jumps
 	Wheel      int  // the most steps a second the wheel makes; 0 is the default
+	Splash     bool // the radar is drawn while the dashboard starts
 	QuitOnJump bool
 	Colors     *ColorsOptions // what the C key opens; nil when the color tool is not on offer here
 }
@@ -144,6 +145,7 @@ func Run(opts Options, eng Engine) error {
 		m.wheelStep = time.Second / time.Duration(opts.Wheel)
 	}
 	m.noHints = opts.NoHints
+	m.splash, m.splashUntil = opts.Splash, m.now().Add(splashMin)
 	m.colorsOpts = opts.Colors
 	m.demo = eng.Demo
 	_, err = tea.NewProgram(m).Run()

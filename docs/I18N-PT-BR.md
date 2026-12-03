@@ -57,6 +57,7 @@ The key is only for finding the line in the code. A placeholder such as {n} is a
 | `cluster.backup` | backup {n}d old | backup há {n}d | Top row: the last backup is {n} days old. | |
 | `cluster.stale` | ! data {age} old | ! dados de {age} atrás | Top row, in red: the numbers on screen have not been refreshed for {age} (12s, 3m, 2h). | |
 | `cluster.waiting` | waiting for sitrep… | esperando o sitrep… | Top row, at start: nothing has been read yet. | |
+| `splash.loading` | reading your sessions… | lendo suas sessões… | Under the radar while the dashboard starts. New in 1.6.6; not reviewed yet. | |
 | `cluster.demo` | DEMO: made-up sessions | DEMO: sessões inventadas | Top row, when the sessions are made up for a demo. | |
 | `cluster.demo.short` | DEMO | DEMO | Top row, when the sessions are made up for a demo. | |
 
@@ -489,6 +490,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | o painel toca o sino quando uma sessão começa a esperar por você |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | a linha de baixo do painel nomeia as teclas quando está livre |  | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | um clique no painel escolhe uma linha e a roda rola | Changed in 1.6.4 (the wheel); not reviewed yet. | |
+| `setting.tui_splash` | a radar sweeps while the dashboard starts; any key skips it | um radar gira enquanto o painel inicia; qualquer tecla pula | New in 1.6.6; not reviewed yet. | |
 | `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | com o mouse ligado, o máximo de passos por segundo que a roda dá no painel | New in 1.6.5; not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | manter um histórico de cada mudança (ele contém o texto dos itens) |  | |
 | `setting.log_max` | the most megabytes the history log holds | o máximo de megabytes do histórico |  | |
