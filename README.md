@@ -194,7 +194,7 @@ sitrep restore --dry-run <that archive>    # read what it would put back, item b
 sitrep restore <that archive>              # put it back, after asking
 ```
 
-On a machine where the sessions are gone, the items of their queues arrive in the inbox, with a note of where each came from, and `+take` or `1-9` in the dashboard moves them to the sessions you start.
+On a machine where the sessions are gone, the items of their queues arrive in the inbox as plain items. The plan that `restore` shows first says which session each came from, and `sitrep restore --dry-run <archive> > plan.txt` keeps a copy. `+take` or `1-9` in the dashboard moves them to the sessions you start.
 
 `sitrep backup <folder>` writes one archive, `sitrep-<host>-<time>-<hex>.tar.gz`, in a folder that already exists (a mounted NAS share, say). It takes the lock that queue changes take for as long as it takes to read the files, so that an item being moved between two queues is in the archive once, and it changes nothing in the state folder but the time of the last backup. `sitrep backup -` writes the archive to standard output for a pipe. The status line and the dashboard tell you when the last backup is more than `SITREP_BACKUP_WARN` days old (2 by default), but only if you have made one, and `sitrep backup --last` is the same check for a script. Run it from `cron` or `launchd`, not from a hook. The archive holds your queue text and the folders you work in, so keep it where only you can read it.
 
