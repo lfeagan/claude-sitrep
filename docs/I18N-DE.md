@@ -437,9 +437,9 @@ The lines of Objective, Progress and Now use the labels `label.objective`, `labe
 | Key | English | Deutsch (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `filter.count` | ({a} of {b}) | ({a} von {b}) |  | |
-| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}▏  {count} | Filter, enter behält, esc bricht ab, ctrl+u leert: {text}▏  {count} |  | |
-| `filter.typing.short` | filter, esc cancels: {text}▏  {count} | Filter, esc bricht ab: {text}▏  {count} |  | |
-| `filter.typing.min` | /{text}▏  {count} | /{text}▏  {count} |  | |
+| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}  {count} | Filter, enter behält, esc bricht ab, ctrl+u leert: {text}  {count} |  | |
+| `filter.typing.short` | filter, esc cancels: {text}  {count} | Filter, esc bricht ab: {text}  {count} |  | |
+| `filter.typing.min` | /{text}  {count} | /{text}  {count} |  | |
 | `filter.kept` | /{text}  {count}  esc clears the filter | /{text}  {count}  esc löscht den Filter |  | |
 | `filter.kept.short` | /{text}  {count} | /{text}  {count} |  | |
 

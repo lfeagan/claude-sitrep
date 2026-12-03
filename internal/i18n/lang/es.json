@@ -326,9 +326,9 @@
     "other": "Copia de seguridad: la última es de hace {n} días (sitrep backup)"
   },
   "filter.count": "({a} de {b})",
-  "filter.typing": "filtro, enter guarda, esc cancela, ctrl+u borra: {text}▏  {count}",
-  "filter.typing.short": "filtro, esc cancela: {text}▏  {count}",
-  "filter.typing.min": "/{text}▏  {count}",
+  "filter.typing": "filtro, enter guarda, esc cancela, ctrl+u borra: {text}  {count}",
+  "filter.typing.short": "filtro, esc cancela: {text}  {count}",
+  "filter.typing.min": "/{text}  {count}",
   "filter.kept": "/{text}  {count}  esc borra el filtro",
   "filter.kept.short": "/{text}  {count}",
   "msg.error": "error: {err}",

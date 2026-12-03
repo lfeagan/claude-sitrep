@@ -441,9 +441,9 @@ The lines of Objective, Progress and Now use the labels `label.objective`, `labe
 | Key | English | 한국어 (draft) | Where it appears | Your correction |
 | --- | --- | --- | --- |
 | `filter.count` | ({a} of {b}) | ({b}개 중 {a}개) |  | |
-| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}▏  {count} | 필터, enter로 유지, esc로 취소, ctrl+u로 지우기: {text}▏  {count} |  | |
-| `filter.typing.short` | filter, esc cancels: {text}▏  {count} | 필터, esc로 취소: {text}▏  {count} |  | |
-| `filter.typing.min` | /{text}▏  {count} | /{text}▏  {count} |  | |
+| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}  {count} | 필터, enter로 유지, esc로 취소, ctrl+u로 지우기: {text}  {count} |  | |
+| `filter.typing.short` | filter, esc cancels: {text}  {count} | 필터, esc로 취소: {text}  {count} |  | |
+| `filter.typing.min` | /{text}  {count} | /{text}  {count} |  | |
 | `filter.kept` | /{text}  {count}  esc clears the filter | /{text}  {count}  esc로 필터 해제 |  | |
 | `filter.kept.short` | /{text}  {count} | /{text}  {count} |  | |
 

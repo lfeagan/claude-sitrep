@@ -326,9 +326,9 @@
     "other": "Backup: das letzte ist {n} Tage her (sitrep backup)"
   },
   "filter.count": "({a} von {b})",
-  "filter.typing": "Filter, enter behält, esc bricht ab, ctrl+u leert: {text}▏  {count}",
-  "filter.typing.short": "Filter, esc bricht ab: {text}▏  {count}",
-  "filter.typing.min": "/{text}▏  {count}",
+  "filter.typing": "Filter, enter behält, esc bricht ab, ctrl+u leert: {text}  {count}",
+  "filter.typing.short": "Filter, esc bricht ab: {text}  {count}",
+  "filter.typing.min": "/{text}  {count}",
   "filter.kept": "/{text}  {count}  esc löscht den Filter",
   "filter.kept.short": "/{text}  {count}",
   "msg.error": "Fehler: {err}",

@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
 )
@@ -844,7 +845,7 @@ func TestTheFilterSaysItsHelpBeforeTheText(t *testing.T) {
 	for _, k := range []string{"a", "p", "i"} {
 		m, _ = press(t, m, k)
 	}
-	if got := m.View().Content; !strings.Contains(got, "filter, enter keeps, esc cancels, ctrl+u clears: api▏") {
+	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "filter, enter keeps, esc cancels, ctrl+u clears: api ") {
 		t.Errorf("typing: the help comes first and does not move as one types:\n%s", got)
 	}
 	m, _ = press(t, m, "enter")
@@ -859,7 +860,7 @@ func TestTheFilterSaysItsHelpBeforeTheText(t *testing.T) {
 	n.width, n.height = 30, 30
 	n, _ = press(t, n, "/")
 	n, _ = press(t, n, "a")
-	if got := n.View().Content; !strings.Contains(got, "/a▏") || strings.Contains(got, "esc cancels") {
+	if got := ansi.Strip(n.View().Content); !strings.Contains(got, "/a ") || strings.Contains(got, "esc cancels") {
 		t.Errorf("a narrow screen gets less help:\n%s", got)
 	}
 }
@@ -1878,5 +1879,40 @@ func TestTwoCardsAreBothShownWhenTheShortFormFits(t *testing.T) {
 	}
 	if !tested {
 		t.Fatal("the short form never fits")
+	}
+}
+
+func TestTheFilterEditsAsTheOtherLinesDo(t *testing.T) {
+	m := loaded(t, tabCards)
+	m.width, m.height = 110, 30
+	m, _ = press(t, m, "/")
+	m = typed(t, m, "infr")
+	m, _ = press(t, m, "left")
+	m, _ = press(t, m, "left")
+	m = typed(t, m, "X")
+	if m.filter != "inXfr" {
+		t.Errorf("← moves the cursor and a letter goes in there: %q", m.filter)
+	}
+	m, _ = press(t, m, "ctrl+a")
+	m = typed(t, m, "Y")
+	if m.filter != "YinXfr" {
+		t.Errorf("ctrl+a goes to the start: %q", m.filter)
+	}
+	m, _ = press(t, m, "ctrl+k")
+	if m.filter != "Y" {
+		t.Errorf("ctrl+k deletes to the end: %q", m.filter)
+	}
+	m, _ = press(t, m, "ctrl+e")
+	next, _ := m.Update(tea.PasteMsg{Content: "日本🇯🇵"})
+	m = next.(model)
+	m, _ = press(t, m, "backspace")
+	if m.filter != "Y日本" {
+		t.Errorf("backspace deletes a flag whole: %q", m.filter)
+	}
+	m, _ = press(t, m, "enter")
+	m, _ = press(t, m, "/")
+	m = typed(t, m, "!")
+	if m.filter != "Y日本!" {
+		t.Errorf("/ again opens the filter there is, at its end: %q", m.filter)
 	}
 }

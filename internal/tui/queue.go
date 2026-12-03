@@ -73,18 +73,6 @@ type promptState struct {
 	fresh bool
 }
 
-// addText adds typed or pasted text to cur: line breaks and tabs become spaces, control and
-// format characters go, and the result is cut at limit characters.
-func addText(cur, text string, limit int) string {
-	text = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ").Replace(text)
-	text = strings.TrimSuffix(clean(text+"|"), "|") // the mark keeps clean from trimming a typed space
-	r := []rune(cur + text)
-	if len(r) > limit {
-		r = r[:limit]
-	}
-	return string(r)
-}
-
 func (m model) session(id string) *Session {
 	for i := range m.snap.Sessions {
 		if m.snap.Sessions[i].ID == id {

@@ -779,8 +779,8 @@ func TestFilterViewSaysWhenNothingMatches(t *testing.T) {
 		m.width, m.height = 80, 20
 		m, _ = press(t, m, "/")
 		m = typed(t, m, "zzzz")
-		out := fmt.Sprint(m.View().Content)
-		if !strings.Contains(out, "no session matches the filter") || !strings.Contains(out, "zzzz▏  (0 of 3)") {
+		out := ansi.Strip(fmt.Sprint(m.View().Content))
+		if !strings.Contains(out, "no session matches the filter") || !strings.Contains(out, ": zzzz ") || !strings.Contains(out, "(0 of 3)") {
 			t.Errorf("tab %d: no match is said, and the status bar shows the filter:\n%s", tab, out)
 		}
 	}

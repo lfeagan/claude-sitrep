@@ -326,9 +326,9 @@
     "other": "Sauvegarde : la dernière remonte à {n} jours (sitrep backup)"
   },
   "filter.count": "({a} sur {b})",
-  "filter.typing": "filtre, enter garde, esc annule, ctrl+u efface : {text}▏  {count}",
-  "filter.typing.short": "filtre, esc annule : {text}▏  {count}",
-  "filter.typing.min": "/{text}▏  {count}",
+  "filter.typing": "filtre, enter garde, esc annule, ctrl+u efface : {text}  {count}",
+  "filter.typing.short": "filtre, esc annule : {text}  {count}",
+  "filter.typing.min": "/{text}  {count}",
   "filter.kept": "/{text}  {count}  esc efface le filtre",
   "filter.kept.short": "/{text}  {count}",
   "msg.error": "erreur : {err}",

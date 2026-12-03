@@ -435,9 +435,9 @@ The lines of Objective, Progress and Now use the labels `label.objective`, `labe
 | Key | English | 中文 (draft) | Your correction |
 | --- | --- | --- | --- |
 | `filter.count` | ({a} of {b}) | （{a}/{b}） | |
-| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}▏  {count} | 筛选，enter 保留，esc 取消，ctrl+u 清空：{text}▏  {count} | |
-| `filter.typing.short` | filter, esc cancels: {text}▏  {count} | 筛选，esc 取消：{text}▏  {count} | |
-| `filter.typing.min` | /{text}▏  {count} | /{text}▏  {count} | |
+| `filter.typing` | filter, enter keeps, esc cancels, ctrl+u clears: {text}  {count} | 筛选，enter 保留，esc 取消，ctrl+u 清空：{text}  {count} | |
+| `filter.typing.short` | filter, esc cancels: {text}  {count} | 筛选，esc 取消：{text}  {count} | |
+| `filter.typing.min` | /{text}  {count} | /{text}  {count} | |
 | `filter.kept` | /{text}  {count}  esc clears the filter | /{text}  {count}  esc 清除筛选 | |
 | `filter.kept.short` | /{text}  {count} | /{text}  {count} | |
 

@@ -261,7 +261,7 @@ func TestTheRemainingScreensAndMessagesFollowTheLanguageInUse(t *testing.T) {
 	m.width, m.height = 100, 30
 	m, _ = press(t, m, "/")
 	m = typed(t, m, "ab")
-	if got := m.View().Content; !strings.Contains(got, "筛选，enter 保留，esc 取消，ctrl+u 清空：ab▏  （2/3）") {
+	if got := ansi.Strip(m.View().Content); !strings.Contains(got, "筛选，enter 保留，esc 取消，ctrl+u 清空：ab ") || !strings.Contains(got, "（2/3）") {
 		t.Errorf("typing a filter:\n%s", got)
 	}
 	m, _ = press(t, m, "enter")

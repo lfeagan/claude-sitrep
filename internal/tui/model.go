@@ -126,6 +126,7 @@ type model struct {
 	clickAt     time.Time      // for the double click
 	wheelAt     time.Time      // when the wheel last moved something
 	wheelStep   time.Duration  // how long after that its events are dropped (SITREP_TUI_WHEEL)
+	filterField *lineField     // the filter's line while it is typed
 	keepRow     int            // the row of the session that z snoozed, which keeps the cursor when the refresh moves that session
 	keeping     bool
 	splash      bool // the radar is drawn while the dashboard starts (SITREP_TUI_SPLASH), until splashUntil and the first refresh
@@ -310,45 +311,49 @@ func (m model) statusText() string {
 
 const maxFilter = 64
 
-// typeFilter adds text to the filter, cleaned and on one line, up to a limit.
+// filterOpen starts typing the filter, in a line that edits as the other lines do, on the filter there is.
+func (m *model) filterOpen() {
+	m.filtering = true
+	m.filterField = m.openField(m.filter, maxFilter, 1)
+}
+
+// typeFilter puts pasted text into the filter, cleaned and on one line, up to a limit.
 func (m *model) typeFilter(text string) {
-	m.filter = addText(m.filter, text, maxFilter)
+	if m.filterField == nil {
+		m.filterOpen()
+	}
+	m.filterField.Paste(text)
+	m.filter = m.filterField.Value()
 	m.fixSel()
 }
 
-// filterKey handles keys while the filter is being typed. Printable keys are text, even the
-// ones that are commands otherwise, so typing cannot quit or prune by accident.
+// filterKey handles keys while the filter is being typed: the keys of a line (docs/KEYS.md), and the arrows up and down, which move the
+// selection, as a filter is one row. Printable keys are text, even the ones that are commands otherwise, so typing cannot quit or prune by
+// accident.
 func (m model) filterKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
-	switch key := msg.String(); key {
+	switch msg.String() {
 	case "ctrl+c":
 		return m, tea.Quit
 	case "enter":
-		m.filtering = false
+		m.filtering, m.filterField = false, nil
+		return m, nil
 	case "esc":
-		m.filtering, m.filter = false, ""
+		m.filtering, m.filterField, m.filter = false, nil, ""
 		m.fixSel()
-	case "backspace":
-		if r := []rune(m.filter); len(r) > 0 {
-			m.filter = string(r[:len(r)-1])
-			m.fixSel()
-		}
-	case "ctrl+u":
-		m.filter = ""
-		m.fixSel()
-	case "ctrl+w":
-		m.filter = dropWord(m.filter)
-		m.fixSel()
+		return m, nil
 	case "up":
 		m.moveSel(-1)
+		return m, nil
 	case "down":
 		m.moveSel(1)
-	case "space":
-		m.typeFilter(" ")
-	default:
-		if msg.Text != "" && len(key) > 0 && !strings.HasPrefix(key, "ctrl+") && !strings.HasPrefix(key, "alt+") {
-			m.typeFilter(msg.Text)
-		}
+		return m, nil
 	}
+	if m.filterField == nil {
+		m.filterOpen()
+	}
+	m.filterField.Key(msg)
+	m.filter = m.filterField.Value()
+	m.fixSel()
 	return m, nil
 }
 
@@ -358,6 +363,16 @@ func (m model) filterStatus() string {
 	list, _ := shown(m.snap, m.showEnded)
 	count := i18n.T("filter.count", "a", len(filterSessions(list, m.filter)), "b", len(list))
 	var options []string
+	if m.filtering && m.filterField != nil { // the catalog says where the field goes, and the field takes the room the words leave
+		f := m.filterField
+		for _, key := range []string{"filter.typing", "filter.typing.short", "filter.typing.min"} {
+			bare := ansi.StringWidth(i18n.T(key, "text", "", "count", count))
+			if key == "filter.typing.min" || m.width <= 0 || bare+maxFilter/4+2 <= m.width {
+				f.SetWidth(max(min(ansi.StringWidth(f.Value())+1, m.width-bare-2), 4))
+				return i18n.T(key, "text", f.View(), "count", count)
+			}
+		}
+	}
 	if m.filtering {
 		options = []string{
 			i18n.T("filter.typing", "text", m.filter, "count", count),
@@ -812,7 +827,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.snoozeKey()
 		case "/":
 			if !m.detail && !m.help {
-				m.filtering = true
+				m.filterOpen()
 			}
 		case "n":
 			return m.aliasOpen()
