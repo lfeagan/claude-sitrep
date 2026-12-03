@@ -234,6 +234,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `queue.first` | the first {a} of {b} | 前 {a} 项，共 {b} 项 | |
 | `qhint.back` | esc back | esc 返回 | |
 | `lhint.save` | enter save | Enter 保存 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
+| `lhint.full` | full: {n} characters at most | 已满：最多 {n} 个字符 | First on the line's footer when typed or pasted text did not all fit. New in 1.6.7; not reviewed yet. |
 | `lhint.cancel` | esc cancel | Esc 取消 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
 | `lhint.move` | ←→↑↓ move | ←→↑↓ 移动 | The footer while a line is open. New in 1.6.3; not reviewed yet. |
 | `lhint.delete` | ctrl+w ctrl+u ctrl+k delete | ctrl+w ctrl+u ctrl+k 删除 | The footer while a line is open. New in 1.6.3; not reviewed yet. |

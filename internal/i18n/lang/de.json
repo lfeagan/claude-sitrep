@@ -207,6 +207,7 @@
   "queue.first": "die ersten {a} von {b}",
   "qhint.back": "esc zurück",
   "lhint.save": "Enter speichern",
+  "lhint.full": "voll: höchstens {n} Zeichen",
   "lhint.cancel": "Esc abbrechen",
   "lhint.move": "←→↑↓ bewegen",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k löschen",

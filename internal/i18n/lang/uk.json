@@ -207,6 +207,7 @@
   "queue.first": "перші {a} з {b}",
   "qhint.back": "esc назад",
   "lhint.save": "Enter зберегти",
+  "lhint.full": "межа: {n}",
   "lhint.cancel": "Esc скасувати",
   "lhint.move": "←→↑↓ переміщення",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k видалити",

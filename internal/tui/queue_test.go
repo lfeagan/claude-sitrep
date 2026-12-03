@@ -9,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/queue"
 )
 
 const (
@@ -323,8 +324,22 @@ func TestQueuePromptEscEmptyPasteAndCap(t *testing.T) {
 	if !strings.HasPrefix(m.prompt.text, "one two[31m three") || strings.ContainsAny(m.prompt.text, "\n\r\t\x1b‮") {
 		t.Errorf("line breaks become spaces and control characters go: %q", m.prompt.text)
 	}
-	if n := len([]rune(m.prompt.text)); n != maxPrompt {
-		t.Errorf("capped at %d: %d", maxPrompt, n)
+	full := i18n.N("lhint.full", queue.MaxItem)
+	if strings.Contains(m.View().Content, full) {
+		t.Error("a paste that fits says nothing of a limit")
+	}
+	next, _ = m.Update(tea.PasteMsg{Content: strings.Repeat("z", queue.MaxItem)})
+	m = next.(model)
+	if n := len([]rune(m.prompt.text)); n != queue.MaxItem {
+		t.Errorf("an item is capped at %d, as sitrep add caps it: %d", queue.MaxItem, n)
+	}
+	if !strings.Contains(m.View().Content, full) {
+		t.Errorf("a paste that was cut says so: %q", full)
+	}
+	m, _ = press(t, m, "backspace")
+	m = typed(t, m, "q")
+	if strings.Contains(m.View().Content, full) {
+		t.Error("the notice goes when what is typed fits")
 	}
 }
 

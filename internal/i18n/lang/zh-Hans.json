@@ -207,6 +207,7 @@
   "queue.first": "前 {a} 项，共 {b} 项",
   "qhint.back": "esc 返回",
   "lhint.save": "Enter 保存",
+  "lhint.full": "已满：最多 {n} 个字符",
   "lhint.cancel": "Esc 取消",
   "lhint.move": "←→↑↓ 移动",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k 删除",

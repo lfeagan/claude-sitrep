@@ -218,7 +218,7 @@ func TestBranchTakesATopicAsHex(t *testing.T) {
 	for _, bad := range [][]string{
 		{"branch", "mom", "--topic-hex", "zz"},
 		{"branch", "mom", "--topic-hex", "--print"}, // the flag is taken as the value, and refused as hex before anything runs
-		{"branch", "mom", "--topic-hex", "ff"}, // not UTF-8
+		{"branch", "mom", "--topic-hex", "ff"},      // not UTF-8
 		{"branch", "mom", "words", "--topic-hex", "6869"},
 		{"branch", "mom", "--topic-hex"},
 		{"branch", "mom", "--topic-hex", "6869", "--topic-hex", "6869"},

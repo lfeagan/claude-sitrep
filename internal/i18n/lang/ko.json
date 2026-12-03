@@ -207,6 +207,7 @@
   "queue.first": "{b}개 중 처음 {a}개",
   "qhint.back": "esc 뒤로",
   "lhint.save": "Enter 저장",
+  "lhint.full": "최대 {n}자",
   "lhint.cancel": "Esc 취소",
   "lhint.move": "←→↑↓ 이동",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k 삭제",

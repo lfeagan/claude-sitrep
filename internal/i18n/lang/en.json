@@ -210,6 +210,10 @@
   "queue.first": "the first {a} of {b}",
   "qhint.back": "esc back",
   "lhint.save": "enter save",
+  "lhint.full": {
+    "one": "full: {n} character at most",
+    "other": "full: {n} characters at most"
+  },
   "lhint.cancel": "esc cancel",
   "lhint.move": "←→↑↓ move",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k delete",

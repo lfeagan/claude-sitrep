@@ -207,6 +207,7 @@
   "queue.first": "{b} 件中の先頭 {a} 件",
   "qhint.back": "esc 戻る",
   "lhint.save": "Enter 保存",
+  "lhint.full": "上限 {n} 文字",
   "lhint.cancel": "Esc 取消",
   "lhint.move": "←→↑↓ 移動",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k 削除",

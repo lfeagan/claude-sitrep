@@ -207,6 +207,7 @@
   "queue.first": "les {a} premiers sur {b}",
   "qhint.back": "esc retour",
   "lhint.save": "Entrée enregistrer",
+  "lhint.full": "plein : {n} caractères au plus",
   "lhint.cancel": "Échap annuler",
   "lhint.move": "←→↑↓ déplacer",
   "lhint.delete": "ctrl+w ctrl+u ctrl+k effacer",

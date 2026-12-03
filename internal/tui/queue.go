@@ -24,7 +24,7 @@ const (
 
 const (
 	queueTimeout = 5 * time.Second
-	maxPrompt    = 200 // what `sitrep add` keeps
+	maxPrompt    = 200 // a pinned Objective, as `sitrep pin` keeps it
 )
 
 // queueMsg is the answer to a sitrep command that changes a queue.
@@ -604,7 +604,7 @@ func (p promptState) limit() int {
 	switch p.verb {
 	case "branch":
 		return state.MaxTopic
-	case "edit":
+	case "edit", "add":
 		return queue.MaxItem
 	}
 	return maxPrompt
@@ -781,6 +781,7 @@ type queueView struct {
 	Target   string // where `t` takes an item
 	Ask      string // the question, when one is open
 	Prompt   string // the label of the line being typed, when one is open
+	Full     int    // the most characters that line holds, when what was typed or pasted last did not fit; else 0
 	Field    string // the line's rows, drawn by the field, with its cursor
 	Status   string
 	ReadOnly bool
@@ -812,7 +813,7 @@ func (m model) queueView() queueView {
 		}
 	}
 	if m.prompt != nil && m.prompt.field != nil {
-		v.Prompt, v.Field = m.prompt.verb, m.prompt.field.View()
+		v.Prompt, v.Field, v.Full = m.prompt.verb, m.prompt.field.View(), m.prompt.field.Full()
 	}
 	if mv := m.mover; mv != nil { // the places to choose from take the place of the items
 		v.Name, v.Items, v.Total, v.Sel, v.Inbox = i18n.T("queue.send", "n", mv.n), nil, len(mv.dests), mv.sel, false
@@ -893,7 +894,11 @@ func queueScreen(v queueView, width, height int, th Theme) string {
 	hint := fitHints(hints, width)
 	switch {
 	case v.Prompt != "":
-		hint = fitHints([]string{i18n.T("lhint.cancel"), i18n.T("lhint.move"), i18n.T("lhint.delete"), i18n.T("lhint.save")}, width) // the last one stays on a narrow screen
+		hints := []string{i18n.T("lhint.cancel"), i18n.T("lhint.move"), i18n.T("lhint.delete"), i18n.T("lhint.save")}
+		if v.Full > 0 { // said first, as the text the user typed or pasted was not all kept
+			hints = append([]string{i18n.N("lhint.full", v.Full)}, hints...)
+		}
+		hint = fitHints(hints, width) // the last one stays on a narrow screen
 	case v.Ask != "":
 		hint = " y/n  " + v.Ask + " "
 	case v.Status != "":

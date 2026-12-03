@@ -240,6 +240,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `queue.first` | the first {a} of {b} | {b}개 중 처음 {a}개 |  | |
 | `qhint.back` | esc back | esc 뒤로 |  | |
 | `lhint.save` | enter save | Enter 저장 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
+| `lhint.full` | full: {n} characters at most | 최대 {n}자 | First on the line's footer when typed or pasted text did not all fit. New in 1.6.7; not reviewed yet. | |
 | `lhint.cancel` | esc cancel | Esc 취소 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
 | `lhint.move` | ←→↑↓ move | ←→↑↓ 이동 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |
 | `lhint.delete` | ctrl+w ctrl+u ctrl+k delete | ctrl+w ctrl+u ctrl+k 삭제 | The footer while a line is open. New in 1.6.3; not reviewed yet. | |

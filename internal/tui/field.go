@@ -16,7 +16,8 @@ import (
 // before it does (invariant 1), as the field's own paste key and clipboard would let text past.
 type lineField struct {
 	ta    textarea.Model
-	limit int // characters, as the commands count them
+	limit int  // characters, as the commands count them
+	cut   bool // the last text typed or pasted did not all fit
 }
 
 // fieldKeys are the keys of a line: those a shell has, without the field's selection, clipboard, case and paging keys. A binding with no keys
@@ -79,6 +80,14 @@ func (f *lineField) SetWidth(w int) {
 // View is the field's rows.
 func (f *lineField) View() string { return f.ta.View() }
 
+// Full says how many characters the field holds at most, when the last text typed or pasted into it was cut there; else 0.
+func (f *lineField) Full() int {
+	if f.cut {
+		return f.limit
+	}
+	return 0
+}
+
 // Clear empties the field.
 func (f *lineField) Clear() { f.ta.Reset() }
 
@@ -90,7 +99,9 @@ func typesText(msg tea.KeyPressMsg) bool {
 // Key gives the field a key: an editing key that is bound, or text, cleaned. Anything else does nothing.
 func (f *lineField) Key(msg tea.KeyPressMsg) {
 	if typesText(msg) {
-		msg.Text = cutGraphemes(cleanTyped(msg.Text), f.limit-f.ta.Length()) // an input method's text at the limit keeps whole characters
+		clean := cleanTyped(msg.Text)
+		msg.Text = cutGraphemes(clean, f.limit-f.ta.Length()) // an input method's text at the limit keeps whole characters
+		f.cut = msg.Text != clean
 		if msg.Text == "" {
 			return
 		}
@@ -105,7 +116,9 @@ func (f *lineField) Key(msg tea.KeyPressMsg) {
 
 // Paste puts pasted text in at the cursor, cleaned to one line and cut, between whole characters, to what the limit leaves.
 func (f *lineField) Paste(text string) {
-	text = cutGraphemes(cleanTyped(text), f.limit-f.ta.Length())
+	clean := cleanTyped(text)
+	text = cutGraphemes(clean, f.limit-f.ta.Length())
+	f.cut = text != clean
 	if text != "" {
 		f.ta, _ = f.ta.Update(tea.PasteMsg{Content: text})
 	}
