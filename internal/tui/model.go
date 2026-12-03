@@ -3,6 +3,7 @@ package tui
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -125,7 +126,9 @@ type model struct {
 	clickAt     time.Time      // for the double click
 	wheelAt     time.Time      // when the wheel last moved something
 	wheelStep   time.Duration  // how long after that its events are dropped (SITREP_TUI_WHEEL)
-	splash      bool           // the radar is drawn while the dashboard starts (SITREP_TUI_SPLASH), until splashUntil and the first refresh
+	keepRow     int            // the row of the session that z snoozed, which keeps the cursor when the refresh moves that session
+	keeping     bool
+	splash      bool // the radar is drawn while the dashboard starts (SITREP_TUI_SPLASH), until splashUntil and the first refresh
 	splashUntil time.Time
 	splashF     int // its frame
 }
@@ -267,6 +270,9 @@ func (m model) snoozeKey() (tea.Model, tea.Cmd) {
 		args = []string{"snooze", "--off", x.ID}
 	}
 	m.acting = true
+	if i := slices.Index(m.visible(), x.ID); i >= 0 { // a snoozed session sinks in the list; the cursor stays, so that z z z snoozes three
+		m.keepRow, m.keeping = i, true
+	}
 	run, bin := m.run, m.bin
 	return m, func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), snoozeTimeout)
@@ -624,6 +630,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.say(sayText("ended_with", "who", who, "items", queueWord(items)))
 		}
 		m.snap, m.haveSnap, m.err, m.lastOK = msg.snap, true, nil, m.now()
+		if ids := m.visible(); m.keeping && !m.acting && len(ids) > 0 {
+			m.selID, m.keeping = ids[min(m.keepRow, len(ids)-1)], false
+		}
 		m.fixSel()
 		m.clampScroll()
 		m.queueRefresh()
@@ -637,16 +646,19 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case snoozeMsg:
 		m.acting = false
 		if msg.err != nil {
+			m.keeping = false
 			m.sayErr(refusal("snooze", msg.err.Error()))
 			return m, nil
 		}
 		if lines := pruneLines(msg.text); len(lines) > 0 {
 			m.say(lines[len(lines)-1])
 		}
-		if !m.fetching { // show the change without waiting for the next tick
-			m.fetching, m.started = true, m.started+1
-			return m, m.fetchCmd()
+		if m.fetching { // that fetch began before the snooze, so the row it would keep is from the old order
+			m.refetch = true
+			return m, nil
 		}
+		m.fetching, m.started = true, m.started+1 // show the change without waiting for the next tick
+		return m, m.fetchCmd()
 	case branchMsg:
 		return m.branchDone(msg)
 	case jumpMsg:

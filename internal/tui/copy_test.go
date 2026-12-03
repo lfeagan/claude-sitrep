@@ -442,3 +442,41 @@ func TestANameIsTypedWithSpacesAndSavedWithHyphens(t *testing.T) {
 		t.Errorf("saved with hyphens: %v", f.calls)
 	}
 }
+
+func TestZKeepsTheCursorInItsRow(t *testing.T) {
+	m, _ := snoozeModel(t, tabCards)
+	ids := m.visible()
+	m.selID = ids[0]
+	m, cmd := press(t, m, "z")
+	if cmd == nil {
+		t.Fatal("z starts a snooze")
+	}
+	m = feed(t, m, cmd)
+	snap := loadFixture(t) // the refresh: the snoozed session has sunk to the end of the list
+	for i := range snap.Sessions {
+		if snap.Sessions[i].ID == ids[0] {
+			snap.Sessions[i].Snoozed, snap.Sessions[i].NeedsInput = true, false // as the snapshot reports a snoozed session
+		}
+	}
+	next, _ := m.Update(snapMsg{snap: snap})
+	m = next.(model)
+	if after := m.visible(); after[0] == ids[0] {
+		t.Fatalf("the fixture's snooze does not move the session: %v", after)
+	} else if m.selID != after[0] {
+		t.Errorf("the cursor stays in the first row, on %q, not on the snoozed %q: %q", after[0], ids[0], m.selID)
+	}
+	next, _ = m.Update(snapMsg{snap: snap})
+	if next.(model).selID != m.selID {
+		t.Error("only the refresh after the snooze moves the cursor")
+	}
+}
+
+func TestAFetchThatBeganBeforeASnoozeIsFetchedAgain(t *testing.T) {
+	m, _ := snoozeModel(t, tabCards)
+	m, cmd := press(t, m, "z")
+	m.fetching = true // a tick's fetch is under way
+	m = feed(t, m, cmd)
+	if !m.refetch {
+		t.Error("the fetch that was under way is followed by another")
+	}
+}
