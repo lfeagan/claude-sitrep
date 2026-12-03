@@ -243,7 +243,10 @@ func TestClickOnATabKeepsTheSelectionAndStopsADoubleClick(t *testing.T) {
 	}
 }
 
+// wheelAt sends one wheel event, a wheelStep after the one before, so that it is a notch of its own.
 func wheelAt(m model, b tea.MouseButton) model {
+	t := m.now().Add(wheelStep)
+	m.now = func() time.Time { return t }
 	next, _ := m.Update(tea.MouseWheelMsg{X: 5, Y: 5, Button: b})
 	return next.(model)
 }
@@ -277,5 +280,23 @@ func TestTheWheelLeavesALineAndAPlainDashboardAlone(t *testing.T) {
 	m.prompt = &promptState{verb: "add", qid: m.selID}
 	if m = wheelAt(m, tea.MouseWheelDown); m.selID != sel || m.prompt == nil {
 		t.Error("the wheel moves nothing while a line is open")
+	}
+}
+
+func TestANotchOfTheWheelMovesOneSession(t *testing.T) {
+	m, clock := mouseModel(t, tabCards)
+	ids := m.visible()
+	for range 3 { // one notch, as Ghostty sends it
+		next, _ := m.Update(tea.MouseWheelMsg{X: 5, Y: 5, Button: tea.MouseWheelDown})
+		m = next.(model)
+		*clock = clock.Add(2 * time.Millisecond)
+	}
+	if m.selID != ids[1] {
+		t.Fatalf("a burst of three events moves one session: %q, want %q", m.selID, ids[1])
+	}
+	*clock = clock.Add(wheelStep)
+	next, _ := m.Update(tea.MouseWheelMsg{X: 5, Y: 5, Button: tea.MouseWheelDown})
+	if m = next.(model); m.selID != ids[2] {
+		t.Errorf("the next notch moves again: %q, want %q", m.selID, ids[2])
 	}
 }
