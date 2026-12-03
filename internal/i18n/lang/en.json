@@ -8,7 +8,10 @@
   "state.ended": "ended",
   "state.running": "running",
   "state.blocked": "blocked",
-  "cluster.need": "● {n} need you",
+  "cluster.need": {
+    "one": "● {n} needs you",
+    "other": "● {n} need you"
+  },
   "cluster.running": "{n} running",
   "cluster.ended": "{n} ended",
   "cluster.inbox": "inbox {n}",

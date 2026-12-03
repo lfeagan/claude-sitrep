@@ -50,7 +50,7 @@ func clusterItems(s Snapshot, tab, stale int) []clusterItem {
 	r, _, _, _, e := counts(s)
 	var out []clusterItem
 	if n := needYou(s); n > 0 {
-		out = append(out, clusterItem{"", i18n.T("cluster.need", "n", n), 0, kindNeed})
+		out = append(out, clusterItem{"", i18n.N("cluster.need", n), 0, kindNeed})
 	}
 	sep := ""
 	if len(out) > 0 {

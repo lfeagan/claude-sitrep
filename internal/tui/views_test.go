@@ -179,14 +179,14 @@ func TestStatusBarKeepsTheKeysAt80Columns(t *testing.T) {
 	s := loadFixture(t)
 	lines := strings.Split(render(s, tabCards, "", opts(80, 20)), "\n")
 	first, last := lines[0], lines[len(lines)-1]
-	if !strings.Contains(first, "● 1 need you") || !strings.Contains(last, "x exit") {
+	if !strings.Contains(first, "● 1 needs you") || !strings.Contains(last, "x exit") {
 		t.Errorf("the top row should show who needs you and the bottom row the keys: %q, %q", first, last)
 	}
 }
 
 func TestSummaryCounts(t *testing.T) {
 	s := loadFixture(t)
-	if got := shortSummary(s); !strings.HasPrefix(got, "● 1 need you   3 running, 2 ended") {
+	if got := shortSummary(s); !strings.HasPrefix(got, "● 1 needs you   3 running, 2 ended") {
 		t.Errorf("the top row has the counts: %q", got)
 	}
 	if got := fitCluster(clusterItems(s, tabTable, 0), 1<<30); !strings.Contains(got, "inbox 3") {
@@ -413,7 +413,7 @@ func TestStatusBarHints(t *testing.T) {
 		return lines[len(lines)-1]
 	}
 	first := strings.Split(render(loadFixture(t), tabCards, "", opts(80, 20)), "\n")[0]
-	if !strings.Contains(first, "● 1 need you") || !strings.Contains(first, "3 running, 2 ended") || !strings.Contains(first, "4 stranded (p)") {
+	if !strings.Contains(first, "● 1 needs you") || !strings.Contains(first, "3 running, 2 ended") || !strings.Contains(first, "4 stranded (p)") {
 		t.Errorf("at 80 columns the top row has who needs you, the counts and the stranded items: %q", first)
 	}
 	if got := last(80); !strings.Contains(got, "x exit") || !strings.Contains(got, "enter jump") || !strings.Contains(got, "? help") {
@@ -998,7 +998,7 @@ func TestDemoSaysSoBesideTheCounts(t *testing.T) {
 		lines := strings.Split(render(s, tabCards, "", viewOpts{Width: 100, Height: 20, Demo: demo, Theme: plainTheme()}), "\n")
 		return lines[0]
 	}
-	if got := last(true); !strings.Contains(got, "DEMO: made-up sessions") || !strings.Contains(got, "need you") {
+	if got := last(true); !strings.Contains(got, "DEMO: made-up sessions") || !strings.Contains(got, "needs you") {
 		t.Errorf("%q", got)
 	}
 	if got := last(false); strings.Contains(got, "DEMO") {
@@ -1135,7 +1135,7 @@ func TestTheCountsKeepTheAccentOnTheTopRowAndTheHintsAreQuiet(t *testing.T) {
 	th := newTheme(true, "48;5;238")
 	const accent = "48;2;167;139;250"
 	top := topRow(s, tabCards, viewOpts{Width: 110, Theme: th})[0]
-	i := strings.Index(top, "need you")
+	i := strings.Index(top, "needs you")
 	if i < 0 || !strings.Contains(top[:i], accent) {
 		t.Errorf("the count is on the accent: %q", top)
 	}
@@ -1207,7 +1207,7 @@ func TestOneRowSaysWhatIsHappeningOrElseTheCounts(t *testing.T) {
 	s := loadFixture(t)
 	o := viewOpts{Width: 60, Height: 1, Theme: plainTheme()}
 	got := render(s, tabCards, "", o)
-	if strings.Contains(got, "\n") || !strings.Contains(got, "● 1 need you") || strings.Contains(got, "Cards") {
+	if strings.Contains(got, "\n") || !strings.Contains(got, "● 1 needs you") || strings.Contains(got, "Cards") {
 		t.Errorf("one row: the counts, no tabs: %q", got)
 	}
 	if got := render(s, tabCards, "snoozed api", o); !strings.Contains(got, "snoozed api") || strings.Contains(got, "need you") {
@@ -1227,7 +1227,7 @@ func TestAFrameForAPipeHasNoBottomRow(t *testing.T) {
 	if strings.Contains(got, "x exit") || strings.Contains(got, "? help") {
 		t.Errorf("a pipe has no keys:\n%s", got)
 	}
-	if !strings.Contains(got, "● 1 need you") {
+	if !strings.Contains(got, "● 1 needs you") {
 		t.Errorf("but it has the counts:\n%s", got)
 	}
 }
@@ -1236,7 +1236,7 @@ func TestOnlyNeedYouIsBoldOnTheTopRow(t *testing.T) {
 	s := loadFixture(t)
 	th := newTheme(true, "48;5;238")
 	top := topRow(s, tabCards, viewOpts{Width: 110, Theme: th})[0]
-	i, j := strings.Index(top, "● 1 need you"), strings.Index(top, "3 running")
+	i, j := strings.Index(top, "● 1 needs you"), strings.Index(top, "3 running")
 	if i < 0 || j < 0 || !strings.Contains(top[:i], "\x1b[1;") && !strings.Contains(top[:i], "\x1b[1m") {
 		t.Fatalf("need you is bold: %q", top)
 	}
@@ -1251,13 +1251,13 @@ func TestOnlyNeedYouIsBoldOnTheTopRow(t *testing.T) {
 func TestOldDataIsSaidOnTheTopRowAndOutranksTheCounts(t *testing.T) {
 	s := loadFixture(t)
 	full := fitCluster(clusterItems(s, tabCards, 12), 1<<30)
-	if !strings.HasPrefix(full, "● 1 need you   3 running, 2 ended   ! data 12s old") {
+	if !strings.HasPrefix(full, "● 1 needs you   3 running, 2 ended   ! data 12s old") {
 		t.Errorf("the old-data item follows the counts: %q", full)
 	}
-	if got := fitCluster(clusterItems(s, tabCards, 12), 30); got != "● 1 need you   ! data 12s old" {
+	if got := fitCluster(clusterItems(s, tabCards, 12), 30); got != "● 1 needs you   ! data 12s old" {
 		t.Errorf("with room for two items, old data is kept and running goes: %q", got)
 	}
-	if got := fitCluster(clusterItems(s, tabCards, 0), 30); got != "● 1 need you   3 running" {
+	if got := fitCluster(clusterItems(s, tabCards, 0), 30); got != "● 1 needs you   3 running" {
 		t.Errorf("and with fresh data it is not there: %q", got)
 	}
 	for secs, want := range map[int]string{5: "! data 5s old", 59: "! data 59s old", 60: "! data 1m old", 3599: "! data 59m old", 3600: "! data 1h old"} {
@@ -1744,7 +1744,7 @@ func TestTheCountOfWhatNeedsYouIsBoldAndOldDataIsRedInEveryLanguage(t *testing.T
 	th := newTheme(true, "48;5;238")
 	for _, tag := range i18n.Shipped {
 		i18n.Use(tag)
-		need, stale := i18n.T("cluster.need", "n", 1), staleText(12)
+		need, stale := i18n.N("cluster.need", 1), staleText(12)
 		top := topRow(s, tabCards, viewOpts{Width: 140, Theme: th, StaleSecs: 12})[0]
 		i, j := strings.Index(top, need), strings.Index(top, stale)
 		if i < 0 || j < 0 {
