@@ -1838,3 +1838,45 @@ func TestACutFieldKeepsTheTextAsItIs(t *testing.T) {
 		}
 	}
 }
+
+func TestTheCardsTryTheShortFormsBeforeCompact(t *testing.T) {
+	s := wallSnap(10)
+	s.Settings.QueueItems = 5
+	for i := range s.Sessions {
+		s.Sessions[i].Queue = Queue{Count: 5, Items: []string{"one item", "two items", "three items", "four items", "five items"}}
+	}
+	prog := i18n.T("label.progress.m") // compact shows no Progress
+	for h := 12; h <= 90; h++ {
+		o := opts(70, h)
+		head, blocks, _ := cardBlocks(s, o, cardSizes[2]) // the short size of S
+		if !fits(head, blocks, o) {
+			continue
+		}
+		if out := strings.Join(cardsBody(s, o), "\n"); !strings.Contains(out, prog) {
+			t.Fatalf("at 70x%d the short form fits, but the cards are compact:\n%s", h, out)
+		}
+	}
+}
+
+func TestTwoCardsAreBothShownWhenTheShortFormFits(t *testing.T) {
+	s := wallSnap(2)
+	s.Settings.QueueItems = 5
+	for i := range s.Sessions {
+		s.Sessions[i].Queue = Queue{Count: 5, Items: []string{"one item", "two items", "three items", "four items", "five items"}}
+	}
+	tested := false
+	for h := 8; h <= 40; h++ {
+		o := opts(70, h)
+		head, blocks, _ := cardBlocks(s, o, cardSizes[2])
+		if !fits(head, blocks, o) {
+			continue
+		}
+		tested = true
+		if out := strings.Join(cardsBody(s, o), "\n"); !strings.Contains(out, "s000") || !strings.Contains(out, "s001") {
+			t.Fatalf("at 70x%d a card is hidden though the short form shows both:\n%s", h, out)
+		}
+	}
+	if !tested {
+		t.Fatal("the short form never fits")
+	}
+}

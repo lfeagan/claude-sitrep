@@ -387,8 +387,12 @@ type cardRoom struct {
 }
 
 // cardRooms goes from the roomiest to the tightest: the Cards tab uses the first that shows every session whole, so a screen with
-// few sessions gives each its full text, and one with many cuts each to the short form.
-var cardRooms = []cardRoom{{8, 8, false, -1}, {5, 4, false, -1}, {3, 2, false, -1}}
+// few sessions gives each its full text, and one with many cuts each to the short form. A form that lists fewer items of a queue (the medium
+// and short sizes of S) is tried before the next that cuts the lines, so that compact is the last resort and not the next step.
+var cardRooms = []cardRoom{{8, 8, false, -1}, {5, 4, false, -1}, {5, 4, false, 3}, {3, 2, false, -1}, {3, 2, false, 1}}
+
+// cardScroll is the form of a list that scrolls, as no form fits it whole: the short one, with as many items as the setting lists.
+var cardScroll = cardRoom{3, 2, false, -1}
 
 // cardSizes are the sizes that S chooses, in the order it goes through them after "what fits": full, medium, short and compact. They cut the
 // number of items of a queue as well as the lines of each.
@@ -411,7 +415,7 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 		return layBlocks(s, o, head, blocks, ids)
 	}
 	if o.Height > 0 {
-		for _, room := range cardRooms[:len(cardRooms)-1] {
+		for _, room := range cardRooms {
 			head, blocks, ids := cardBlocks(s, o, room)
 			if gh, g := gapped(head, blocks); fits(gh, g, o) {
 				return layBlocks(s, o, gh, g, ids)
@@ -421,10 +425,9 @@ func cardsBody(s Snapshot, o viewOpts) []string {
 			}
 		}
 	}
-	head, blocks, ids := cardBlocks(s, o, cardRooms[len(cardRooms)-1])
-	if gh, g := gapped(head, blocks); fits(gh, g, o) {
-		head, blocks = gh, g
-	} else if o.Height > 0 && len(ids) >= cardsCompactFrom && !fits(head, blocks, o) {
+	// nothing fits whole: the list scrolls through the short form with every item, or many sessions go compact
+	head, blocks, ids := cardBlocks(s, o, cardScroll)
+	if o.Height > 0 && len(ids) >= cardsCompactFrom {
 		head, blocks, ids = cardBlocks(s, o, cardRoom{field: 1, item: 1, compact: true})
 	}
 	return layBlocks(s, o, head, blocks, ids)
