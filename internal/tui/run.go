@@ -37,6 +37,7 @@ type Options struct {
 	NoBell     bool
 	NoHints    bool // the bottom row is empty until something happens
 	Mouse      bool // a click selects a row and a double click jumps
+	Wheel      int  // the most steps a second the wheel makes; 0 is the default
 	QuitOnJump bool
 	Colors     *ColorsOptions // what the C key opens; nil when the color tool is not on offer here
 }
@@ -139,6 +140,9 @@ func Run(opts Options, eng Engine) error {
 	m := newModel(engineName, max(opts.Interval, time.Second), t)
 	m.fetcher, m.run = fetcher(eng), routed(eng)
 	m.quitJump, m.readOnly, m.bell, m.mouse = opts.QuitOnJump, opts.ReadOnly, !opts.NoBell, opts.Mouse
+	if opts.Wheel > 0 {
+		m.wheelStep = time.Second / time.Duration(opts.Wheel)
+	}
 	m.noHints = opts.NoHints
 	m.colorsOpts = opts.Colors
 	m.demo = eng.Demo

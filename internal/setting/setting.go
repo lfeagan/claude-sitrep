@@ -87,6 +87,8 @@ var Settings = []Setting{
 	sw("SITREP_TUI_BELL", "on", true, conf.Conf.TUIBell),
 	sw("SITREP_TUI_HINTS", "on", true, conf.Conf.TUIHints),
 	sw("SITREP_TUI_MOUSE", "off", true, conf.Conf.TUIMouse),
+	{Name: "SITREP_TUI_WHEEL", Kind: Int, Min: 1, Max: 60, Default: strconv.Itoa(conf.DefaultTUIWheel), Restart: true,
+		Read: func(c conf.Conf) string { return strconv.Itoa(c.TUIWheel()) }},
 	sw("SITREP_LOG", "off", false, conf.Conf.LogOn),
 	num("SITREP_LOG_MAX", 1, 128, conf.DefaultLogMaxMB, conf.Conf.LogMaxMB),
 	num("SITREP_LOG_DAYS", 1, 3650, conf.DefaultLogDays, conf.Conf.LogDays),

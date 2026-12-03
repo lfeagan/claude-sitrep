@@ -487,6 +487,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | 有会话开始需要你时，看板响铃 | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | 看板空闲时，底部一行提示按键 | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | 在看板中点击可选中一行，滚轮可滚动 | Changed in 1.6.4 (the wheel); not reviewed yet. |
+| `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | 开启鼠标时，看板中滚轮每秒最多移动的步数 | New in 1.6.5; not reviewed yet. |
 | `setting.log` | keep a history log of every change (it holds the text of items) | 保留每次变更的历史记录（含队列项的文字） | |
 | `setting.log_max` | the most megabytes the history log holds | 历史记录最多占用的兆字节数 | |
 | `setting.log_days` | the most days an entry of the history log is kept | 历史记录条目最多保留的天数 | |

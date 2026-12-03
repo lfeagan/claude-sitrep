@@ -361,6 +361,7 @@
   "setting.tui_bell": "有会话开始需要你时，看板响铃",
   "setting.tui_hints": "看板空闲时，底部一行提示按键",
   "setting.tui_mouse": "在看板中点击可选中一行，滚轮可滚动",
+  "setting.tui_wheel": "开启鼠标时，看板中滚轮每秒最多移动的步数",
   "setting.log": "保留每次变更的历史记录（含队列项的文字）",
   "setting.log_max": "历史记录最多占用的兆字节数",
   "setting.log_days": "历史记录条目最多保留的天数",

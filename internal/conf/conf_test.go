@@ -490,3 +490,17 @@ func TestParseLanguageTag(t *testing.T) {
 		}
 	}
 }
+
+func TestTUIWheel(t *testing.T) {
+	for v, want := range map[string]int{"": 20, "8": 8, "1": 1, "60": 60, "0": 20, "61": 20, "fast": 20, "-5": 20} {
+		c := Conf{File: filepath.Join(t.TempDir(), "sitrep.conf"), Getenv: func(k string) string {
+			if k == "SITREP_TUI_WHEEL" {
+				return v
+			}
+			return ""
+		}}
+		if got := c.TUIWheel(); got != want {
+			t.Errorf("SITREP_TUI_WHEEL=%q is %d, want %d", v, got, want)
+		}
+	}
+}

@@ -491,6 +491,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | le tableau de bord sonne quand une session commence à vous attendre |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | la dernière ligne du tableau de bord nomme les touches quand elle est libre |  | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | un clic dans le tableau de bord choisit une ligne, la molette fait défiler | Changed in 1.6.4 (the wheel); not reviewed yet. | |
+| `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | avec la souris activée, le nombre maximal de pas par seconde de la molette dans le tableau de bord | New in 1.6.5; not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | tenir un journal de chaque changement (il contient le texte des éléments) |  | |
 | `setting.log_max` | the most megabytes the history log holds | le nombre maximal de mégaoctets du journal |  | |
 | `setting.log_days` | the most days an entry of the history log is kept | le nombre maximal de jours qu'une entrée du journal est gardée |  | |

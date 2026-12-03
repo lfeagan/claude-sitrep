@@ -370,6 +370,7 @@
   "setting.tui_bell": "el panel hace sonar la campana cuando una sesión empieza a esperarte",
   "setting.tui_hints": "la fila de abajo del panel nombra las teclas cuando está libre",
   "setting.tui_mouse": "un clic en el panel elige una fila y la rueda desplaza",
+  "setting.tui_wheel": "con el ratón activado, los pasos por segundo que hace como mucho la rueda en el panel",
   "setting.log": "llevar un historial de cada cambio (contiene el texto de los elementos)",
   "setting.log_max": "el máximo de megabytes del historial",
   "setting.log_days": "el máximo de días que se guarda una entrada del historial",

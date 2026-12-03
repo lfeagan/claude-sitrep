@@ -361,6 +361,7 @@
   "setting.tui_bell": "세션이 응답을 기다리기 시작하면 대시보드가 벨을 울림",
   "setting.tui_hints": "대시보드의 맨 아래 줄이 비어 있을 때 키를 보여 줌",
   "setting.tui_mouse": "대시보드에서 클릭하면 줄을 선택하고 휠로 스크롤함",
+  "setting.tui_wheel": "마우스가 켜져 있을 때 대시보드에서 휠이 1초에 움직이는 최대 단계 수",
   "setting.log": "모든 변경의 기록을 남김 (항목의 글이 들어 있음)",
   "setting.log_max": "기록의 최대 크기, 메가바이트 단위",
   "setting.log_days": "기록 항목을 보관하는 최대 일수",

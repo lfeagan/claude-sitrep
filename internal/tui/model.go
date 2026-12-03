@@ -124,14 +124,15 @@ type model struct {
 	clickID     string         // the session of the last click, and when it came,
 	clickAt     time.Time      // for the double click
 	wheelAt     time.Time      // when the wheel last moved something
+	wheelStep   time.Duration  // how long after that its events are dropped (SITREP_TUI_WHEEL)
 }
 
 // doubleClick is the longest gap between two clicks on one row that counts as a double click.
 const doubleClick = 400 * time.Millisecond
 
-// wheelStep is how long after the wheel has moved something its next event is dropped. A terminal sends a burst of events for one notch
-// (Ghostty, and so cmux, three by default), which arrive within a few milliseconds; a wheel spun on keeps moving, at most 1/wheelStep
-// times a second.
+// wheelStep is how long after the wheel has moved something its next event is dropped, by default: 1/20 s (SITREP_TUI_WHEEL is steps a
+// second). A terminal sends a burst of events for one notch (Ghostty, and so cmux, three by default), which arrive within a few
+// milliseconds, and a free-spinning or smooth-scrolling wheel sends a stream, which this slows to that many steps a second.
 const wheelStep = 50 * time.Millisecond
 
 func newModel(bin string, interval time.Duration, tab int) model {
@@ -872,7 +873,7 @@ func (m model) click(c tea.Mouse) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// wheel does what ↑ and ↓ do on the screen that is open, once for a notch of the wheel (wheelStep): it moves the selection on a tab (a row of tiles on the Wall) and on a queue, and
+// wheel does what ↑ and ↓ do on the screen that is open, once for a notch of the wheel (m.wheelStep): it moves the selection on a tab (a row of tiles on the Wall) and on a queue, and
 // scrolls the detail view and the key list. A line of typing, the filter, a question and the prune screen take no wheel, as there it would
 // move a cursor or answer for the user.
 func (m model) wheel(w tea.Mouse) (tea.Model, tea.Cmd) {
@@ -881,7 +882,11 @@ func (m model) wheel(w tea.Mouse) (tea.Model, tea.Cmd) {
 	}
 	key := map[tea.MouseButton]rune{tea.MouseWheelUp: tea.KeyUp, tea.MouseWheelDown: tea.KeyDown}[w.Button]
 	now := m.now()
-	if key == 0 || now.Sub(m.wheelAt) < wheelStep {
+	step := m.wheelStep
+	if step <= 0 {
+		step = wheelStep
+	}
+	if key == 0 || now.Sub(m.wheelAt) < step {
 		return m, nil
 	}
 	m.wheelAt = now

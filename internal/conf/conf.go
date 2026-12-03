@@ -146,6 +146,12 @@ func (c Conf) TUIReadOnly() bool {
 // TUIMouse says whether a click selects a row in the dashboard (SITREP_TUI_MOUSE): off unless on.
 func (c Conf) TUIMouse() bool { return c.Switch("SITREP_TUI_MOUSE", false) }
 
+// DefaultTUIWheel is how many steps a second the mouse wheel makes at most in the dashboard.
+const DefaultTUIWheel = 20
+
+// TUIWheel is the most steps a second the mouse wheel makes in the dashboard (SITREP_TUI_WHEEL), from 1 to 60; another value is the default.
+func (c Conf) TUIWheel() int { return c.positive("SITREP_TUI_WHEEL", DefaultTUIWheel, 60) }
+
 // TUIBell says whether the dashboard rings the bell when a session starts needing the user (SITREP_TUI_BELL): on unless off.
 func (c Conf) TUIBell() bool { return c.Switch("SITREP_TUI_BELL", true) }
 

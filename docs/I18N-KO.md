@@ -493,6 +493,7 @@ What the dashboard says when it jumps to the terminal of a session, and why it c
 | `setting.tui_bell` | the dashboard rings the bell when a session starts needing you | 세션이 응답을 기다리기 시작하면 대시보드가 벨을 울림 |  | |
 | `setting.tui_hints` | the dashboard's bottom row names the keys when it is idle | 대시보드의 맨 아래 줄이 비어 있을 때 키를 보여 줌 |  | |
 | `setting.tui_mouse` | a click in the dashboard selects a row, and the wheel scrolls | 대시보드에서 클릭하면 줄을 선택하고 휠로 스크롤함 | Changed in 1.6.4 (the wheel); not reviewed yet. | |
+| `setting.tui_wheel` | with the mouse on, the most steps a second the wheel makes in the dashboard | 마우스가 켜져 있을 때 대시보드에서 휠이 1초에 움직이는 최대 단계 수 | New in 1.6.5; not reviewed yet. | |
 | `setting.log` | keep a history log of every change (it holds the text of items) | 모든 변경의 기록을 남김 (항목의 글이 들어 있음) |  | |
 | `setting.log_max` | the most megabytes the history log holds | 기록의 최대 크기, 메가바이트 단위 |  | |
 | `setting.log_days` | the most days an entry of the history log is kept | 기록 항목을 보관하는 최대 일수 |  | |

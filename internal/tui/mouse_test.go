@@ -300,3 +300,17 @@ func TestANotchOfTheWheelMovesOneSession(t *testing.T) {
 		t.Errorf("the next notch moves again: %q, want %q", m.selID, ids[2])
 	}
 }
+
+func TestALowerWheelSettingSlowsAStream(t *testing.T) {
+	m, clock := mouseModel(t, tabCards)
+	m.wheelStep = time.Second / 8 // SITREP_TUI_WHEEL=8
+	ids := m.visible()
+	for range 10 { // a free-spinning wheel: an event every 10 ms for 100 ms
+		next, _ := m.Update(tea.MouseWheelMsg{X: 5, Y: 5, Button: tea.MouseWheelDown})
+		m = next.(model)
+		*clock = clock.Add(10 * time.Millisecond)
+	}
+	if m.selID != ids[1] {
+		t.Errorf("at 8 steps a second, 100 ms of wheel moves one session: %q, want %q", m.selID, ids[1])
+	}
+}

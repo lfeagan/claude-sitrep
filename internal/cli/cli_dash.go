@@ -97,7 +97,7 @@ func cmdDash(e Env, args []string) error {
 	if *once || !e.isTerminal() {
 		return e.printFrame(eng, *tab, *width, false)
 	}
-	opts := tui.Options{Tab: *tab, Interval: *interval, ReadOnly: *readOnly, NoBell: *noBell, NoHints: *noHints, Mouse: *mouse, QuitOnJump: *quitOnJump}
+	opts := tui.Options{Tab: *tab, Interval: *interval, ReadOnly: *readOnly, NoBell: *noBell, NoHints: *noHints, Mouse: *mouse, Wheel: e.conf().TUIWheel(), QuitOnJump: *quitOnJump}
 	if !*demo { // the demo reads no file, so it has no colors to change
 		opts.Colors = &tui.ColorsOptions{File: colorsFile{e.conf(), e.Clock.Now}, Notes: e.colorNotes()}
 	}

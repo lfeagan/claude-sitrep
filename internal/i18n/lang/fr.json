@@ -370,6 +370,7 @@
   "setting.tui_bell": "le tableau de bord sonne quand une session commence à vous attendre",
   "setting.tui_hints": "la dernière ligne du tableau de bord nomme les touches quand elle est libre",
   "setting.tui_mouse": "un clic dans le tableau de bord choisit une ligne, la molette fait défiler",
+  "setting.tui_wheel": "avec la souris activée, le nombre maximal de pas par seconde de la molette dans le tableau de bord",
   "setting.log": "tenir un journal de chaque changement (il contient le texte des éléments)",
   "setting.log_max": "le nombre maximal de mégaoctets du journal",
   "setting.log_days": "le nombre maximal de jours qu'une entrée du journal est gardée",
