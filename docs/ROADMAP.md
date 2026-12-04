@@ -30,9 +30,18 @@ The weak point is the guess that a folder means the same work: two sessions in o
 
 `b` in the dashboard opens a Branch in a new tab beside its parent in tmux, cmux and iTerm2 (built in 1.6.0 to 1.6.2). Terminal.app can only open a new window, and WezTerm, kitty, Zellij and the rest get the command copied. A setting that names a program of the user's own, as the jump setting above plans, would cover them without code for each: see "Terminal.app and Others" in [docs/BRANCH.md](BRANCH.md), which also lists what a Branch does not do (start from a summary, keep its own files apart in a worktree).
 
+## Where an inbox item came from
+
+An item in the inbox belongs to no session yet, and the one question it raises is where it goes. `sitrep add` could record the folder it was run from, with the item. The inbox would then show the folder quietly beside the text, and `t`, `m` and the move of stranded items (`p`) could suggest the running session in that folder. It needs nothing typed and nothing kept up to date. The cost is a field in the queue format, which `backup` and `restore` (invariant 11 in `AGENTS.md`) must carry and check. Worth building only when an inbox grows long enough that routing its items is work.
+
+## Pulling items from a tracker
+
+Linear, Jira and GitHub issues hold the work that lasts; sitrep holds the next few prompts of a session. A skill, at a later date, could pull the issues you choose (the ones assigned to you, say) into the inbox or a session's queue through their MCP servers, as plain items with a title and a link. It goes one way: sitrep never writes back, keeps no copy in step and does not know the issue exists after the item is added. sitrep itself would gain no network use (invariant 10); the skill does the fetching and calls `sitrep add`. The sign that it is worth building is copying issue titles into `sitrep add` by hand.
+
 ## Ideas
 
 - **A command line in the dashboard.** A `:` line that runs a sitrep command (`:move inbox 2 5` as `sitrep move inbox 2 5`) through the fixed argument lists the dashboard uses now. There was a `:` line for a short time, with `:q` only, and it was taken out: the dashboard has one key to exit (`x`), and a line that is only for that is a second way to do one thing. Undecided, and not wanted for now, because it turns a view into a place to type commands, and the CLI does that.
+- **Tags, projects and contexts.** Not wanted. A todo list needs them because its items live for weeks and are reviewed as a whole; a sitrep item is a prompt that ends when it is sent. The project is already the session's folder, the context is the session, and the order is the queue's. An inbox that needs tags has become a backlog, which belongs in a tracker (see above).
 
 ## Documented elsewhere
 
