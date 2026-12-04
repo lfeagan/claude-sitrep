@@ -32,7 +32,7 @@ The weak point is the guess that a folder means the same work: two sessions in o
 
 ## Where an inbox item came from
 
-An item in the inbox belongs to no session yet, and the one question it raises is where it goes. `sitrep add` could record the folder it was run from, with the item. The inbox would then show the folder quietly beside the text, and `t`, `m` and the move of stranded items (`p`) could suggest the running session in that folder. It needs nothing typed and nothing kept up to date. The cost is a field in the queue format, which `backup` and `restore` (invariant 11 in `AGENTS.md`) must carry and check. Worth building only when an inbox grows long enough that routing its items is work.
+An item in the inbox belongs to no session yet, and the one question it raises is where it goes. `sitrep add` could record the folder it was run from, with the item. The inbox would then show the folder quietly beside the text, and `t`, `m` and the move of stranded items (`p`) could suggest the running session in that folder. It needs nothing typed and nothing kept up to date. The cost is a field in the queue format, which `backup` and `restore` (invariant 11 in `AGENTS.md`) must carry and check. Not planned: items are mostly added from a Claude session, and sessions are often started in a parent folder (`~/git/<owner>`) rather than in the project they work on, so the folder would often point at no session or at the wrong one.
 
 ## Pulling items from a tracker
 
