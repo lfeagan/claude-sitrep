@@ -72,14 +72,15 @@ func helpWrap(lines []string, width int) []string {
 		for k < len(r) && r[k] == ' ' {
 			k++
 		}
-		if j+1 >= len(r) || k >= len(r) || width-k < 12 {
+		col := ansi.StringWidth(string(r[:k])) // not k: a key may be colored, or a word of two columns a character
+		if j+1 >= len(r) || k >= len(r) || width-col < 12 {
 			out = append(out, l)
 			continue
 		}
-		wrapped := strings.Split(ansi.Wrap(string(r[k:]), width-k, ""), "\n")
+		wrapped := wrapLines(string(r[k:]), width-col)
 		out = append(out, string(r[:k])+wrapped[0])
 		for _, w := range wrapped[1:] {
-			out = append(out, strings.Repeat(" ", k)+w)
+			out = append(out, strings.Repeat(" ", col)+w)
 		}
 	}
 	return out

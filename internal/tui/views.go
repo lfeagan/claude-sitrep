@@ -55,7 +55,7 @@ func wrapText(text string, width, maxLines int) []string {
 	if text == "" {
 		return []string{""}
 	}
-	lines := strings.Split(ansi.Wrap(text, width, ""), "\n")
+	lines := wrapLines(text, width)
 	if len(lines) <= maxLines {
 		return lines
 	}
