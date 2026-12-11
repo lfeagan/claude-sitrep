@@ -158,13 +158,13 @@ func abs(n int) int {
 	return n
 }
 
-// itemsOf is the items of a queue by id, and whether the queue can be edited.
+// itemsOf is the items of a queue by id, and whether the queue is still there. An ended session's is: its items can still be taken out.
 func (m model) itemsOf(qid string) ([]string, bool) {
 	if qid == "inbox" {
 		return m.snap.Inbox.Items, true
 	}
 	x := m.session(qid)
-	if x == nil || !x.Running {
+	if x == nil {
 		return nil, false
 	}
 	return x.Queue.Items, true
@@ -208,6 +208,15 @@ func (m model) editCheck(qid, target string) string {
 		}
 	}
 	return ""
+}
+
+// outCheck is editCheck for taking an item out of a queue (m and dd): a session that has ended reads its queue no more, but what it held
+// can still go to the inbox or a running session, one item at a time, which p does for all of them at once.
+func (m model) outCheck(from, to string) string {
+	if x := m.session(from); x != nil && !x.Running && state.ValidID(x.ID) {
+		from = ""
+	}
+	return m.editCheck(from, to)
 }
 
 // queueKey handles keys while a queue is open. While a question is open only y, n and
@@ -316,7 +325,7 @@ func (m model) takeStart() (tea.Model, tea.Cmd) {
 
 func (m model) removeStart() (tea.Model, tea.Cmd) {
 	items, _, qid, _ := m.queueInfo()
-	if why := m.editCheck(qid, ""); why != "" {
+	if why := m.outCheck(qid, ""); why != "" {
 		return m.refuse("remove", why)
 	}
 	if len(items) == 0 {
@@ -337,7 +346,11 @@ func (m model) askRun() (tea.Model, tea.Cmd) {
 		}
 		return m.queueRun("alias", -1, "alias", a.qid, a.item, "--take")
 	}
-	if why := m.editCheck(a.qid, a.target); why != "" {
+	check := m.editCheck
+	if a.verb == "remove" {
+		check = m.outCheck
+	}
+	if why := check(a.qid, a.target); why != "" {
 		return m.refuse(a.verb, why)
 	}
 	n := fmt.Sprint(a.n)
@@ -402,7 +415,7 @@ func (m model) takeStatus() string {
 // from and not a key for each place.
 func (m model) moveOpen() (tea.Model, tea.Cmd) {
 	items, _, qid, _ := m.queueInfo()
-	if why := m.editCheck(qid, ""); why != "" {
+	if why := m.outCheck(qid, ""); why != "" {
 		return m.refuse("move", why)
 	}
 	if len(items) == 0 {
@@ -449,7 +462,7 @@ func (m model) moverKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	case "enter":
 		m.mover = nil
 		d := v.dests[v.sel]
-		if why := m.editCheck(v.from, d.id); why != "" {
+		if why := m.outCheck(v.from, d.id); why != "" {
 			return m.refuse("move", why)
 		}
 		return m.queueRun("move", v.n-1, "move", v.from, d.id, fmt.Sprint(v.n), "--item", v.item)

@@ -352,6 +352,9 @@ func TestQueueEditKeysAreRefusedWithAReason(t *testing.T) {
 	}
 	for want, set := range cases {
 		for _, k := range []string{"a", "E", "delete", "K", "J", "T", "P", "U"} {
+			if want == "has ended" && k == "delete" { // an ended session's items can be taken out
+				continue
+			}
 			m, f := queueModel(t, qSession)
 			m, _ = press(t, m, "down")
 			set(&m)

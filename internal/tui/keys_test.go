@@ -481,7 +481,6 @@ func TestMRefusals(t *testing.T) {
 	cases := map[string]func(m *model){
 		"the dashboard is read-only": func(m *model) { m.readOnly = true },
 		"busy":                       func(m *model) { m.acting = true },
-		"has ended":                  func(m *model) { m.snap.Sessions[0].Running = false },
 		"the queue is empty":         func(m *model) { m.snap.Sessions[0].Queue = Queue{} },
 	}
 	for want, set := range cases {
@@ -500,6 +499,44 @@ func TestMRefusals(t *testing.T) {
 	m, _ = press(t, m, "m")
 	if m.mover != nil || !strings.Contains(m.statusText(), "no other queue") {
 		t.Errorf("%v %q", m.mover, m.statusText())
+	}
+}
+
+// An ended session reads its queue no more, so its items can be taken out one at a time, as p takes them all.
+func TestMAndDDTakeAnItemOutOfAnEndedSessionsQueue(t *testing.T) {
+	m, f := moveModel(t, qSession)
+	from, item := m.qTo, m.queueItems()[0]
+	m.snap.Sessions[0].Running = false
+	m, _ = press(t, m, "m")
+	if m.mover == nil || m.mover.dests[0].id != "inbox" {
+		t.Fatalf("m opens the list on an ended session's queue: %v %q", m.mover, m.statusText())
+	}
+	m, cmd := press(t, m, "enter")
+	m = feed(t, m, cmd)
+	if len(f.calls) != 1 || f.calls[0] != "/x/sitrep move "+from+" inbox 1 --item "+item {
+		t.Errorf("the item goes to the inbox: %v", f.calls)
+	}
+
+	m, f = queueModel(t, qSession)
+	m.snap.Sessions[0].Running = false
+	m, _ = press(t, m, "delete")
+	if m.ask == nil {
+		t.Fatalf("dd asks on an ended session's queue: %q", m.statusText())
+	}
+	m, cmd = press(t, m, "y")
+	feed(t, m, cmd)
+	if len(f.calls) != 1 || !strings.HasPrefix(f.calls[0], "/x/sitrep rm "+from+" 1 --item ") {
+		t.Errorf("the item is removed: %v", f.calls)
+	}
+
+	// what would feed the ended session is still refused
+	for _, k := range []string{"a", "E", "K", "T", "P", "U"} {
+		m, f := queueModel(t, qSession)
+		m.snap.Sessions[0].Running = false
+		m, cmd := press(t, m, k)
+		if m.prompt != nil || cmd != nil || len(f.calls) != 0 || !strings.Contains(m.statusText(), "has ended") {
+			t.Errorf("%s on an ended session: %q", k, m.statusText())
+		}
 	}
 }
 
