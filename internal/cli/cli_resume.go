@@ -30,7 +30,7 @@ func cmdResume(e Env, args []string) error {
 			print = true
 		case a == "--crashed":
 			crashed = true
-		case a == "-y" || a == "--yes":
+		case a == "-y":
 			yes = true
 		case a == "--since":
 			if i+1 >= len(args) {
@@ -100,14 +100,20 @@ func parseSince(s string) (time.Duration, error) {
 		n += "h"
 	}
 	d, err := time.ParseDuration(n)
-	if days {
-		d *= 24
-	}
-	if err == nil && d <= 0 {
+	switch {
+	case err != nil:
+	case d <= 0:
 		err = errors.New("not positive")
+	case days && d > maxSince/24, !days && d > maxSince:
+		err = errors.New("too long")
+	case days:
+		d *= 24
 	}
 	return d, err
 }
+
+// maxSince is ten years, which no session reaches, and far from the overflow of a Duration.
+const maxSince = 10 * 365 * 24 * time.Hour
 
 // crash is a Crashed Session that can be resumed, or why it cannot.
 type crash struct {
@@ -117,7 +123,8 @@ type crash struct {
 	why     string
 }
 
-// crashedSessions are the sessions that a crash ended within since, oldest first, each followed to the newest id of its conversation.
+// crashedSessions are the sessions that a crash ended within since, oldest first: those that live.Crashed and live.Resumable pick, as the
+// listing's count does. A session that a resume moved on is left out, as its successor is listed when it crashed too.
 func (e Env) crashedSessions(since time.Duration) []crash {
 	st := e.store()
 	set := e.lazyRegistry()()
@@ -128,35 +135,18 @@ func (e Env) crashedSessions(since time.Duration) []crash {
 		}
 	}
 	now := e.Clock.Now().Unix()
-	isCrashed := func(id state.ID) (int64, bool) {
-		changed, ok := live.Changed(st, string(id))
-		return changed, ok && now-changed <= int64(since/time.Second) && live.Crashed(set, string(id), live.Word(st, string(id)), changed, now, boot)
-	}
-	seen := map[state.ID]bool{}
 	var out []crash
 	for _, id := range st.Sessions() {
-		changed, ok := isCrashed(id)
-		if !ok {
+		changed, ok := live.Changed(st, string(id))
+		if !ok || now-changed >= int64(since/time.Second) || !live.Crashed(set, string(id), live.Word(st, string(id)), changed, now, boot) || !live.Resumable(e.configDir(), string(id)) {
 			continue
 		}
 		c := crash{id: id, changed: changed}
-		to, dir, err := e.conversation(string(id), e.resumeFollow(), "resume", "resumed", nil)
-		switch {
-		case err != nil:
+		if _, dir, err := e.conversation(string(id), func(string) (string, bool) { return "", false }, "resume", "resumed", nil); err != nil {
 			c.why = err.Error()
-		case to != id:
-			// a resume moved the conversation on: it is the newest id that is resumed, if that one crashed too
-			if changed, ok = isCrashed(to); !ok {
-				continue
-			}
-			c.id, c.dir, c.changed = to, dir, changed
-		default:
+		} else {
 			c.dir = dir
 		}
-		if seen[c.id] {
-			continue
-		}
-		seen[c.id] = true
 		out = append(out, c)
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -178,7 +168,11 @@ func resumeCrashed(e Env, since time.Duration, sinceText string, print, yes bool
 		}
 	}
 	if len(list) == 0 {
-		fmt.Fprintf(e.Stdout, "No session stopped without ending in the last %s.\n", sinceText)
+		w := e.Stdout
+		if print { // standard output holds only lines to run
+			w = e.Stderr
+		}
+		fmt.Fprintf(w, "No session stopped without ending in the last %s.\n", sinceText)
 		return nil
 	}
 	now := e.Clock.Now().Unix()
@@ -234,11 +228,13 @@ func resumeCrashed(e Env, since time.Duration, sinceText string, print, yes bool
 		case err == nil:
 			fmt.Fprintf(e.Stdout, "opened %s\n", e.label(c.id))
 		case tui.TabMayHaveOpened(err):
-			fmt.Fprintf(e.Stdout, "%s may have opened; look before you run: %s\n", e.label(c.id), resumePrintLine(c.dir, c.id))
+			fmt.Fprintf(e.Stdout, "%s may have opened in a tab; look before you run: %s\n", e.label(c.id), resumePrintLine(c.dir, c.id))
+		case tui.TabHalfOpened(err):
+			fmt.Fprintf(e.Stdout, "a tab opened for %s, but the command could not be typed into it; run there: %s\n", e.label(c.id), resumePrintLine(c.dir, c.id))
 		case errors.Is(err, tui.ErrNoPlace) && i == 0:
 			return errors.New("no tmux pane, cmux tab or iTerm2 tab shows this terminal; run 'sitrep resume --crashed --print' and paste each line into a terminal")
-		default:
-			fmt.Fprintf(e.Stdout, "not opened %s (%s): %s\n", e.label(c.id), err, resumePrintLine(c.dir, c.id))
+		default: // the terminal's own words may be in another language (AGENTS.md: a command's answers stay English)
+			fmt.Fprintf(e.Stdout, "not opened %s; run in a terminal: %s\n", e.label(c.id), resumePrintLine(c.dir, c.id))
 		}
 	}
 	return nil

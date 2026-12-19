@@ -766,20 +766,29 @@ func TestCrashedCountsTheSessionsThatStoppedWithoutEnding(t *testing.T) {
 	w.session("live0001", "working", time.Hour)
 	w.register("live0001", 1)
 	w.session("done0001", "ended", 2*time.Hour)
-	w.session("gone0001", "working", 3*time.Hour)
-	w.session("gone0002", "waiting", 4*time.Hour)
+	for _, id := range []string{"gone0001", "gone0002", "moved001", "nonote01"} {
+		w.session(id, "working", 3*time.Hour)
+		w.transcript(id, 3*time.Hour)
+	}
+	w.session("notrans1", "waiting", 4*time.Hour) // nothing to resume
+	// a resume moved moved001 on, to gone0002: that one is counted, not both
+	p := filepath.Join(w.cfg, "projects", "p", "moved001.jsonl")
+	os.WriteFile(p, []byte(`{}`+"\n"+`{"type":"continued-in","continuedInSessionId":"gone0002"}`+"\n"), 0o600)
 	w.session("ancient1", "working", 30*time.Hour) // outside the window
-	if snap := w.build(Options{Cap: 5}); snap.Crashed != 2 {
+	w.transcript("ancient1", 30*time.Hour)
+	if snap := w.build(Options{Cap: 5}); snap.Crashed != 3 {
 		t.Errorf("with a live session: %d", snap.Crashed)
 	}
-	if snap := w.build(Options{All: true, Cap: 5}); snap.Crashed != 2 {
+	if snap := w.build(Options{All: true, Cap: 5}); snap.Crashed != 3 {
 		t.Errorf("shown or not, the count is the same: %d", snap.Crashed)
 	}
 
 	// right after a reboot, the registry is empty: only the boot time tells
 	w = newWorld(t)
 	w.session("gone0001", "working", 3*time.Hour)
+	w.transcript("gone0001", 3*time.Hour)
 	w.session("new00001", "waiting", 5*time.Minute)
+	w.transcript("new00001", 5*time.Minute)
 	b := Builder{Store: w.s, ConfigDir: w.cfg, Clock: clock.Fixed(now),
 		Conf: conf.Conf{File: filepath.Join(w.s.Dir, "sitrep.conf"), Getenv: func(string) string { return "" }},
 		Reg:  live.Registry{Dir: filepath.Join(w.cfg, "sessions"), Run: &runner.Fake{}, Alive: func(int) bool { return true }}}

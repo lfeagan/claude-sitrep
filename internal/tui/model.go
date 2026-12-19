@@ -252,6 +252,12 @@ func (m model) copyKey(resume bool) (tea.Model, tea.Cmd) {
 	return m, tea.SetClipboard(text)
 }
 
+// barFree says that a message would be seen now: nothing holds the status bar, nor the splash the screen.
+func (m model) barFree() bool {
+	return (m.msg == "" || m.now().Sub(m.msgAt) >= messageTTL) && m.ask == nil && m.prompt == nil && m.mover == nil && !m.filtering &&
+		m.prune == pruneNone && !m.help && !m.splashOn()
+}
+
 // snoozeKey mutes the selected session's needs-you state, or ends the mute if it is already
 // on. It runs a fixed `sitrep snooze` command, so it is off in read-only mode.
 func (m model) snoozeKey() (tea.Model, tea.Cmd) {
@@ -649,7 +655,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.say(sayText("ended_with", "who", who, "items", queueWord(items)))
 		}
-		if n := msg.snap.Crashed; n > 0 && !m.crashTold && m.msg == "" { // once: after a crash, the way back is a command away
+		if n := msg.snap.Crashed; n > 0 && !m.crashTold && m.barFree() { // once: after a crash, the way back is a command away
 			m.crashTold = true
 			m.say(i18n.N("say.crashed", n))
 		}

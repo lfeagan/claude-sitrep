@@ -1,6 +1,6 @@
 # Resume -- bringing ended sessions back
 
-Status: built. Pieces 1 to 3 shipped in 1.7.0 and 1.7.1 (`sitrep resume` and `Y`, `tui.OpenTab`, and `R`); piece 4, `--crashed` and the notice, in 1.7.2. Reviewed once as a design. In building: the folder check refuses control and format characters only, for `branch` too, as `--print` quotes a quote or a backslash and no folder reaches a typed line; the detail view of an ended session shows `R resume` in place of `b branch` and no `enter jump`; the registry counts for `live.Crashed` only after `live.Grace`, as for `Dead`, since it lags a start; the count reaches the dashboard as the snapshot's `crashed` field; and `--since` takes `d` for days.
+Status: built. Pieces 1 to 3 shipped in 1.7.0 and 1.7.1 (`sitrep resume` and `Y`, `tui.OpenTab`, and `R`); piece 4, `--crashed` and the notice, in 1.7.2. Reviewed once as a design. In building: the folder check refuses control and format characters only, for `branch` too, as `--print` quotes a quote or a backslash and no folder reaches a typed line; the detail view of an ended session shows `R resume` in place of `b branch` and no `enter jump`; the registry counts for `live.Crashed` only after `live.Grace`, as for `Dead`, since it lags a start; the count reaches the dashboard as the snapshot's `crashed` field; `--since` takes `d` for days, up to ten years; and the scenario tests set `SITREP_BOOT_TIME`, as their goldens must not depend on when the machine that runs them booted. The review of the code changed: the count and the command share `live.Resumable`, and the notice waits for a free status bar.
 
 ## Purpose
 
@@ -50,14 +50,14 @@ The tab opens beside the dashboard's own, in the dashboard's workspace, as the e
 1. Its word is `working` or `waiting`.
 2. It changed within `--since` (a flag, default `24h`), so a crash on Friday found on Monday needs `--since 4d`.
 3. It is not in the registry, and either the registry is readable (`Set.OK`) or the session last changed before the system booted. The second test is needed because `Registry.Read` counts the registry as readable only when one session is live (`live.go:197`), and right after a reboot none is. The boot time comes from `sysctl kern.boottime` on macOS (`golang.org/x/sys/unix`, already a dependency) and `btime` in `/proc/stat` on Linux, behind a seam for tests; where it cannot be read, only the first test counts.
-4. It has a transcript, and its transcript ends in no `continued-in` line. A session that a resume moved on is replaced by the id it leads to, if that one is itself crashed, once.
+4. It has a transcript, and its transcript ends in no `continued-in` line (`live.Resumable`). A session that a resume moved on is left out, as its successor is listed when it crashed too. The listing's `crashed` count asks the same, so the dashboard's number is the command's.
 
 The command works as follows:
 
 1. It lists them, one line each with the name, the folder (`textsafe.Clean`) and how long ago each stopped, and asks `open N tabs? y/n`. `-y` answers yes. Without `-y` or `--print` it needs a terminal, and refuses as `resume` does.
-2. `--print` prints one `resume --print` line for each and opens nothing.
+2. `--print` prints one `resume --print` line for each and opens nothing; when there is none, it says so on standard error, so that standard output holds only lines to run.
 3. On yes, it opens one tab for each with `tui.OpenTab` and its own pid. tmux and cmux put each new tab right after the caller's, so opening the oldest first leaves the newest next to the current tab. iTerm2 adds each at the end, so there the order is the opposite.
-4. It prints one line for each session: opened, or not opened with the Resume Line for pasting. These lines and its errors are English (AGENTS.md), so it does not print the tab code's catalog text; a failure says which terminal refused.
+4. It prints one line for each session: opened; may have opened (a terminal that did not answer in time); opened without its line (a tab was made, but the command could not be typed into it); or not opened. Each but the first carries the `cd … && claude --resume …` line for pasting. These lines are English (AGENTS.md), so the tab code's own words, which come from the catalog, are not printed.
 5. Outside tmux, cmux and iTerm2 it opens nothing and says to use `--print`.
 
 A session becomes live within seconds of its tab opening. A second run before then lists it again; the list shows that, and the question stops it.

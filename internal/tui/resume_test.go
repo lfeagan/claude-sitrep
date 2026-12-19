@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
@@ -174,21 +175,38 @@ func TestARefreshWithoutTheSessionDropsTheQuestion(t *testing.T) {
 }
 
 func TestTheBarSaysOnceThatSessionsStoppedWithoutEnding(t *testing.T) {
+	at := time.Unix(1000, 0)
 	m := loaded(t, tabCards)
+	m.now = func() time.Time { return at }
+	m.say("an older message")
 	snap := m.snap
 	snap.Crashed = 2
 	next, _ := m.Update(snapMsg{snap: snap})
+	if m = next.(model); m.statusText() != "an older message" || m.crashTold {
+		t.Errorf("a message on show is not hidden, and the notice waits: %q", m.statusText())
+	}
+	at = at.Add(messageTTL) // the older message is gone from the bar
+	next, _ = m.Update(snapMsg{snap: snap})
 	m = next.(model)
 	if got := m.statusText(); got != "2 sessions stopped without ending; sitrep resume --crashed reopens them" {
 		t.Errorf("%q", got)
 	}
-	m.msg = ""
+	at = at.Add(messageTTL)
 	next, _ = m.Update(snapMsg{snap: snap})
 	if got := next.(model).statusText(); strings.Contains(got, "stopped without ending") {
 		t.Errorf("said twice: %q", got)
 	}
+
+	// a line of typing holds the bar: the notice waits until it is closed
 	m = loaded(t, tabCards)
+	m.now = func() time.Time { return at }
+	m, _ = press(t, m, "n")
 	snap.Crashed = 1
+	next, _ = m.Update(snapMsg{snap: snap})
+	if m = next.(model); m.prompt == nil || m.crashTold {
+		t.Errorf("told while a line held the bar: %+v", m.prompt)
+	}
+	m, _ = press(t, m, "esc")
 	next, _ = m.Update(snapMsg{snap: snap})
 	if got := next.(model).statusText(); got != "1 session stopped without ending; sitrep resume --crashed reopens it" || strings.Contains(got, "say.") {
 		t.Errorf("one: %q", got)

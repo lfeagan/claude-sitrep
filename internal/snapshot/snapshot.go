@@ -188,7 +188,7 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 	for _, f := range b.sessions(now, set) {
 		id := state.ID(f.id)
 		word := live.Word(b.Store, f.id)
-		if live.Crashed(set, f.id, word, f.changed, now, boot) {
+		if live.Crashed(set, f.id, word, f.changed, now, boot) && live.Resumable(b.ConfigDir, f.id) {
 			snap.Crashed++
 		}
 		// a window that holds nothing of its own is over under its old id: the conversation goes on as the session it shows. One with items or a

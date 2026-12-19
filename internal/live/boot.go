@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/lfeagan/claude-sitrep/internal/transcript"
 )
 
 // Crashed says whether a session stopped without saying so (docs/RESUME.md): its word is working or waiting, it is not in the registry, and
@@ -18,6 +20,16 @@ func Crashed(set Set, id, word string, changed, now int64, boot time.Time) bool 
 		return false
 	}
 	return set.OK && now-changed > Grace || (!boot.IsZero() && changed < boot.Unix())
+}
+
+// Resumable says that a Crashed Session is one to resume as it is: it has a transcript, and no resume moved its conversation to another id,
+// which is the one to resume instead. sitrep resume --crashed and the listing's count both ask this, so that they agree.
+func Resumable(configDir, id string) bool {
+	if transcript.Find(configDir, id) == "" {
+		return false
+	}
+	_, moved := ContinuedIn(configDir, id)
+	return !moved
 }
 
 // parseBtime reads the btime line of /proc/stat.

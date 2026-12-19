@@ -67,8 +67,18 @@ func OSEnv() Env {
 	home, _ := os.UserHomeDir()
 	return Env{Home: home, Getenv: os.Getenv, Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Clock: clock.Real{}, Runner: runner.Exec{}, TTY: openTTY, TermSize: termSize, Hostname: os.Hostname, Spawn: spawnSelf, Executable: os.Executable,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) }, ExecClaude: execClaude,
-		BootTime: live.BootTime, OpenTab: tui.OpenTab, ResumeLine: tui.ResumeLine,
+		BootTime: bootTime, OpenTab: tui.OpenTab, ResumeLine: tui.ResumeLine,
 		FindClaude: func() error { _, err := exec.LookPath("claude"); return err }}
+}
+
+// bootTime is when the system started. SITREP_BOOT_TIME (epoch seconds) stands in for it in the scenario tests, whose goldens must not
+// depend on when the machine that runs them booted.
+func bootTime() (time.Time, bool) {
+	if v := os.Getenv("SITREP_BOOT_TIME"); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		return time.Unix(n, 0), err == nil && n > 0
+	}
+	return live.BootTime()
 }
 
 func termSize() (int, int, bool) {

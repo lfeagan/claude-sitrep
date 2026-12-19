@@ -29,8 +29,8 @@ cd $HOME/work/sess0002 && claude --resume sess0002
 --- stderr
 == step 9: exit 0
 --- stdout
-No session stopped without ending in the last 30m.
 --- stderr
+No session stopped without ending in the last 30m.
 == step 10: exit 0
 --- stdout
 cd $HOME/work/sess0003 && claude --resume sess0003
@@ -40,6 +40,19 @@ cd $HOME/work/sess0003 && claude --resume sess0003
 --- stderr
 sitrep: usage: sitrep resume <id> [--print]
        sitrep resume --crashed [--since <duration>] [--print] [-y]
+== step 12: exit 0
+--- stdout
+--- stderr
+No session stopped without ending in the last 24h.
+== step 13: exit 0
+--- stdout
+cd $HOME/work/sess0001 && claude --resume sess0001
+cd $HOME/work/sess0002 && claude --resume sess0002
+--- stderr
+== step 14: exit 0
+--- stdout
+crashed=2
+--- stderr
 == state files
 --- .sess0001.count (-rw-------)
 1

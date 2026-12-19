@@ -234,7 +234,7 @@ func TestResumeCrashedPrintsALineForEachOldestFirst(t *testing.T) {
 	if code != 0 || out != want || len(tabs) != 0 {
 		t.Errorf("%d\n%s\nwant\n%s", code, out, want)
 	}
-	if !strings.Contains(errs, "eeee has no transcript") {
+	if errs != "" {
 		t.Errorf("stderr %q", errs)
 	}
 	// a longer window takes the one from three days ago too, first
@@ -254,12 +254,12 @@ func TestResumeCrashedAsksAndOpensATabForEach(t *testing.T) {
 	if fmt.Sprint(tabs) != fmt.Sprint(want) {
 		t.Errorf("tabs %v", tabs)
 	}
-	for _, w := range []string{"Stopped without ending:", "one  " + filepath.Join(home, "work", "a") + "  stopped 2h ago", "eeee  cannot be resumed: eeee has no transcript", "opened one\n", "opened gggg\n"} {
+	for _, w := range []string{"Stopped without ending:", "one  " + filepath.Join(home, "work", "a") + "  stopped 2h ago", "opened one\n", "opened gggg\n"} {
 		if !strings.Contains(out, w) {
 			t.Errorf("out lacks %q:\n%s", w, out)
 		}
 	}
-	for _, not := range []string{"cccc", "dddd", "ffff", "hhhh"} {
+	for _, not := range []string{"cccc", "dddd", "eeee", "ffff", "hhhh"} {
 		if strings.Contains(out, not) {
 			t.Errorf("out names %s:\n%s", not, out)
 		}
@@ -295,7 +295,7 @@ func TestResumeCrashedSaysWhatDidNotOpen(t *testing.T) {
 		}
 		return nil
 	}), "resume", "--crashed", "-y")
-	for _, w := range []string{"opened one\n", "not opened bbbb (cmux said no): cd " + filepath.Join(home, "work", "b") + " && claude --resume bbbb0002\n", "gggg may have opened; look before you run: cd "} {
+	for _, w := range []string{"opened one\n", "not opened bbbb; run in a terminal: cd " + filepath.Join(home, "work", "b") + " && claude --resume bbbb0002\n", "gggg may have opened in a tab; look before you run: cd "} {
 		if !strings.Contains(out, w) {
 			t.Errorf("out lacks %q:\n%s", w, out)
 		}
@@ -307,7 +307,10 @@ func TestResumeCrashedNeedsTheBootTimeAfterAReboot(t *testing.T) {
 	var tabs []tabCall
 	e := crashEnv(home, time.Time{}, "", &tabs, nil)
 	e.BootTime = func() (time.Time, bool) { return time.Time{}, false }
-	if code, out, _ := runEnv(t, e, "resume", "--crashed", "--print"); code != 0 || out != "No session stopped without ending in the last 24h.\n" {
+	if code, out, errs := runEnv(t, e, "resume", "--crashed", "--print"); code != 0 || out != "" || errs != "No session stopped without ending in the last 24h.\n" {
+		t.Errorf("--print keeps standard output for lines to run: %d %q %q", code, out, errs)
+	}
+	if code, out, _ := runEnv(t, e, "resume", "--crashed"); code != 0 || out != "No session stopped without ending in the last 24h.\n" {
 		t.Errorf("%d %q", code, out)
 	}
 }
@@ -322,9 +325,46 @@ func TestParseSince(t *testing.T) {
 
 func TestResumeUsage(t *testing.T) {
 	home, _, _ := branchHome(t)
-	for _, args := range [][]string{{"resume", "--crashed", "mom"}, {"resume", "--crashed", "--since"}, {"resume", "--crashed", "--since", "soon"}, {"resume", "--crashed", "--since", "-1h"}, {"resume", "--crashed", "--since", "-1d"}, {"resume", "--crashed", "--since", "0d"}, {"resume", "mom", "-y"}, {"resume", "mom", "--since", "1h"}} {
+	for _, args := range [][]string{{"resume", "--crashed", "mom"}, {"resume", "--crashed", "--since"}, {"resume", "--crashed", "--since", "soon"}, {"resume", "--crashed", "--since", "-1h"}, {"resume", "--crashed", "--since", "-1d"}, {"resume", "--crashed", "--since", "0d"}, {"resume", "--crashed", "--since", "1000000d"}, {"resume", "--crashed", "--since", "200000h"}, {"resume", "--crashed", "--yes"}, {"resume", "mom", "-y"}, {"resume", "mom", "--since", "1h"}} {
 		if code, _, errs := run(t, home, args...); code != 1 || !strings.Contains(errs, "usage: sitrep resume") {
 			t.Errorf("%v: %d %q", args, code, errs)
 		}
+	}
+}
+
+func TestResumeCrashedSaysWhenATabOpenedWithoutItsLine(t *testing.T) {
+	home, boot := crashHome(t)
+	var tabs []tabCall
+	_, out, _ := runEnv(t, crashEnv(home, boot, "", &tabs, func(n int) error {
+		if n == 1 {
+			return tui.HalfOpenedFor(errors.New("gave no pane"))
+		}
+		return nil
+	}), "resume", "--crashed", "-y")
+	if !strings.Contains(out, "a tab opened for one, but the command could not be typed into it; run there: cd "+filepath.Join(home, "work", "a")) || !strings.Contains(out, "opened bbbb\n") {
+		t.Errorf("out:\n%s", out)
+	}
+}
+
+// With a session live in the registry, the registry is judged: a live session, one inside the grace, and one whose successor runs are left out.
+func TestResumeCrashedWithALiveRegistry(t *testing.T) {
+	home, _ := crashHome(t)
+	st := state.Open(home)
+	st.WriteFile(st.Path("iiii0009", "state"), []byte("waiting\n")) // changed just now: the registry may not show it yet
+	st.WriteFile(st.Path("iiii0009", "notes"), []byte("Objective: x\n"))
+	writeTranscript(t, home, "iiii0009", `{"type":"user","cwd":"`+filepath.Join(home, "work", "a")+`"}`)
+	reg := filepath.Join(home, ".claude", "sessions")
+	os.MkdirAll(reg, 0o700)
+	for i, id := range []string{"bbbb0002", "gggg0007"} {
+		os.WriteFile(filepath.Join(reg, fmt.Sprintf("%d.json", i)), []byte(fmt.Sprintf(`{"pid":%d,"sessionId":"%s","procStart":"%s"}`, os.Getpid(), id, procStart(t, os.Getpid()))), 0o600)
+	}
+	var tabs []tabCall
+	e := crashEnv(home, time.Time{}, "", &tabs, nil)
+	e.BootTime = func() (time.Time, bool) { return time.Time{}, false }
+	code, out, errs := runEnv(t, e, "resume", "--crashed", "--print", "--since", "4d")
+	want := "cd " + filepath.Join(home, "work", "d") + " && claude --resume dddd0004\n" +
+		"cd " + filepath.Join(home, "work", "a") + " && claude --resume aaaa0001\n" // hhhh and iiii changed inside the grace
+	if code != 0 || out != want {
+		t.Errorf("%d %q\n%s\nwant\n%s", code, errs, out, want)
 	}
 }

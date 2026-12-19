@@ -35,5 +35,16 @@ func TestResumeCrashed(t *testing.T) {
 		for _, args := range [][]string{{"resume", "--crashed", "--print"}, {"resume", "--crashed", "--print", "--since", "30m"}, {"resume", "sess0003", "--print"}, {"resume", "--crashed", "sess0001"}} {
 			w.results = append(w.results, w.sitrep(t, w.home, args...))
 		}
+		// after a reboot no session is live: the boot time, later than every session's change, is what finds them
+		os.Remove(filepath.Join(reg, "1.json"))
+		boot := fmt.Sprintf("env:SITREP_BOOT_TIME=%d", time.Now().Add(-time.Minute).Unix())
+		w.results = append(w.results, w.sitrep(t, w.home, "resume", "--crashed", "--print"))
+		w.results = append(w.results, w.sitrep(t, w.home, boot, "resume", "--crashed", "--print"))
+		ls := w.sitrep(t, w.home, boot, "ls", "--json")
+		var doc struct {
+			Crashed int `json:"crashed"`
+		}
+		json.Unmarshal([]byte(ls.Stdout), &doc)
+		w.results = append(w.results, clitest.Result{Code: ls.Code, Stdout: fmt.Sprintf("crashed=%d\n", doc.Crashed)}) // the rest holds times
 	}), goSitrep)
 }

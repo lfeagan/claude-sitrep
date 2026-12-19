@@ -272,6 +272,12 @@ func OpenTab(ctx context.Context, pid int, line string) error {
 	return openNear(ctx, line, currentEnv(), realRunner, func([]proc) []int { return []int{pid} })
 }
 
+// TabHalfOpened says that a terminal made the tab but could not type the line into it.
+func TabHalfOpened(err error) bool { return errors.As(err, new(halfOpened)) }
+
+// HalfOpenedFor is the error of a tab that opened without its line, for the tests of a caller.
+func HalfOpenedFor(err error) error { return halfOpened{err} }
+
 // MaybeOpenedFor is the error of a terminal app that did not answer in time, for the tests of a caller.
 func MaybeOpenedFor(app string) error { return maybeOpened{app} }
 

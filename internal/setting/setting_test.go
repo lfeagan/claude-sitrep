@@ -22,6 +22,7 @@ func confWith(t *testing.T, env map[string]string) conf.Conf {
 var notSettings = map[string]bool{
 	"SITREP_HUD_CMD": true, "SITREP_STATE_DIR": true, "SITREP_SHOTS_DIR": true, "SITREP_SHOTS_THEMES": true, "SITREP_SHOTS_COLORS": true,
 	"SITREP_README_DIR": true, "SITREP_OLD": true, "SITREP_SUMMARIZING": true, "SITREP_RENDERING": true, "SITREP_SUMMARIZE_TIMEOUT": true,
+	"SITREP_BOOT_TIME": true,
 }
 
 func TestEveryNameTheCodeReadsIsARowOrIsLeftOutOnPurpose(t *testing.T) {
