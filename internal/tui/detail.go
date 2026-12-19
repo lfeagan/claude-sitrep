@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
@@ -177,6 +178,14 @@ func detailScreenKeys(x Session, width, height, scroll int, pending, readOnly bo
 	hints := []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.snooze"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("dhint.branch"), i18n.T("hint.help")}
 	if readOnly { // z is off
 		hints = []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("dhint.branch"), i18n.T("hint.help")}
+	}
+	if !x.Running { // an ended session has nothing to jump to or branch from, and R resumes it
+		for i, h := range hints {
+			if h == i18n.T("dhint.branch") {
+				hints[i] = i18n.T("dhint.resume")
+			}
+		}
+		hints = slices.DeleteFunc(hints, func(h string) bool { return h == i18n.T("dhint.jump") })
 	}
 	if len(lines) > body {
 		hints = append([]string{i18n.T("dhint.lines", "a", scroll+1, "b", end, "c", len(lines))}, hints...)

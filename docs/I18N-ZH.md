@@ -144,6 +144,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its sitrep resume command | 复制会话 id，或它的 sitrep resume 命令 | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | 在 tmux、cmux 或 iTerm2 中旁边的新标签页开始该会话的分支（输入则带主题）；否则复制命令：sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
+| `help.k.resume` | resume an ended session in a new tab | 在新标签页恢复已结束的会话 | New with resume (1.7.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 完整查看所选会话（esc 关闭；q、i：队列） | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 切换标签页（也可用左右键） | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 在总览中：向左、右、上、下选择卡片 | A key, and what it does. | |
@@ -225,6 +226,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  把收件箱第 {n} 项移到 {to}？  {item} | |
 | `ask.remove` | remove item {n}? | 删除第 {n} 项？ | |
 | `ask.move` | move item {n} to {to}? | 把第 {n} 项移到 {to}？ | |
+| `ask.resume` | y/n  resume {name} in a new tab? | y/n  在新标签页中恢复 {name}？ | New with resume (1.7.0); not reviewed yet. | |
 | `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | 在旁边新标签页中开始 {name} 的分支（无法打开则复制命令）；主题，Enter 开始，Esc 取消：{text} | New in 1.6.3; not reviewed yet. |
 | `prompt.branch.short` | branch of {name}, topic: {text} | {name} 的分支，主题：{text} | New in 1.6.3; not reviewed yet. |
 | `queue.inbox` | Inbox | 收件箱 | |
@@ -281,6 +283,7 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `verb.queue` | queue | 队列 | |
 | `verb.copy` | copy | 复制 | |
 | `verb.branch` | branch | 分支 | New with Branches (1.6.0); not reviewed yet. |
+| `verb.resume` | resume | 恢复 | New with resume (1.7.0); not reviewed yet. | |
 | `verb.snooze` | snooze | 暂缓 | |
 | `verb.prune` | prune | 清理 | |
 | `msg.refuse` | {verb}: {why} | {verb}：{why} | |
@@ -289,10 +292,12 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `why.readonly` | the dashboard is read-only | 看板为只读 | |
 | `why.gone` | the session is gone | 会话已不存在 | |
 | `why.ended` | {name} has ended | {name} 已结束 | |
+| `why.running` | {name} is running; enter jumps to it | {name} 正在运行；按 enter 跳转过去 | New with resume (1.7.0); not reviewed yet. | |
 | `why.branch_no_tab` | no tab of {name} was found | 未找到 {name} 的标签页 | New with Branches (1.6.0); not reviewed yet. |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | sitrep 的路径无法为所有 shell 加引号 | New with Branches (1.6.0); not reviewed yet. |
 | `why.branch_nowhere` | no terminal here can open a tab | 这里没有可以打开标签页的终端 | New with Branches (1.6.2); not reviewed yet. |
 | `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app} 打开了窗口，但没有给出可输入的窗格 | New with Branches (1.6.2); not reviewed yet. |
+| `why.resume_no_tab` | no tab of this dashboard was found | 未找到此仪表板的标签页 | New with resume (1.7.0); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | 此会话的 id 不寻常，所以不处理 | |
 | `why.queue_changed` | the queue changed | 队列已变化 | |
 | `why.sessions_changed` | the sessions changed | 会话已变化 | |
@@ -329,6 +334,8 @@ A refusal reads "the action: the reason", for example `删除：队列是空的`
 | `say.branch_copied` | copied the command, as {why}: {text} | 已复制命令（{why}）：{text} | New with Branches (1.6.0); not reviewed yet. |
 | `say.branch_opened` | opened a branch of {name} in a new tab | 已在新标签页中打开 {name} 的分支 | New with Branches (1.6.0); not reviewed yet. |
 | `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} 响应太慢，{name} 分支的标签页可能已打开；重试前请先查看 | New with Branches (1.6.0); not reviewed yet. |
+| `say.resume_opened` | resumed {name} in a new tab | 已在新标签页中恢复 {name} | New with resume (1.7.0); not reviewed yet. | |
+| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} 响应太慢，恢复 {name} 的标签页可能已打开；重试前请先查看 | New with resume (1.7.0); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} 没有功能，按 ? 查看帮助 | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} 已结束，还留有 {items}：按 p 移到收件箱 | |
 | `filter.nomatch` | no session matches the filter | 没有会话匹配该筛选 | |
@@ -373,6 +380,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.ends` | gg/G ends | gg/G 首尾 | |
 | `dhint.copy` | y copy id | y 复制 id | |
 | `dhint.branch` | b branch | b 分支 | New with Branches (1.6.0); not reviewed yet. |
+| `dhint.resume` | R resume | R 恢复 | New with resume (1.7.0); not reviewed yet. | |
 | `dhint.lines` | lines {a}-{b} of {c} | 第 {a}-{b} 行，共 {c} 行 | |
 
 ### Sizes (the S key)

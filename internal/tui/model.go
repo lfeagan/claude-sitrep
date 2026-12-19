@@ -92,6 +92,7 @@ type model struct {
 	quitJump    bool           // leave the dashboard after a good jump, for a popup
 	env         func() jumpEnv // where the dashboard runs, for b; nil asks the system (currentEnv)
 	program     func() string  // the sitrep a new tab runs; nil finds it (branchProgram)
+	pid         int            // the dashboard's own process; 0 is os.Getpid()
 	msg         string         // the last thing an action said
 	msgAt       time.Time
 	detail      bool         // the detail pane is open for the selected session
@@ -431,6 +432,8 @@ func (m model) detailKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.copyKey(msg.String() == "Y")
 	case "b":
 		return m.branchKey()
+	case "R":
+		return m.resumeKey()
 	case "z":
 		return m.snoozeKey()
 	case "left", "h":
@@ -674,6 +677,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.fetching, m.started = true, m.started+1 // show the change without waiting for the next tick
 		return m, m.fetchCmd()
+	case resumeMsg:
+		return m.resumeDone(msg)
 	case branchMsg:
 		return m.branchDone(msg)
 	case jumpMsg:
@@ -823,6 +828,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.copyKey(msg.String() == "Y")
 		case "b":
 			return m.branchKey()
+		case "R":
+			return m.resumeKey()
 		case "z":
 			return m.snoozeKey()
 		case "/":
