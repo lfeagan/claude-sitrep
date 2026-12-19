@@ -24,7 +24,7 @@ If the state folder cannot be read, such as a stale network mount, `ls`, `status
 `sitrep prune [-y | -k | --dry-run]` tidies sessions that are gone. It works as follows:
 
 1. It reads the live-session registry, and changes nothing if it cannot.
-2. It marks each session that is not running as `ended`.
+2. It marks each session that is not running as `ended`. After a crash, run `sitrep resume --crashed` first: it finds the sessions that stopped without ending by their state word, which this changes (docs/RESUME.md).
 3. For a session that still holds queue items, it asks `Move N item(s) from <id> (<directory>) to the inbox? [y/N]`. `-y` answers yes for all. Without a terminal and without `-y` the items stay where they are, and it says so.
 4. `--dry-run` prints what it would do and changes nothing, and `-k` or `--keep` marks the sessions ended and leaves every queue alone without asking, for a program that has no one to answer. The three options exclude one another.
 

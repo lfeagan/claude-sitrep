@@ -39,7 +39,7 @@ Limits: Claude Code only, one machine (other machines can be reached over ssh, s
 
 ## Contents
 
-[Why sitrep](#why-sitrep) · [What It Looks Like](#what-it-looks-like) · [Install](#install) · [How To Use It](#how-to-use-it) · [The Queue](#the-queue) · [Listing Sessions](#listing-sessions) · [The Dashboard](#the-dashboard) · [Settings](#settings) · [For Programs](#for-programs) · [Backing Up](#backing-up) · [Privacy And Safety](#privacy-and-safety)
+[Why sitrep](#why-sitrep) · [What It Looks Like](#what-it-looks-like) · [Install](#install) · [How To Use It](#how-to-use-it) · [The Queue](#the-queue) · [Listing Sessions](#listing-sessions) · [Resuming Sessions](#resuming-sessions) · [The Dashboard](#the-dashboard) · [Settings](#settings) · [For Programs](#for-programs) · [Backing Up](#backing-up) · [Privacy And Safety](#privacy-and-safety)
 
 More detail is in `docs/`: [Install and update](docs/INSTALL.md), [the queue](docs/QUEUE.md), [listing and pruning](docs/LISTING.md), [the dashboard](docs/DASHBOARD.md), [the themes](docs/THEMES.md), [what is not built yet](docs/ROADMAP.md), [all settings](docs/SETTINGS.md), [the history log](docs/LOG.md), [the JSON format](docs/JSON.md), [how it works](docs/HOW-IT-WORKS.md), [remote machines](docs/REMOTE.md) and [changing the code](CONTRIBUTING.md).
 
@@ -139,6 +139,12 @@ The queue does not feed work to Claude automatically. With `SITREP_QUEUE_NUDGE=o
 ## Listing Sessions
 
 `sitrep ls` prints a table of the running sessions: id, directory, state and queue, then Objective and Now, newest first. `-v` adds Progress and every queue, and `-a` adds ended sessions. A `●` before the state marks a session that needs you, and a `○` one you snoozed. The state comes from the hooks: `working` from the moment a prompt goes to Claude, `waiting` when Claude has stopped and it is your turn, `blocked` while it waits at a permission dialog, and `ended` when the session exits. A `working` session that has been quiet for ten minutes shows `idle?`, since Claude Code fires no hook when you interrupt a turn. `sitrep prune` tidies sessions that are gone. How a session counts as running, the hidden lines, what an unreadable state folder does and `prune` are in [docs/LISTING.md](docs/LISTING.md).
+
+## Resuming Sessions
+
+`claude --resume <id>` finds a conversation only from the directory where it began. `sitrep resume <id>` works from anywhere: it reads that folder from the session's transcript, changes to it and runs Claude there, by an id prefix or a name, and follows a conversation that an earlier resume moved to a new id. The resumed session keeps its id, so its name and queue come back with it. It refuses a session that is still running. In the dashboard, `Y` copies that command and `R` runs it in a new tab beside the dashboard (tmux, cmux or iTerm2).
+
+After a crash, `sitrep resume --crashed` lists the sessions that stopped without ending in the last day (`--since 4d` reaches further), asks, and opens a tab for each in the terminal it runs in; `--print` prints one line for each instead. A session you quit, or one that runs, is left alone. After a reboot it goes by the time the machine started, as no session is running yet. Run it before `sitrep prune`, which marks the sessions that are gone as ended. The details are in [docs/RESUME.md](docs/RESUME.md).
 
 ## The Dashboard
 
