@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
@@ -49,7 +50,7 @@ type execCall struct {
 
 // branchEnv is an Env with a terminal, whose exec records what it was asked to run.
 func branchEnv(home string, calls *[]execCall) Env {
-	return Env{Home: home, Interactive: func() bool { return true }, ExecClaude: func(dir string, args []string) error {
+	return Env{Home: home, Runner: runner.Exec{}, Interactive: func() bool { return true }, ExecClaude: func(dir string, args []string) error {
 		*calls = append(*calls, execCall{dir, args})
 		return nil
 	}}
@@ -106,6 +107,12 @@ func TestBranchRefusals(t *testing.T) {
 	st.WriteFile(st.Path("nohist", "notes"), []byte("Objective: x\n"))
 	st.WriteFile(st.Path("gone0000", "notes"), []byte("Objective: x\n"))
 	writeTranscript(t, home, "gone0000", `{"type":"user","cwd":"`+filepath.Join(work, "missing")+`"}`)
+	odd := filepath.Join(work, "a\x1b[2Jb")
+	if err := os.Mkdir(odd, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	st.WriteFile(st.Path("odd00000", "notes"), []byte("Objective: x\n"))
+	writeTranscript(t, home, "odd00000", `{"type":"user","cwd":"`+strings.ReplaceAll(odd, "\x1b", `\u001b`)+`"}`)
 	for _, c := range []struct {
 		args []string
 		want string
@@ -117,10 +124,12 @@ func TestBranchRefusals(t *testing.T) {
 		{[]string{"branch", "nope"}, "nope"},
 		{[]string{"branch", "nohist"}, "no transcript"},
 		{[]string{"branch", "gone"}, "folder of gone is gone"},
+		{[]string{"branch", "odd"}, "a terminal would misread"},
+		{[]string{"branch", "odd", "--print"}, "a terminal would misread"},
 	} {
 		var calls []execCall
 		code, _, errs := runEnv(t, branchEnv(home, &calls), c.args...)
-		if code == 0 || !strings.Contains(errs, c.want) || len(calls) != 0 {
+		if code == 0 || !strings.Contains(errs, c.want) || len(calls) != 0 || strings.Contains(errs, "\x1b") {
 			t.Errorf("%v: %d %q %v", c.args, code, errs, calls)
 		}
 	}

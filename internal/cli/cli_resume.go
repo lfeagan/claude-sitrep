@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/lfeagan/claude-sitrep/internal/live"
+	"github.com/lfeagan/claude-sitrep/internal/state"
 )
 
 // cmdResume resumes an ended session in this terminal, from the folder its conversation was started in (docs/RESUME.md).
@@ -31,12 +32,15 @@ func cmdResume(e Env, args []string) error {
 	}
 	// only Claude Code's own link: an adopt link leads to the conversation that a /clear started, which is not this one
 	follow := func(id string) (string, bool) { return live.ContinuedIn(e.configDir(), id) }
-	id, dir, err := e.conversation(words[0], follow, "resume")
+	running := func(id state.ID) error {
+		if e.lazyRegistry()().Has(string(id)) { // a second process would write the same transcript
+			return fmt.Errorf("%s is running; it cannot be resumed twice", e.label(id))
+		}
+		return nil
+	}
+	id, dir, err := e.conversation(words[0], follow, "resume", "resumed", running)
 	if err != nil {
 		return err
-	}
-	if e.lazyRegistry()().Has(string(id)) { // a second process would write the same transcript
-		return fmt.Errorf("%s is running; it cannot be resumed twice", e.label(id))
 	}
 	claude := []string{"--resume", string(id)}
 	if print {

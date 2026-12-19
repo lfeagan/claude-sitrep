@@ -66,19 +66,31 @@ func resumeCommand(program, id string) string {
 // path that a shell could read in more than one way is no answer: plain single quotes mean the same in sh, bash, zsh and fish only without
 // ' or \ in them.
 func branchProgram() string {
-	var cands []string
-	if home, err := os.UserHomeDir(); err == nil {
-		cands = append(cands, filepath.Join(home, ".claude", "sitrep", "bin", "sitrep"))
+	if p := installedProgram(); p != "" {
+		return p
 	}
-	if exe, err := os.Executable(); err == nil {
-		cands = append(cands, exe)
-	}
-	for _, p := range cands {
-		if fi, err := os.Stat(p); err == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0 {
-			return p
-		}
+	if exe, err := os.Executable(); err == nil && runnable(exe) {
+		return exe
 	}
 	return ""
+}
+
+// installedProgram is the sitrep that setup installs, or "" when there is none. Y copies only this one: a copy is pasted later, after a
+// plugin update may have removed the program that is running now.
+func installedProgram() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	if p := filepath.Join(home, ".claude", "sitrep", "bin", "sitrep"); runnable(p) {
+		return p
+	}
+	return ""
+}
+
+func runnable(p string) bool {
+	fi, err := os.Stat(p)
+	return err == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0
 }
 
 // quotable says a path can go in plain single quotes in a line that a shell's line editor reads: no quote, no backslash, and no control or
@@ -182,6 +194,14 @@ func (m model) branchDone(msg branchMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 	return m, nil
+}
+
+// resumeProgram is the program that Y names; a test sets m.program.
+func (m model) resumeProgram() string {
+	if m.program != nil {
+		return m.program()
+	}
+	return installedProgram()
 }
 
 func (m model) branchProgram() string {

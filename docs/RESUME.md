@@ -9,7 +9,7 @@ When a computer crashes, every Claude Code session dies with it, and bringing th
 ## Terms
 
 1. Crashed Session -- One that stopped although it never said so: its state word (`live.Word`) is `working` or `waiting`, not `ended`, and no process of it is live (defined under After a Crash).
-2. Resume Line -- The command that resumes one session from any shell: `sitrep resume <id>`, with the path of the installed program where `b` would use one (`branchProgram`). It holds the program and the id and nothing else, never the folder.
+2. Resume Line -- The command that resumes one session from any shell: `sitrep resume <id>`, with the path of the program that setup installs (`~/.claude/sitrep/bin/sitrep`) when there is one and a shell reads it in one way, and else `sitrep` on the PATH, as a copy is pasted after a plugin update may have removed the running program. It holds the program and the id and nothing else, never the folder.
 
 ## What Exists
 

@@ -60,7 +60,7 @@ func cmdBranch(e Env, args []string) error {
 	if !print && (e.Interactive == nil || !e.Interactive()) {
 		return errors.New("a branch takes over a terminal, and this is none; run 'sitrep branch --print' and paste the command into one")
 	}
-	parent, dir, err := e.conversation(words[0], e.nextFunc(), "branch")
+	parent, dir, err := e.conversation(words[0], e.nextFunc(), "branch", "branched", nil)
 	if err != nil {
 		return err
 	}
@@ -104,8 +104,9 @@ func cmdBranch(e Env, args []string) error {
 }
 
 // conversation finds the session that <word> names, followed to its newest id, and the folder its transcript was started in, which is
-// where claude must run to find it. verb is "branch" or "resume", for the refusals.
-func (e Env) conversation(word string, follow func(id string) (string, bool), verb string) (state.ID, string, error) {
+// where claude must run to find it. verb and done ("branch", "branched") are for the refusals; check, when set, refuses the id it reached
+// before the folder is looked at.
+func (e Env) conversation(word string, follow func(id string) (string, bool), verb, done string, check func(state.ID) error) (state.ID, string, error) {
 	id, err := e.resolve(word)
 	if err != nil {
 		return "", "", err
@@ -121,8 +122,13 @@ func (e Env) conversation(word string, follow func(id string) (string, bool), ve
 		}
 		id = state.ID(next)
 	}
-	if !state.IsRegular(e.store().Path(id, "notes")) { // the hook links a Branch only to a session it has seen
-		return "", "", fmt.Errorf("sitrep has not seen %s yet; it can be %sed after its first prompt", e.label(id), verb)
+	if !state.IsRegular(e.store().Path(id, "notes")) { // a session the hook has not seen yet has no conversation to go on with
+		return "", "", fmt.Errorf("sitrep has not seen %s yet; it can be %s after its first prompt", e.label(id), done)
+	}
+	if check != nil {
+		if err := check(id); err != nil {
+			return "", "", err
+		}
 	}
 	tp := transcript.Find(e.configDir(), string(id))
 	if tp == "" {
@@ -133,7 +139,7 @@ func (e Env) conversation(word string, follow func(id string) (string, bool), ve
 		return "", "", fmt.Errorf("the folder of %s is gone: '%s'", e.label(id), textsafe.Clean(dir, 300))
 	}
 	if textsafe.Sane(dir, 0).String() != dir { // printed by --print, it would reach the terminal as other bytes (invariant 1)
-		return "", "", fmt.Errorf("the folder of %s has a control character in its name: '%s'", e.label(id), textsafe.Clean(dir, 300))
+		return "", "", fmt.Errorf("the folder of %s has a character in its name that a terminal would misread: '%s'", e.label(id), textsafe.Clean(dir, 300))
 	}
 	return id, dir, nil
 }

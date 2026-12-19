@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -66,7 +67,13 @@ func TestResumeRefusals(t *testing.T) {
 	writeTranscript(t, home, "live0000", `{"type":"user","cwd":"`+work+`"}`)
 	reg := filepath.Join(home, ".claude", "sessions")
 	os.MkdirAll(reg, 0o700)
-	os.WriteFile(filepath.Join(reg, "1.json"), []byte(`{"pid":1,"sessionId":"live0000","pidDomain":"some-other-pid-space"}`), 0o600)
+	st.WriteFile(st.Path("livegone", "notes"), []byte("Objective: x\n"))
+	writeTranscript(t, home, "livegone", `{"type":"user","cwd":"`+filepath.Join(work, "missing")+`"}`)
+	live := func(name, id string) {
+		os.WriteFile(filepath.Join(reg, name), []byte(fmt.Sprintf(`{"pid":%d,"sessionId":"%s","procStart":"%s"}`, os.Getpid(), id, procStart(t, os.Getpid()))), 0o600)
+	}
+	live("1.json", "live0000")
+	live("2.json", "livegone")
 	for _, c := range []struct {
 		args []string
 		want string
@@ -78,8 +85,11 @@ func TestResumeRefusals(t *testing.T) {
 		{[]string{"resume", "nope"}, "nope"},
 		{[]string{"resume", "nohist"}, "no transcript"},
 		{[]string{"resume", "gone"}, "folder of gone is gone"},
-		{[]string{"resume", "odd"}, "control character"},
-		{[]string{"resume", "live"}, "is running"},
+		{[]string{"resume", "odd"}, "a terminal would misread"},
+		{[]string{"resume", "live0"}, "is running"},
+		{[]string{"resume", "live0", "--print"}, "is running"},
+		{[]string{"resume", "livegone"}, "is running"},
+		{[]string{"resume", "-"}, "usage: sitrep resume"},
 	} {
 		var calls []execCall
 		code, _, errs := runEnv(t, branchEnv(home, &calls), c.args...)
@@ -94,6 +104,35 @@ func TestResumeRefusals(t *testing.T) {
 	env.FindClaude = func() error { return exec.ErrNotFound }
 	if code, _, errs := runEnv(t, env, "resume", "mom"); code != 1 || !strings.Contains(errs, "claude is not on the PATH") {
 		t.Errorf("without claude: %d %q", code, errs)
+	}
+}
+
+func TestResumeRefusesWhatItReachesByFollowing(t *testing.T) {
+	// mom went on as newer, which sitrep has not seen
+	home, _, _ := branchHome(t)
+	writeTranscript(t, home, momID, `{"type":"user","cwd":"/old"}`, `{"type":"continued-in","continuedInSessionId":"`+newer+`"}`)
+	var calls []execCall
+	if code, _, errs := runEnv(t, branchEnv(home, &calls), "resume", "mom"); code != 1 || !strings.Contains(errs, "has not seen dfc0 yet; it can be resumed after its first prompt") || len(calls) != 0 {
+		t.Errorf("unseen: %d %q", code, errs)
+	}
+
+	// mom went on as newer, which runs: the check is of newer, not of the word typed
+	home, work, st := branchHome(t)
+	st.WriteFile(st.Path(newer, "notes"), []byte("Objective: x\n"))
+	writeTranscript(t, home, newer, `{"type":"user","cwd":"`+work+`"}`)
+	writeTranscript(t, home, momID, `{"type":"user","cwd":"/old"}`, `{"type":"continued-in","continuedInSessionId":"`+newer+`"}`)
+	reg := filepath.Join(home, ".claude", "sessions")
+	os.MkdirAll(reg, 0o700)
+	os.WriteFile(filepath.Join(reg, "1.json"), []byte(fmt.Sprintf(`{"pid":%d,"sessionId":"%s","procStart":"%s"}`, os.Getpid(), newer, procStart(t, os.Getpid()))), 0o600)
+	if code, _, errs := runEnv(t, branchEnv(home, &calls), "resume", "mom"); code != 1 || !strings.Contains(errs, "dfc0 is running") || len(calls) != 0 {
+		t.Errorf("running after following: %d %q", code, errs)
+	}
+}
+
+func TestResumeTakesPrintTwice(t *testing.T) {
+	home, work, _ := branchHome(t)
+	if code, out, errs := run(t, home, "resume", "--print", "mom", "--print"); code != 0 || out != "cd "+shellQuote(work)+" && claude --resume "+momID+"\n" {
+		t.Errorf("%d %q %q", code, out, errs)
 	}
 }
 

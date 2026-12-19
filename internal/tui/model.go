@@ -243,7 +243,7 @@ func (m model) copyKey(resume bool) (tea.Model, tea.Cmd) {
 	}
 	text, what := x.ID, sayText("what_id")
 	if resume {
-		text, what = resumeCommand(m.branchProgram(), x.ID), sayText("what_command")
+		text, what = resumeCommand(m.resumeProgram(), x.ID), sayText("what_command")
 	}
 	m.say(sayText("copied", "what", what, "text", text))
 	return m, tea.SetClipboard(text)
