@@ -92,6 +92,7 @@ type model struct {
 	quitJump    bool           // leave the dashboard after a good jump, for a popup
 	env         func() jumpEnv // where the dashboard runs, for b; nil asks the system (currentEnv)
 	program     func() string  // the sitrep a new tab runs; nil finds it (branchProgram)
+	installed   func() string  // the sitrep that setup installs, which a copy names; nil finds it (installedProgram)
 	pid         int            // the dashboard's own process; 0 is os.Getpid()
 	msg         string         // the last thing an action said
 	msgAt       time.Time

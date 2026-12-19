@@ -175,17 +175,17 @@ func detailScreenKeys(x Session, width, height, scroll int, pending, readOnly bo
 	end := min(scroll+body, len(lines))
 	view := append([]string{}, lines[scroll:end]...)
 	title := th.Label.Render(ansi.Truncate(fmt.Sprintf(" %s  %s", x.Label(), x.Dir), max(width, 1), "…"))
-	hints := []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.snooze"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("dhint.branch"), i18n.T("hint.help")}
-	if readOnly { // z is off
-		hints = []string{i18n.T("dhint.back"), i18n.T("dhint.session"), i18n.T("dhint.jump"), i18n.T("dhint.queue"), i18n.T("dhint.scroll"), i18n.T("dhint.ends"), i18n.T("dhint.copy"), i18n.T("dhint.branch"), i18n.T("hint.help")}
+	keys := []string{"dhint.back", "dhint.session", "dhint.jump", "dhint.snooze", "dhint.queue", "dhint.scroll", "dhint.ends", "dhint.copy", "dhint.branch", "hint.help"}
+	keys = slices.DeleteFunc(keys, func(k string) bool {
+		return k == "dhint.snooze" && readOnly || // z is off
+			k == "dhint.jump" && !x.Running // an ended session has nothing to jump to
+	})
+	if !x.Running { // nor to branch from, and R resumes it
+		keys[slices.Index(keys, "dhint.branch")] = "dhint.resume"
 	}
-	if !x.Running { // an ended session has nothing to jump to or branch from, and R resumes it
-		for i, h := range hints {
-			if h == i18n.T("dhint.branch") {
-				hints[i] = i18n.T("dhint.resume")
-			}
-		}
-		hints = slices.DeleteFunc(hints, func(h string) bool { return h == i18n.T("dhint.jump") })
+	hints := make([]string, len(keys))
+	for i, k := range keys {
+		hints[i] = i18n.T(k)
 	}
 	if len(lines) > body {
 		hints = append([]string{i18n.T("dhint.lines", "a", scroll+1, "b", end, "c", len(lines))}, hints...)

@@ -1,13 +1,18 @@
 package tui
 
 import (
+	"errors"
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
-// resumeModel is branchModel with the selected session ended, and the dashboard as process 80000 in the cmux tab of shell 19568.
+// resumeModel is branchModel with the selected session ended, and the dashboard as process 80000 in the cmux tab of shell 19568. The tab
+// runs program, and a copy names the installed one, which a plugin update does not remove.
 func resumeModel(t *testing.T, inCmux bool, program string) (model, *fakeCmux) {
 	m := branchModel(t, inCmux, program)
 	for i := range m.snap.Sessions {
@@ -17,6 +22,7 @@ func resumeModel(t *testing.T, inCmux bool, program string) (model, *fakeCmux) {
 	}
 	f := &fakeCmux{psLines: "80000 19568 sitrep dash\n19568 1 bash\n", made: `{"surface_ref":"surface:1000000025"}`}
 	m.run, m.pid, m.showEnded = f.run(t), 80000, true // ended sessions are on show after .
+	m.installed = func() string { return "/home/you/.claude/sitrep/bin/sitrep" }
 	return m, f
 }
 
@@ -68,9 +74,14 @@ func TestRCopiesWhereNoTabCanBeOpened(t *testing.T) {
 		m        func() model
 		why, cmd string
 	}{
-		{"read-only", func() model { m, _ := resumeModel(t, true, "/x/sitrep"); m.readOnly = true; return m }, "the dashboard is read-only", "'/x/sitrep' resume "},
-		{"not in cmux", func() model { m, _ := resumeModel(t, false, "/x/sitrep"); return m }, "no terminal here can open a tab", "'/x/sitrep' resume "},
-		{"a path no shell agrees on", func() model { m, _ := resumeModel(t, true, "/x/it's/sitrep"); return m }, "cannot be quoted", "sitrep resume "},
+		{"read-only", func() model { m, _ := resumeModel(t, true, "/x/sitrep"); m.readOnly = true; return m }, "the dashboard is read-only", "'/home/you/.claude/sitrep/bin/sitrep' resume "},
+		{"not in cmux", func() model { m, _ := resumeModel(t, false, "/x/sitrep"); return m }, "no terminal here can open a tab", "'/home/you/.claude/sitrep/bin/sitrep' resume "},
+		{"a path no shell agrees on", func() model { m, _ := resumeModel(t, true, "/x/it's/sitrep"); return m }, "cannot be quoted", "'/home/you/.claude/sitrep/bin/sitrep' resume "},
+		{"nothing installed", func() model {
+			m, _ := resumeModel(t, false, "/x/sitrep")
+			m.installed = func() string { return "" }
+			return m
+		}, "no terminal here can open a tab", " sitrep resume "},
 	} {
 		m := c.m()
 		x := *m.selected()
@@ -85,8 +96,13 @@ func TestAResumeThatDidNotOpenCopiesAndOneThatMayHaveCopiesNothing(t *testing.T)
 	m, _ := resumeModel(t, true, "/x/sitrep")
 	x := *m.selected()
 	next, cmd := m.Update(resumeMsg{id: x.ID, err: ErrNoPlace})
-	if got := next.(model).statusText(); cmd == nil || !next.(model).msgErr || !strings.Contains(got, "no tab of this dashboard was found") || !strings.Contains(got, "'/x/sitrep' resume "+x.ID) {
+	if got := next.(model).statusText(); cmd == nil || !next.(model).msgErr || !strings.Contains(got, "no tab of this dashboard was found") || !strings.Contains(got, "'/home/you/.claude/sitrep/bin/sitrep' resume "+x.ID) || next.(model).acting {
 		t.Errorf("no place: %q", got)
+	}
+	m.acting = true
+	next, cmd = m.Update(resumeMsg{id: x.ID, err: halfOpened{errors.New("cmux opened a window but gave no pane to type into")}})
+	if got := next.(model).statusText(); cmd == nil || !next.(model).msgErr || next.(model).acting || !strings.Contains(got, "gave no pane") || !strings.Contains(got, "resume "+x.ID) {
+		t.Errorf("half opened: %q", got)
 	}
 	next, cmd = m.Update(resumeMsg{id: x.ID, err: maybeOpened{"cmux"}})
 	if got := next.(model).statusText(); cmd != nil || !strings.Contains(got, "a tab resuming "+x.Label()+" may have opened") {
@@ -119,5 +135,40 @@ func TestRWorksInTheDetailViewWhoseFooterOffersIt(t *testing.T) {
 	}
 	if m, _ = press(t, m, "R"); m.ask == nil || m.ask.verb != "resume" {
 		t.Errorf("R in the detail view: %+v", m.ask)
+	}
+}
+
+func TestAResumeThatOpenedQuitsAPopupDashboard(t *testing.T) {
+	m, _ := resumeModel(t, true, "/x/sitrep")
+	m.quitJump = true
+	x := *m.selected()
+	if _, cmd := m.Update(resumeMsg{id: x.ID}); cmd == nil || fmt.Sprintf("%#v", cmd()) != fmt.Sprintf("%#v", tea.Quit()) {
+		t.Error("--quit-on-jump quits after the tab opened")
+	}
+}
+
+func TestRWorksOnEveryTabAndRefusesWhileBusy(t *testing.T) {
+	for _, tab := range []int{tabCards, tabTable, tabWall} {
+		m, _ := resumeModel(t, true, "/x/sitrep")
+		m.tab = tab
+		if m, _ = press(t, m, "R"); m.ask == nil || m.ask.verb != "resume" {
+			t.Errorf("tab %d: %+v", tab, m.ask)
+		}
+	}
+	m, _ := resumeModel(t, true, "/x/sitrep")
+	m.acting = true
+	if m, _ = press(t, m, "R"); m.ask != nil || !strings.Contains(m.statusText(), "busy") {
+		t.Errorf("busy: %+v %q", m.ask, m.statusText())
+	}
+}
+
+func TestARefreshWithoutTheSessionDropsTheQuestion(t *testing.T) {
+	m, _ := resumeModel(t, true, "/x/sitrep")
+	m, _ = press(t, m, "R")
+	snap := m.snap
+	snap.Sessions = slices.DeleteFunc(append([]Session{}, snap.Sessions...), func(s Session) bool { return s.ID == m.ask.qid })
+	next, _ := m.Update(snapMsg{snap: snap})
+	if m = next.(model); m.ask != nil || !strings.Contains(m.statusText(), "the sessions changed") {
+		t.Errorf("ask %+v, status %q", m.ask, m.statusText())
 	}
 }

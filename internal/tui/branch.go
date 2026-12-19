@@ -62,6 +62,9 @@ func resumeCommand(program, id string) string {
 	return "'" + program + "' resume " + id
 }
 
+// ResumeLine is the line that a new tab types to resume a session now: the program that runs, as a tab runs it at once.
+func ResumeLine(id string) string { return resumeCommand(branchProgram(), id) }
+
 // branchProgram is the sitrep that a new tab runs: the installed one when it is there, which a plugin update does not move, else this one. A
 // path that a shell could read in more than one way is no answer: plain single quotes mean the same in sh, bash, zsh and fish only without
 // ' or \ in them.
@@ -196,10 +199,10 @@ func (m model) branchDone(msg branchMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// resumeProgram is the program that Y names; a test sets m.program.
+// resumeProgram is the program that Y and a copy by R name; a test sets m.installed.
 func (m model) resumeProgram() string {
-	if m.program != nil {
-		return m.program()
+	if m.installed != nil {
+		return m.installed()
 	}
 	return installedProgram()
 }

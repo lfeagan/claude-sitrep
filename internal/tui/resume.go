@@ -91,6 +91,9 @@ func (m model) resumeDone(msg resumeMsg) (tea.Model, tea.Cmd) {
 		return m.resumeFailed(msg.id, msg.err.Error())
 	}
 	m.say(sayText("resume_opened", "name", label))
+	if m.quitJump {
+		return m, tea.Quit
+	}
 	return m, nil
 }
 

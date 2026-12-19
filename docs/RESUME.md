@@ -41,7 +41,7 @@ When a computer crashes, every Claude Code session dies with it, and bringing th
 
 The tab opens beside the dashboard's own, in the dashboard's workspace, as the ended session has no terminal. `internal/tui` exports one function, `OpenTab(ctx, pid, line)`, which finds the place from a pid and its ancestors as `openBranch` finds a session's (tmux and cmux know the shell; iTerm2 goes by its tty), and `openBranch` calls it. `R` and the command pass their own pid. The jump code it needs (`runner`, `parseProcs`, `ancestors`, the cmux and iTerm2 helpers) stays where it is. `internal/cli` imports `tui` already.
 
-`R` is bound on no screen today. `docs/KEYS.md` lists `R` among keys for a later Table sort ("Later" 3), which this removes, and its numbered rules get one for `R` beside rule 15. The question, the refusal and the copy's reason are catalog keys, in `en.json` and every catalog.
+`docs/KEYS.md` lists `R` in its table and in rule 16. In a tmux popup (`--quit-on-jump`) no pane holds the dashboard, so `R` finds no place there and copies the command; like `b`, a dashboard run with `--quit-on-jump` quits after a tab has opened. The question, the refusal and the copy's reason are catalog keys, in `en.json` and every catalog.
 
 ## After a Crash
 

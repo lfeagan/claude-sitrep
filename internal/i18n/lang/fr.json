@@ -161,7 +161,7 @@
   "why.readonly": "le tableau de bord est en lecture seule",
   "why.gone": "la session a disparu",
   "why.ended": "{name} est terminée",
-  "why.running": "{name} est en cours ; entrée y va",
+  "why.running": "{name} est en cours ; enter y va",
   "why.branch_no_tab": "aucun onglet de {name} n’a été trouvé",
   "why.branch_path": "le chemin de sitrep ne peut pas être mis entre guillemets pour tous les shells",
   "why.branch_nowhere": "aucun terminal ici ne peut ouvrir d’onglet",

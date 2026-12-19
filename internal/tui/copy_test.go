@@ -15,7 +15,7 @@ func clip(text string) string { return fmt.Sprintf("%#v", tea.SetClipboard(text)
 
 func TestYCopiesTheIdAndShiftYTheResumeCommand(t *testing.T) {
 	m := loaded(t, tabCards)
-	m.program = func() string { return "" }
+	m.installed = func() string { return "" }
 	id := m.selID
 	m, cmd := press(t, m, "y")
 	if cmd == nil || fmt.Sprintf("%#v", cmd()) != clip(id) {

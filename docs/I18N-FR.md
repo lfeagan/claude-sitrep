@@ -296,7 +296,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.readonly` | the dashboard is read-only | le tableau de bord est en lecture seule |  | |
 | `why.gone` | the session is gone | la session a disparu |  | |
 | `why.ended` | {name} has ended | {name} est terminée |  | |
-| `why.running` | {name} is running; enter jumps to it | {name} est en cours ; entrée y va | New with resume (1.7.0); not reviewed yet. | |
+| `why.running` | {name} is running; enter jumps to it | {name} est en cours ; enter y va | New with resume (1.7.0); not reviewed yet. | |
 | `why.branch_no_tab` | no tab of {name} was found | aucun onglet de {name} n’a été trouvé | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | le chemin de sitrep ne peut pas être mis entre guillemets pour tous les shells | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_nowhere` | no terminal here can open a tab | aucun terminal ici ne peut ouvrir d’onglet | New with Branches (1.6.2); not reviewed yet. | |
