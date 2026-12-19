@@ -221,40 +221,69 @@ func (m model) appRunning(name string) bool {
 // when the dashboard runs inside them, then iTerm2, in the jump's order. The place is found as a jump finds it, from the session's process
 // or, for one in the background, its clients; any client's tab will do. When none opens one, the error is the last terminal's reason.
 func openBranch(ctx context.Context, s Session, line string, env jumpEnv, run runner) (string, error) {
+	err := openNear(ctx, line, env, run, func(procs []proc) []int {
+		if s.Background {
+			return s.Clients
+		}
+		if s.PID != nil && *s.PID > 1 {
+			return append([]int{int(*s.PID)}, live.AttachClients(procs, s.ID)...)
+		}
+		return nil
+	})
+	if errors.Is(err, ErrNoPlace) {
+		return "", errors.New(whyText("branch_no_tab", "name", s.Label()))
+	}
+	if err != nil {
+		return "", err
+	}
+	return sayText("branch_opened", "name", s.Label()), nil
+}
+
+// ErrNoPlace says that no terminal that could be tried shows the process a tab was to open beside.
+var ErrNoPlace = errors.New("no tmux pane, cmux tab or iTerm2 tab shows this process")
+
+// OpenTab opens a tab beside the terminal of the process pid, in tmux or cmux when this process runs inside it, or in iTerm2, and types line
+// into its shell (docs/RESUME.md). The line goes to a shell as it is, so the caller makes it of words that a shell reads in one way only.
+// ErrNoPlace, and an error for which TabMayHaveOpened is true, are the answers a caller tells apart; any other names what failed.
+func OpenTab(ctx context.Context, pid int, line string) error {
+	return openNear(ctx, line, currentEnv(), realRunner, func([]proc) []int { return []int{pid} })
+}
+
+// TabMayHaveOpened says that a terminal did not answer in time after it was asked for the tab, which it may have made, so a second try would
+// open a second one.
+func TabMayHaveOpened(err error) bool { return errors.As(err, new(maybeOpened)) }
+
+// openNear opens a tab beside the first of the processes that heads picks from the process table, in each terminal of env in the jump's order.
+func openNear(ctx context.Context, line string, env jumpEnv, run runner, heads func(procs []proc) []int) error {
 	ctx, cancel := context.WithTimeout(ctx, branchTimeout)
 	defer cancel()
 	snapshot, err := run(ctx, "ps", "-A", "-o", "pid=,ppid=,command=")
 	if err != nil {
-		return "", err
+		return err
 	}
 	procs := parseProcs(snapshot)
 	parents := parentMap(procs)
-	var heads []int
-	if s.Background {
-		heads = s.Clients
-	} else if s.PID != nil && *s.PID > 1 {
-		heads = append([]int{int(*s.PID)}, live.AttachClients(procs, s.ID)...)
-	}
-	why := errors.New(whyText("branch_no_tab", "name", s.Label()))
+	hs := heads(procs)
 	tries := []func() (bool, error){}
 	if env.Tmux {
-		tries = append(tries, func() (bool, error) { return branchTmux(ctx, heads, parents, line, run) })
+		tries = append(tries, func() (bool, error) { return branchTmux(ctx, hs, parents, line, run) })
 	}
 	if env.Cmux {
-		tries = append(tries, func() (bool, error) { return branchCmux(ctx, heads, parents, line, run) })
+		tries = append(tries, func() (bool, error) { return branchCmux(ctx, hs, parents, line, run) })
 	}
 	if env.ITerm {
-		tries = append(tries, func() (bool, error) { return branchITerm(ctx, heads, line, run) })
+		tries = append(tries, func() (bool, error) { return branchITerm(ctx, hs, line, run) })
 	}
+	why := ErrNoPlace
 	for _, try := range tries {
 		ok, err := try()
 		var maybe maybeOpened
 		var half halfOpened
 		switch {
 		case ok:
-			return sayText("branch_opened", "name", s.Label()), nil
+			return nil
 		case errors.As(err, &maybe), errors.As(err, &half):
-			return "", err
+			return err
 		case err != nil:
 			why = err
 		}
@@ -262,7 +291,7 @@ func openBranch(ctx context.Context, s Session, line string, env jumpEnv, run ru
 			break
 		}
 	}
-	return "", why
+	return why
 }
 
 // branchTmux opens a window right after the window of the session's pane, in its tmux session, with the user's own shell, and types the line

@@ -636,3 +636,44 @@ func TestEnterAfterTheParentWentAwayRefuses(t *testing.T) {
 		t.Errorf("%q", m.statusText())
 	}
 }
+
+func TestOpenNearPlacesATabBesideTheCallersOwnTab(t *testing.T) {
+	// sitrep resume --crashed, run in the shell of a cmux tab, opens one tab for each session; each goes right after the caller's
+	f := &fakeCmux{psLines: "80000 19568 sitrep resume --crashed\n19568 1 bash\n", made: `{"surface_ref":"surface:1000000025"}`}
+	self := func([]proc) []int { return []int{80000} }
+	for _, id := range []string{"aaaa0001", "bbbb0002"} {
+		if err := openNear(context.Background(), "sitrep resume "+id, jumpEnv{Cmux: true}, f.run(t), self); err != nil {
+			t.Fatalf("%s: %v", id, err)
+		}
+	}
+	var made, after []string
+	for _, c := range f.calls {
+		switch {
+		case len(c) > 2 && c[2] == "new-surface":
+			made = append(made, c[10])
+		case len(c) > 1 && c[1] == "reorder-surface":
+			after = append(after, c[5])
+		}
+	}
+	if !reflect.DeepEqual(made, []string{"sitrep resume aaaa0001", "sitrep resume bbbb0002"}) || !reflect.DeepEqual(after, []string{"surface:1000000000", "surface:1000000000"}) {
+		t.Errorf("made %q after %q", made, after)
+	}
+}
+
+func TestOpenNearSaysWhenNoTerminalShowsTheProcess(t *testing.T) {
+	self := func([]proc) []int { return []int{4242} }
+	f := &fakeCmux{psLines: "4242 1 sitrep\n"}
+	if err := openNear(context.Background(), "sitrep resume aaaa0001", jumpEnv{Cmux: true}, f.run(t), self); !errors.Is(err, ErrNoPlace) {
+		t.Errorf("a process cmux does not know: %v", err)
+	}
+	if err := openNear(context.Background(), "sitrep resume aaaa0001", jumpEnv{}, f.run(t), self); !errors.Is(err, ErrNoPlace) {
+		t.Errorf("no terminal to try: %v", err)
+	}
+	f = &fakeCmux{psLines: "80000 19568 sitrep\n19568 1 bash\n", failOn: "top"}
+	if err := openNear(context.Background(), "sitrep resume aaaa0001", jumpEnv{Cmux: true}, f.run(t), self); err == nil || errors.Is(err, ErrNoPlace) || TabMayHaveOpened(err) {
+		t.Errorf("a refusal names what failed: %v", err)
+	}
+	if !TabMayHaveOpened(maybeOpened{"cmux"}) || TabMayHaveOpened(ErrNoPlace) {
+		t.Error("TabMayHaveOpened")
+	}
+}
