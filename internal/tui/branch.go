@@ -53,6 +53,15 @@ func branchCommand(program, id, topic string) string {
 	return cmd
 }
 
+// resumeCommand is the line that resumes a session from any folder (docs/RESUME.md): the installed program when a shell reads its path in one
+// way, else sitrep on the PATH.
+func resumeCommand(program, id string) string {
+	if program == "" || program == "sitrep" || !quotable(program) {
+		return "sitrep resume " + id
+	}
+	return "'" + program + "' resume " + id
+}
+
 // branchProgram is the sitrep that a new tab runs: the installed one when it is there, which a plugin update does not move, else this one. A
 // path that a shell could read in more than one way is no answer: plain single quotes mean the same in sh, bash, zsh and fish only without
 // ' or \ in them.

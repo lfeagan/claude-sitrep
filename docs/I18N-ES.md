@@ -144,7 +144,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.move` | move the selection (the ▶ arrow and bar) | mover la selección (la flecha ▶ y la barra) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | lo mismo, como en vi y top | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | ir a su panel de tmux o superficie de cmux | A key, and what it does. | |
-| `help.k.copy` | copy the id, or its claude --resume command | copiar el id, o su comando claude --resume | A key, and what it does. | |
+| `help.k.copy` | copy the id, or its sitrep resume command | copiar el id, o su comando sitrep resume | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | iniciar una rama de la sesión en una pestaña nueva a su lado en tmux, cmux o iTerm2, con un tema si escribes uno; si no, copiar el comando: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | la sesión seleccionada completa (esc cierra; q, i: colas) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | cambiar de pestaña (también izquierda y derecha) | A key, and what it does. | |

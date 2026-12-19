@@ -142,7 +142,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.move` | move the selection (the ▶ arrow and bar) | 移动选择（▶ 箭头和竖条） | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | 同上，与 vi 和 top 相同 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 跳转到它的 tmux 窗格或 cmux 界面 | A key, and what it does. | |
-| `help.k.copy` | copy the id, or its claude --resume command | 复制会话 id，或它的 claude --resume 命令 | A key, and what it does. | |
+| `help.k.copy` | copy the id, or its sitrep resume command | 复制会话 id，或它的 sitrep resume 命令 | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | 在 tmux、cmux 或 iTerm2 中旁边的新标签页开始该会话的分支（输入则带主题）；否则复制命令：sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 完整查看所选会话（esc 关闭；q、i：队列） | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 切换标签页（也可用左右键） | A key, and what it does. | |

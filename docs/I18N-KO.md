@@ -148,7 +148,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.move` | move the selection (the ▶ arrow and bar) | 선택 이동 (▶ 화살표와 막대) | A key, and what it does. | |
 | `help.k.arrows` | the same, as in vi and top | 같은 기능, vi나 top처럼 | A key, and what it does. | |
 | `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
-| `help.k.copy` | copy the id, or its claude --resume command | ID 또는 claude --resume 명령 복사 | A key, and what it does. | |
+| `help.k.copy` | copy the id, or its sitrep resume command | ID 또는 sitrep resume 명령 복사 | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | tmux, cmux, iTerm2에서 세션의 분기를 옆의 새 탭에서 시작 (입력하면 주제 포함); 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 선택한 세션 전체 보기 (esc로 닫기; q, i: 대기열) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 탭 전환 (왼쪽, 오른쪽 키도 가능) | A key, and what it does. | |

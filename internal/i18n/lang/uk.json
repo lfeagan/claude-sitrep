@@ -73,7 +73,7 @@
   "help.k.move": "рухати вибір (стрілка ▶ і смуга)",
   "help.k.arrows": "те саме, що й у vi та top",
   "help.k.enter": "перейти до її панелі tmux або поверхні cmux",
-  "help.k.copy": "скопіювати id або її команду claude --resume",
+  "help.k.copy": "скопіювати id або її команду sitrep resume",
   "help.k.branch": "почати гілку сесії в новій вкладці поруч у tmux, cmux або iTerm2, з темою, якщо її ввести; інакше скопіювати команду: sitrep branch",
   "help.k.view": "вибрана сесія повністю (esc закриває; q, i: черги)",
   "help.k.tabs": "змінити вкладку (також ← і →)",

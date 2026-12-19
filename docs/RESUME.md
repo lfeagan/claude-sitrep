@@ -1,6 +1,6 @@
 # Resume -- bringing ended sessions back
 
-Status: design, reviewed once. Changes from the review: a Crashed Session is found from the boot time as well as the registry, as the registry counts as unreadable until one `claude` runs again; the command reads the sessions itself, as the snapshot hides every session older than a day and calls every dead one `ended`; a resume follows only `continued-in`, never an adopt link; the tab code stays in `internal/tui` behind one exported function; the folder is refused when a shell or a terminal could misread it; the history entry is dropped; and the places that change with `Y` and `R` are listed.
+Status: piece 1 is built (1.7.0): `sitrep resume` and `Y`. The rest is a design, reviewed once. In building, the folder check became a refusal of control and format characters only, for `branch` too, as `--print` quotes a quote or a backslash and no folder reaches a typed line. Changes from the review: a Crashed Session is found from the boot time as well as the registry, as the registry counts as unreadable until one `claude` runs again; the command reads the sessions itself, as the snapshot hides every session older than a day and calls every dead one `ended`; a resume follows only `continued-in`, never an adopt link; the tab code stays in `internal/tui` behind one exported function; the folder is refused when a shell or a terminal could misread it; the history entry is dropped; and the places that change with `Y` and `R` are listed.
 
 ## Purpose
 
@@ -24,7 +24,7 @@ When a computer crashes, every Claude Code session dies with it, and bringing th
 
 1. It resolves `<id>` (an id, a prefix or an alias) with `Store.Resolve`, and follows `live.ContinuedIn` to the newest id, at most eight steps. It does not follow an adopt link (`live.Next` does): a `/clear` starts a new conversation, and `resume <old id>` means the old one. The inbox, and a session without `notes`, are refused.
 2. It refuses the id it reached when that one is live in the registry, and names it: a second process on one conversation would write the same transcript twice.
-3. It finds the transcript and the folder as `branch` does, and refuses when either is missing. It refuses a folder that `quotable` (`internal/tui/branch.go`) refuses, a path with a quote, a backslash, or a control or format character: such a folder would reach a shell or a terminal as other bytes (invariant 1). The refusal shows the folder through `textsafe.Clean`.
+3. It finds the transcript and the folder as `branch` does, and refuses when either is missing. It refuses a folder with a control or format character, or a line separator, which `--print` and the message would show as other bytes (invariant 1). The refusal shows the folder through `textsafe.Clean`.
 4. It refuses unless standard input and output are a terminal (`Interactive`), and points to `--print`, for the reason `branch` gives. It checks that `claude` is on the PATH (`FindClaude`).
 5. It runs `claude --resume <id>` from the folder, by `exec.LookPath` and `syscall.Exec`, behind the seam that `branch` uses; `exec_other.go` says "resume" or "branch" by its caller.
 6. `--print` prints `cd <folder> && claude --resume <id>`, with the folder quoted as `branch --print` quotes it, and starts nothing.

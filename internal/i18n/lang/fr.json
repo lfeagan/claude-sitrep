@@ -73,7 +73,7 @@
   "help.k.move": "déplacer la sélection (la flèche ▶ et la barre)",
   "help.k.arrows": "la même chose, comme dans vi et top",
   "help.k.enter": "aller à son volet tmux ou à sa surface cmux",
-  "help.k.copy": "copier l'id, ou sa commande claude --resume",
+  "help.k.copy": "copier l'id, ou sa commande sitrep resume",
   "help.k.branch": "lancer une branche de la session dans un nouvel onglet à côté, dans tmux, cmux ou iTerm2, avec un sujet si vous en tapez un ; sinon copier la commande : sitrep branch",
   "help.k.view": "la session choisie en entier (esc ferme ; q, i : files)",
   "help.k.tabs": "changer d'onglet (gauche et droite aussi)",

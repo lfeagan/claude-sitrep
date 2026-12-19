@@ -73,7 +73,7 @@
   "help.k.move": "移动选择（▶ 箭头和竖条）",
   "help.k.arrows": "同上，与 vi 和 top 相同",
   "help.k.enter": "跳转到它的 tmux 窗格或 cmux 界面",
-  "help.k.copy": "复制会话 id，或它的 claude --resume 命令",
+  "help.k.copy": "复制会话 id，或它的 sitrep resume 命令",
   "help.k.branch": "在 tmux、cmux 或 iTerm2 中旁边的新标签页开始该会话的分支（输入则带主题）；否则复制命令：sitrep branch",
   "help.k.view": "完整查看所选会话（esc 关闭；q、i：队列）",
   "help.k.tabs": "切换标签页（也可用左右键）",

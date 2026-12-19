@@ -111,6 +111,20 @@ topic as --topic-hex <hex>, so that no typed text reaches the shell.
   sitrep branch sitrep why-is-the-hook-slow
   sitrep branch 093b --plan
 `,
+	"resume": `usage: sitrep resume <id> [--print]
+
+Resume an ended session in this terminal, from any folder: it becomes claude, resuming <id>
+in the folder its conversation was started in, which is the only folder where claude finds
+it. A session that a resume moved to a new id is followed to the newest one. A session that
+is running is refused, as two processes would write one conversation.
+
+--print prints the command to paste into a terminal (a line for sh, bash or zsh), and
+starts nothing; without it, sitrep resume needs a terminal, and claude on its PATH. In the
+dashboard, Y copies this command for the selected session.
+
+  sitrep resume sitrep
+  sitrep resume 093b --print
+`,
 	"report": `usage: sitrep report <id>
        sitrep report --send [<id>] < report
 
@@ -402,6 +416,7 @@ const helpAll = `usage: sitrep <command> [args]
   move <from> <to> [n]       hand an item to another queue (--item <text> guards it)
   adopt <from> [<to>]        take the items, name and pinned Objective of an ended session
   branch <id> [topic]        start a side session with the conversation of <id> so far
+  resume <id>                resume an ended session in its own folder, from any folder
   report [--send] <id>       send a Branch's findings to its parent's queue, or print them
   config [get|set|unset]     show the settings of sitrep.conf, or change one of them
   pin <id> <text>            fix a session's Objective

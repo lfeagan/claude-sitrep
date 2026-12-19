@@ -5,5 +5,5 @@ package cli
 import "errors"
 
 func execClaude(dir string, args []string) error {
-	return errors.New("sitrep branch needs a Unix system; run it with --print")
+	return errors.New("starting claude needs a Unix system; run the command with --print")
 }

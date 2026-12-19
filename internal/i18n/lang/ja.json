@@ -73,7 +73,7 @@
   "help.k.move": "選択を移動（▶ の矢印と縦線）",
   "help.k.arrows": "同上、vi や top と同じ",
   "help.k.enter": "tmux のペインまたは cmux のサーフェスへジャンプ",
-  "help.k.copy": "ID、または claude --resume コマンドをコピー",
+  "help.k.copy": "ID、または sitrep resume コマンドをコピー",
   "help.k.branch": "tmux・cmux・iTerm2 でセッションの分岐を隣の新しいタブで開始（入力すればトピック付き）；それ以外はコマンドをコピー：sitrep branch",
   "help.k.view": "選択中のセッションを全表示（esc で閉じる、q・i でキュー）",
   "help.k.tabs": "タブを切替（左右キーでも可）",

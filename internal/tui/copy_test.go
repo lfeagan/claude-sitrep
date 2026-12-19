@@ -15,6 +15,7 @@ func clip(text string) string { return fmt.Sprintf("%#v", tea.SetClipboard(text)
 
 func TestYCopiesTheIdAndShiftYTheResumeCommand(t *testing.T) {
 	m := loaded(t, tabCards)
+	m.program = func() string { return "" }
 	id := m.selID
 	m, cmd := press(t, m, "y")
 	if cmd == nil || fmt.Sprintf("%#v", cmd()) != clip(id) {
@@ -24,14 +25,28 @@ func TestYCopiesTheIdAndShiftYTheResumeCommand(t *testing.T) {
 		t.Errorf("the status bar says what was copied, for a terminal that ignores the clipboard: %q", m.statusText())
 	}
 	m, cmd = press(t, m, "Y")
-	if cmd == nil || fmt.Sprintf("%#v", cmd()) != clip("claude --resume "+id) {
+	if cmd == nil || fmt.Sprintf("%#v", cmd()) != clip("sitrep resume "+id) {
 		t.Errorf("Y copies the resume command")
 	}
-	if !strings.Contains(m.statusText(), "claude --resume "+id) {
+	if !strings.Contains(m.statusText(), "sitrep resume "+id) {
 		t.Errorf("%q", m.statusText())
 	}
-	if v := m.View(); !strings.Contains(v.Content, "claude --resume") {
+	if v := m.View(); !strings.Contains(v.Content, "sitrep resume") {
 		t.Errorf("the message is on screen")
+	}
+}
+
+func TestResumeCommandQuotesTheInstalledProgram(t *testing.T) {
+	for _, c := range []struct{ program, want string }{
+		{"/home/you/.claude/sitrep/bin/sitrep", "'/home/you/.claude/sitrep/bin/sitrep' resume abc"},
+		{"sitrep", "sitrep resume abc"},
+		{"", "sitrep resume abc"},
+		{"/home/it's/sitrep", "sitrep resume abc"},
+		{"/home/a\\b/sitrep", "sitrep resume abc"},
+	} {
+		if got := resumeCommand(c.program, "abc"); got != c.want {
+			t.Errorf("%q: %q, want %q", c.program, got, c.want)
+		}
 	}
 }
 

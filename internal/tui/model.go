@@ -230,7 +230,7 @@ func (m model) pruneResult(msg pruneMsg) (tea.Model, tea.Cmd) {
 
 // An id is checked with state.ValidID before it goes on the clipboard, because the resume command is meant to be pasted into a shell.
 
-// copyKey puts the selected session's id, or its `claude --resume` command, on the clipboard
+// copyKey puts the selected session's id, or its `sitrep resume` command, which finds the session's folder, on the clipboard
 // through the terminal. The text is also on the status bar, for a terminal that ignores it.
 func (m model) copyKey(resume bool) (tea.Model, tea.Cmd) {
 	x := m.selected()
@@ -243,7 +243,7 @@ func (m model) copyKey(resume bool) (tea.Model, tea.Cmd) {
 	}
 	text, what := x.ID, sayText("what_id")
 	if resume {
-		text, what = "claude --resume "+x.ID, sayText("what_command")
+		text, what = resumeCommand(m.branchProgram(), x.ID), sayText("what_command")
 	}
 	m.say(sayText("copied", "what", what, "text", text))
 	return m, tea.SetClipboard(text)

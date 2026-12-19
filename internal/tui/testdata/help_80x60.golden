@@ -15,7 +15,7 @@
   j, k, gg, G, ctrl+d, ctrl+u    move the selection (the ▶ arrow and bar)
   arrows, home, end, pgup, pgdn  the same, as in vi and top
   enter                          jump to its tmux pane or cmux surface
-  y, Y                           copy the id, or its claude --resume command
+  y, Y                           copy the id, or its sitrep resume command
   b                              start a Branch of the session in a new tab
                                  beside it in tmux, cmux or iTerm2, with a topic
                                  if you type one; elsewhere copy the command:

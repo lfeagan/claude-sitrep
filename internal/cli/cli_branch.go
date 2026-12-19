@@ -60,32 +60,9 @@ func cmdBranch(e Env, args []string) error {
 	if !print && (e.Interactive == nil || !e.Interactive()) {
 		return errors.New("a branch takes over a terminal, and this is none; run 'sitrep branch --print' and paste the command into one")
 	}
-	parent, err := e.resolve(words[0])
+	parent, dir, err := e.conversation(words[0], e.nextFunc(), "branch")
 	if err != nil {
 		return err
-	}
-	if parent == state.Inbox {
-		return errors.New("the inbox is no session to branch")
-	}
-	// a resume moves the conversation to a new id, and the newest one is the conversation to fork
-	follow := e.nextFunc()
-	for hop := 0; hop < 8; hop++ {
-		next, ok := follow(string(parent))
-		if !ok {
-			break
-		}
-		parent = state.ID(next)
-	}
-	if !state.IsRegular(e.store().Path(parent, "notes")) { // the hook links a Branch only to a session it has seen
-		return fmt.Errorf("sitrep has not seen %s yet; it can be branched after its first prompt", e.label(parent))
-	}
-	tp := transcript.Find(e.configDir(), string(parent))
-	if tp == "" {
-		return fmt.Errorf("%s has no transcript to fork", e.label(parent))
-	}
-	dir := transcript.Cwd(tp)
-	if fi, err := os.Stat(dir); dir == "" || !filepath.IsAbs(dir) || err != nil || !fi.IsDir() {
-		return fmt.Errorf("the folder of %s is gone: '%s'", e.label(parent), textsafe.Clean(dir, 300))
 	}
 	topic := textsafe.Clean(topicText, state.MaxTopic).String()
 	branch, err := newSessionID()
@@ -124,6 +101,41 @@ func cmdBranch(e Env, args []string) error {
 		return errors.New("cannot start claude from here")
 	}
 	return e.ExecClaude(dir, claude)
+}
+
+// conversation finds the session that <word> names, followed to its newest id, and the folder its transcript was started in, which is
+// where claude must run to find it. verb is "branch" or "resume", for the refusals.
+func (e Env) conversation(word string, follow func(id string) (string, bool), verb string) (state.ID, string, error) {
+	id, err := e.resolve(word)
+	if err != nil {
+		return "", "", err
+	}
+	if id == state.Inbox {
+		return "", "", fmt.Errorf("the inbox is no session to %s", verb)
+	}
+	// a resume moves the conversation to a new id, and the newest one is the conversation
+	for hop := 0; hop < 8; hop++ {
+		next, ok := follow(string(id))
+		if !ok {
+			break
+		}
+		id = state.ID(next)
+	}
+	if !state.IsRegular(e.store().Path(id, "notes")) { // the hook links a Branch only to a session it has seen
+		return "", "", fmt.Errorf("sitrep has not seen %s yet; it can be %sed after its first prompt", e.label(id), verb)
+	}
+	tp := transcript.Find(e.configDir(), string(id))
+	if tp == "" {
+		return "", "", fmt.Errorf("%s has no transcript", e.label(id))
+	}
+	dir := transcript.Cwd(tp)
+	if fi, err := os.Stat(dir); dir == "" || !filepath.IsAbs(dir) || err != nil || !fi.IsDir() {
+		return "", "", fmt.Errorf("the folder of %s is gone: '%s'", e.label(id), textsafe.Clean(dir, 300))
+	}
+	if textsafe.Sane(dir, 0).String() != dir { // printed by --print, it would reach the terminal as other bytes (invariant 1)
+		return "", "", fmt.Errorf("the folder of %s has a control character in its name: '%s'", e.label(id), textsafe.Clean(dir, 300))
+	}
+	return id, dir, nil
 }
 
 // newSessionID is a random UUID (version 4), the form Claude Code requires of --session-id.

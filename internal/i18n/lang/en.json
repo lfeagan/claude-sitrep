@@ -76,7 +76,7 @@
   "help.k.move": "move the selection (the ▶ arrow and bar)",
   "help.k.arrows": "the same, as in vi and top",
   "help.k.enter": "jump to its tmux pane or cmux surface",
-  "help.k.copy": "copy the id, or its claude --resume command",
+  "help.k.copy": "copy the id, or its sitrep resume command",
   "help.k.branch": "start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch",
   "help.k.view": "the selected session in full (esc closes; q, i: queues)",
   "help.k.tabs": "switch tab (left and right too)",
