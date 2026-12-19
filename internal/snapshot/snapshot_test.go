@@ -760,3 +760,34 @@ func TestARunningSessionCarriesItsAgentName(t *testing.T) {
 		t.Errorf("json: %s", doc.String())
 	}
 }
+
+func TestCrashedCountsTheSessionsThatStoppedWithoutEnding(t *testing.T) {
+	w := newWorld(t)
+	w.session("live0001", "working", time.Hour)
+	w.register("live0001", 1)
+	w.session("done0001", "ended", 2*time.Hour)
+	w.session("gone0001", "working", 3*time.Hour)
+	w.session("gone0002", "waiting", 4*time.Hour)
+	w.session("ancient1", "working", 30*time.Hour) // outside the window
+	if snap := w.build(Options{Cap: 5}); snap.Crashed != 2 {
+		t.Errorf("with a live session: %d", snap.Crashed)
+	}
+	if snap := w.build(Options{All: true, Cap: 5}); snap.Crashed != 2 {
+		t.Errorf("shown or not, the count is the same: %d", snap.Crashed)
+	}
+
+	// right after a reboot, the registry is empty: only the boot time tells
+	w = newWorld(t)
+	w.session("gone0001", "working", 3*time.Hour)
+	w.session("new00001", "waiting", 5*time.Minute)
+	b := Builder{Store: w.s, ConfigDir: w.cfg, Clock: clock.Fixed(now),
+		Conf: conf.Conf{File: filepath.Join(w.s.Dir, "sitrep.conf"), Getenv: func(string) string { return "" }},
+		Reg:  live.Registry{Dir: filepath.Join(w.cfg, "sessions"), Run: &runner.Fake{}, Alive: func(int) bool { return true }}}
+	if snap := b.Build(context.Background(), Options{Cap: 5}); snap.Crashed != 0 {
+		t.Errorf("no boot time: %d", snap.Crashed)
+	}
+	b.Boot = func() (time.Time, bool) { return now.Add(-10 * time.Minute), true }
+	if snap := b.Build(context.Background(), Options{Cap: 5}); snap.Crashed != 1 {
+		t.Errorf("before the boot: %d", snap.Crashed)
+	}
+}

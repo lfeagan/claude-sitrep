@@ -112,6 +112,7 @@ topic as --topic-hex <hex>, so that no typed text reaches the shell.
   sitrep branch 093b --plan
 `,
 	"resume": `usage: sitrep resume <id> [--print]
+       sitrep resume --crashed [--since <duration>] [--print] [-y]
 
 Resume an ended session in this terminal, from any folder: it becomes claude, resuming <id>
 in the folder its conversation was started in, which is the only folder where claude finds
@@ -120,10 +121,16 @@ is running is refused, as two processes would write one conversation.
 
 --print prints the command to paste into a terminal (a line for sh, bash or zsh), and
 starts nothing; without it, sitrep resume needs a terminal, and claude on its PATH. In the
-dashboard, Y copies this command for the selected session.
+dashboard, Y copies this command for the selected session, and R runs it in a new tab.
+
+--crashed is for after a crash: it lists the sessions that stopped without ending within
+--since (24h; also 90m or 4d), oldest first, asks [y/N], and opens a tab for each beside
+this one, in tmux, cmux or iTerm2. A session that was quit, or that runs, is left alone.
+-y answers yes; --print prints one line for each and opens nothing.
 
   sitrep resume sitrep
   sitrep resume 093b --print
+  sitrep resume --crashed
 `,
 	"report": `usage: sitrep report <id>
        sitrep report --send [<id>] < report
@@ -416,7 +423,7 @@ const helpAll = `usage: sitrep <command> [args]
   move <from> <to> [n]       hand an item to another queue (--item <text> guards it)
   adopt <from> [<to>]        take the items, name and pinned Objective of an ended session
   branch <id> [topic]        start a side session with the conversation of <id> so far
-  resume <id>                resume an ended session in its own folder, from any folder
+  resume <id> | --crashed    resume an ended session in its own folder, or all a crash ended
   report [--send] <id>       send a Branch's findings to its parent's queue, or print them
   config [get|set|unset]     show the settings of sitrep.conf, or change one of them
   pin <id> <text>            fix a session's Objective

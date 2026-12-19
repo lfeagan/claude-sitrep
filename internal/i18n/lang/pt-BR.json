@@ -200,6 +200,10 @@
   "say.branch_maybe": "o {app} demorou demais para responder, então talvez uma aba para o ramo de {name} tenha aberto; confira antes de tentar de novo",
   "say.resume_opened": "{name} retomada em uma nova aba",
   "say.resume_maybe": "o {app} demorou demais para responder, então talvez uma aba retomando {name} tenha aberto; confira antes de tentar de novo",
+  "say.crashed": {
+    "one": "{n} sessão parou sem encerrar; sitrep resume --crashed a reabre",
+    "other": "{n} sessões pararam sem encerrar; sitrep resume --crashed as reabre"
+  },
   "say.unbound": "{key} não faz nada; ? mostra a ajuda",
   "say.ended_with": "{who} foi encerrada com {items}: p move para a caixa de entrada",
   "ask.name": "y/n  nomear {who} como {item}, tirando o nome de {from}, que foi encerrada?",

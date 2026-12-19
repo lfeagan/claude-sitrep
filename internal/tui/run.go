@@ -59,7 +59,7 @@ func tabByName(name string) (int, error) {
 func FromSnapshot(s snapshot.Snapshot) Snapshot {
 	out := Snapshot{Version: s.Version, Generated: s.Generated, Registry: s.Registry,
 		Settings: Settings{QueueItems: s.Settings.QueueItems, HighlightSeconds: s.Settings.HighlightSeconds, HighlightSGR: s.Settings.HighlightSGR, Theme: s.Settings.Theme, Colors: s.Settings.Colors},
-		Inbox:    queueFrom(s.Inbox), Hidden: Hidden{Ended: s.Hidden.Ended, StrandedItems: s.Hidden.StrandedItems}}
+		Inbox:    queueFrom(s.Inbox), Hidden: Hidden{Ended: s.Hidden.Ended, StrandedItems: s.Hidden.StrandedItems}, Crashed: s.Crashed}
 	for _, x := range s.Sessions {
 		out.Sessions = append(out.Sessions, Session{
 			ID: string(x.ID), Short: x.Short, Alias: x.Alias, Dir: x.Dir.String(), Cwd: x.Cwd.String(), Running: x.Running, State: x.State, StateLabel: x.StateLabel,

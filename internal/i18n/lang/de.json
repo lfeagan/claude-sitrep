@@ -200,6 +200,10 @@
   "say.branch_maybe": "{app} hat zu lange gebraucht, also ist vielleicht ein Tab für den Zweig von {name} offen; erst nachsehen, dann erneut versuchen",
   "say.resume_opened": "{name} in einem neuen Tab fortgesetzt",
   "say.resume_maybe": "{app} hat zu lange gebraucht, also ist vielleicht ein Tab offen, der {name} fortsetzt; erst nachsehen, dann erneut versuchen",
+  "say.crashed": {
+    "one": "{n} Sitzung ist abgebrochen, ohne zu enden; sitrep resume --crashed öffnet sie wieder",
+    "other": "{n} Sitzungen sind abgebrochen, ohne zu enden; sitrep resume --crashed öffnet sie wieder"
+  },
   "say.unbound": "{key} ist nicht belegt, ? für Hilfe",
   "say.ended_with": "{who} endete mit {items}: p verschiebt alles in den Eingang",
   "ask.name": "y/n  {who} {item} nennen und den Namen der beendeten Sitzung {from} nehmen?",

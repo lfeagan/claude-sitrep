@@ -200,6 +200,7 @@
   "say.branch_maybe": "{app} 响应太慢，{name} 分支的标签页可能已打开；重试前请先查看",
   "say.resume_opened": "已在新标签页中恢复 {name}",
   "say.resume_maybe": "{app} 响应太慢，恢复 {name} 的标签页可能已打开；重试前请先查看",
+  "say.crashed": "{n} 个会话未结束就停止了；sitrep resume --crashed 可重新打开",
   "say.unbound": "{key} 没有功能，按 ? 查看帮助",
   "say.ended_with": "{who} 已结束，还留有 {items}：按 p 移到收件箱",
   "ask.name": "y/n  把 {who} 命名为 {item}？这个名称原属已结束的 {from}，会从它那里取走",

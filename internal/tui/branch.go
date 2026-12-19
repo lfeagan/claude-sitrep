@@ -272,6 +272,9 @@ func OpenTab(ctx context.Context, pid int, line string) error {
 	return openNear(ctx, line, currentEnv(), realRunner, func([]proc) []int { return []int{pid} })
 }
 
+// MaybeOpenedFor is the error of a terminal app that did not answer in time, for the tests of a caller.
+func MaybeOpenedFor(app string) error { return maybeOpened{app} }
+
 // TabMayHaveOpened says that a terminal did not answer in time after it was asked for the tab, which it may have made, so a second try would
 // open a second one.
 func TabMayHaveOpened(err error) bool { return errors.As(err, new(maybeOpened)) }

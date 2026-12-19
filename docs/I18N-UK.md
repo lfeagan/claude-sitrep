@@ -148,7 +148,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.enter` | jump to its tmux pane or cmux surface | перейти до її панелі tmux або поверхні cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its sitrep resume command | скопіювати id або її команду sitrep resume | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | почати гілку сесії в новій вкладці поруч у tmux, cmux або iTerm2, з темою, якщо її ввести; інакше скопіювати команду: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
-| `help.k.resume` | resume an ended session in a new tab | відновити завершену сесію в новій вкладці | New with resume (1.7.0); not reviewed yet. | |
+| `help.k.resume` | resume an ended session in a new tab | відновити завершену сесію в новій вкладці | New with resume (1.7.1); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | вибрана сесія повністю (esc закриває; q, i: черги) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | змінити вкладку (також ← і →) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | на Плитках: плитка ліворуч, праворуч, вище, нижче | A key, and what it does. | |
@@ -230,7 +230,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  перемістити елемент вхідних {n} у {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | видалити елемент {n}? |  | |
 | `ask.move` | move item {n} to {to}? | перемістити елемент {n} у {to}? |  | |
-| `ask.resume` | y/n  resume {name} in a new tab? | y/n  відновити {name} у новій вкладці? | New with resume (1.7.0); not reviewed yet. | |
+| `ask.resume` | y/n  resume {name} in a new tab? | y/n  відновити {name} у новій вкладці? | New with resume (1.7.1); not reviewed yet. | |
 | `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | гілка {name} у новій вкладці поруч (або команду скопійовано); тема, Enter запускає, Esc скасовує: {text} | New in 1.6.3; not reviewed yet. | |
 | `prompt.branch.short` | branch of {name}, topic: {text} | гілка {name}, тема: {text} | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Вхідні |  | |
@@ -287,7 +287,7 @@ A refusal reads "the action: the reason", for example `видалити: чер�
 | `verb.queue` | queue | поставити в чергу |  | |
 | `verb.copy` | copy | скопіювати |  | |
 | `verb.branch` | branch | відгалузити | New with Branches (1.6.0); not reviewed yet. | |
-| `verb.resume` | resume | відновити | New with resume (1.7.0); not reviewed yet. | |
+| `verb.resume` | resume | відновити | New with resume (1.7.1); not reviewed yet. | |
 | `verb.snooze` | snooze | відкласти |  | |
 | `verb.prune` | prune | прибрати |  | |
 | `msg.refuse` | {verb}: {why} | {verb}: {why} |  | |
@@ -296,12 +296,12 @@ A refusal reads "the action: the reason", for example `видалити: чер�
 | `why.readonly` | the dashboard is read-only | дашборд лише для читання |  | |
 | `why.gone` | the session is gone | сесія зникла |  | |
 | `why.ended` | {name} has ended | сесія {name} завершена |  | |
-| `why.running` | {name} is running; enter jumps to it | сесія {name} працює; enter переходить до неї | New with resume (1.7.0); not reviewed yet. | |
+| `why.running` | {name} is running; enter jumps to it | сесія {name} працює; enter переходить до неї | New with resume (1.7.1); not reviewed yet. | |
 | `why.branch_no_tab` | no tab of {name} was found | вкладку {name} не знайдено | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | шлях до sitrep не можна взяти в лапки для будь-якої оболонки | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_nowhere` | no terminal here can open a tab | тут немає термінала, який може відкрити вкладку | New with Branches (1.6.2); not reviewed yet. | |
 | `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app} відкрив вікно, але не назвав панель для введення | New with Branches (1.6.2); not reviewed yet. | |
-| `why.resume_no_tab` | no tab of this dashboard was found | вкладку цієї панелі не знайдено | New with resume (1.7.0); not reviewed yet. | |
+| `why.resume_no_tab` | no tab of this dashboard was found | вкладку цієї панелі не знайдено | New with resume (1.7.1); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | id цієї сесії має незвичний вигляд, тому її не чіпаємо |  | |
 | `why.queue_changed` | the queue changed | черга змінилася |  | |
 | `why.sessions_changed` | the sessions changed | сесії змінилися |  | |
@@ -338,8 +338,9 @@ A refusal reads "the action: the reason", for example `видалити: чер�
 | `say.branch_copied` | copied the command, as {why}: {text} | команду скопійовано, бо {why}: {text} | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_opened` | opened a branch of {name} in a new tab | гілку {name} відкрито в новій вкладці | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} відповідав надто довго, тож вкладка для гілки {name} могла відкритися; перевірте, перш ніж пробувати знову | New with Branches (1.6.0); not reviewed yet. | |
-| `say.resume_opened` | resumed {name} in a new tab | сесію {name} відновлено в новій вкладці | New with resume (1.7.0); not reviewed yet. | |
-| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} відповідав надто довго, тож вкладка, що відновлює {name}, могла відкритися; перевірте, перш ніж пробувати знову | New with resume (1.7.0); not reviewed yet. | |
+| `say.resume_opened` | resumed {name} in a new tab | сесію {name} відновлено в новій вкладці | New with resume (1.7.1); not reviewed yet. | |
+| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} відповідав надто довго, тож вкладка, що відновлює {name}, могла відкритися; перевірте, перш ніж пробувати знову | New with resume (1.7.1); not reviewed yet. | |
+| `say.crashed` | one: {n} session stopped without ending; sitrep resume --crashed reopens it / other: {n} sessions stopped without ending; sitrep resume --crashed reopens them | one: {n} сесія зупинилася, не завершившись; sitrep resume --crashed відкриє її знову / few: {n} сесії зупинилися, не завершившись; sitrep resume --crashed відкриє їх знову / many: {n} сесій зупинилися, не завершившись; sitrep resume --crashed відкриє їх знову / other: {n} сесії зупинилися, не завершившись; sitrep resume --crashed відкриє їх знову | New with resume (1.7.2); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | клавішу {key} не призначено, ? — довідка |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | сесія {who} завершилася, у ній {items}: p переносить їх у вхідні |  | |
 | `filter.nomatch` | no session matches the filter | жодна сесія не відповідає фільтру |  | |
@@ -384,7 +385,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.ends` | gg/G ends | gg/G початок/кінець |  | |
 | `dhint.copy` | y copy id | y копіювати id |  | |
 | `dhint.branch` | b branch | b гілка | New with Branches (1.6.0); not reviewed yet. | |
-| `dhint.resume` | R resume | R відновити | New with resume (1.7.0); not reviewed yet. | |
+| `dhint.resume` | R resume | R відновити | New with resume (1.7.1); not reviewed yet. | |
 | `dhint.lines` | lines {a}-{b} of {c} | рядки {a}-{b} з {c} |  | |
 
 ### Sizes (the S key)

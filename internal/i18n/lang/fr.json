@@ -200,6 +200,10 @@
   "say.branch_maybe": "{app} a trop tardé à répondre, un onglet pour la branche de {name} est peut-être ouvert ; vérifiez avant de réessayer",
   "say.resume_opened": "{name} reprise dans un nouvel onglet",
   "say.resume_maybe": "{app} a trop tardé à répondre, un onglet qui reprend {name} est peut-être ouvert ; vérifiez avant de réessayer",
+  "say.crashed": {
+    "one": "{n} session s’est arrêtée sans se terminer ; sitrep resume --crashed la rouvre",
+    "other": "{n} sessions se sont arrêtées sans se terminer ; sitrep resume --crashed les rouvre"
+  },
   "say.unbound": "{key} n'est pas attribuée, ? pour l'aide",
   "say.ended_with": "{who} s'est terminée avec {items} : p les met dans la boîte de réception",
   "ask.name": "y/n  nommer {who} {item}, en le prenant à {from}, qui est terminée ?",

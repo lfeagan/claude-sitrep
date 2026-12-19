@@ -200,6 +200,7 @@
   "say.branch_maybe": "{app} の応答が遅すぎたため、{name} の分岐のタブが開いている可能性あり。再試行の前に確認を",
   "say.resume_opened": "{name} を新しいタブで再開しました",
   "say.resume_maybe": "{app} の応答が遅すぎたため、{name} を再開するタブが開いている可能性あり。再試行の前に確認を",
+  "say.crashed": "{n} セッションが終了せずに止まりました。sitrep resume --crashed で再開できます",
   "say.unbound": "{key} は未割り当て（? でヘルプ）",
   "say.ended_with": "{who} は終了、{items} 残り：p で受信トレイへ移す",
   "ask.name": "y/n  {who} に名前 {item} を付けますか？終了済みの {from} から引き継ぎます",

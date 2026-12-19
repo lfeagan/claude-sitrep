@@ -200,6 +200,10 @@
   "say.branch_maybe": "{app} tardó demasiado en responder, así que quizá se abrió una pestaña para la rama de {name}; mira antes de reintentar",
   "say.resume_opened": "{name} reanudada en una pestaña nueva",
   "say.resume_maybe": "{app} tardó demasiado en responder, así que quizá se abrió una pestaña que reanuda {name}; mira antes de reintentar",
+  "say.crashed": {
+    "one": "{n} sesión se detuvo sin terminar; sitrep resume --crashed la reabre",
+    "other": "{n} sesiones se detuvieron sin terminar; sitrep resume --crashed las reabre"
+  },
   "say.unbound": "{key} no tiene función, ? para ayuda",
   "say.ended_with": "{who} terminó con {items}: p los mueve a la bandeja de entrada",
   "ask.name": "y/n  ¿llamar {item} a {who}, quitándoselo a {from}, que ha terminado?",

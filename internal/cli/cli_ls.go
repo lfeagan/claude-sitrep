@@ -34,7 +34,7 @@ func (e Env) registry() live.Registry {
 }
 
 func (e Env) builder() snapshot.Builder {
-	return snapshot.Builder{Store: e.store(), ConfigDir: e.configDir(), Conf: e.conf(), Reg: e.registry(), Clock: e.Clock}
+	return snapshot.Builder{Store: e.store(), ConfigDir: e.configDir(), Conf: e.conf(), Reg: e.registry(), Clock: e.Clock, Boot: e.BootTime}
 }
 
 func cmdLs(e Env, args []string) error {

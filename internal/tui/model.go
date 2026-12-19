@@ -94,6 +94,7 @@ type model struct {
 	program     func() string  // the sitrep a new tab runs; nil finds it (branchProgram)
 	installed   func() string  // the sitrep that setup installs, which a copy names; nil finds it (installedProgram)
 	pid         int            // the dashboard's own process; 0 is os.Getpid()
+	crashTold   bool           // the status bar has said once that sessions stopped without ending
 	msg         string         // the last thing an action said
 	msgAt       time.Time
 	detail      bool         // the detail pane is open for the selected session
@@ -647,6 +648,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				who = i18n.N("count.sessions", n)
 			}
 			m.say(sayText("ended_with", "who", who, "items", queueWord(items)))
+		}
+		if n := msg.snap.Crashed; n > 0 && !m.crashTold && m.msg == "" { // once: after a crash, the way back is a command away
+			m.crashTold = true
+			m.say(i18n.N("say.crashed", n))
 		}
 		m.snap, m.haveSnap, m.err, m.lastOK = msg.snap, true, nil, m.now()
 		if ids := m.visible(); m.keeping && !m.acting && len(ids) > 0 {

@@ -18,6 +18,7 @@ The top level holds these fields:
 | `settings` | `queue_items`, `highlight_seconds`, `highlight_sgr`, `theme` and `colors`, as set in the environment or `sitrep.conf`. |
 | `backup` | The last backup that reached a folder, or absent when none has: `at` (epoch seconds), `age` (seconds), `stale` (older than `SITREP_BACKUP_WARN` days, never true when that is 0) and `name` (the archive's file name). |
 | `hidden` | `ended` counts the finished sessions left out, and `stranded_items` counts the queue items they still hold. |
+| `crashed` | How many sessions within a day stopped without ending (docs/RESUME.md): no SessionEnd reached the hook, and no process of theirs runs. Absent when none did. `sitrep resume --crashed` reopens them. |
 | `inbox` | `count` is the true number of items, and `items` holds the first ones, up to the cap (all of them with `--full`). |
 | `sessions` | One object per session, below. |
 

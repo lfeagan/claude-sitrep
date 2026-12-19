@@ -150,7 +150,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.enter` | jump to its tmux pane or cmux surface | 그 세션의 tmux pane이나 cmux surface로 점프 | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its sitrep resume command | ID 또는 sitrep resume 명령 복사 | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | tmux, cmux, iTerm2에서 세션의 분기를 옆의 새 탭에서 시작 (입력하면 주제 포함); 그 밖에는 명령 복사: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
-| `help.k.resume` | resume an ended session in a new tab | 종료된 세션을 새 탭에서 재개 | New with resume (1.7.0); not reviewed yet. | |
+| `help.k.resume` | resume an ended session in a new tab | 종료된 세션을 새 탭에서 재개 | New with resume (1.7.1); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | 선택한 세션 전체 보기 (esc로 닫기; q, i: 대기열) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | 탭 전환 (왼쪽, 오른쪽 키도 가능) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | 타일 화면에서: 왼쪽, 오른쪽, 위, 아래 타일로 | A key, and what it does. | |
@@ -232,7 +232,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  받은 편지함의 {n}번 항목을 {to} 대기열로 옮길까요?  {item} |  | |
 | `ask.remove` | remove item {n}? | {n}번 항목을 삭제할까요? |  | |
 | `ask.move` | move item {n} to {to}? | {n}번 항목을 {to} 대기열로 옮길까요? |  | |
-| `ask.resume` | y/n  resume {name} in a new tab? | y/n  {name}을(를) 새 탭에서 재개할까요? | New with resume (1.7.0); not reviewed yet. | |
+| `ask.resume` | y/n  resume {name} in a new tab? | y/n  {name}을(를) 새 탭에서 재개할까요? | New with resume (1.7.1); not reviewed yet. | |
 | `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | {name}의 분기를 옆 새 탭에서 (안 되면 명령 복사). 주제, Enter 시작, Esc 취소: {text} | New in 1.6.3; not reviewed yet. | |
 | `prompt.branch.short` | branch of {name}, topic: {text} | {name}의 분기, 주제: {text} | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | 받은 편지함 |  | |
@@ -289,7 +289,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `verb.queue` | queue | 대기열에 추가 |  | |
 | `verb.copy` | copy | 복사 |  | |
 | `verb.branch` | branch | 분기 | New with Branches (1.6.0); not reviewed yet. | |
-| `verb.resume` | resume | 재개 | New with resume (1.7.0); not reviewed yet. | |
+| `verb.resume` | resume | 재개 | New with resume (1.7.1); not reviewed yet. | |
 | `verb.snooze` | snooze | 미루기 |  | |
 | `verb.prune` | prune | 정리 |  | |
 | `msg.refuse` | {verb}: {why} | {verb}: {why} |  | |
@@ -298,12 +298,12 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.readonly` | the dashboard is read-only | 대시보드가 읽기 전용임 |  | |
 | `why.gone` | the session is gone | 세션이 사라짐 |  | |
 | `why.ended` | {name} has ended | 종료됨: {name} |  | |
-| `why.running` | {name} is running; enter jumps to it | 실행 중: {name}. enter로 점프 | New with resume (1.7.0); not reviewed yet. | |
+| `why.running` | {name} is running; enter jumps to it | 실행 중: {name}. enter로 점프 | New with resume (1.7.1); not reviewed yet. | |
 | `why.branch_no_tab` | no tab of {name} was found | {name}의 탭을 찾지 못함 | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | sitrep 경로를 모든 셸에 맞게 인용할 수 없음 | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_nowhere` | no terminal here can open a tab | 여기에는 탭을 열 수 있는 터미널이 없음 | New with Branches (1.6.2); not reviewed yet. | |
 | `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app}이(가) 창을 열었지만 입력할 패널을 알려 주지 않음 | New with Branches (1.6.2); not reviewed yet. | |
-| `why.resume_no_tab` | no tab of this dashboard was found | 이 대시보드의 탭을 찾지 못함 | New with resume (1.7.0); not reviewed yet. | |
+| `why.resume_no_tab` | no tab of this dashboard was found | 이 대시보드의 탭을 찾지 못함 | New with resume (1.7.1); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | 이 세션의 ID가 특이해서 건드리지 않음 |  | |
 | `why.queue_changed` | the queue changed | 대기열이 바뀜 |  | |
 | `why.sessions_changed` | the sessions changed | 세션이 바뀜 |  | |
@@ -340,8 +340,9 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.branch_copied` | copied the command, as {why}: {text} | 명령을 복사함 ({why}): {text} | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_opened` | opened a branch of {name} in a new tab | 새 탭에서 {name}의 분기를 열었음 | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} 응답이 너무 늦어 {name}의 분기 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요 | New with Branches (1.6.0); not reviewed yet. | |
-| `say.resume_opened` | resumed {name} in a new tab | 새 탭에서 {name}을(를) 재개했음 | New with resume (1.7.0); not reviewed yet. | |
-| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} 응답이 너무 늦어 {name}을(를) 재개하는 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요 | New with resume (1.7.0); not reviewed yet. | |
+| `say.resume_opened` | resumed {name} in a new tab | 새 탭에서 {name}을(를) 재개했음 | New with resume (1.7.1); not reviewed yet. | |
+| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} 응답이 너무 늦어 {name}을(를) 재개하는 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요 | New with resume (1.7.1); not reviewed yet. | |
+| `say.crashed` | one: {n} session stopped without ending; sitrep resume --crashed reopens it / other: {n} sessions stopped without ending; sitrep resume --crashed reopens them | 세션 {n}개가 종료되지 않고 멈춤. sitrep resume --crashed로 다시 열 수 있음 | New with resume (1.7.2); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} 키에는 기능이 없음, ?로 도움말 |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | 종료된 {who}에 {items} 남음: p로 받은 편지함에 옮기기 |  | |
 | `filter.nomatch` | no session matches the filter | 필터에 맞는 세션 없음 |  | |
@@ -386,7 +387,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.ends` | gg/G ends | gg/G 처음/끝 |  | |
 | `dhint.copy` | y copy id | y ID 복사 |  | |
 | `dhint.branch` | b branch | b 분기 | New with Branches (1.6.0); not reviewed yet. | |
-| `dhint.resume` | R resume | R 재개 | New with resume (1.7.0); not reviewed yet. | |
+| `dhint.resume` | R resume | R 재개 | New with resume (1.7.1); not reviewed yet. | |
 | `dhint.lines` | lines {a}-{b} of {c} | {a}-{b}줄 / 전체 {c}줄 |  | |
 
 ### Sizes (the S key)

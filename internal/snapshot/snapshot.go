@@ -40,6 +40,7 @@ type Snapshot struct {
 	Settings  Settings  `json:"settings"`
 	Backup    *Backup   `json:"backup,omitempty"` // the last backup that reached a folder; absent when none has
 	Hidden    Hidden    `json:"hidden"`
+	Crashed   int       `json:"crashed,omitempty"` // the sessions within a day that stopped without ending (live.Crashed)
 	Inbox     Queue     `json:"inbox"`
 	Sessions  []Session `json:"sessions"`
 }
@@ -134,6 +135,7 @@ type Builder struct {
 	Conf      conf.Conf
 	Reg       live.Registry
 	Clock     clock.Clock
+	Boot      func() (time.Time, bool) // when the system started; nil means unknown
 }
 
 // Options say what to include. Cap limits the items listed in each queue; below zero lists them all.
@@ -176,10 +178,19 @@ func (b Builder) Build(ctx context.Context, opt Options) Snapshot {
 			}
 		}
 	}
+	var boot time.Time
+	if b.Boot != nil {
+		if t, ok := b.Boot(); ok {
+			boot = t
+		}
+	}
 	last := map[state.ID]int64{} // when each session was last seen to do something
 	for _, f := range b.sessions(now, set) {
 		id := state.ID(f.id)
 		word := live.Word(b.Store, f.id)
+		if live.Crashed(set, f.id, word, f.changed, now, boot) {
+			snap.Crashed++
+		}
 		// a window that holds nothing of its own is over under its old id: the conversation goes on as the session it shows. One with items or a
 		// name stays until they are adopted.
 		_, window := windowOf[f.id]

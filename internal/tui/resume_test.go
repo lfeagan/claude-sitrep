@@ -172,3 +172,25 @@ func TestARefreshWithoutTheSessionDropsTheQuestion(t *testing.T) {
 		t.Errorf("ask %+v, status %q", m.ask, m.statusText())
 	}
 }
+
+func TestTheBarSaysOnceThatSessionsStoppedWithoutEnding(t *testing.T) {
+	m := loaded(t, tabCards)
+	snap := m.snap
+	snap.Crashed = 2
+	next, _ := m.Update(snapMsg{snap: snap})
+	m = next.(model)
+	if got := m.statusText(); got != "2 sessions stopped without ending; sitrep resume --crashed reopens them" {
+		t.Errorf("%q", got)
+	}
+	m.msg = ""
+	next, _ = m.Update(snapMsg{snap: snap})
+	if got := next.(model).statusText(); strings.Contains(got, "stopped without ending") {
+		t.Errorf("said twice: %q", got)
+	}
+	m = loaded(t, tabCards)
+	snap.Crashed = 1
+	next, _ = m.Update(snapMsg{snap: snap})
+	if got := next.(model).statusText(); got != "1 session stopped without ending; sitrep resume --crashed reopens it" || strings.Contains(got, "say.") {
+		t.Errorf("one: %q", got)
+	}
+}

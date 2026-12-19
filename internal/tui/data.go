@@ -33,6 +33,7 @@ type Snapshot struct {
 	Backup    *Backup   `json:"backup"` // the last backup, or nil when none has been made
 	Inbox     Queue     `json:"inbox"`
 	Hidden    Hidden    `json:"hidden"`
+	Crashed   int       `json:"crashed"` // the sessions within a day that stopped without ending
 	Sessions  []Session `json:"sessions"`
 }
 
@@ -160,7 +161,7 @@ func (s *Snapshot) sanitize() {
 	}
 	s.Settings.HighlightSGR = clean(s.Settings.HighlightSGR)
 	s.Settings.Theme, s.Settings.Colors = clean(s.Settings.Theme), clean(s.Settings.Colors)
-	s.Hidden.Ended, s.Hidden.StrandedItems = max(s.Hidden.Ended, 0), max(s.Hidden.StrandedItems, 0)
+	s.Hidden.Ended, s.Hidden.StrandedItems, s.Crashed = max(s.Hidden.Ended, 0), max(s.Hidden.StrandedItems, 0), max(s.Crashed, 0)
 	if s.Backup != nil {
 		s.Backup.Age = max(s.Backup.Age, 0)
 	}

@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"golang.org/x/term"
@@ -17,11 +19,13 @@ import (
 	"github.com/lfeagan/claude-sitrep/internal/clock"
 	"github.com/lfeagan/claude-sitrep/internal/histlog"
 	"github.com/lfeagan/claude-sitrep/internal/i18n"
+	"github.com/lfeagan/claude-sitrep/internal/live"
 	"github.com/lfeagan/claude-sitrep/internal/notes"
 	"github.com/lfeagan/claude-sitrep/internal/queue"
 	"github.com/lfeagan/claude-sitrep/internal/runner"
 	"github.com/lfeagan/claude-sitrep/internal/state"
 	"github.com/lfeagan/claude-sitrep/internal/textsafe"
+	"github.com/lfeagan/claude-sitrep/internal/tui"
 	"github.com/lfeagan/claude-sitrep/internal/version"
 )
 
@@ -46,6 +50,14 @@ type Env struct {
 	ExecClaude func(dir string, args []string) error
 	// FindClaude says whether claude can be run, before anything is written for it; nil does not look.
 	FindClaude func() error
+	// BootTime is when the system started, which tells a crashed session from one that is between turns; nil means unknown.
+	BootTime func() (time.Time, bool)
+	// OpenTab opens a tab beside the terminal of process pid and types line into its shell (tui.OpenTab); nil means it cannot.
+	OpenTab func(ctx context.Context, pid int, line string) error
+	// ResumeLine is the line that a new tab runs to resume a session (tui.ResumeLine).
+	ResumeLine func(id string) string
+	// PID is this process, beside whose terminal a tab opens; nil means os.Getpid.
+	PID func() int
 
 	located *state.Store // the state folder, as Run found it
 }
@@ -55,6 +67,7 @@ func OSEnv() Env {
 	home, _ := os.UserHomeDir()
 	return Env{Home: home, Getenv: os.Getenv, Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Clock: clock.Real{}, Runner: runner.Exec{}, TTY: openTTY, TermSize: termSize, Hostname: os.Hostname, Spawn: spawnSelf, Executable: os.Executable,
 		Interactive: func() bool { return term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stdout.Fd())) }, ExecClaude: execClaude,
+		BootTime: live.BootTime, OpenTab: tui.OpenTab, ResumeLine: tui.ResumeLine,
 		FindClaude: func() error { _, err := exec.LookPath("claude"); return err }}
 }
 

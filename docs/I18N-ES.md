@@ -146,7 +146,7 @@ The `?` key lists the marks, the keys and the tabs. The keys themselves (`gg`, `
 | `help.k.enter` | jump to its tmux pane or cmux surface | ir a su panel de tmux o superficie de cmux | A key, and what it does. | |
 | `help.k.copy` | copy the id, or its sitrep resume command | copiar el id, o su comando sitrep resume | A key, and what it does. | |
 | `help.k.branch` | start a Branch of the session in a new tab beside it in tmux, cmux or iTerm2, with a topic if you type one; elsewhere copy the command: sitrep branch | iniciar una rama de la sesión en una pestaña nueva a su lado en tmux, cmux o iTerm2, con un tema si escribes uno; si no, copiar el comando: sitrep branch | New with Branches (1.6.0); not reviewed yet. | |
-| `help.k.resume` | resume an ended session in a new tab | reanudar una sesión terminada en una pestaña nueva | New with resume (1.7.0); not reviewed yet. | |
+| `help.k.resume` | resume an ended session in a new tab | reanudar una sesión terminada en una pestaña nueva | New with resume (1.7.1); not reviewed yet. | |
 | `help.k.view` | the selected session in full (esc closes; q, i: queues) | la sesión seleccionada completa (esc cierra; q, i: colas) | A key, and what it does. | |
 | `help.k.tabs` | switch tab (left and right too) | cambiar de pestaña (también izquierda y derecha) | A key, and what it does. | |
 | `help.k.wall` | on the Wall: the tile left, right, above, below | en el Mosaico: el recuadro a la izquierda, derecha, arriba, abajo | A key, and what it does. | |
@@ -228,7 +228,7 @@ The names of the colors in the list (`accent`, `dim`, `hot`, `attn`, `error`, `s
 | `ask.take` | y/n  move inbox item {n} to {to}?  {item} | y/n  ¿mover el elemento {n} de la bandeja a {to}?  {item} |  | |
 | `ask.remove` | remove item {n}? | ¿quitar el elemento {n}? |  | |
 | `ask.move` | move item {n} to {to}? | ¿mover el elemento {n} a {to}? |  | |
-| `ask.resume` | y/n  resume {name} in a new tab? | y/n  ¿reanudar {name} en una pestaña nueva? | New with resume (1.7.0); not reviewed yet. | |
+| `ask.resume` | y/n  resume {name} in a new tab? | y/n  ¿reanudar {name} en una pestaña nueva? | New with resume (1.7.1); not reviewed yet. | |
 | `prompt.branch` | branch of {name} in a new tab beside it (or the command copied); topic, enter starts, esc cancels: {text} | rama de {name} en una pestaña nueva a su lado (o el comando copiado); tema, Enter inicia, Esc cancela: {text} | New in 1.6.3; not reviewed yet. | |
 | `prompt.branch.short` | branch of {name}, topic: {text} | rama de {name}, tema: {text} | New in 1.6.3; not reviewed yet. | |
 | `queue.inbox` | Inbox | Bandeja de entrada |  | |
@@ -285,7 +285,7 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `verb.queue` | queue | encolar |  | |
 | `verb.copy` | copy | copiar |  | |
 | `verb.branch` | branch | ramificar | New with Branches (1.6.0); not reviewed yet. | |
-| `verb.resume` | resume | reanudar | New with resume (1.7.0); not reviewed yet. | |
+| `verb.resume` | resume | reanudar | New with resume (1.7.1); not reviewed yet. | |
 | `verb.snooze` | snooze | posponer |  | |
 | `verb.prune` | prune | limpiar |  | |
 | `msg.refuse` | {verb}: {why} | {verb}: {why} |  | |
@@ -294,12 +294,12 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `why.readonly` | the dashboard is read-only | el panel es de solo lectura |  | |
 | `why.gone` | the session is gone | la sesión ya no está |  | |
 | `why.ended` | {name} has ended | {name} ha terminado |  | |
-| `why.running` | {name} is running; enter jumps to it | {name} está en marcha; enter salta a ella | New with resume (1.7.0); not reviewed yet. | |
+| `why.running` | {name} is running; enter jumps to it | {name} está en marcha; enter salta a ella | New with resume (1.7.1); not reviewed yet. | |
 | `why.branch_no_tab` | no tab of {name} was found | no se encontró ninguna pestaña de {name} | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_path` | the path of sitrep cannot be quoted for every shell | la ruta de sitrep no se puede entrecomillar para todas las shells | New with Branches (1.6.0); not reviewed yet. | |
 | `why.branch_nowhere` | no terminal here can open a tab | ninguna terminal de aquí puede abrir una pestaña | New with Branches (1.6.2); not reviewed yet. | |
 | `why.branch_no_pane` | {app} opened a window but gave no pane to type into | {app} abrió una ventana, pero no dio ningún panel donde escribir | New with Branches (1.6.2); not reviewed yet. | |
-| `why.resume_no_tab` | no tab of this dashboard was found | no se encontró la pestaña de este panel | New with resume (1.7.0); not reviewed yet. | |
+| `why.resume_no_tab` | no tab of this dashboard was found | no se encontró la pestaña de este panel | New with resume (1.7.1); not reviewed yet. | |
 | `why.unusual_id` | this session's id looks unusual, so it is left alone | el id de esta sesión parece inusual, así que no se toca |  | |
 | `why.queue_changed` | the queue changed | la cola cambió |  | |
 | `why.sessions_changed` | the sessions changed | las sesiones cambiaron |  | |
@@ -336,8 +336,9 @@ A refusal reads "the action: the reason", for example `supprimer : la file est 
 | `say.branch_copied` | copied the command, as {why}: {text} | comando copiado, porque {why}: {text} | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_opened` | opened a branch of {name} in a new tab | rama de {name} abierta en una pestaña nueva | New with Branches (1.6.0); not reviewed yet. | |
 | `say.branch_maybe` | {app} took too long to answer, so a tab for the branch of {name} may have opened; look before you try again | {app} tardó demasiado en responder, así que quizá se abrió una pestaña para la rama de {name}; mira antes de reintentar | New with Branches (1.6.0); not reviewed yet. | |
-| `say.resume_opened` | resumed {name} in a new tab | {name} reanudada en una pestaña nueva | New with resume (1.7.0); not reviewed yet. | |
-| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} tardó demasiado en responder, así que quizá se abrió una pestaña que reanuda {name}; mira antes de reintentar | New with resume (1.7.0); not reviewed yet. | |
+| `say.resume_opened` | resumed {name} in a new tab | {name} reanudada en una pestaña nueva | New with resume (1.7.1); not reviewed yet. | |
+| `say.resume_maybe` | {app} took too long to answer, so a tab resuming {name} may have opened; look before you try again | {app} tardó demasiado en responder, así que quizá se abrió una pestaña que reanuda {name}; mira antes de reintentar | New with resume (1.7.1); not reviewed yet. | |
+| `say.crashed` | one: {n} session stopped without ending; sitrep resume --crashed reopens it / other: {n} sessions stopped without ending; sitrep resume --crashed reopens them | one: {n} sesión se detuvo sin terminar; sitrep resume --crashed la reabre / other: {n} sesiones se detuvieron sin terminar; sitrep resume --crashed las reabre | New with resume (1.7.2); not reviewed yet. | |
 | `say.unbound` | {key} is not bound, ? for help | {key} no tiene función, ? para ayuda |  | |
 | `say.ended_with` | {who} ended with {items}: p moves them to the inbox | {who} terminó con {items}: p los mueve a la bandeja de entrada |  | |
 | `filter.nomatch` | no session matches the filter | ninguna sesión coincide con el filtro |  | |
@@ -382,7 +383,7 @@ The labels down the left (`detail.label.`), what is said after the state (`detai
 | `dhint.ends` | gg/G ends | gg/G extremos |  | |
 | `dhint.copy` | y copy id | y copiar id |  | |
 | `dhint.branch` | b branch | b rama | New with Branches (1.6.0); not reviewed yet. | |
-| `dhint.resume` | R resume | R reanudar | New with resume (1.7.0); not reviewed yet. | |
+| `dhint.resume` | R resume | R reanudar | New with resume (1.7.1); not reviewed yet. | |
 | `dhint.lines` | lines {a}-{b} of {c} | líneas {a}-{b} de {c} |  | |
 
 ### Sizes (the S key)

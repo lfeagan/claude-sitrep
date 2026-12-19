@@ -200,6 +200,7 @@
   "say.branch_maybe": "{app} 응답이 너무 늦어 {name}의 분기 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요",
   "say.resume_opened": "새 탭에서 {name}을(를) 재개했음",
   "say.resume_maybe": "{app} 응답이 너무 늦어 {name}을(를) 재개하는 탭이 열렸을 수 있음. 다시 하기 전에 확인하세요",
+  "say.crashed": "세션 {n}개가 종료되지 않고 멈춤. sitrep resume --crashed로 다시 열 수 있음",
   "say.unbound": "{key} 키에는 기능이 없음, ?로 도움말",
   "say.ended_with": "종료된 {who}에 {items} 남음: p로 받은 편지함에 옮기기",
   "ask.name": "y/n  {who}의 새 이름: {item}  (종료된 {from}에서 가져올까요?)",

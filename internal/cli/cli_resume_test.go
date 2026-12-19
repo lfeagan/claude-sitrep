@@ -1,12 +1,20 @@
 package cli
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/lfeagan/claude-sitrep/internal/runner"
+	"github.com/lfeagan/claude-sitrep/internal/state"
+	"github.com/lfeagan/claude-sitrep/internal/tui"
 )
 
 func TestResumeRunsClaudeInTheSessionsFolder(t *testing.T) {
@@ -157,5 +165,166 @@ func TestResumePrintQuotesTheFolder(t *testing.T) {
 	got, err := exec.Command(sh, "-c", strings.Replace(out, "&& claude --resume", "&& pwd; :", 1)).Output()
 	if err != nil || strings.TrimSpace(string(got)) != work {
 		t.Errorf("sh went to %q %v", got, err)
+	}
+}
+
+// crashHome is a state folder after a reboot ten minutes ago, with an empty registry: one (aaaa) and bbbb stopped mid-work, cccc was quit,
+// dddd stopped three days ago, eeee has no transcript, ffff was resumed as gggg before the crash, and hhhh started after the boot.
+func crashHome(t *testing.T) (home string, boot time.Time) {
+	t.Helper()
+	home, now := t.TempDir(), time.Now()
+	st := state.Open(home)
+	add := func(id, word string, ago time.Duration, lines ...string) {
+		st.WriteFile(st.Path(state.ID(id), "notes"), []byte("Objective: x\n"))
+		st.WriteFile(st.Path(state.ID(id), "state"), []byte(word+"\n"))
+		at := now.Add(-ago)
+		os.Chtimes(st.Path(state.ID(id), "state"), at, at)
+		if len(lines) > 0 {
+			writeTranscript(t, home, id, lines...)
+		}
+	}
+	dir := func(name string) string {
+		d := filepath.Join(home, "work", name)
+		os.MkdirAll(d, 0o700)
+		return `{"type":"user","cwd":"` + d + `"}`
+	}
+	add("aaaa0001", "working", 2*time.Hour, dir("a"))
+	add("bbbb0002", "waiting", time.Hour, dir("b"))
+	add("cccc0003", "ended", time.Hour, dir("c"))
+	add("dddd0004", "waiting", 72*time.Hour, dir("d"))
+	add("eeee0005", "waiting", 50*time.Minute)
+	add("ffff0006", "waiting", 40*time.Minute, dir("f"), `{"type":"continued-in","continuedInSessionId":"gggg0007"}`)
+	add("gggg0007", "waiting", 30*time.Minute, dir("f"))
+	add("hhhh0008", "waiting", time.Minute, dir("h"))
+	if code, _, errs := run(t, home, "alias", "aaaa", "one"); code != 0 {
+		t.Fatal(errs)
+	}
+	return home, now.Add(-10 * time.Minute)
+}
+
+type tabCall struct {
+	pid  int
+	line string
+}
+
+// crashEnv answers answer on the terminal (none when it is ""), and opens tabs by calling open.
+func crashEnv(home string, boot time.Time, answer string, tabs *[]tabCall, open func(n int) error) Env {
+	e := Env{Home: home, Runner: runner.Exec{}, BootTime: func() (time.Time, bool) { return boot, true }, PID: func() int { return 4242 },
+		ResumeLine: func(id string) string { return "sitrep resume " + id },
+		OpenTab: func(_ context.Context, pid int, line string) error {
+			*tabs = append(*tabs, tabCall{pid, line})
+			if open != nil {
+				return open(len(*tabs))
+			}
+			return nil
+		}}
+	if answer != "" {
+		e.TTY = func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader(answer)), nil }
+	}
+	return e
+}
+
+func TestResumeCrashedPrintsALineForEachOldestFirst(t *testing.T) {
+	home, boot := crashHome(t)
+	var tabs []tabCall
+	code, out, errs := runEnv(t, crashEnv(home, boot, "", &tabs, nil), "resume", "--crashed", "--print")
+	want := "cd " + filepath.Join(home, "work", "a") + " && claude --resume aaaa0001\n" +
+		"cd " + filepath.Join(home, "work", "b") + " && claude --resume bbbb0002\n" +
+		"cd " + filepath.Join(home, "work", "f") + " && claude --resume gggg0007\n"
+	if code != 0 || out != want || len(tabs) != 0 {
+		t.Errorf("%d\n%s\nwant\n%s", code, out, want)
+	}
+	if !strings.Contains(errs, "eeee has no transcript") {
+		t.Errorf("stderr %q", errs)
+	}
+	// a longer window takes the one from three days ago too, first
+	if _, out, _ = runEnv(t, crashEnv(home, boot, "", &tabs, nil), "resume", "--crashed", "--print", "--since", "4d"); !strings.HasPrefix(out, "cd "+filepath.Join(home, "work", "d")) {
+		t.Errorf("--since 4d: %q", out)
+	}
+}
+
+func TestResumeCrashedAsksAndOpensATabForEach(t *testing.T) {
+	home, boot := crashHome(t)
+	var tabs []tabCall
+	code, out, errs := runEnv(t, crashEnv(home, boot, "y\n", &tabs, nil), "resume", "--crashed")
+	if code != 0 || !strings.Contains(errs, "Open 3 tab(s) to resume them? [y/N]") {
+		t.Fatalf("%d %q %q", code, out, errs)
+	}
+	want := []tabCall{{4242, "sitrep resume aaaa0001"}, {4242, "sitrep resume bbbb0002"}, {4242, "sitrep resume gggg0007"}}
+	if fmt.Sprint(tabs) != fmt.Sprint(want) {
+		t.Errorf("tabs %v", tabs)
+	}
+	for _, w := range []string{"Stopped without ending:", "one  " + filepath.Join(home, "work", "a") + "  stopped 2h ago", "eeee  cannot be resumed: eeee has no transcript", "opened one\n", "opened gggg\n"} {
+		if !strings.Contains(out, w) {
+			t.Errorf("out lacks %q:\n%s", w, out)
+		}
+	}
+	for _, not := range []string{"cccc", "dddd", "ffff", "hhhh"} {
+		if strings.Contains(out, not) {
+			t.Errorf("out names %s:\n%s", not, out)
+		}
+	}
+
+	tabs = nil
+	if code, _, _ := runEnv(t, crashEnv(home, boot, "n\n", &tabs, nil), "resume", "--crashed"); code != 0 || len(tabs) != 0 {
+		t.Errorf("n opens nothing: %d %v", code, tabs)
+	}
+	if code, _, errs := runEnv(t, crashEnv(home, boot, "", &tabs, nil), "resume", "--crashed"); code != 1 || !strings.Contains(errs, "use -y, or --print") || len(tabs) != 0 {
+		t.Errorf("no terminal: %d %q", code, errs)
+	}
+	if code, _, _ := runEnv(t, crashEnv(home, boot, "", &tabs, nil), "resume", "--crashed", "-y"); code != 0 || len(tabs) != 3 {
+		t.Errorf("-y: %d %v", code, tabs)
+	}
+}
+
+func TestResumeCrashedSaysWhatDidNotOpen(t *testing.T) {
+	home, boot := crashHome(t)
+	var tabs []tabCall
+	// no terminal shows this one: nothing more is tried
+	code, _, errs := runEnv(t, crashEnv(home, boot, "", &tabs, func(int) error { return tui.ErrNoPlace }), "resume", "--crashed", "-y")
+	if code != 1 || !strings.Contains(errs, "--print") || len(tabs) != 1 {
+		t.Errorf("no place: %d %q %v", code, errs, tabs)
+	}
+	tabs = nil
+	_, out, _ := runEnv(t, crashEnv(home, boot, "", &tabs, func(n int) error {
+		switch n {
+		case 2:
+			return errors.New("cmux said no")
+		case 3:
+			return tui.MaybeOpenedFor("cmux")
+		}
+		return nil
+	}), "resume", "--crashed", "-y")
+	for _, w := range []string{"opened one\n", "not opened bbbb (cmux said no): cd " + filepath.Join(home, "work", "b") + " && claude --resume bbbb0002\n", "gggg may have opened; look before you run: cd "} {
+		if !strings.Contains(out, w) {
+			t.Errorf("out lacks %q:\n%s", w, out)
+		}
+	}
+}
+
+func TestResumeCrashedNeedsTheBootTimeAfterAReboot(t *testing.T) {
+	home, _ := crashHome(t)
+	var tabs []tabCall
+	e := crashEnv(home, time.Time{}, "", &tabs, nil)
+	e.BootTime = func() (time.Time, bool) { return time.Time{}, false }
+	if code, out, _ := runEnv(t, e, "resume", "--crashed", "--print"); code != 0 || out != "No session stopped without ending in the last 24h.\n" {
+		t.Errorf("%d %q", code, out)
+	}
+}
+
+func TestParseSince(t *testing.T) {
+	for in, want := range map[string]time.Duration{"24h": 24 * time.Hour, "90m": 90 * time.Minute, "4d": 96 * time.Hour, "1.5d": 36 * time.Hour} {
+		if got, err := parseSince(in); err != nil || got != want {
+			t.Errorf("%q: %v %v", in, got, err)
+		}
+	}
+}
+
+func TestResumeUsage(t *testing.T) {
+	home, _, _ := branchHome(t)
+	for _, args := range [][]string{{"resume", "--crashed", "mom"}, {"resume", "--crashed", "--since"}, {"resume", "--crashed", "--since", "soon"}, {"resume", "--crashed", "--since", "-1h"}, {"resume", "--crashed", "--since", "-1d"}, {"resume", "--crashed", "--since", "0d"}, {"resume", "mom", "-y"}, {"resume", "mom", "--since", "1h"}} {
+		if code, _, errs := run(t, home, args...); code != 1 || !strings.Contains(errs, "usage: sitrep resume") {
+			t.Errorf("%v: %d %q", args, code, errs)
+		}
 	}
 }
